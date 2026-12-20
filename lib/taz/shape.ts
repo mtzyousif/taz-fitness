@@ -30,25 +30,32 @@ export type BodyShape = "lean" | "average" | "heavier"
 
 export interface ShapeBand {
   id: BodyShape
-  /** waist width of the diagram silhouette, as a fraction of shoulder width */
-  diagram: number
+  /** proportions of the picker diagram, in the 80 x 96 viewBox. They differ per band on
+   *  purpose: the picture is how the user recognises themselves. */
+  head: number
+  shoulder: number
+  waist: number
+  hip: number
+  limb: number
+  arm: number
+  leg: number
   label: Record<Lang, string>
 }
 
 export const BODY_SHAPES: ShapeBand[] = [
   {
     id: "lean",
-    diagram: 0.58,
+    head: 7.5, shoulder: 29, waist: 19, hip: 24, limb: 4.5, arm: 30, leg: 8,
     label: { en: "Lean", ar: "بنية خفيفة", zh: "偏瘦", es: "Delgado", hi: "दुबली बनावट", fr: "Mince" },
   },
   {
     id: "average",
-    diagram: 0.72,
+    head: 8, shoulder: 34, waist: 26, hip: 30, limb: 5.5, arm: 31, leg: 10,
     label: { en: "Average", ar: "بنية متوسطة", zh: "匀称", es: "Media", hi: "सामान्य बनावट", fr: "Moyenne" },
   },
   {
     id: "heavier",
-    diagram: 0.86,
+    head: 8.5, shoulder: 40, waist: 34, hip: 38, limb: 7, arm: 32, leg: 12,
     label: { en: "Heavier", ar: "بنية أكبر", zh: "偏壮", es: "Más amplia", hi: "भारी बनावट", fr: "Plus forte" },
   },
 ]
