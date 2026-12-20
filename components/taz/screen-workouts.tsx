@@ -7,6 +7,7 @@ import {
   type Exercise, type EquipMode, type RegionId,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
+import { uiFor } from "@/lib/taz/strings"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { ExerciseViewer } from "@/components/taz/exercise-viewer"
 import { Card, Pill, Segmented, SectionTitle, cx } from "@/components/taz/ui"
@@ -15,8 +16,9 @@ import { IconChevronRight, IconCheckCircle, IconBolt, IconFlame } from "@/compon
 const REGION_FILTERS: Array<RegionId | "all"> = ["all", "chest", "back", "arms", "core", "quads", "hamstrings", "glutes"]
 
 export function WorkoutsScreen() {
-  const { dict, lang, profile, isCompletedToday, planToday, setsFor, repsFor, unitFor } = useTaz()
+  const { dict, lang, profile, isCompletedToday, planToday, setsFor, repsFor, unitFor, isFinisher } = useTaz()
   const ex = extrasFor(lang)
+  const ui = uiFor(lang)
   const [mode, setMode] = useState<EquipMode>(profile.equipment)
   const [region, setRegion] = useState<RegionId | "all">("all")
   const [selected, setSelected] = useState<Exercise | null>(null)
@@ -58,7 +60,10 @@ export function WorkoutsScreen() {
                       {done && <div className="absolute top-1.5 right-1.5 text-success"><IconCheckCircle width={18} height={18} /></div>}
                     </div>
                     <div className="p-2.5">
-                      <p className="font-semibold text-sm tz-clamp-1">{exName(e, lang)}</p>
+                      <p className="font-semibold text-sm tz-clamp-1">
+                        {isFinisher(e) && <span className="text-accent">{ui.finisher} · </span>}
+                        {exName(e, lang)}
+                      </p>
                       <p className="text-[11px] text-muted-foreground">
                         {setsFor(e)}×{repsFor(e)}{unitFor(e) === "seconds" ? "s" : ""}
                       </p>

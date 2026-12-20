@@ -152,6 +152,7 @@ interface TazContextValue {
   setsFor: (e: Exercise) => number
   repsFor: (e: Exercise) => number
   unitFor: (e: Exercise) => "reps" | "seconds"
+  isFinisher: (e: Exercise) => boolean
   // progress
   progress: Progress
   /** consecutive days followed (trained, or rested as prescribed) */
@@ -418,6 +419,11 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     (e: Exercise) => todayRx.get(e.id)?.reps ?? planReps(e, profile),
     [todayRx, profile],
   )
+  const finisherIds = useMemo(() => {
+    const day = program?.days.find((d) => d.weekday === new Date().getDay())
+    return new Set((day?.finishers ?? []).map((x) => x.id))
+  }, [program])
+  const isFinisher = useCallback((e: Exercise) => finisherIds.has(e.id), [finisherIds])
   // A conditioning finisher is prescribed in seconds even when the catalogue entry counts reps.
   const unitFor = useCallback(
     (e: Exercise) => todayRx.get(e.id)?.unit ?? e.unit,
@@ -580,7 +586,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   const value: TazContextValue = {
     mode, ready, bootError, retryBoot, storageTrouble, dict, lang: settings.lang, dir, setLang,
     profile, completeOnboarding, updateProfile, resetOnboarding, hasPlan,
-    planToday, program, knowledge, saveAnswers, setsFor, repsFor, unitFor,
+    planToday, program, knowledge, saveAnswers, setsFor, repsFor, unitFor, isFinisher,
     progress, streak, logExercise, isCompletedToday, doneToday,
     oneRm, addOneRm,
     assistant, adjustPlan, addInjury, setInjurySeverity, removeInjury,

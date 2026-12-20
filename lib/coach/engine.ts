@@ -363,12 +363,12 @@ export function buildProgram(
   reasons.push({
     key: "volume",
     text: {
-      en: `At ${a.experience} level the productive range is ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} sets per muscle per week, so each exercise gets ${setsPerExercise} sets.`,
-      ar: `في مستوى ${a.experience} المدى المفيد ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} مجموعة لكل عضلة أسبوعيًا، فكل تمرين بياخد ${setsPerExercise} مجموعات.`,
-      zh: `${a.experience} 水平的有效范围是每块肌肉每周 ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} 组，所以每个动作 ${setsPerExercise} 组。`,
-      es: `En nivel ${a.experience} el rango productivo es ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} series por músculo y semana, así que cada ejercicio lleva ${setsPerExercise}.`,
-      hi: `${a.experience} स्तर पर प्रति मांसपेशी प्रति सप्ताह ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} सेट उपयोगी है, इसलिए हर व्यायाम ${setsPerExercise} सेट।`,
-      fr: `Au niveau ${a.experience}, la fourchette productive est de ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} séries par muscle et par semaine, donc ${setsPerExercise} séries par exercice.`,
+      en: `At ${a.experience} level the productive range is ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} sets per muscle per week: ${setsPerExercise} sets on the main lifts, fewer on accessories, and a shorter timed effort to finish.`,
+      ar: `في مستوى ${a.experience} المدى المفيد ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} مجموعة لكل عضلة أسبوعيًا: ${setsPerExercise} مجموعات على التمارين الأساسية، وأقل على المساعدة، ومجهود قصير بالوقت في الآخر.`,
+      zh: `${a.experience} 水平的有效范围是每块肌肉每周 ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} 组：主项 ${setsPerExercise} 组，辅助动作更少，最后加一段计时短练。`,
+      es: `En nivel ${a.experience} el rango productivo es ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} series por músculo y semana: ${setsPerExercise} en los básicos, menos en los accesorios y un remate corto por tiempo.`,
+      hi: `${a.experience} स्तर पर प्रति मांसपेशी प्रति सप्ताह ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} सेट उपयोगी है: मुख्य लिफ्ट पर ${setsPerExercise} सेट, सहायक पर कम, और अंत में थोड़ा समय-आधारित काम।`,
+      fr: `Au niveau ${a.experience}, la fourchette productive est de ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} séries par muscle et par semaine : ${setsPerExercise} séries sur les mouvements principaux, moins sur les accessoires, et un finish court en durée.`,
     },
   })
   reasons.push({ key: "progression", text: knowledge.progression.note })
