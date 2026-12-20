@@ -12,10 +12,11 @@
  * lean answer cancels that downgrade. The same answer catches the opposite case, someone under
  * BMI 30 carrying more fat than muscle, where a prior built on bodyweight overstates strength.
  *
- * The band changes the plan far more than the load: the load adjustment is worth 20-29% of the
- * opening set and survives exactly one session, because the calibration set replaces the prior
- * with the user's own number. The exercise selection change lasts months. So the screen is not
- * designed around moving the weight.
+ * The band does not move load at all. It did briefly, and the specialist removed it on the
+ * same day: no guideline contains a body-shape-to-load formula, and on one path a lean answer
+ * cancelled the BMI downgrade and doubled a beginner's opening bench. What the band does is
+ * exercise selection and how BMI is read. See docs/decisions/2026-12-20-shape-band-jobs.md,
+ * which records both halves so nobody reconnects them by accident.
  *
  * Copy limits, from the same section: never describe it as body fat, a BMI or a health
  * assessment; never show it back as a label on the profile; never use it in a notification;
