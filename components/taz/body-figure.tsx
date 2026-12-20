@@ -1,18 +1,11 @@
 "use client"
 
 import React, { useId, useMemo } from "react"
+import "@/app/anatomy-tokens.css"
 import "@/app/anatomy.css"
 import { TazFigure } from "@/lib/taz/anatomy-figure"
 import { LAYER_REGION, MUSCLE_LAYERS, type MuscleLayer } from "@/lib/taz/muscles"
 import type { RegionId } from "@/lib/taz/data"
-
-/** Kept for the muscle-map legend: green (light) through orange to red (hard). */
-export function heatColor(v: number): string {
-  const t = Math.max(0, Math.min(1, v))
-  const hue = 140 - 140 * t
-  const light = 52 - 6 * t
-  return `hsl(${hue} 85% ${light}%)`
-}
 
 type Heat = Partial<Record<RegionId, number>>
 
@@ -118,12 +111,28 @@ export function BodyFigure({
   )
 }
 
-export function HeatLegend({ labels }: { labels: { low: string; high: string } }) {
+/**
+ * The figure's legend: three states, not a gradient. The swatches read the same custom
+ * properties the layers do, so the key cannot drift from the drawing.
+ */
+export function StateLegend({ labels }: { labels: { primary: string; secondary: string; neutral: string } }) {
+  const items = [
+    { label: labels.primary, color: "var(--muscle-primary)", ring: "var(--muscle-primary)" },
+    { label: labels.secondary, color: "var(--muscle-secondary)", ring: "var(--muscle-secondary)" },
+    { label: labels.neutral, color: "var(--muscle-idle)", ring: "var(--muscle-line)" },
+  ]
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-[10px] text-muted-foreground">{labels.low}</span>
-      <span className="h-2 flex-1 rounded-full" style={{ background: "linear-gradient(90deg, hsl(140 85% 50%), hsl(70 85% 50%), hsl(35 85% 50%), hsl(0 85% 48%))" }} />
-      <span className="text-[10px] text-muted-foreground">{labels.high}</span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {items.map((it) => (
+        <span key={it.label} className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ background: it.color, boxShadow: `inset 0 0 0 1px ${it.ring}` }}
+          />
+          <span className="text-[10px] text-muted-foreground">{it.label}</span>
+        </span>
+      ))}
     </div>
   )
 }

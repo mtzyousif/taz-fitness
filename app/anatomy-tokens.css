@@ -1,0 +1,105 @@
+/* Taz Fitness anatomy palette: the one place a muscle, figure or equipment colour is written.
+ *
+ * Two layers, on purpose:
+ *   1. A base scale (warm skin tones, greys, the four accents). Values live here and nowhere else.
+ *   2. Semantic aliases the rest of the app uses: --muscle-primary, --muscle-secondary,
+ *      --muscle-idle, --muscle-line, --taz-equipment and so on.
+ *
+ * How another renderer reads it (3D, canvas, a native view):
+ *   These are plain CSS custom properties on :root, so any renderer in the same document reads
+ *   them at runtime - getComputedStyle(document.documentElement).getPropertyValue('--muscle-primary')
+ *   - and never restates a value. A renderer outside the document (offscreen canvas, a build step)
+ *   runs `node tools/emit-anatomy-tokens.mjs`, which parses this file and writes
+ *   public/anatomy-tokens.json. That JSON is generated, never edited: this file stays the source.
+ *
+ * anatomy.css must contain no colour literal at all; tools/check-anatomy-palette.mjs fails the
+ * release if one appears.
+ */
+:root {
+  /* ---- base scale: warm (skin, grooves, shading under the figure) ---- */
+  --warm-950: #191713;
+  --warm-900: #241d18;
+  --warm-875: #26241f;
+  --warm-850: #2a1c12;
+  --warm-825: #2b2925;
+  --warm-800: #2e2118;
+  --warm-775: #2e2a25;
+  --warm-700: #3d2c20;
+  --warm-650: #57493a;
+  --warm-600: #5d4836;
+  --warm-550: #6d5942;
+  --warm-500: #7d5f49;
+  --warm-450: #96765a;
+  --warm-400: #a37f5f;
+  --warm-300: #b8b2a6;
+  --warm-200: #e8d9c4;
+
+  /* ---- base scale: greys (figure line work, equipment steel, scene) ---- */
+  --grey-1000: #000000;
+  --grey-950: #111111;
+  --grey-900: #222222;
+  --grey-875: #2b2b2b;
+  --grey-800: #333333;
+  --grey-750: #3d3d3d;
+  --grey-700: #444444;
+  --grey-650: #4a4a4a;
+  --grey-600: #555555;
+  --grey-550: #666666;
+  --grey-500: #8a8a8a;
+  --grey-480: #9a9a9a;
+  --grey-450: #999999;
+  --grey-400: #a8a8a8;
+  --grey-350: #bbbbbb;
+  --grey-300: #bdbdbd;
+  --grey-250: #c9c9c9;
+  --grey-200: #cfcfcf;
+  --grey-150: #d4d4d4;
+  --grey-100: #d8d8d8;
+  --grey-090: #d9d9d9;
+  --grey-050: #e3e3e3;
+  --grey-025: #ececec;
+  --white: #ffffff;
+
+  /* ---- base scale: accents ---- */
+  --red-600: #e02318;
+  --red-500: #d63a2a;
+  --amber-600: #f06423;
+  --amber-500: #ff9f1c;
+  --gold-500: #dda63f;
+  --cyan-400: #3ec6dd;
+
+  /* ---- ink and steel (props, frames, benches) ---- */
+  --ink-900: #1b1916;
+  --ink-850: #24221f;
+  --ink-825: #2e2b26;
+  --ink-800: #35322c;
+  --ink-750: #454139;
+  --ink-700: #3b3833;
+  --ink-600: #4c4740;
+  --steel-600: #55524b;
+  --steel-500: #6e6a60;
+  --steel-400: #8f8a80;
+
+  /* ---- semantic: muscle states. A renderer should read these, not the scale. ---- */
+  --muscle-primary: var(--red-600);      /* the muscle doing the work */
+  --muscle-secondary: var(--amber-500);  /* assisting; far from the red in lightness as well as hue */
+  --muscle-idle: var(--grey-250);        /* in the drawing, not involved in this movement */
+  --muscle-line: var(--grey-650);        /* separation stroke between muscle groups */
+  --muscle-injured: var(--red-600);      /* a joint the user marked; painted quiet, never as work */
+  --figure-fiber: rgba(40, 40, 40, 0.45); /* muscle striation lines, drawn over the layer fill */
+
+  /* ---- semantic: the figure and the equipment ---- */
+  --taz-skin: var(--warm-775);
+  --figure-skin-stroke: var(--warm-700);
+  --taz-equipment: var(--grey-090);
+  --taz-equipment-dark: var(--grey-500);
+
+  /* ---- semantic: scene chrome used by the delivery's styles ---- */
+  --taz-bg: var(--ink-900);
+  --taz-fg: #f7f5ef;
+  --taz-gold: var(--amber-600);          /* equipment accent: plate rims, collars. Not a muscle. */
+  --taz-cyan: var(--cyan-400);
+  --taz-red: var(--red-600);
+  --taz-muted: var(--grey-875);
+  --taz-border: var(--grey-600);
+}

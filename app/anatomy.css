@@ -1,31 +1,11 @@
 /* Taz Fitness anatomy layer library — palette + muscle states.
    Retheme by overriding the custom properties on :root or any ancestor. */
-:root {
-  --taz-bg: #1b1916;
-  --taz-bg: oklch(0.19 0.006 60);
-  --taz-fg: #f7f5ef;
-  --taz-fg: oklch(0.97 0.004 90);
-  --taz-gold: #dda63f;
-  --taz-gold: oklch(0.79 0.13 85);
-  --taz-cyan: #3ec6dd;
-  --taz-cyan: oklch(0.78 0.15 210);
-  --taz-red: #d63a2a;
-  --taz-red: oklch(0.62 0.22 22);
-  --taz-muted: #3b3833;
-  --taz-muted: oklch(0.28 0.006 70);
-  --taz-border: #4c4740;
-  --taz-border: oklch(0.32 0.008 75);
-  --taz-skin: #2e2a25;          /* base silhouette under the muscle layers */
-  --taz-muscle-idle: #6d5942;   /* idle muscle: warm neutral, reads as "body" */
-  --taz-muscle-line: #1b1916;   /* separation stroke between muscle groups */
-  --taz-equipment: #8f8a80;     /* steel */
-  --taz-equipment-dark: #55524b;
-}
+/* palette lives in app/anatomy-tokens.css */
 
 /* ---- Muscle layers: state is a class on the layer, never inline fill ---- */
 .muscle > * {
-  fill: var(--taz-muscle-idle);
-  stroke: var(--taz-muscle-line);
+  fill: var(--muscle-idle);
+  stroke: var(--muscle-line);
   stroke-width: 2;
   stroke-linejoin: round;
   transition: fill 160ms ease;
@@ -69,7 +49,7 @@
 .prop .steel { fill: var(--taz-equipment); stroke: var(--taz-bg); stroke-width: 2; }
 .prop .steel-dark { fill: var(--taz-equipment-dark); stroke: var(--taz-bg); stroke-width: 2; }
 .prop .pad { fill: var(--taz-muted); stroke: var(--taz-border); stroke-width: 2; }
-.prop .plate { fill: #24221f; stroke: var(--taz-gold); stroke-width: 3; }
+.prop .plate { fill: var(--ink-850); stroke: var(--taz-gold); stroke-width: 3; }
 .prop .plate-inner { fill: none; stroke: var(--taz-equipment-dark); stroke-width: 2; }
 .prop .bar { stroke: var(--taz-equipment); stroke-width: 7; fill: none; }
 .prop .band { stroke: var(--taz-cyan); stroke-width: 6; fill: none; }
@@ -83,103 +63,89 @@
 }
 
 /* ---- Bench-press pose anatomy + engagement-driven colour ---- */
-.anatomy .skin { fill: #96765a; stroke: #3d2c20; stroke-width: 2; stroke-linejoin: round; }
-.anatomy .hair { fill: #241d18; stroke: none; }
-.anatomy .ear { fill: #7d5f49; stroke: #3d2c20; stroke-width: 2; }
-.anatomy .face-line { fill: none; stroke: #3d2c20; stroke-width: 3; stroke-linecap: round; }
-.anatomy .shorts { fill: #26241f; stroke: var(--taz-border); stroke-width: 2; }
+.anatomy .skin { fill: var(--warm-450); stroke: var(--warm-700); stroke-width: 2; stroke-linejoin: round; }
+.anatomy .hair { fill: var(--warm-900); stroke: none; }
+.anatomy .ear { fill: var(--warm-500); stroke: var(--warm-700); stroke-width: 2; }
+.anatomy .face-line { fill: none; stroke: var(--warm-700); stroke-width: 3; stroke-linecap: round; }
+.anatomy .shorts { fill: var(--warm-875); stroke: var(--taz-border); stroke-width: 2; }
 .anatomy .shoe { fill: var(--taz-cyan); stroke: var(--taz-bg); stroke-width: 2; }
-.anatomy .groove { fill: none; stroke: var(--taz-muscle-line); stroke-width: 2; }
-.figure-far path { fill: #5d4836; stroke: #2e2118; stroke-width: 2; stroke-linejoin: round; }
-.hand { fill: #a37f5f; stroke: #3d2c20; stroke-width: 2; }
-.prop .plate-disc { fill: #2b2925; stroke: var(--taz-gold); stroke-width: 3; }
-.prop .plate-disc-2 { fill: #35322c; }
-.prop .plate-ring { fill: none; stroke: #55524b; stroke-width: 2; }
+.anatomy .groove { fill: none; stroke: var(--muscle-line); stroke-width: 2; }
+.figure-far path { fill: var(--warm-600); stroke: var(--warm-800); stroke-width: 2; stroke-linejoin: round; }
+.hand { fill: var(--warm-400); stroke: var(--warm-700); stroke-width: 2; }
+.prop .plate-disc { fill: var(--warm-825); stroke: var(--taz-gold); stroke-width: 3; }
+.prop .plate-disc-2 { fill: var(--ink-800); }
+.prop .plate-ring { fill: none; stroke: var(--steel-600); stroke-width: 2; }
 
 /* Engagement: --engage (0..1) is set per frame by bench-press.js.
    Primary muscle deepens toward full red as it works; secondary follows. */
 .taz-bench-press .muscle.is-primary > * {
-  fill: color-mix(in oklch, var(--muscle-primary) calc(40% + var(--engage, 0.6) * 60%), #57493a);
+  fill: color-mix(in oklch, var(--muscle-primary) calc(40% + var(--engage, 0.6) * 60%), var(--warm-650));
   filter: drop-shadow(0 0 calc(var(--engage, 0.6) * 7px) var(--taz-red));
 }
 .taz-bench-press .muscle.is-secondary > * {
-  fill: color-mix(in oklch, var(--muscle-secondary) calc(35% + var(--engage, 0.6) * 65%), #57493a);
+  fill: color-mix(in oklch, var(--muscle-secondary) calc(35% + var(--engage, 0.6) * 65%), var(--warm-650));
 }
 
 /* v2 form shading: light/shadow overlays + barbell three-quarter view */
-.shade-light { fill: #fff; opacity: 0.16; stroke: none; pointer-events: none; }
-.shade-dark { fill: #000; opacity: 0.22; stroke: none; pointer-events: none; }
-.rim { fill: none; stroke: #e8d9c4; stroke-width: 2.5; opacity: 0.5; stroke-linecap: round; }
-.groove-line { fill: none; stroke: #2a1c12; stroke-width: 2.5; stroke-linecap: round; opacity: 0.75; }
-.prop .shaft { stroke: #b8b2a6; stroke-width: 9; stroke-linecap: round; }
-.prop .shaft-dark { stroke: #6e6a60; stroke-width: 9; stroke-linecap: round; }
-.prop .plate-edge { fill: #2e2b26; stroke: var(--taz-gold); stroke-width: 3; }
-.prop .plate-face { fill: #454139; stroke: #191713; stroke-width: 2; }
-.prop .collar { fill: var(--taz-gold); stroke: #191713; stroke-width: 2; }
+.shade-light { fill: var(--white); opacity: 0.16; stroke: none; pointer-events: none; }
+.shade-dark { fill: var(--grey-1000); opacity: 0.22; stroke: none; pointer-events: none; }
+.rim { fill: none; stroke: var(--warm-200); stroke-width: 2.5; opacity: 0.5; stroke-linecap: round; }
+.groove-line { fill: none; stroke: var(--warm-850); stroke-width: 2.5; stroke-linecap: round; opacity: 0.75; }
+.prop .shaft { stroke: var(--warm-300); stroke-width: 9; stroke-linecap: round; }
+.prop .shaft-dark { stroke: var(--steel-500); stroke-width: 9; stroke-linecap: round; }
+.prop .plate-edge { fill: var(--ink-825); stroke: var(--taz-gold); stroke-width: 3; }
+.prop .plate-face { fill: var(--ink-750); stroke: var(--warm-950); stroke-width: 2; }
+.prop .collar { fill: var(--taz-gold); stroke: var(--warm-950); stroke-width: 2; }
 .prop .pad-stitch { stroke: var(--taz-border); stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
 .muscle .pec-far { opacity: 0.55; }
-.muscle > .shade-light { fill: #fff; opacity: 0.14; stroke: none; }
-.muscle > .shade-dark { fill: #000; opacity: 0.20; stroke: none; }
-.muscle > .groove-line { fill: none; stroke: #2a1c12; stroke-width: 2.5; opacity: 0.8; }
-.figure-skin { stroke: #3d2c20; stroke-width: 2; stroke-linejoin: round; }
-.taz-bench-press .muscle > .groove-line { fill: none; stroke: #2a1c12; stroke-width: 3; opacity: 0.9; filter: none; }
-.taz-bench-press .muscle > .shade-light { fill: #fff; opacity: 0.16; stroke: none; filter: none; }
+.muscle > .shade-light { fill: var(--white); opacity: 0.14; stroke: none; }
+.muscle > .shade-dark { fill: var(--grey-1000); opacity: 0.20; stroke: none; }
+.muscle > .groove-line { fill: none; stroke: var(--warm-850); stroke-width: 2.5; opacity: 0.8; }
+.figure-skin { stroke: var(--warm-700); stroke-width: 2; stroke-linejoin: round; }
+.taz-bench-press .muscle > .groove-line { fill: none; stroke: var(--warm-850); stroke-width: 3; opacity: 0.9; filter: none; }
+.taz-bench-press .muscle > .shade-light { fill: var(--white); opacity: 0.16; stroke: none; filter: none; }
 
 /* v5 reference style: neutral greyscale body, one saturated highlight,
    equipment as line work, transparent background. Original artwork. */
-:root {
-  --taz-muscle-idle: #c9c9c9;
-  --taz-muscle-line: #4a4a4a;
-  --taz-red: #e02318;
-  --taz-gold: #f06423;
-  /* The muscle palette lives here and nowhere else. Primary and secondary are the two
-     working states; the amber is deliberately far from the red in lightness as well as
-     hue, so the pair survives greyscale and red-green colour deficiency. */
-  --muscle-primary: #e02318;
-  --muscle-secondary: #ff9f1c;
-  --taz-equipment: #d9d9d9;
-  --taz-equipment-dark: #8a8a8a;
-  --taz-muted: #2b2b2b;
-  --taz-border: #555;
-}
+/* v5 reference palette: also in app/anatomy-tokens.css */
 .muscle > * { stroke-width: 1.6; }
 .muscle.is-primary > * { filter: none; }
-.anatomy .skin { fill: #d4d4d4; stroke: #4a4a4a; }
-.anatomy .hair { fill: #333; }
-.anatomy .ear { fill: #bdbdbd; stroke: #4a4a4a; }
-.anatomy .face-line { stroke: #4a4a4a; }
-.anatomy .shorts { fill: #222; stroke: #111; }
-.anatomy .shoe { fill: #333; stroke: #111; }
-.figure-far path { fill: #a8a8a8; stroke: #555; }
-.hand { fill: #cfcfcf; stroke: #4a4a4a; }
-.figure-skin { stroke: #4a4a4a; }
+.anatomy .skin { fill: var(--grey-150); stroke: var(--grey-650); }
+.anatomy .hair { fill: var(--grey-800); }
+.anatomy .ear { fill: var(--grey-300); stroke: var(--grey-650); }
+.anatomy .face-line { stroke: var(--grey-650); }
+.anatomy .shorts { fill: var(--grey-900); stroke: var(--grey-950); }
+.anatomy .shoe { fill: var(--grey-800); stroke: var(--grey-950); }
+.figure-far path { fill: var(--grey-400); stroke: var(--grey-600); }
+.hand { fill: var(--grey-200); stroke: var(--grey-650); }
+.figure-skin { stroke: var(--grey-650); }
 .groove-line, .muscle > .groove-line,
-.taz-bench-press .muscle > .groove-line { stroke: #3d3d3d; stroke-width: 1.8; }
-.fiber { fill: none; stroke: rgba(40,40,40,0.45); stroke-width: 1.1; }
+.taz-bench-press .muscle > .groove-line { stroke: var(--grey-750); stroke-width: 1.8; }
+.fiber { fill: none; stroke: var(--figure-fiber); stroke-width: 1.1; }
 .muscle > .fiber, .taz-bench-press .muscle > .fiber {
-  fill: none; stroke: rgba(40,40,40,0.45); stroke-width: 1.1; filter: none; }
-.prop .pad { fill: #2b2b2b; stroke: #111; }
-.prop .steel { fill: #e3e3e3; stroke: #444; }
-.prop .steel-dark { fill: #9a9a9a; stroke: #444; }
-.prop .plate, .prop .plate-edge { fill: #ececec; stroke: #333; stroke-width: 2.5; }
-.prop .plate-face { fill: #cfcfcf; stroke: #555; }
-.prop .collar { fill: #444; stroke: #222; }
-.prop .shaft { stroke: #666; stroke-width: 6; }
-.prop .shaft-dark { stroke: #999; stroke-width: 6; }
-.prop .floor { stroke: #bbb; }
+  fill: none; stroke: var(--figure-fiber); stroke-width: 1.1; filter: none; }
+.prop .pad { fill: var(--grey-875); stroke: var(--grey-950); }
+.prop .steel { fill: var(--grey-050); stroke: var(--grey-700); }
+.prop .steel-dark { fill: var(--grey-480); stroke: var(--grey-700); }
+.prop .plate, .prop .plate-edge { fill: var(--grey-025); stroke: var(--grey-800); stroke-width: 2.5; }
+.prop .plate-face { fill: var(--grey-200); stroke: var(--grey-600); }
+.prop .collar { fill: var(--grey-700); stroke: var(--grey-900); }
+.prop .shaft { stroke: var(--grey-550); stroke-width: 6; }
+.prop .shaft-dark { stroke: var(--grey-450); stroke-width: 6; }
+.prop .floor { stroke: var(--grey-350); }
 .taz-bench-press .muscle.is-primary > * {
-  fill: color-mix(in srgb, var(--muscle-primary) calc(55% + var(--engage, 0.6) * 45%), #c9c9c9);
+  fill: color-mix(in srgb, var(--muscle-primary) calc(55% + var(--engage, 0.6) * 45%), var(--grey-250));
   filter: none;
 }
 .taz-bench-press .muscle.is-secondary > * {
-  fill: color-mix(in srgb, var(--muscle-secondary) calc(45% + var(--engage, 0.6) * 55%), #c9c9c9);
+  fill: color-mix(in srgb, var(--muscle-secondary) calc(45% + var(--engage, 0.6) * 55%), var(--grey-250));
 }
 
 /* v6 hero/daylight: heavier line weights, quiet neutral, data states */
-.muscle > * { stroke: #333; stroke-width: 2; }
-.muscle.is-dim > * { fill: #d8d8d8; opacity: 0.7; }
-.prop .plate, .prop .plate-edge { stroke: #222; stroke-width: 3; }
-.prop .shaft { stroke: #444; }
+.muscle > * { stroke: var(--grey-800); stroke-width: 2; }
+.muscle.is-dim > * { fill: var(--grey-100); opacity: 0.7; }
+.prop .plate, .prop .plate-edge { stroke: var(--grey-900); stroke-width: 3; }
+.prop .shaft { stroke: var(--grey-700); }
 
 /* ---- App additions (Taz Fitness integration) ---- */
 /* The vendored figure is an inline SVG string; let it fill its box. */

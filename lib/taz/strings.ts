@@ -88,6 +88,9 @@ export interface UiStrings {
   carbs: string
   knowledgeVersion: string
   finisher: string
+  muscleWorking: string
+  muscleAssisting: string
+  muscleInactive: string
 }
 
 const EN: UiStrings = {
@@ -159,6 +162,9 @@ const EN: UiStrings = {
   kcal: "kcal", protein: "Protein", fat: "Fat", carbs: "Carbs",
   knowledgeVersion: "Coaching data v{v}",
   finisher: "Finisher",
+  muscleWorking: "Working",
+  muscleAssisting: "Assisting",
+  muscleInactive: "Not involved",
 }
 
 const AR: UiStrings = {
@@ -230,6 +236,9 @@ const AR: UiStrings = {
   kcal: "سعرة", protein: "بروتين", fat: "دهون", carbs: "كارب",
   knowledgeVersion: "بيانات التدريب إصدار {v}",
   finisher: "إنهاء",
+  muscleWorking: "يعمل",
+  muscleAssisting: "يساعد",
+  muscleInactive: "غير مشارك",
 }
 
 const ZH: UiStrings = {
@@ -298,6 +307,9 @@ const ZH: UiStrings = {
   kcal: "千卡", protein: "蛋白质", fat: "脂肪", carbs: "碳水",
   knowledgeVersion: "训练数据 v{v}",
   finisher: "收尾",
+  muscleWorking: "主要发力",
+  muscleAssisting: "辅助",
+  muscleInactive: "未参与",
 }
 
 const ES: UiStrings = {
@@ -369,6 +381,9 @@ const ES: UiStrings = {
   kcal: "kcal", protein: "Proteína", fat: "Grasa", carbs: "Carbohidratos",
   knowledgeVersion: "Datos de entrenamiento v{v}",
   finisher: "Finalizador",
+  muscleWorking: "Trabaja",
+  muscleAssisting: "Asiste",
+  muscleInactive: "Sin participar",
 }
 
 const HI: UiStrings = {
@@ -439,6 +454,9 @@ const HI: UiStrings = {
   kcal: "kcal", protein: "प्रोटीन", fat: "फैट", carbs: "कार्ब्स",
   knowledgeVersion: "कोचिंग डेटा v{v}",
   finisher: "फ़िनिशर",
+  muscleWorking: "काम कर रही",
+  muscleAssisting: "सहायक",
+  muscleInactive: "शामिल नहीं",
 }
 
 const FR: UiStrings = {
@@ -510,6 +528,9 @@ const FR: UiStrings = {
   kcal: "kcal", protein: "Protéines", fat: "Lipides", carbs: "Glucides",
   knowledgeVersion: "Données d'entraînement v{v}",
   finisher: "Finisher",
+  muscleWorking: "Travaille",
+  muscleAssisting: "Assiste",
+  muscleInactive: "Non sollicité",
 }
 
 const UI: Record<Lang, UiStrings> = { en: EN, ar: AR, zh: ZH, es: ES, hi: HI, fr: FR }

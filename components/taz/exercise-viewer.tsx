@@ -5,9 +5,10 @@ import { useTaz } from "@/contexts/taz-context"
 import {
   exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
 } from "@/lib/taz/data"
-import { BodyFigure, HeatLegend } from "@/components/taz/body-figure"
+import { BodyFigure, StateLegend } from "@/components/taz/body-figure"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
 import { Button, Card, Pill, Stepper, cx } from "@/components/taz/ui"
+import { uiFor } from "@/lib/taz/strings"
 import { Overlay } from "@/components/taz/feedback"
 import {
   IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt,
@@ -19,6 +20,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   onClose: () => void
 }) {
   const { dict, lang, profile, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
+  const ui = uiFor(lang)
   const [view, setView] = useState<"front" | "back">("front")
   const [playing, setPlaying] = useState(true)
   const [slow, setSlow] = useState(false)
@@ -153,7 +155,13 @@ export function ExerciseViewer({ exercise, open, onClose }: {
 
         <div className="mt-3 px-1">
           <p className="mb-1.5 text-xs font-bold text-primary">{dict.wHeatmap}</p>
-          <HeatLegend labels={{ low: dict.wLow, high: dict.wHigh }} />
+          <StateLegend
+            labels={{
+              primary: ui.muscleWorking,
+              secondary: ui.muscleAssisting,
+              neutral: ui.muscleInactive,
+            }}
+          />
           {layerNote && (
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground text-pretty">{layerNote}</p>
           )}

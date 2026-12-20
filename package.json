@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:palette": "node tools/check-anatomy-palette.mjs",
+    "tokens:emit": "node tools/emit-anatomy-tokens.mjs"
   },
   "dependencies": {
     "@swetate/auth": "0.1.0",
