@@ -92,6 +92,11 @@ EFFORT_ROLE_DELTA = {"primary": 0.5, "accessory": -0.5, "core": -1.0, "condition
 EFFORT_FIRST_EXPOSURE_DELTA = -1.0
 EFFORT_LATE_POSITION_DELTA = -0.5
 EFFORT_LATE_POSITION_AFTER = 2   # 0-based: the third movement and beyond
+# Isometrics are prescribed in seconds, and a rep range cannot govern them. They are not left
+# outside the owner: they get their own table entry, so a duration is chosen rather than
+# inherited from whichever knowledge field was nearest.
+HOLD_SECONDS = {"core": 30, "conditioning": 40}
+
 EFFORT_MIN = 5.0
 EFFORT_MAX = 10.0
 
@@ -135,6 +140,9 @@ def emit():
     L.append("export const ROLE_SETS: Record<string, number> = { " +
              ", ".join(f"{k}: {v}" for k, v in ROLE_SETS.items()) + " }")
     L.append("")
+    L.append("export const HOLD_SECONDS: Record<string, number> = { " +
+             ", ".join(f"{k}: {v}" for k, v in HOLD_SECONDS.items()) + " }")
+    L.append("")
     L.append("export const EFFORT_BASE: Record<PlanLevel, number> = { " +
              ", ".join(f"{k}: {v}" for k, v in EFFORT_BASE.items()) + " }")
     L.append("export const EFFORT_ROLE_DELTA: Record<string, number> = { " +
@@ -171,6 +179,8 @@ def parse(path):
         out["sets"][lvl] = (int(lo), int(hi))
     m = re.search(r"export const ROLE_SETS[^=]*= \{([^}]*)\}", src, re.S)
     out["role_sets"] = {k: float(v) for k, v in re.findall(r"(\w+): ([0-9.]+)", m.group(1))}
+    m = re.search(r"export const HOLD_SECONDS[^=]*= \{([^}]*)\}", src, re.S)
+    out["holds"] = {k: int(v) for k, v in re.findall(r"(\w+): (\d+)", m.group(1))}
     m = re.search(r"export const EFFORT_BASE[^=]*= \{([^}]*)\}", src, re.S)
     out["effort_base"] = {k: float(v) for k, v in re.findall(r"(\w+): ([0-9.]+)", m.group(1))}
     m = re.search(r"export const EFFORT_ROLE_DELTA[^=]*= \{([^}]*)\}", src, re.S)
@@ -242,6 +252,11 @@ def check(path):
             fails.append(f"{lvl}: a late accessory ({late}) is not easier than an early one ({accessory})")
         if not (t["min"] <= first <= t["max"]):
             fails.append(f"{lvl}: effort leaves its own bounds")
+
+    # a hold is a plausible duration, not a rep count in disguise
+    for role, secs in t["holds"].items():
+        if not (10 <= secs <= 120):
+            fails.append(f"{role}: hold of {secs}s is outside 10-120s")
 
     # sets inside the guideline range
     for lvl, (lo, hi) in t["sets"].items():

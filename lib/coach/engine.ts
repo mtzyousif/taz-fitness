@@ -14,7 +14,7 @@ import { planRepRange } from "@/lib/taz/load"
 import {
   EFFORT_BASE, EFFORT_FIRST_EXPOSURE_DELTA, EFFORT_LATE_POSITION_AFTER,
   EFFORT_LATE_POSITION_DELTA, EFFORT_MAX, EFFORT_MIN, EFFORT_ROLE_DELTA, FINISHER_POOL,
-  MAX_MOVEMENTS, NOT_PRESCRIBABLE, PATTERNS, ROLE_SETS, SET_RANGE,
+  HOLD_SECONDS, MAX_MOVEMENTS, NOT_PRESCRIBABLE, PATTERNS, ROLE_SETS, SET_RANGE,
   type Pattern,
 } from "./plan-tables"
 import type { Lang } from "@/lib/taz/i18n"
@@ -335,6 +335,7 @@ function prescribe(
   knowledge: CoachKnowledge,
   goalRpe: number,
   repRange: [number, number],
+  position = 0,
 ): ProgramExercise {
   const rx: RolePrescription = knowledge.prescription[role]
   // The load module owns the range (see planRepRange): the level decides it, the goal only
@@ -342,9 +343,13 @@ function prescribe(
   const [repMin, repMax] = repRange
   const timed = rx.timed || ex.unit === "seconds"
   const sets = Math.max(2, Math.round(landmark.maxSetsPerSession * rx.setFactor))
+  // The module owns the range, so the role cannot extend it: the role chooses a position INSIDE
+  // the range (the day's primary movement at the bottom of it, everything else at the top),
+  // which is why an accessory is 12 and not 16. Isometrics are not rep-counted at all; they take
+  // their duration from the hold table.
   const reps = timed
-    ? (ex.unit === "seconds" ? ex.defaultReps : (rx.holdSeconds ?? 40))
-    : Math.min(30, repMax + rx.repOffset)
+    ? (HOLD_SECONDS[role] ?? (ex.unit === "seconds" ? ex.defaultReps : 30))
+    : (role === "primary" && position === 0 ? repMin : repMax)
   const baseRest = knowledge.progression.restSeconds[answers.goal]
   const restSec = role === "primary" ? baseRest
     : role === "accessory" ? Math.round(baseRest * 0.75)
@@ -405,7 +410,7 @@ export function buildProgram(
     const setDelta = Math.max(-1, Math.min(1, profile.plan?.setDelta ?? 0))
     const exercises = picks.map((ke, position) => {
       const ex = getExercise(ke.id) as Exercise
-      const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe, repRange)
+      const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe, repRange, position)
       // Sets from the role's share of the level's range, effort from the effort table: the
       // position and whether this is a first exposure are inputs, not decoration.
       const firstExposure = (usage.get(ke.id) ?? 0) === 0
@@ -414,7 +419,10 @@ export function buildProgram(
       return {
         ...pe,
         sets: Math.max(1, Math.min(4, sets + setDelta)),
-        reps: setDelta < 0 ? Math.max(4, Math.round(reps * 0.8)) : reps,
+        // "Easier" takes a set off and leaves the reps where the module put them: fewer reps at
+        // the same load is a heavier set, not an easier one, and stepping outside the range
+        // would hand the decision back to the button.
+        reps,
         rpe: effortFor(a.experience, ke.role, position, firstExposure),
       }
     })

@@ -117,6 +117,8 @@ export const SET_RANGE: Record<PlanLevel, [number, number]> = {
 
 export const ROLE_SETS: Record<string, number> = { primary: 1.0, accessory: 0.75, core: 0.75, conditioning: 0.6 }
 
+export const HOLD_SECONDS: Record<string, number> = { core: 30, conditioning: 40 }
+
 export const EFFORT_BASE: Record<PlanLevel, number> = { beginner: 6.0, intermediate: 7.5, advanced: 8.0 }
 export const EFFORT_ROLE_DELTA: Record<string, number> = { primary: 0.5, accessory: -0.5, core: -1.0, conditioning: -1.5 }
 export const EFFORT_FIRST_EXPOSURE_DELTA = -1.0
