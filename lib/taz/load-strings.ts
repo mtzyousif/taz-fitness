@@ -182,7 +182,7 @@ export const LOAD_STRINGS = {
     "यह इस ब्लॉक के लिए शुरुआती बिंदु है, आपके शरीर के वज़न से तय। आपका पहला दर्ज सेट इसे आपके अपने आंकड़े से बदल देगा।",
     "C'est un point de départ pour ce bloc, calculé d'après votre poids de corps. Votre première série enregistrée le remplace par votre propre chiffre.",
   ),
-  nextDumbbell: L("next dumbbell up", "الدمبل اللي بعده", "下一档哑铃", "siguiente mancuerna", "अगला डम्बल", "haltère suivante"),
+  nextDumbbell: L("next on the rack", "اللي بعده على الرف", "架上的下一档", "siguiente en la rack", "रैक पर अगला", "suivant sur le rack"),
 
   sentenceWorkingBeginner: L(
     "This is your working weight for 8 to 12 good repetitions. It goes up when you beat the top of the range twice.",

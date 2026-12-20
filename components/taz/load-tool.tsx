@@ -185,14 +185,14 @@ function LoadBody({ result, onSetup }: { result: LoadResult; onSetup: () => void
           </p>
           <p className="text-xs font-bold tz-nums" dir="ltr">
             {result.implement === "dumbbell"
-              ? `${formatLoad(result.kg + result.step)} kg ${ls.eachHand}`
+              ? `${formatLoad(result.rackNext ?? result.kg + result.step)} kg ${ls.eachHand}`
               : `${result.oneRm} kg`}
           </p>
         </div>
       </div>
 
       <p className="text-xs text-muted-foreground text-pretty mb-2">{sentence}</p>
-      {result.provisional && result.nextKg !== undefined ? (
+      {result.provisional && result.nextKg !== undefined && result.nextKg > result.kg ? (
         <p className="text-xs text-muted-foreground mb-2">
           {ls.nextLine} <span dir="ltr" className="font-bold tz-nums text-foreground inline-block">{formatLoad(result.nextKg)} kg</span>
         </p>

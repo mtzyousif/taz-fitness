@@ -144,6 +144,10 @@ export type LoadResult =
       provisional: boolean
       /** the working load the number becomes once the user logs a calibration set */
       nextKg?: number
+      /** dumbbells only: the next weight up on the rack, which is what to pick up if this one
+       *  is wrong. It is not the progression, and it is a separate field so the card cannot
+       *  present one as the other. */
+      rackNext?: number
       capped: boolean
       sentence: SentenceKey
       notes: NoteKey[]
@@ -332,6 +336,24 @@ export function repRangeFor(input: LoadInput): [number, number] {
 }
 
 /**
+ * The rep range the plan prescribes, which the load module owns. A strength goal used to hand
+ * a beginner 4-6 reps at 65% of an estimated maximum: a warm-up wearing a strength label. The
+ * level decides the range, and the goal only narrows it where the level can carry it, which
+ * is the advanced tier's heavy block and its volume block.
+ */
+export function planRepRange(
+  input: LoadInput,
+  goal: "strength" | "fat_loss" | "endurance" | "general",
+): [number, number] {
+  const tier = priorTier(input).tier
+  if (tier === "advanced") {
+    if (goal === "strength") return [4, 6]
+    if (goal === "endurance") return [12, 20]
+  }
+  return repRangeFor(input)
+}
+
+/**
  * The one function the app calls. Returns a number only when it can defend it: a red flag
  * returns a referral, missing body facts return what is missing, and a movement with no
  * published ratio returns "start light" rather than an invented one.
@@ -470,6 +492,7 @@ export function prescribeLoad(exerciseId: string, input: LoadInput): LoadResult 
   out.plates = platesFor(kg)
   out.barKg = BAR_KG
   if (nextKg !== undefined) out.nextKg = nextKg
+  if (perHand) out.rackNext = kg + step
   return out
 }
 

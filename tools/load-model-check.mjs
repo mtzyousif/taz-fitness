@@ -8,7 +8,7 @@
  * Usage: node tools/load-model-check.mjs
  */
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createRequire } from "node:module"
@@ -148,6 +148,48 @@ try {
   eq("dumbbell curl has no published ratio: start light", prescribeLoad("dbcurl", base()).kind, "start_light")
   eq("machine chest press has no source: start light", prescribeLoad("machinechestpress", base()).kind, "start_light")
 
+  // ---- the plan's reps come from the module, not from the goal alone -----------------
+  // The defect this asserts against: a strength goal used to hand a beginner 4-6 reps at
+  // 65% of an estimated maximum, which is a warm-up wearing a strength label.
+  // The engine imports through the "@/" alias, so it needs the project config to compile.
+  const engineOut = join(out, "engine")
+  writeFileSync(join(out, "tsconfig.json"), JSON.stringify({
+    extends: join(process.cwd(), "tsconfig.json"),
+    compilerOptions: {
+      noEmit: false, outDir: engineOut, module: "commonjs", moduleResolution: "node",
+      jsx: "react-jsx", incremental: false, plugins: [], baseUrl: process.cwd(),
+    },
+    include: [],
+    files: [join(process.cwd(), "lib/coach/plan.ts"), join(process.cwd(), "lib/coach/engine.ts"), join(process.cwd(), "lib/taz/load.ts")],
+  }))
+  execFileSync("npx", ["tsc", "-p", join(out, "tsconfig.json")], { stdio: "pipe" })
+  // tsc does not rewrite the "@/" alias, so resolve it here to the compiled output.
+  const Module = require("node:module")
+  const origResolve = Module._resolveFilename
+  Module._resolveFilename = function (request, ...rest) {
+    if (typeof request === "string" && request.startsWith("@/")) {
+      return origResolve.call(this, join(engineOut, request.slice(2)) + ".js", ...rest)
+    }
+    return origResolve.call(this, request, ...rest)
+  }
+  const engine = require(join(engineOut, "lib/coach/plan.js"))
+  const strengthBeginner = {
+    onboarded: true, injuries: [], equipment: "gym",
+    equipmentItems: ["bodyweight", "machine", "bench", "barbell", "dumbbell", "pullup_bar"],
+    weight: 80, body: { age: 30, sex: "male", heightCm: 178 }, level: "beginner",
+    goal: "strength", targetDate: "2027-03-01", plan: { setDelta: 0, cardio: false }, createdAt: Date.now(),
+  }
+  const prog = engine.programFor(strengthBeginner)
+  const allReps = []
+  for (const day of prog.days) {
+    for (const x of [...day.exercises, ...(day.finishers ?? [])]) {
+      if (x.unit === "reps") allReps.push(x.reps)
+    }
+  }
+  const below = allReps.filter((r) => r < 8)
+  eq("a strength-goal beginner is never prescribed fewer than 8 reps", below, [])
+  eq("and the plan is not empty", allReps.length > 0, true)
+
   // ---- the sentence follows the tier, never the card ------------------------------
   const untrainedCard = prescribeLoad("benchpress", base({ trainingWeeks: 2 }))
   eq("a first-month card says the lift is new", untrainedCard.kind === "load" ? untrainedCard.sentence : null, "first_session")
@@ -172,6 +214,18 @@ try {
   const dbPress = prescribeLoad("shoulderpress", base({ trainingWeeks: 4 }))
   eq("dumbbell press uses its own 0.93 ratio", dbPress.kind === "load" ? dbPress.chain.ratio : null, 0.35)
   eq("press prior is the 0.93 of the barbell prior", dbPress.kind === "load" ? dbPress.chain.prior : null, 26)
+
+  // ---- the rack tile is not the progression -----------------------------------------
+  // The card shows two different "nexts": the next dumbbell on the rack (what to pick up if
+  // this one is wrong) and the working weight the band produces (what the progression moves
+  // to). They must come from different fields, or the card contradicts itself.
+  const rack = prescribeLoad("dbbenchpress", base())
+  eq("the rack tile is one step above the prescribed weight", rack.kind === "load" ? rack.rackNext - rack.kg : null, 2.5)
+  eq("and it is a different field from the progression", rack.kind === "load" ? rack.rackNext !== rack.nextKg : null, true)
+  // On a 2.5 kg rack the band's working weight can round onto the same rung as the opening
+  // set, which is why the card only claims a move when the number actually changes.
+  eq("the progression is the band's number, not the rack's", rack.kind === "load" ? rack.nextKg : null, 20)
+  eq("the progression is above the opening set here", rack.kind === "load" ? rack.nextKg > rack.kg : null, true)
 
   // ---- plates ---------------------------------------------------------------------------
   eq("65 kg on a 20 kg bar", platesFor(65), [20, 2.5])

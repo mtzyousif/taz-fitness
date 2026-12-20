@@ -6,9 +6,11 @@
  * sentence lives in the code; every explanation is produced from the knowledge data.
  */
 import {
-  EXERCISES, getExercise, injuryMap, type Exercise, type Goal, type Level, type PlanAnswers,
+  EXERCISES, getExercise, injuryMap, loadInputFrom, weeksTraining,
+  type Exercise, type Goal, type Level, type PlanAnswers,
   type Profile, type RegionId,
 } from "@/lib/taz/data"
+import { planRepRange } from "@/lib/taz/load"
 import type { Lang } from "@/lib/taz/i18n"
 import {
   DEFAULT_KNOWLEDGE, type CoachKnowledge, type EquipmentItem, type ExerciseRole, type JointLoad,
@@ -255,9 +257,12 @@ function prescribe(
   landmark: { maxSetsPerSession: number },
   knowledge: CoachKnowledge,
   goalRpe: number,
+  repRange: [number, number],
 ): ProgramExercise {
   const rx: RolePrescription = knowledge.prescription[role]
-  const [repMin, repMax] = knowledge.progression.repRange[answers.goal]
+  // The load module owns the range (see planRepRange): the level decides it, the goal only
+  // narrows it where the level can carry the narrower range.
+  const [repMin, repMax] = repRange
   const timed = rx.timed || ex.unit === "seconds"
   const sets = Math.max(2, Math.round(landmark.maxSetsPerSession * rx.setFactor))
   const reps = timed
@@ -293,7 +298,8 @@ export function buildProgram(
   // Conditioning is a finisher, never a main lift: it is chosen separately below.
   const pool = available(knowledge, profile).filter((e) => e.role !== "conditioning")
   const perSession = Math.min(exercisesPerSession(a.sessionMinutes), Math.max(pool.length, 1))
-  const [repMin, repMax] = knowledge.progression.repRange[a.goal]
+  const repRange = planRepRange(loadInputFrom(profile, weeksTraining(profile)), a.goal)
+  const [repMin, repMax] = repRange
   const rest = knowledge.progression.restSeconds[a.goal]
   let rpe = knowledge.progression.rpe[a.experience]
   if (a.sleepHours < 7) rpe = Math.max(5, rpe - 0.5)
@@ -318,7 +324,7 @@ export function buildProgram(
     for (const p of picks) usage.set(p.id, (usage.get(p.id) ?? 0) + 1)
     const exercises = picks.map((ke) => {
       const ex = getExercise(ke.id) as Exercise
-      const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe)
+      const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe, repRange)
       return { ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }
     })
     // one conditioning finisher, rotated so the same one does not land every session
@@ -329,7 +335,7 @@ export function buildProgram(
         .sort((x, y) => (conditioningUsage.get(x.id) ?? 0) - (conditioningUsage.get(y.id) ?? 0))[0]
       if (next) {
         const ex = getExercise(next.id) as Exercise
-        const pe = prescribe(next, ex, "conditioning", a, landmark, knowledge, rpe)
+        const pe = prescribe(next, ex, "conditioning", a, landmark, knowledge, rpe, repRange)
         finishers = [{ ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }]
         conditioningUsage.set(next.id, (conditioningUsage.get(next.id) ?? 0) + 1)
       }
