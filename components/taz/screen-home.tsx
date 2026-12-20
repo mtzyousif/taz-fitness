@@ -6,6 +6,7 @@ import {
   exName, formatDate, forecastMilestones, bodyViewFor, type Exercise,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
+import { GoalsCard } from "@/components/taz/goals-card"
 import { uiFor } from "@/lib/taz/strings"
 import { Ring } from "@/components/taz/ring"
 import { BodyFigure } from "@/components/taz/body-figure"
@@ -57,6 +58,8 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
           </div>
         </div>
       </Card>
+
+      <GoalsCard />
 
       <section className="mb-5">
         <SectionTitle action={

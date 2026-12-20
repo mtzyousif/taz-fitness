@@ -238,6 +238,27 @@ export const LOAD_STRINGS = {
   noteDumbbell: L("One hand. The pair is double this.", "إيد واحدة. الاتنين ضعف الرقم.", "单只。两只加倍。", "Una mano. El par es el doble.", "एक हाथ। जोड़ी इससे दोगुनी है।", "Une main. La paire vaut le double."),
   noteNoNumber: L("No published table for this one.", "مفيش جدول منشور للتمرين ده.", "这个动作没有公开数据表。", "No hay tabla publicada para este.", "इसके लिए कोई प्रकाशित तालिका नहीं।", "Aucune table publiée pour celui-ci."),
 
+  goalsTitle: L("Today's goals", "أهداف النهارده", "今天的目标", "Objetivos de hoy", "आज के लक्ष्य", "Objectifs du jour"),
+  goalsKcal: L("Energy", "الطاقة", "能量", "Energía", "ऊर्जा", "Énergie"),
+  goalsMinutes: L("Active minutes", "دقايق نشاط", "活动分钟", "Minutos activos", "सक्रिय मिनट", "Minutes actives"),
+  goalsEstimate: L(
+    "Estimated from your sets and reps, not timed.",
+    "تقدير من مجموعاتك وتكراراتك، مش وقت متقاس.",
+    "按组数和次数估算，不是计时。",
+    "Estimado a partir de tus series y repeticiones, no cronometrado.",
+    "आपके सेट और रेप से अनुमान, समय नहीं मापा।",
+    "Estimé d'après vos séries et répétitions, pas chronométré.",
+  ),
+  goalsDefault: L(
+    "This is the app's default goal. Set your own in your profile.",
+    "ده هدف افتراضي من التطبيق. حدد هدفك من حسابك.",
+    "这是应用的默认目标。可在个人资料里设置自己的目标。",
+    "Este es el objetivo por defecto. Pon el tuyo en tu perfil.",
+    "यह ऐप का डिफ़ॉल्ट लक्ष्य है। अपना लक्ष्य प्रोफ़ाइल में सेट करें।",
+    "C'est l'objectif par défaut. Fixez le vôtre dans votre profil.",
+  ),
+  goalsMet: L("met", "تم", "达成", "cumplido", "पूरा", "atteint"),
+
   weightTitle: L("Weight", "الوزن", "体重", "Peso", "वज़न", "Poids"),
   weightBody: L(
     "The entries are the record. Your calories come from the latest one.",

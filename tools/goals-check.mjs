@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+/**
+ * The goals rollup's assertions. Small on purpose: two numbers, one of them an estimate, and
+ * the arithmetic that produces them.
+ *
+ * Usage: node tools/goals-check.mjs
+ */
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { createRequire } from "node:module"
+
+const out = mkdtempSync(join(tmpdir(), "goalscheck-"))
+const require = createRequire(import.meta.url)
+let failures = 0
+let checks = 0
+
+function eq(what, got, want) {
+  checks++
+  if (JSON.stringify(got) !== JSON.stringify(want)) {
+    failures++
+    console.log(`  FAIL ${what}: got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`)
+  }
+}
+
+try {
+  writeFileSync(join(out, "tsconfig.json"), JSON.stringify({
+    extends: join(process.cwd(), "tsconfig.json"),
+    compilerOptions: {
+      noEmit: false, outDir: join(out, "g"), module: "commonjs", moduleResolution: "node",
+      jsx: "react-jsx", incremental: false, plugins: [], baseUrl: process.cwd(),
+    },
+    include: [],
+    files: [join(process.cwd(), "lib/taz/goals.ts")],
+  }))
+  execFileSync("npx", ["tsc", "-p", join(out, "tsconfig.json")], { stdio: "pipe" })
+  const Module = require("node:module")
+  const origResolve = Module._resolveFilename
+  Module._resolveFilename = function (request, ...rest) {
+    if (typeof request === "string" && request.startsWith("@/")) {
+      return origResolve.call(this, join(out, "g", request.slice(2)) + ".js", ...rest)
+    }
+    return origResolve.call(this, request, ...rest)
+  }
+  const g = require(join(out, "g", "lib/taz/goals.js"))
+
+  const entry = (over) => ({ id: "x", at: Date.now(), exerciseId: "squat", sets: 3, reps: 12, unit: "reps", energy: 40, ...over })
+
+  // minutes come from sets and reps, never from a clock the app does not have
+  eq("3x12 costs 3 sets of (12 reps x 3 s + 45 s)", Math.round(g.entryMinutes(entry({})) * 100) / 100, 4.05)
+  eq("3x30 s hold costs 3 x (30 + 45)", Math.round(g.entryMinutes(entry({ unit: "seconds", reps: 30 })) * 100) / 100, 3.75)
+
+  // the rollup only counts the day it is asked about
+  const today = new Date()
+  const yesterday = new Date(today.getTime() - 86400000)
+  const progress = {
+    logs: [
+      entry({ at: today.getTime(), energy: 40 }),
+      entry({ at: today.getTime(), energy: 25 }),
+      entry({ at: yesterday.getTime(), energy: 99 }),
+    ],
+  }
+  const r = g.rollupForDay(progress, g.localDayKey(today.getTime()))
+  eq("kcal sums the day's entries", r.kcal, 65)
+  eq("entries counts the day's entries", r.entries, 2)
+  eq("sets sums the day's sets", r.sets, 6)
+  eq("minutes are the sum of the day's estimates", r.minutes, 8)
+  eq("and yesterday is not in it", g.rollupForDay(progress, g.localDayKey(yesterday.getTime())).kcal, 99)
+
+  // a goal line is a comparison, and it cannot exceed 100%
+  eq("under the goal", g.goalLine(20, 30).met, false)
+  eq("at the goal", g.goalLine(30, 30).met, true)
+  eq("over the goal does not exceed 100%", g.goalLine(60, 30).pct, 1)
+
+  // the user's numbers are clamped into the range the app will print
+  eq("a wild kcal is clamped", g.clampGoal({ kcal: 99999, minutes: 30 }).kcal, g.GOAL_MAX.kcal)
+  eq("a missing goal falls back", g.clampGoal({}, { kcal: 2400, minutes: 25 }).kcal, 2400)
+
+  // the minutes are labelled as an estimate wherever they appear
+  eq("the basis names what the minutes were computed from", g.minutesBasis(r), "6 sets, 2 logged entries")
+
+  console.log(`\nGOALS: ${failures === 0 ? "OK" : "FAIL"} (${checks} checks)`)
+  if (failures > 0) process.exitCode = 1
+} finally {
+  rmSync(out, { recursive: true, force: true })
+}

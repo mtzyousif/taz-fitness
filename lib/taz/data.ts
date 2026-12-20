@@ -3,6 +3,7 @@ import { CATALOGUE_EXERCISES } from "./exercises-catalogue"
 import type { MuscleLayer } from "./muscles"
 import { isBodyShape, type BodyShape } from "./shape"
 import type { BodyBasics, LoadInput, Screening, Sex } from "./load"
+import { clampGoal, type DailyGoal } from "./goals"
 
 export const APP_NAME = "Taz Fitness"
 
@@ -72,6 +73,8 @@ export interface Profile {
   weight: number
   /** the weight log, oldest first. Empty means the user has never given the app a weight. */
   weights?: WeightEntry[]
+  /** the two daily numbers the user set. Absent means the app's defaults, stated as such. */
+  goals?: DailyGoal
   /** self-reported build, three bands. Read by the plan, the exercise selection and the figure.
    *  Absent means average; see lib/taz/shape.ts. Never shown back as a label. */
   bodyShape?: BodyShape
@@ -1239,6 +1242,7 @@ export function sanitizeProfile(blob: unknown): Profile {
     equipment,
     weight: clampNum(b.weight, 25, 350, 70),
     weights: weights.length ? weights : undefined,
+    goals: b.goals && typeof b.goals === "object" ? clampGoal(b.goals as Partial<DailyGoal>) : undefined,
     bodyShape: isBodyShape(b.bodyShape) ? b.bodyShape : undefined,
     body: sanitizeBody(b.body),
     screening: sanitizeScreening(b.screening),

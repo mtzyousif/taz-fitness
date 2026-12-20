@@ -5,7 +5,7 @@ import { useTaz } from "@/contexts/taz-context"
 import {
   exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
 } from "@/lib/taz/data"
-import { BodyFigure, StateLegend } from "@/components/taz/body-figure"
+import { BodyFigure } from "@/components/taz/body-figure"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
 import { equipmentPill } from "@/lib/taz/equipment"
 import { Button, Card, Pill, cx } from "@/components/taz/ui"
@@ -166,28 +166,16 @@ export function ExerciseViewer({ exercise, open, onClose }: {
 
         {/* ---- what is lit, and in which state ---- */}
         <div className="mt-3 px-1">
-          <StateLegend
-            labels={{
-              primary: ui.muscleWorking,
-              secondary: ui.muscleAssisting,
-              neutral: ui.muscleInactive,
-            }}
-          />
+
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {litLayers.length > 0 ? (
               litLayers.map((m) => (
-                <span key={m} className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1 text-[11px] font-semibold">
-                  <span
-                    aria-hidden
-                    className="h-2 w-2 rounded-full"
-                    style={{ background: primaryLayers.includes(m) ? "var(--muscle-primary)" : "var(--muscle-secondary)" }}
-                  />
+                <span key={m} className="inline-flex items-center rounded-full bg-secondary/60 px-2.5 py-1 text-[11px] font-semibold">
                   {muscleLabel(m, lang)}
                 </span>
               ))
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1 text-[11px] font-semibold">
-                <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: "var(--muscle-idle)" }} />
+              <span className="inline-flex items-center rounded-full bg-secondary/60 px-2.5 py-1 text-[11px] font-semibold">
                 {ui.muscleInactive}
               </span>
             )}
