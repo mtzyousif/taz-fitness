@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-20",
   "exercises": [
     {
@@ -267,6 +267,63 @@
       "alternatives": [
         "dbrow",
         "invertedrow"
+      ]
+    },
+    {
+      "id": "pikepushup",
+      "primary": "neck_shoulders",
+      "secondary": [
+        "arms",
+        "core"
+      ],
+      "role": "primary",
+      "jointLoad": [
+        "shoulder"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": true,
+      "met": 5,
+      "alternatives": [
+        "benchpress",
+        "pushup"
+      ]
+    },
+    {
+      "id": "chairdip",
+      "primary": "arms",
+      "secondary": [
+        "chest"
+      ],
+      "role": "accessory",
+      "jointLoad": [
+        "shoulder"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 5,
+      "alternatives": [
+        "pushup"
+      ]
+    },
+    {
+      "id": "superman",
+      "primary": "back",
+      "secondary": [
+        "glutes"
+      ],
+      "role": "accessory",
+      "jointLoad": [],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 2.5,
+      "alternatives": [
+        "bandrow"
       ]
     },
     {

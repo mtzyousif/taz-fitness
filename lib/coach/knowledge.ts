@@ -120,7 +120,7 @@ const L = (en: string, ar: string, zh: string, es: string, hi: string, fr: strin
   ({ en, ar, zh, es, hi, fr })
 
 export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
-  version: 2,
+  version: 3,
   updated: "2026-12-20",
 
   exercises: [
@@ -137,6 +137,9 @@ export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
     { id: "glutebridge", primary: "glutes", secondary: ["hamstrings", "core"], role: "accessory", jointLoad: ["low_back"], needs: ["bodyweight"], compound: false, met: 3.5, alternatives: ["rdl"] },
     { id: "calfraise", primary: "calves", secondary: [], role: "accessory", jointLoad: ["ankle"], needs: ["bodyweight"], compound: false, met: 3.5, alternatives: [] },
     { id: "bandrow", primary: "back", secondary: ["arms"], role: "primary", jointLoad: ["shoulder"], needs: ["band"], compound: true, met: 4, alternatives: ["dbrow", "invertedrow"] },
+    { id: "pikepushup", primary: "neck_shoulders", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder"], needs: ["bodyweight"], compound: true, met: 5, alternatives: ["benchpress", "pushup"] },
+    { id: "chairdip", primary: "arms", secondary: ["chest"], role: "accessory", jointLoad: ["shoulder"], needs: ["bodyweight"], compound: false, met: 5, alternatives: ["pushup"] },
+    { id: "superman", primary: "back", secondary: ["glutes"], role: "accessory", jointLoad: [], needs: ["bodyweight"], compound: false, met: 2.5, alternatives: ["bandrow"] },
     { id: "dbrow", primary: "back", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder"], needs: ["dumbbell"], compound: true, met: 4.5, alternatives: ["bandrow", "invertedrow"] },
     { id: "invertedrow", primary: "back", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder"], needs: ["pullup_bar"], compound: true, met: 4.5, alternatives: ["dbrow", "bandrow"] },
     { id: "latpulldown", primary: "back", secondary: ["arms"], role: "primary", jointLoad: ["shoulder"], needs: ["machine"], compound: true, met: 4.5, alternatives: ["dbrow", "bandrow"] },

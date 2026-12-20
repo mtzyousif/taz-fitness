@@ -151,6 +151,7 @@ interface TazContextValue {
   saveAnswers: (answers: PlanAnswers) => void
   setsFor: (e: Exercise) => number
   repsFor: (e: Exercise) => number
+  unitFor: (e: Exercise) => "reps" | "seconds"
   // progress
   progress: Progress
   /** consecutive days followed (trained, or rested as prescribed) */
@@ -403,7 +404,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   // Today's prescribed numbers come from the coach program so the card on Home matches the plan
   // on the coach screen; the older planSets/planReps stay as the fallback for anything unprescribed.
   const todayRx = useMemo(() => {
-    const map = new Map<string, { sets: number; reps: number }>()
+    const map = new Map<string, { sets: number; reps: number; unit: "reps" | "seconds" }>()
     const day = program?.days.find((d) => d.weekday === new Date().getDay())
     if (day) for (const x of [...day.exercises, ...day.finishers]) map.set(x.id, x)
     return map
@@ -416,6 +417,11 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   const repsFor = useCallback(
     (e: Exercise) => todayRx.get(e.id)?.reps ?? planReps(e, profile),
     [todayRx, profile],
+  )
+  // A conditioning finisher is prescribed in seconds even when the catalogue entry counts reps.
+  const unitFor = useCallback(
+    (e: Exercise) => todayRx.get(e.id)?.unit ?? e.unit,
+    [todayRx],
   )
 
   const say = (text: string) => {
@@ -574,7 +580,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   const value: TazContextValue = {
     mode, ready, bootError, retryBoot, storageTrouble, dict, lang: settings.lang, dir, setLang,
     profile, completeOnboarding, updateProfile, resetOnboarding, hasPlan,
-    planToday, program, knowledge, saveAnswers, setsFor, repsFor,
+    planToday, program, knowledge, saveAnswers, setsFor, repsFor, unitFor,
     progress, streak, logExercise, isCompletedToday, doneToday,
     oneRm, addOneRm,
     assistant, adjustPlan, addInjury, setInjurySeverity, removeInjury,

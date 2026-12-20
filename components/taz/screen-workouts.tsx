@@ -15,7 +15,7 @@ import { IconChevronRight, IconCheckCircle, IconBolt, IconFlame } from "@/compon
 const REGION_FILTERS: Array<RegionId | "all"> = ["all", "chest", "back", "arms", "core", "quads", "hamstrings", "glutes"]
 
 export function WorkoutsScreen() {
-  const { dict, lang, profile, isCompletedToday, planToday, setsFor, repsFor } = useTaz()
+  const { dict, lang, profile, isCompletedToday, planToday, setsFor, repsFor, unitFor } = useTaz()
   const ex = extrasFor(lang)
   const [mode, setMode] = useState<EquipMode>(profile.equipment)
   const [region, setRegion] = useState<RegionId | "all">("all")
@@ -60,7 +60,7 @@ export function WorkoutsScreen() {
                     <div className="p-2.5">
                       <p className="font-semibold text-sm tz-clamp-1">{exName(e, lang)}</p>
                       <p className="text-[11px] text-muted-foreground">
-                        {setsFor(e)}×{repsFor(e)}{e.unit === "seconds" ? "s" : ""}
+                        {setsFor(e)}×{repsFor(e)}{unitFor(e) === "seconds" ? "s" : ""}
                       </p>
                     </div>
                   </Card>

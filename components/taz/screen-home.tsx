@@ -16,7 +16,7 @@ import {
 } from "@/components/taz/icons"
 
 export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
-  const { dict, lang, profile, progress, streak, planToday, isCompletedToday, setsFor, repsFor } = useTaz()
+  const { dict, lang, profile, progress, streak, planToday, isCompletedToday, setsFor, repsFor, unitFor } = useTaz()
   const ex = extrasFor(lang)
   const ui = uiFor(lang)
   const [selected, setSelected] = useState<Exercise | null>(null)
@@ -82,7 +82,7 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm tz-clamp-1">{exName(e, lang)}</p>
                       <p className="text-xs text-muted-foreground">
-                        {setsFor(e)} {dict.wSets} · {repsFor(e)} {e.unit === "seconds" ? "s" : dict.wReps}
+                        {setsFor(e)} {dict.wSets} · {repsFor(e)} {unitFor(e) === "seconds" ? "s" : dict.wReps}
                       </p>
                     </div>
                     {isDone

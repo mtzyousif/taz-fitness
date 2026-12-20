@@ -305,9 +305,10 @@ export function buildProgram(
     const primaries = picks.map((x) => x.primary)
     const upperCount = primaries.filter((r) => UPPER.includes(r)).length
     const lowerCount = primaries.filter((r) => LOWER.includes(r)).length
+    // Core and conditioning work on either day, so they do not decide the name.
     const effective = picks.length === 0 ? label
-      : upperCount === picks.length ? "upper"
-      : lowerCount === picks.length ? "lower"
+      : lowerCount === 0 && upperCount > 0 ? "upper"
+      : upperCount === 0 && lowerCount > 0 ? "lower"
       : "full"
     days.push({ index: i, weekday: (WEEK_LAYOUT[sessions] ?? WEEK_LAYOUT[3])[i] ?? i, label: effective, focus, exercises, finishers })
   }
