@@ -14,17 +14,41 @@ import type { Lang } from "@/lib/taz/i18n"
 export type JointLoad = "knee" | "shoulder" | "low_back" | "wrist" | "impact" | "ankle"
 export type EquipmentItem = "bodyweight" | "band" | "dumbbell" | "barbell" | "bench" | "machine" | "pullup_bar"
 
+/**
+ * What the movement is for, which is what decides how it is prescribed:
+ *  - primary      : the main compound lift of a day
+ *  - accessory    : supporting work for the same pattern
+ *  - core         : trunk and holds
+ *  - conditioning : heart-rate work, always a finisher, never counted as a main lift
+ */
+export type ExerciseRole = "primary" | "accessory" | "core" | "conditioning"
+
 export interface KnowledgeExercise {
   id: string
   primary: RegionId
   secondary: RegionId[]
+  role: ExerciseRole
   /** what the movement loads, used against injuries */
   jointLoad: JointLoad[]
   /** every item that makes this exercise possible; "bodyweight" is always enough on its own */
   needs: EquipmentItem[]
-  /** compound lifts come first in a session */
   compound: boolean
   met: number
+  /** tried in order when an injury or missing equipment rules this movement out */
+  alternatives: string[]
+}
+
+export interface RolePrescription {
+  /** multiplier on the level's per-session set ceiling */
+  setFactor: number
+  /** reps added to the goal's top of range (reps movements only) */
+  repOffset: number
+  /** how far below the goal's RPE this role sits */
+  rpeOffset: number
+  /** true when the movement is prescribed in seconds rather than reps */
+  timed: boolean
+  /** seconds per set when timed and the exercise has no natural default */
+  holdSeconds?: number
 }
 
 export interface VolumeLandmark {
@@ -75,6 +99,7 @@ export interface CoachKnowledge {
   version: number
   updated: string
   exercises: KnowledgeExercise[]
+  prescription: Record<ExerciseRole, RolePrescription>
   volume: VolumeLandmark[]
   templates: Template[]
   progression: {
@@ -95,25 +120,33 @@ const L = (en: string, ar: string, zh: string, es: string, hi: string, fr: strin
   ({ en, ar, zh, es, hi, fr })
 
 export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
-  version: 1,
+  version: 2,
   updated: "2026-12-20",
 
   exercises: [
-    { id: "pushup", primary: "chest", secondary: ["arms", "core", "neck_shoulders"], jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: true, met: 8 },
-    { id: "squat", primary: "quads", secondary: ["glutes", "hamstrings", "core"], jointLoad: ["knee"], needs: ["bodyweight"], compound: true, met: 5.5 },
-    { id: "plank", primary: "core", secondary: ["neck_shoulders", "arms"], jointLoad: ["shoulder", "low_back"], needs: ["bodyweight"], compound: false, met: 3.8 },
-    { id: "lunge", primary: "quads", secondary: ["glutes", "hamstrings", "core"], jointLoad: ["knee", "ankle"], needs: ["bodyweight"], compound: true, met: 5 },
-    { id: "burpee", primary: "quads", secondary: ["chest", "core", "calves"], jointLoad: ["knee", "impact", "wrist", "shoulder"], needs: ["bodyweight"], compound: true, met: 10 },
-    { id: "jumpingjack", primary: "calves", secondary: ["neck_shoulders", "quads"], jointLoad: ["impact", "ankle", "knee"], needs: ["bodyweight"], compound: false, met: 8 },
-    { id: "glutebridge", primary: "glutes", secondary: ["hamstrings", "core"], jointLoad: ["low_back"], needs: ["bodyweight"], compound: false, met: 3.5 },
-    { id: "bandrow", primary: "back", secondary: ["arms"], jointLoad: ["shoulder"], needs: ["band"], compound: true, met: 4 },
-    { id: "benchpress", primary: "chest", secondary: ["arms", "neck_shoulders"], jointLoad: ["shoulder", "wrist"], needs: ["barbell", "bench"], compound: true, met: 5 },
-    { id: "legpress", primary: "quads", secondary: ["glutes", "hamstrings"], jointLoad: ["knee", "low_back"], needs: ["machine"], compound: true, met: 5 },
-    { id: "legextension", primary: "quads", secondary: [], jointLoad: ["knee"], needs: ["machine"], compound: false, met: 4 },
-    { id: "latpulldown", primary: "back", secondary: ["arms"], jointLoad: ["shoulder"], needs: ["machine"], compound: true, met: 4.5 },
-    { id: "shoulderpress", primary: "neck_shoulders", secondary: ["arms", "core"], jointLoad: ["shoulder", "low_back"], needs: ["dumbbell"], compound: true, met: 4.5 },
-    { id: "calfraise", primary: "calves", secondary: [], jointLoad: ["ankle"], needs: ["bodyweight"], compound: false, met: 3.5 },
-    { id: "deadbug", primary: "core", secondary: [], jointLoad: ["low_back"], needs: ["bodyweight"], compound: false, met: 3 },
+    { id: "pushup", primary: "chest", secondary: ["arms", "core", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: true, met: 8, alternatives: ["inclinepushup", "benchpress"] },
+    { id: "inclinepushup", primary: "chest", secondary: ["arms", "core"], role: "accessory", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: false, met: 6, alternatives: ["pushup"] },
+    { id: "benchpress", primary: "chest", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["barbell", "bench"], compound: true, met: 5, alternatives: ["pushup", "inclinepushup"] },
+    { id: "squat", primary: "quads", secondary: ["glutes", "hamstrings", "core"], role: "primary", jointLoad: ["knee"], needs: ["bodyweight"], compound: true, met: 5.5, alternatives: ["gobletsquat", "stepup", "legextension"] },
+    { id: "gobletsquat", primary: "quads", secondary: ["glutes", "core"], role: "primary", jointLoad: ["knee"], needs: ["dumbbell"], compound: true, met: 6, alternatives: ["squat", "legextension"] },
+    { id: "lunge", primary: "quads", secondary: ["glutes", "hamstrings", "core"], role: "accessory", jointLoad: ["knee", "ankle"], needs: ["bodyweight"], compound: true, met: 5, alternatives: ["stepup", "legextension"] },
+    { id: "stepup", primary: "quads", secondary: ["glutes", "calves"], role: "accessory", jointLoad: ["knee", "ankle"], needs: ["bodyweight"], compound: true, met: 5.5, alternatives: ["lunge", "legextension"] },
+    { id: "legpress", primary: "quads", secondary: ["glutes", "hamstrings"], role: "primary", jointLoad: ["knee", "low_back"], needs: ["machine"], compound: true, met: 5, alternatives: ["legextension"] },
+    { id: "legextension", primary: "quads", secondary: [], role: "accessory", jointLoad: ["knee"], needs: ["machine"], compound: false, met: 4, alternatives: [] },
+    { id: "rdl", primary: "hamstrings", secondary: ["glutes", "back"], role: "primary", jointLoad: ["low_back"], needs: ["dumbbell"], compound: true, met: 6, alternatives: ["glutebridge"] },
+    { id: "glutebridge", primary: "glutes", secondary: ["hamstrings", "core"], role: "accessory", jointLoad: ["low_back"], needs: ["bodyweight"], compound: false, met: 3.5, alternatives: ["rdl"] },
+    { id: "calfraise", primary: "calves", secondary: [], role: "accessory", jointLoad: ["ankle"], needs: ["bodyweight"], compound: false, met: 3.5, alternatives: [] },
+    { id: "bandrow", primary: "back", secondary: ["arms"], role: "primary", jointLoad: ["shoulder"], needs: ["band"], compound: true, met: 4, alternatives: ["dbrow", "invertedrow"] },
+    { id: "dbrow", primary: "back", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder"], needs: ["dumbbell"], compound: true, met: 4.5, alternatives: ["bandrow", "invertedrow"] },
+    { id: "invertedrow", primary: "back", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder"], needs: ["pullup_bar"], compound: true, met: 4.5, alternatives: ["dbrow", "bandrow"] },
+    { id: "latpulldown", primary: "back", secondary: ["arms"], role: "primary", jointLoad: ["shoulder"], needs: ["machine"], compound: true, met: 4.5, alternatives: ["dbrow", "bandrow"] },
+    { id: "shoulderpress", primary: "neck_shoulders", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder", "low_back"], needs: ["dumbbell"], compound: true, met: 4.5, alternatives: ["pushup"] },
+    { id: "plank", primary: "core", secondary: ["neck_shoulders", "arms"], role: "core", jointLoad: ["shoulder", "low_back"], needs: ["bodyweight"], compound: false, met: 3.8, alternatives: ["deadbug", "sideplank"] },
+    { id: "sideplank", primary: "core", secondary: ["neck_shoulders", "glutes"], role: "core", jointLoad: ["shoulder"], needs: ["bodyweight"], compound: false, met: 3.5, alternatives: ["deadbug"] },
+    { id: "deadbug", primary: "core", secondary: [], role: "core", jointLoad: ["low_back"], needs: ["bodyweight"], compound: false, met: 3, alternatives: ["sideplank"] },
+    { id: "jumpingjack", primary: "calves", secondary: ["neck_shoulders", "quads"], role: "conditioning", jointLoad: ["impact", "ankle", "knee"], needs: ["bodyweight"], compound: false, met: 8, alternatives: ["mountainclimber"] },
+    { id: "mountainclimber", primary: "core", secondary: ["quads", "neck_shoulders"], role: "conditioning", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: false, met: 8, alternatives: ["jumpingjack"] },
+    { id: "burpee", primary: "quads", secondary: ["chest", "core", "calves"], role: "conditioning", jointLoad: ["knee", "impact", "wrist", "shoulder"], needs: ["bodyweight"], compound: false, met: 10, alternatives: ["mountainclimber", "jumpingjack"] },
   ],
 
   volume: [
@@ -129,6 +162,13 @@ export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
     { daysPerWeek: 5, split: ["push", "pull", "legs", "upper", "lower"], note: L("Push/pull/legs plus an upper/lower pair for extra frequency.", "دفع/سحب/أرجل مع علوي وسفلي لزيادة التكرار الأسبوعي.", "推/拉/腿加一次上下肢，提高频率。", "Empuje/tirón/pierna más superior/inferior para más frecuencia.", "पुश/पुल/लेग्स और ऊपरी/निचला, अधिक आवृत्ति के लिए।", "Poussée/tirage/jambes plus haut/bas pour plus de fréquence.") },
     { daysPerWeek: 6, split: ["push", "pull", "legs", "push", "pull", "legs"], note: L("Six sessions is for advanced lifters with recovery to match.", "ست جلسات للمتقدمين اللي عندهم تعافي كافي.", "六次训练适合恢复能力足够的进阶者。", "Seis sesiones son para avanzados con recuperación suficiente.", "छह सत्र उन्नत लोगों के लिए, जिनकी रिकवरी पर्याप्त हो।", "Six séances pour des pratiquants avancés avec une récupération suffisante.") },
   ],
+
+  prescription: {
+    primary: { setFactor: 1, repOffset: 0, rpeOffset: 0, timed: false },
+    accessory: { setFactor: 0.7, repOffset: 4, rpeOffset: 1, timed: false },
+    core: { setFactor: 0.7, repOffset: 0, rpeOffset: 1, timed: true, holdSeconds: 30 },
+    conditioning: { setFactor: 0.6, repOffset: 0, rpeOffset: 1.5, timed: true, holdSeconds: 40 },
+  },
 
   progression: {
     repRange: { strength: [4, 6], fat_loss: [8, 12], endurance: [12, 20], general: [8, 12] },

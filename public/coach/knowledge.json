@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "updated": "2026-12-20",
   "exercises": [
     {
@@ -10,6 +10,7 @@
         "core",
         "neck_shoulders"
       ],
+      "role": "primary",
       "jointLoad": [
         "shoulder",
         "wrist"
@@ -18,128 +19,32 @@
         "bodyweight"
       ],
       "compound": true,
-      "met": 8
+      "met": 8,
+      "alternatives": [
+        "inclinepushup",
+        "benchpress"
+      ]
     },
     {
-      "id": "squat",
-      "primary": "quads",
+      "id": "inclinepushup",
+      "primary": "chest",
       "secondary": [
-        "glutes",
-        "hamstrings",
+        "arms",
         "core"
       ],
-      "jointLoad": [
-        "knee"
-      ],
-      "needs": [
-        "bodyweight"
-      ],
-      "compound": true,
-      "met": 5.5
-    },
-    {
-      "id": "plank",
-      "primary": "core",
-      "secondary": [
-        "neck_shoulders",
-        "arms"
-      ],
+      "role": "accessory",
       "jointLoad": [
         "shoulder",
-        "low_back"
+        "wrist"
       ],
       "needs": [
         "bodyweight"
       ],
       "compound": false,
-      "met": 3.8
-    },
-    {
-      "id": "lunge",
-      "primary": "quads",
-      "secondary": [
-        "glutes",
-        "hamstrings",
-        "core"
-      ],
-      "jointLoad": [
-        "knee",
-        "ankle"
-      ],
-      "needs": [
-        "bodyweight"
-      ],
-      "compound": true,
-      "met": 5
-    },
-    {
-      "id": "burpee",
-      "primary": "quads",
-      "secondary": [
-        "chest",
-        "core",
-        "calves"
-      ],
-      "jointLoad": [
-        "knee",
-        "impact",
-        "wrist",
-        "shoulder"
-      ],
-      "needs": [
-        "bodyweight"
-      ],
-      "compound": true,
-      "met": 10
-    },
-    {
-      "id": "jumpingjack",
-      "primary": "calves",
-      "secondary": [
-        "neck_shoulders",
-        "quads"
-      ],
-      "jointLoad": [
-        "impact",
-        "ankle",
-        "knee"
-      ],
-      "needs": [
-        "bodyweight"
-      ],
-      "compound": false,
-      "met": 8
-    },
-    {
-      "id": "glutebridge",
-      "primary": "glutes",
-      "secondary": [
-        "hamstrings",
-        "core"
-      ],
-      "jointLoad": [
-        "low_back"
-      ],
-      "needs": [
-        "bodyweight"
-      ],
-      "compound": false,
-      "met": 3.5
-    },
-    {
-      "id": "bandrow",
-      "primary": "back",
-      "secondary": [
-        "arms"
-      ],
-      "jointLoad": [
-        "shoulder"
-      ],
-      "needs": [
-        "band"
-      ],
-      "compound": true,
-      "met": 4
+      "met": 6,
+      "alternatives": [
+        "pushup"
+      ]
     },
     {
       "id": "benchpress",
@@ -148,6 +53,7 @@
         "arms",
         "neck_shoulders"
       ],
+      "role": "primary",
       "jointLoad": [
         "shoulder",
         "wrist"
@@ -157,7 +63,100 @@
         "bench"
       ],
       "compound": true,
-      "met": 5
+      "met": 5,
+      "alternatives": [
+        "pushup",
+        "inclinepushup"
+      ]
+    },
+    {
+      "id": "squat",
+      "primary": "quads",
+      "secondary": [
+        "glutes",
+        "hamstrings",
+        "core"
+      ],
+      "role": "primary",
+      "jointLoad": [
+        "knee"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": true,
+      "met": 5.5,
+      "alternatives": [
+        "gobletsquat",
+        "stepup",
+        "legextension"
+      ]
+    },
+    {
+      "id": "gobletsquat",
+      "primary": "quads",
+      "secondary": [
+        "glutes",
+        "core"
+      ],
+      "role": "primary",
+      "jointLoad": [
+        "knee"
+      ],
+      "needs": [
+        "dumbbell"
+      ],
+      "compound": true,
+      "met": 6,
+      "alternatives": [
+        "squat",
+        "legextension"
+      ]
+    },
+    {
+      "id": "lunge",
+      "primary": "quads",
+      "secondary": [
+        "glutes",
+        "hamstrings",
+        "core"
+      ],
+      "role": "accessory",
+      "jointLoad": [
+        "knee",
+        "ankle"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": true,
+      "met": 5,
+      "alternatives": [
+        "stepup",
+        "legextension"
+      ]
+    },
+    {
+      "id": "stepup",
+      "primary": "quads",
+      "secondary": [
+        "glutes",
+        "calves"
+      ],
+      "role": "accessory",
+      "jointLoad": [
+        "knee",
+        "ankle"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": true,
+      "met": 5.5,
+      "alternatives": [
+        "lunge",
+        "legextension"
+      ]
     },
     {
       "id": "legpress",
@@ -166,6 +165,7 @@
         "glutes",
         "hamstrings"
       ],
+      "role": "primary",
       "jointLoad": [
         "knee",
         "low_back"
@@ -174,12 +174,16 @@
         "machine"
       ],
       "compound": true,
-      "met": 5
+      "met": 5,
+      "alternatives": [
+        "legextension"
+      ]
     },
     {
       "id": "legextension",
       "primary": "quads",
       "secondary": [],
+      "role": "accessory",
       "jointLoad": [
         "knee"
       ],
@@ -187,7 +191,125 @@
         "machine"
       ],
       "compound": false,
-      "met": 4
+      "met": 4,
+      "alternatives": []
+    },
+    {
+      "id": "rdl",
+      "primary": "hamstrings",
+      "secondary": [
+        "glutes",
+        "back"
+      ],
+      "role": "primary",
+      "jointLoad": [
+        "low_back"
+      ],
+      "needs": [
+        "dumbbell"
+      ],
+      "compound": true,
+      "met": 6,
+      "alternatives": [
+        "glutebridge"
+      ]
+    },
+    {
+      "id": "glutebridge",
+      "primary": "glutes",
+      "secondary": [
+        "hamstrings",
+        "core"
+      ],
+      "role": "accessory",
+      "jointLoad": [
+        "low_back"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 3.5,
+      "alternatives": [
+        "rdl"
+      ]
+    },
+    {
+      "id": "calfraise",
+      "primary": "calves",
+      "secondary": [],
+      "role": "accessory",
+      "jointLoad": [
+        "ankle"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 3.5,
+      "alternatives": []
+    },
+    {
+      "id": "bandrow",
+      "primary": "back",
+      "secondary": [
+        "arms"
+      ],
+      "role": "primary",
+      "jointLoad": [
+        "shoulder"
+      ],
+      "needs": [
+        "band"
+      ],
+      "compound": true,
+      "met": 4,
+      "alternatives": [
+        "dbrow",
+        "invertedrow"
+      ]
+    },
+    {
+      "id": "dbrow",
+      "primary": "back",
+      "secondary": [
+        "arms",
+        "neck_shoulders"
+      ],
+      "role": "primary",
+      "jointLoad": [
+        "shoulder"
+      ],
+      "needs": [
+        "dumbbell"
+      ],
+      "compound": true,
+      "met": 4.5,
+      "alternatives": [
+        "bandrow",
+        "invertedrow"
+      ]
+    },
+    {
+      "id": "invertedrow",
+      "primary": "back",
+      "secondary": [
+        "arms",
+        "core"
+      ],
+      "role": "primary",
+      "jointLoad": [
+        "shoulder"
+      ],
+      "needs": [
+        "pullup_bar"
+      ],
+      "compound": true,
+      "met": 4.5,
+      "alternatives": [
+        "dbrow",
+        "bandrow"
+      ]
     },
     {
       "id": "latpulldown",
@@ -195,6 +317,7 @@
       "secondary": [
         "arms"
       ],
+      "role": "primary",
       "jointLoad": [
         "shoulder"
       ],
@@ -202,7 +325,11 @@
         "machine"
       ],
       "compound": true,
-      "met": 4.5
+      "met": 4.5,
+      "alternatives": [
+        "dbrow",
+        "bandrow"
+      ]
     },
     {
       "id": "shoulderpress",
@@ -211,6 +338,7 @@
         "arms",
         "core"
       ],
+      "role": "primary",
       "jointLoad": [
         "shoulder",
         "low_back"
@@ -219,25 +347,58 @@
         "dumbbell"
       ],
       "compound": true,
-      "met": 4.5
+      "met": 4.5,
+      "alternatives": [
+        "pushup"
+      ]
     },
     {
-      "id": "calfraise",
-      "primary": "calves",
-      "secondary": [],
+      "id": "plank",
+      "primary": "core",
+      "secondary": [
+        "neck_shoulders",
+        "arms"
+      ],
+      "role": "core",
       "jointLoad": [
-        "ankle"
+        "shoulder",
+        "low_back"
       ],
       "needs": [
         "bodyweight"
       ],
       "compound": false,
-      "met": 3.5
+      "met": 3.8,
+      "alternatives": [
+        "deadbug",
+        "sideplank"
+      ]
+    },
+    {
+      "id": "sideplank",
+      "primary": "core",
+      "secondary": [
+        "neck_shoulders",
+        "glutes"
+      ],
+      "role": "core",
+      "jointLoad": [
+        "shoulder"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 3.5,
+      "alternatives": [
+        "deadbug"
+      ]
     },
     {
       "id": "deadbug",
       "primary": "core",
       "secondary": [],
+      "role": "core",
       "jointLoad": [
         "low_back"
       ],
@@ -245,7 +406,78 @@
         "bodyweight"
       ],
       "compound": false,
-      "met": 3
+      "met": 3,
+      "alternatives": [
+        "sideplank"
+      ]
+    },
+    {
+      "id": "jumpingjack",
+      "primary": "calves",
+      "secondary": [
+        "neck_shoulders",
+        "quads"
+      ],
+      "role": "conditioning",
+      "jointLoad": [
+        "impact",
+        "ankle",
+        "knee"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 8,
+      "alternatives": [
+        "mountainclimber"
+      ]
+    },
+    {
+      "id": "mountainclimber",
+      "primary": "core",
+      "secondary": [
+        "quads",
+        "neck_shoulders"
+      ],
+      "role": "conditioning",
+      "jointLoad": [
+        "shoulder",
+        "wrist"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 8,
+      "alternatives": [
+        "jumpingjack"
+      ]
+    },
+    {
+      "id": "burpee",
+      "primary": "quads",
+      "secondary": [
+        "chest",
+        "core",
+        "calves"
+      ],
+      "role": "conditioning",
+      "jointLoad": [
+        "knee",
+        "impact",
+        "wrist",
+        "shoulder"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 10,
+      "alternatives": [
+        "mountainclimber",
+        "jumpingjack"
+      ]
     }
   ],
   "volume": [
@@ -364,6 +596,34 @@
       }
     }
   ],
+  "prescription": {
+    "primary": {
+      "setFactor": 1,
+      "repOffset": 0,
+      "rpeOffset": 0,
+      "timed": false
+    },
+    "accessory": {
+      "setFactor": 0.7,
+      "repOffset": 4,
+      "rpeOffset": 1,
+      "timed": false
+    },
+    "core": {
+      "setFactor": 0.7,
+      "repOffset": 0,
+      "rpeOffset": 1,
+      "timed": true,
+      "holdSeconds": 30
+    },
+    "conditioning": {
+      "setFactor": 0.6,
+      "repOffset": 0,
+      "rpeOffset": 1.5,
+      "timed": true,
+      "holdSeconds": 40
+    }
+  },
   "progression": {
     "repRange": {
       "strength": [

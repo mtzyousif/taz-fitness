@@ -11,7 +11,8 @@ import {
 } from "@/lib/taz/data"
 import type { Lang } from "@/lib/taz/i18n"
 import {
-  DEFAULT_KNOWLEDGE, type CoachKnowledge, type EquipmentItem, type JointLoad, type KnowledgeExercise,
+  DEFAULT_KNOWLEDGE, type CoachKnowledge, type EquipmentItem, type ExerciseRole, type JointLoad,
+  type KnowledgeExercise, type RolePrescription,
 } from "./knowledge"
 
 export const DEFAULT_ANSWERS: PlanAnswers = {
@@ -37,7 +38,10 @@ export interface ProgramDay {
   index: number
   label: string
   focus: RegionId[]
+  /** the main work: primary lifts, accessories and core */
   exercises: ProgramExercise[]
+  /** conditioning, always last and never counted as a main lift */
+  finishers: ProgramExercise[]
 }
 
 export interface NutritionPlan {
@@ -57,6 +61,9 @@ export interface Reason {
 
 export interface Program {
   knowledgeVersion: number
+  /** 1-based week since the profile was created */
+  weekIndex: number
+  deload: boolean
   answers: PlanAnswers
   days: ProgramDay[]
   /** 7 entries, sessions placed on the chosen days */
@@ -111,16 +118,37 @@ function blockedLoads(p: Profile, k: CoachKnowledge): Set<JointLoad> {
   return blocked
 }
 
-function available(k: CoachKnowledge, p: Profile): KnowledgeExercise[] {
+function usable(e: KnowledgeExercise, p: Profile, k: CoachKnowledge, items: Set<EquipmentItem>, blocked: Set<JointLoad>): boolean {
+  if (!e.needs.every((n) => n === "bodyweight" || items.has(n))) return false
+  if ((LEVEL_RANK[EXERCISE_LEVEL[e.id] ?? "beginner"] ?? 0) > (LEVEL_RANK[p.level] ?? 0)) return false
+  if (e.jointLoad.some((l) => blocked.has(l))) return false
+  return Boolean(getExercise(e.id))
+}
+
+/**
+ * The exercises this profile can actually do. When an injury or missing equipment rules one
+ * out, its declared alternatives are tried in order, which is how a knee problem turns a squat
+ * into a leg extension instead of silently dropping the pattern.
+ */
+function available(k: CoachKnowledge, p: Profile, role?: ExerciseRole): KnowledgeExercise[] {
   const items = equipmentItems(p)
   const blocked = blockedLoads(p, k)
-  const rank = LEVEL_RANK[p.level] ?? 0
-  return k.exercises.filter((e) => {
-    if (!e.needs.every((n) => n === "bodyweight" || items.has(n))) return false
-    if ((LEVEL_RANK[EXERCISE_LEVEL[e.id] ?? "beginner"] ?? 0) > rank) return false
-    if (e.jointLoad.some((l) => blocked.has(l))) return false
-    return Boolean(getExercise(e.id))
-  })
+  const out: KnowledgeExercise[] = []
+  const seen = new Set<string>()
+  const push = (e: KnowledgeExercise) => {
+    if (seen.has(e.id)) return
+    if (role && e.role !== role) return
+    seen.add(e.id)
+    out.push(e)
+  }
+  for (const e of k.exercises) {
+    if (usable(e, p, k, items, blocked)) { push(e); continue }
+    for (const altId of e.alternatives) {
+      const alt = k.exercises.find((x) => x.id === altId)
+      if (alt && alt.role === e.role && usable(alt, p, k, items, blocked)) { push(alt); break }
+    }
+  }
+  return out
 }
 
 function sessionsFor(answers: PlanAnswers): number {
@@ -176,6 +204,43 @@ function pickForDay(
   return out
 }
 
+/**
+ * How one exercise is prescribed. This is per exercise and per role, not one number per day:
+ * a primary lift gets the goal's rep range and the most sets, an accessory gets more reps and
+ * fewer sets at a lower effort, a hold is timed, and conditioning is short and easy.
+ */
+function prescribe(
+  ke: KnowledgeExercise,
+  ex: Exercise,
+  role: ExerciseRole,
+  answers: PlanAnswers,
+  landmark: { maxSetsPerSession: number },
+  knowledge: CoachKnowledge,
+  goalRpe: number,
+): ProgramExercise {
+  const rx: RolePrescription = knowledge.prescription[role]
+  const [repMin, repMax] = knowledge.progression.repRange[answers.goal]
+  const timed = rx.timed || ex.unit === "seconds"
+  const sets = Math.max(2, Math.round(landmark.maxSetsPerSession * rx.setFactor))
+  const reps = timed
+    ? (ex.unit === "seconds" ? ex.defaultReps : (rx.holdSeconds ?? 40))
+    : Math.min(30, repMax + rx.repOffset)
+  const baseRest = knowledge.progression.restSeconds[answers.goal]
+  const restSec = role === "primary" ? baseRest
+    : role === "accessory" ? Math.round(baseRest * 0.75)
+    : role === "core" ? 60
+    : 45
+  const rpe = Math.max(5, Math.round((goalRpe - rx.rpeOffset) * 2) / 2)
+  return {
+    id: ke.id,
+    sets,
+    reps: timed ? reps : Math.max(repMin, reps),
+    unit: timed ? "seconds" : "reps",
+    restSec,
+    rpe,
+  }
+}
+
 export function buildProgram(
   answers: PlanAnswers,
   profile: Profile,
@@ -187,7 +252,8 @@ export function buildProgram(
   const template = knowledge.templates.find((t) => t.daysPerWeek === sessions)
     ?? knowledge.templates.find((t) => t.daysPerWeek === 3)
     ?? knowledge.templates[0]
-  const pool = available(knowledge, profile)
+  // Conditioning is a finisher, never a main lift: it is chosen separately below.
+  const pool = available(knowledge, profile).filter((e) => e.role !== "conditioning")
   const perSession = Math.min(exercisesPerSession(a.sessionMinutes), Math.max(pool.length, 1))
   const [repMin, repMax] = knowledge.progression.repRange[a.goal]
   const rest = knowledge.progression.restSeconds[a.goal]
@@ -199,32 +265,57 @@ export function buildProgram(
     Math.max(2, Math.round(landmark.setsPerWeek[1] / Math.max(1, Math.round(sessions * 0.6)))),
   )
 
+  const conditioningPool = available(knowledge, profile, "conditioning")
+  const weekIndex = Math.max(1, Math.floor((Date.now() - (profile.createdAt || Date.now())) / (7 * 86400000)) + 1)
+  const deload = weekIndex % knowledge.progression.deloadEveryWeeks === 0
+  const deloadFactor = deload ? knowledge.progression.deloadSetFactor : 1
+
   const days: ProgramDay[] = []
   const usage = new Map<string, number>()
+  const conditioningUsage = new Map<string, number>()
   for (let i = 0; i < sessions; i++) {
     const label = template?.split[i] ?? "full"
     const focus = FOCUS[label] ?? FOCUS.full
     const picks = pickForDay(focus, pool, perSession, usage)
     for (const p of picks) usage.set(p.id, (usage.get(p.id) ?? 0) + 1)
-    const exercises: ProgramExercise[] = picks.map((p) => {
-      const ex = getExercise(p.id) as Exercise
-      return {
-        id: p.id,
-        sets: setsPerExercise,
-        reps: ex.unit === "seconds" ? ex.defaultReps : repMax,
-        unit: ex.unit,
-        restSec: rest,
-        rpe,
-      }
+    const exercises = picks.map((ke) => {
+      const ex = getExercise(ke.id) as Exercise
+      const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe)
+      return { ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }
     })
-    days.push({ index: i, label, focus, exercises })
+    // one conditioning finisher, rotated so the same one does not land every session
+    let finishers: ProgramExercise[] = []
+    if (conditioningPool.length > 0) {
+      const next = conditioningPool
+        .slice()
+        .sort((x, y) => (conditioningUsage.get(x.id) ?? 0) - (conditioningUsage.get(y.id) ?? 0))[0]
+      if (next) {
+        const ex = getExercise(next.id) as Exercise
+        const pe = prescribe(next, ex, "conditioning", a, landmark, knowledge, rpe)
+        finishers = [{ ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }]
+        conditioningUsage.set(next.id, (conditioningUsage.get(next.id) ?? 0) + 1)
+      }
+    }
+    // Name the day by what it actually trains: an injured lower body can leave a "lower" day
+    // that is really upper work, and calling it lower would be a lie.
+    const UPPER: RegionId[] = ["chest", "back", "neck_shoulders", "arms"]
+    const LOWER: RegionId[] = ["quads", "hamstrings", "glutes", "calves", "feet"]
+    const primaries = picks.map((x) => x.primary)
+    const upperCount = primaries.filter((r) => UPPER.includes(r)).length
+    const lowerCount = primaries.filter((r) => LOWER.includes(r)).length
+    const effective = picks.length === 0 ? label
+      : upperCount === picks.length ? "upper"
+      : lowerCount === picks.length ? "lower"
+      : "full"
+    days.push({ index: i, label: effective, focus, exercises, finishers })
   }
 
   const layout = WEEK_LAYOUT[sessions] ?? WEEK_LAYOUT[3]
   const week = Array.from({ length: 7 }, (_, d) => {
     const slot = layout.indexOf(d)
     if (slot === -1) return { rest: true, ids: [] as string[] }
-    return { rest: false, ids: days[slot]?.exercises.map((e) => e.id) ?? [] }
+    const day = days[slot]
+    return { rest: false, ids: [...(day?.exercises ?? []), ...(day?.finishers ?? [])].map((e) => e.id) }
   })
 
   const weeklySets: Record<string, number> = {}
@@ -297,7 +388,7 @@ export function buildProgram(
   reasons.push({
     key: "deload",
     text: {
-      en: `Every ${knowledge.progression.deloadEveryWeeks}th week, cut sets to ${Math.round(knowledge.progression.deloadSetFactor * 100)}% and keep the technique.`,
+      en: `This is week ${weekIndex}: ${deload ? `a deload week, so sets are cut to ${Math.round(knowledge.progression.deloadSetFactor * 100)}%` : `a normal week. Every ${knowledge.progression.deloadEveryWeeks}th week cuts sets to ${Math.round(knowledge.progression.deloadSetFactor * 100)}%`} with technique unchanged.`,
       ar: `كل ${knowledge.progression.deloadEveryWeeks} أسابيع، قلّل المجموعات لـ${Math.round(knowledge.progression.deloadSetFactor * 100)}٪ وحافظ على الأداء.`,
       zh: `每第 ${knowledge.progression.deloadEveryWeeks} 周把组数降到 ${Math.round(knowledge.progression.deloadSetFactor * 100)}%，保持动作质量。`,
       es: `Cada ${knowledge.progression.deloadEveryWeeks}.ª semana baja las series al ${Math.round(knowledge.progression.deloadSetFactor * 100)}% y cuida la técnica.`,
@@ -308,6 +399,8 @@ export function buildProgram(
 
   return {
     knowledgeVersion: knowledge.version,
+    weekIndex,
+    deload,
     answers: a,
     days,
     week,

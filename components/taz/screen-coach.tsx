@@ -202,6 +202,17 @@ function PlanCoach() {
                       </div>
                     )
                   })}
+                  {d.finishers.map((e) => {
+                    const ex = getExercise(e.id)
+                    return (
+                      <div key={`f-${e.id}`} className="flex items-center justify-between text-[11px]">
+                        <span className="text-accent">
+                          {ui.finisher} · {ex ? exName(ex, lang) : e.id}
+                        </span>
+                        <span className="tz-nums text-accent">{e.sets} × {e.reps}{e.unit === "seconds" ? "s" : ""} · RPE {e.rpe}</span>
+                      </div>
+                    )
+                  })}
                 </div>
               </Card>
             ))}

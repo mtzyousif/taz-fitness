@@ -87,6 +87,7 @@ export interface UiStrings {
   fat: string
   carbs: string
   knowledgeVersion: string
+  finisher: string
 }
 
 const EN: UiStrings = {
@@ -157,6 +158,7 @@ const EN: UiStrings = {
   dayFull: "Full body", dayUpper: "Upper", dayLower: "Lower", dayPush: "Push", dayPull: "Pull", dayLegs: "Legs",
   kcal: "kcal", protein: "Protein", fat: "Fat", carbs: "Carbs",
   knowledgeVersion: "Coaching data v{v}",
+  finisher: "Finisher",
 }
 
 const AR: UiStrings = {
@@ -227,6 +229,7 @@ const AR: UiStrings = {
   dayFull: "كامل الجسم", dayUpper: "علوي", dayLower: "سفلي", dayPush: "دفع", dayPull: "سحب", dayLegs: "أرجل",
   kcal: "سعرة", protein: "بروتين", fat: "دهون", carbs: "كارب",
   knowledgeVersion: "بيانات التدريب إصدار {v}",
+  finisher: "إنهاء",
 }
 
 const ZH: UiStrings = {
@@ -294,6 +297,7 @@ const ZH: UiStrings = {
   dayFull: "全身", dayUpper: "上肢", dayLower: "下肢", dayPush: "推", dayPull: "拉", dayLegs: "腿",
   kcal: "千卡", protein: "蛋白质", fat: "脂肪", carbs: "碳水",
   knowledgeVersion: "训练数据 v{v}",
+  finisher: "收尾",
 }
 
 const ES: UiStrings = {
@@ -364,6 +368,7 @@ const ES: UiStrings = {
   dayFull: "Cuerpo completo", dayUpper: "Tren superior", dayLower: "Tren inferior", dayPush: "Empuje", dayPull: "Tirón", dayLegs: "Piernas",
   kcal: "kcal", protein: "Proteína", fat: "Grasa", carbs: "Carbohidratos",
   knowledgeVersion: "Datos de entrenamiento v{v}",
+  finisher: "Finalizador",
 }
 
 const HI: UiStrings = {
@@ -433,6 +438,7 @@ const HI: UiStrings = {
   dayFull: "पूरा शरीर", dayUpper: "ऊपरी", dayLower: "निचला", dayPush: "पुश", dayPull: "पुल", dayLegs: "लेग्स",
   kcal: "kcal", protein: "प्रोटीन", fat: "फैट", carbs: "कार्ब्स",
   knowledgeVersion: "कोचिंग डेटा v{v}",
+  finisher: "फ़िनिशर",
 }
 
 const FR: UiStrings = {
@@ -503,6 +509,7 @@ const FR: UiStrings = {
   dayFull: "Corps entier", dayUpper: "Haut du corps", dayLower: "Bas du corps", dayPush: "Poussée", dayPull: "Tirage", dayLegs: "Jambes",
   kcal: "kcal", protein: "Protéines", fat: "Lipides", carbs: "Glucides",
   knowledgeVersion: "Données d'entraînement v{v}",
+  finisher: "Finisher",
 }
 
 const UI: Record<Lang, UiStrings> = { en: EN, ar: AR, zh: ZH, es: ES, hi: HI, fr: FR }
