@@ -31,11 +31,11 @@
   transition: fill 160ms ease;
 }
 .muscle.is-primary > * {
-  fill: var(--taz-red);
-  filter: drop-shadow(0 0 5px var(--taz-red));
+  fill: var(--muscle-primary);
+  filter: drop-shadow(0 0 5px var(--muscle-primary));
 }
 .muscle.is-secondary > * {
-  fill: var(--taz-gold);
+  fill: var(--muscle-secondary);
 }
 .muscle.is-dim > * {           /* optional 4th state: de-emphasise the rest */
   fill: var(--taz-muted);
@@ -99,11 +99,11 @@
 /* Engagement: --engage (0..1) is set per frame by bench-press.js.
    Primary muscle deepens toward full red as it works; secondary follows. */
 .taz-bench-press .muscle.is-primary > * {
-  fill: color-mix(in oklch, var(--taz-red) calc(40% + var(--engage, 0.6) * 60%), #57493a);
+  fill: color-mix(in oklch, var(--muscle-primary) calc(40% + var(--engage, 0.6) * 60%), #57493a);
   filter: drop-shadow(0 0 calc(var(--engage, 0.6) * 7px) var(--taz-red));
 }
 .taz-bench-press .muscle.is-secondary > * {
-  fill: color-mix(in oklch, var(--taz-gold) calc(35% + var(--engage, 0.6) * 65%), #57493a);
+  fill: color-mix(in oklch, var(--muscle-secondary) calc(35% + var(--engage, 0.6) * 65%), #57493a);
 }
 
 /* v2 form shading: light/shadow overlays + barbell three-quarter view */
@@ -132,6 +132,11 @@
   --taz-muscle-line: #4a4a4a;
   --taz-red: #e02318;
   --taz-gold: #f06423;
+  /* The muscle palette lives here and nowhere else. Primary and secondary are the two
+     working states; the amber is deliberately far from the red in lightness as well as
+     hue, so the pair survives greyscale and red-green colour deficiency. */
+  --muscle-primary: #e02318;
+  --muscle-secondary: #ff9f1c;
   --taz-equipment: #d9d9d9;
   --taz-equipment-dark: #8a8a8a;
   --taz-muted: #2b2b2b;
@@ -163,11 +168,11 @@
 .prop .shaft-dark { stroke: #999; stroke-width: 6; }
 .prop .floor { stroke: #bbb; }
 .taz-bench-press .muscle.is-primary > * {
-  fill: color-mix(in srgb, #e02318 calc(55% + var(--engage, 0.6) * 45%), #c9c9c9);
+  fill: color-mix(in srgb, var(--muscle-primary) calc(55% + var(--engage, 0.6) * 45%), #c9c9c9);
   filter: none;
 }
 .taz-bench-press .muscle.is-secondary > * {
-  fill: color-mix(in srgb, #f06423 calc(45% + var(--engage, 0.6) * 55%), #c9c9c9);
+  fill: color-mix(in srgb, var(--muscle-secondary) calc(45% + var(--engage, 0.6) * 55%), #c9c9c9);
 }
 
 /* v6 hero/daylight: heavier line weights, quiet neutral, data states */
@@ -181,7 +186,7 @@
 .tz-anatomy > svg { width: 100%; height: 100%; display: block; }
 /* A joint the user marked as injured: red, quiet, and never mistaken for a working muscle. */
 .tz-anatomy .muscle.is-injured > * {
-  fill: var(--taz-red);
+  fill: var(--muscle-primary);
   opacity: 0.55;
   filter: none;
 }
