@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, exercisesForMode, regionLabel, REGIONS, getExercise,
+  exName, exercisesForMode, regionLabel, REGIONS, getExercise, weightIsAssumed,
   type PlanAnswers, type RegionId, type Severity, type Goal, type Level,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
@@ -227,6 +227,9 @@ function PlanCoach() {
               <Macro label={ui.fat} value={`${program.nutrition.fatG} g`} />
               <Macro label={ui.carbs} value={`${program.nutrition.carbsG} g`} />
             </div>
+            {weightIsAssumed(profile) ? (
+              <p className="mt-3 text-[11px] text-muted-foreground text-pretty">{loadStringsFor(lang).weightAssumed}</p>
+            ) : null}
           </Card>
 
           <SectionTitle>{ui.whyThisPlan}</SectionTitle>

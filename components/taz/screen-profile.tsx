@@ -11,6 +11,7 @@ import { uiFor } from "@/lib/taz/strings"
 import { Button, Card, Pill, SectionTitle, cx } from "@/components/taz/ui"
 import { ShapePicker } from "@/components/taz/shape-picker"
 import { LoadSetupSheet } from "@/components/taz/load-tool"
+import { WeightSheet } from "@/components/taz/weight-log"
 import { loadStringsFor } from "@/lib/taz/load-strings"
 import { Sheet } from "@/components/taz/feedback"
 import {
@@ -41,6 +42,7 @@ export function ProfileScreen() {
   const [injuryOpen, setInjuryOpen] = useState(false)
   const [shapeOpen, setShapeOpen] = useState(false)
   const [numbersOpen, setNumbersOpen] = useState(false)
+  const [weightOpen, setWeightOpen] = useState(false)
   const [newRegion, setNewRegion] = useState<RegionId | null>(null)
   const [newSeverity, setNewSeverity] = useState<Severity>("moderate")
   const username = useMemo(() => detectUsername(), [])
@@ -144,6 +146,23 @@ export function ProfileScreen() {
       </Card>
 
       <LoadSetupSheet open={numbersOpen} onClose={() => setNumbersOpen(false)} />
+
+      {/* the weight log: entries are the record, the plan reads the latest one */}
+      <SectionTitle>{ls.weightTitle}</SectionTitle>
+      <Card className="p-4 mb-5">
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] leading-relaxed text-muted-foreground text-pretty">{ls.weightBody}</p>
+          <span className="ms-3 text-lg font-black tz-nums shrink-0" dir="ltr">{profile.weight} kg</span>
+        </div>
+        <button
+          onClick={() => setWeightOpen(true)}
+          className="tz-press mt-3 rounded-xl border border-border/60 bg-secondary/50 px-3 py-2 text-xs font-semibold"
+        >
+          {ls.profileWeightRow}
+        </button>
+      </Card>
+
+      <WeightSheet open={weightOpen} onClose={() => setWeightOpen(false)} />
 
       {/* achievements */}
       <section className="mb-5">

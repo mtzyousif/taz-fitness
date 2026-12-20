@@ -20,6 +20,7 @@ import {
   sanitizeOneRm, oneRmToBlob,
   KEY_PROFILE, KEY_SETTINGS, KEY_PROGRESS, KEY_COACH, KEY_CHALLENGES, KEY_ONERM,
   todayKey, planSets, planReps, estimateEnergyKcal, estimate1rm, computeStreak,
+  WEIGHT_CAP,
   uid, cleanStr, clampNum, regionLabel, creditMatches, challengeCredit, challengeActive,
   challengeGoal, challengeDays,
   earnedBadgeIds,
@@ -164,6 +165,9 @@ interface TazContextValue {
   // 1RM
   oneRm: OneRmRecord[]
   addOneRm: (exerciseId: string, weight: number, reps: number) => number
+  /** Records a weight entry. `apply` false keeps the current plan numbers (the entry is still
+   *  the record); true moves profile.weight to it, which is what the plan reads. */
+  addWeight: (kg: number, apply: boolean) => void
   // plan assistant + injuries
   assistant: CoachMsg[]
   adjustPlan: (action: PlanAction) => void
@@ -542,6 +546,16 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }
   const doneToday = progress.completedDate === todayKey() ? progress.completedToday.length : 0
 
+  const addWeight = (kg: number, apply: boolean) => {
+    setProfile((p) => {
+      const entry = { id: uid(), at: Date.now(), kg: clampNum(kg, 25, 350, p.weight) }
+      const weights = [...(p.weights ?? []), entry].slice(-WEIGHT_CAP)
+      const next: Profile = { ...p, weights, weight: apply ? entry.kg : p.weight }
+      saveProfile(next, true)
+      return next
+    })
+  }
+
   const addOneRm = (exerciseId: string, weight: number, reps: number): number => {
     // Inside the 3 to 8 rep calibration window the estimate averages the two published
     // equations (TRAINING-LOAD-SPEC §2.3); outside it, the single Epley estimate the app has
@@ -592,7 +606,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     profile, completeOnboarding, updateProfile, resetOnboarding, hasPlan,
     planToday, program, knowledge, saveAnswers, setsFor, repsFor, unitFor, isFinisher,
     progress, streak, logExercise, isCompletedToday, doneToday,
-    oneRm, addOneRm,
+    oneRm, addOneRm, addWeight,
     assistant, adjustPlan, addInjury, setInjurySeverity, removeInjury,
     challenges, joinTemplate, leaveChallenge, createChallenge,
     earnedBadges,

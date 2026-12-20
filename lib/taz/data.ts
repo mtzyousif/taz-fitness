@@ -19,6 +19,7 @@ export const COACH_CAP = 60
 export const CHALLENGE_CAP = 40
 export const ONERM_CAP = 40
 export const NOTE_MAX = 160
+export const WEIGHT_CAP = 120
 export const MSG_MAX = 400
 export const NAME_MAX = 48
 
@@ -66,8 +67,11 @@ export interface Profile {
   equipmentItems?: string[]
   /** interview answers; absent until the plan interview has been run */
   answers?: PlanAnswers
-  /** body weight in kg; the only body measurement the app uses (energy estimate) */
+  /** body weight in kg. Derived from the latest entry in `weights`; when there are no
+   *  entries this is the onboarding figure and the plan says so instead of trusting it. */
   weight: number
+  /** the weight log, oldest first. Empty means the user has never given the app a weight. */
+  weights?: WeightEntry[]
   /** self-reported build, three bands. Read by the plan, the exercise selection and the figure.
    *  Absent means average; see lib/taz/shape.ts. Never shown back as a label. */
   bodyShape?: BodyShape
@@ -86,6 +90,14 @@ export interface Profile {
 
 export interface Settings {
   lang: Lang
+}
+
+/** One body-weight entry. The entries are the record; profile.weight is derived from the
+ *  latest one so the plan and the load model read a single number. */
+export interface WeightEntry {
+  id: string
+  at: number
+  kg: number
 }
 
 export interface WorkoutLogEntry {
@@ -1207,6 +1219,18 @@ export function sanitizeProfile(blob: unknown): Profile {
         diet: (ansRaw.diet === "vegetarian" || ansRaw.diet === "vegan" ? ansRaw.diet : "none") as "none" | "vegetarian" | "vegan",
       }
     : undefined
+  const weightsRaw = Array.isArray(b.weights) ? b.weights : []
+  const weights: WeightEntry[] = []
+  const seenW = new Set<string>()
+  for (const it of weightsRaw.slice(-WEIGHT_CAP)) {
+    if (!it || typeof it !== "object") continue
+    const o = it as Record<string, unknown>
+    const id = cleanStr(o.id, 24) || uid()
+    if (seenW.has(id)) continue
+    seenW.add(id)
+    weights.push({ id, at: clampNum(o.at, 0, 4e12, Date.now()), kg: clampNum(o.kg, 25, 350, 70) })
+  }
+  weights.sort((x, y) => x.at - y.at)
   const itemsRaw = Array.isArray(b.equipmentItems) ? b.equipmentItems : []
   const equipmentItems = itemsRaw.filter((x): x is string => typeof x === "string").slice(0, 8)
   return {
@@ -1214,6 +1238,7 @@ export function sanitizeProfile(blob: unknown): Profile {
     injuries,
     equipment,
     weight: clampNum(b.weight, 25, 350, 70),
+    weights: weights.length ? weights : undefined,
     bodyShape: isBodyShape(b.bodyShape) ? b.bodyShape : undefined,
     body: sanitizeBody(b.body),
     screening: sanitizeScreening(b.screening),
@@ -1266,6 +1291,20 @@ export function sanitizeScreening(blob: unknown): Screening | undefined {
     out.ceilingKg = clampNum(b.ceilingKg, 1, 400, 20)
   }
   return Object.keys(out).length > 0 ? out : undefined
+}
+
+/** The latest logged weight, or undefined when the user has never logged one. */
+export function latestWeight(p: Profile): WeightEntry | undefined {
+  const list = p.weights ?? []
+  return list.length ? list[list.length - 1] : undefined
+}
+
+/**
+ * True when the number the plan is using is an assumption rather than something the user
+ * gave us. The plan says what it assumed instead of quietly using a default.
+ */
+export function weightIsAssumed(p: Profile): boolean {
+  return (p.weights ?? []).length === 0
 }
 
 /**
