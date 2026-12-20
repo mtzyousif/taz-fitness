@@ -238,6 +238,23 @@ export const LOAD_STRINGS = {
   noteDumbbell: L("One hand. The pair is double this.", "إيد واحدة. الاتنين ضعف الرقم.", "单只。两只加倍。", "Una mano. El par es el doble.", "एक हाथ। जोड़ी इससे दोगुनी है।", "Une main. La paire vaut le double."),
   noteNoNumber: L("No published table for this one.", "مفيش جدول منشور للتمرين ده.", "这个动作没有公开数据表。", "No hay tabla publicada para este.", "इसके लिए कोई प्रकाशित तालिका नहीं।", "Aucune table publiée pour celui-ci."),
 
+  notIncluded: L(
+    "This isn't part of your plan.",
+    "ده مش جزء من خطتك.",
+    "这不在你的方案里。",
+    "Esto no forma parte de tu plan.",
+    "यह आपकी योजना में शामिल नहीं है।",
+    "Ce n'est pas inclus dans votre formule.",
+  ),
+  notIncludedBody: L(
+    "The rest of the app works exactly the same: your plan, your sessions and your log are untouched.",
+    "باقي التطبيق شغال زي ما هو: خطتك وجلساتك وسجلك زي ما هم.",
+    "应用的其他部分完全一样：你的计划、训练和记录都不受影响。",
+    "El resto de la app funciona igual: tu plan, tus sesiones y tu registro no cambian.",
+    "बाकी ऐप वैसा ही काम करता है: आपकी योजना, सेशन और लॉग वैसे ही रहेंगे।",
+    "Le reste de l'app fonctionne à l'identique : votre plan, vos séances et votre journal ne changent pas.",
+  ),
+
   goalsTitle: L("Today's goals", "أهداف النهارده", "今天的目标", "Objetivos de hoy", "आज के लक्ष्य", "Objectifs du jour"),
   goalsKcal: L("Exercise energy", "طاقة التمرين", "运动能量", "Energía de ejercicio", "व्यायाम ऊर्जा", "Énergie d'exercice"),
   goalsMinutes: L("Active minutes", "دقايق نشاط", "活动分钟", "Minutos activos", "सक्रिय मिनट", "Minutes actives"),

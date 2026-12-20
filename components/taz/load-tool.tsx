@@ -6,6 +6,7 @@ import { exName, loadInputFrom, weeksTraining } from "@/lib/taz/data"
 import { exercisesForProfile } from "@/lib/coach/engine"
 import { extrasFor } from "@/lib/taz/i18n"
 import { loadStringsFor } from "@/lib/taz/load-strings"
+import { can } from "@/lib/taz/entitlements"
 import { formatLoad, prescribeLoad, type LoadResult, type Sex } from "@/lib/taz/load"
 import { MiniTrend } from "@/components/taz/ring"
 import { Button, Card, Field, Pill, Segmented, SectionTitle, Select, TextInput, cx } from "@/components/taz/ui"
@@ -42,6 +43,19 @@ export function LoadTool() {
     () => oneRm.filter((o) => o.exerciseId === exId).map((o) => o.value),
     [oneRm, exId],
   )
+
+  // The screen asks the layer one question and does not know what a subscription is. The gates
+  // are live while every profile resolves to entitled, so this branch is the seam, not a wall.
+  if (!can(profile, "load_calculator")) {
+    return (
+      <div className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-28">
+        <Card gold className="p-4 mb-4">
+          <p className="font-bold text-sm mb-1">{ls.notIncluded}</p>
+          <p className="text-xs text-muted-foreground text-pretty">{ls.notIncludedBody}</p>
+        </Card>
+      </div>
+    )
+  }
 
   return (
     <div className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-28">
