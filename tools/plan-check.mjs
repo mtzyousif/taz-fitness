@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/**
+ * The plan's assertions, written before the plan module exists so the failing list is the
+ * record of what is wrong today.
+ *
+ * These are constraints, not tuning: pulling at least matches pressing, pressing is capped by
+ * count as well as by sets, volume falls inside a bound for the level, effort varies by role
+ * and position, and a finisher is actually a finisher.
+ *
+ * The movement-pattern map lives here for now. It belongs in the generated data next to the
+ * load tables, and it moves there when the selection loop reads it.
+ *
+ * Usage: node tools/plan-check.mjs
+ */
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { createRequire } from "node:module"
+
+const out = mkdtempSync(join(tmpdir(), "plancheck-"))
+const require = createRequire(import.meta.url)
+let failures = 0
+let checks = 0
+
+function eq(what, got, want) {
+  checks++
+  if (JSON.stringify(got) !== JSON.stringify(want)) {
+    failures++
+    console.log(`  FAIL ${what}\n        got ${JSON.stringify(got)}\n        want ${JSON.stringify(want)}`)
+  }
+}
+
+// ---------- movement patterns ----------
+// press = the arm drives the load away from the body; pull = the arm draws it in.
+const PRESS = new Set([
+  "pushup", "inclinpushup", "declinepushup", "diamondpushup", "closegrippushup", "pikepushup",
+  "benchpress", "dbbenchpress", "machinechestpress", "bandbenchpress", "shoulderpress",
+  "machineshoulderpress", "bandshoulderpress", "chairdip", "benchdip",
+])
+const PULL = new Set([
+  "dbrow", "barbellrow", "bandrow", "invertedrow", "latpulldown", "machinerow", "cablerow",
+  "pullup", "chinup", "bandpulldown",
+])
+// a warm-up move is not conditioning, whatever the catalogue says
+const WARMUP_ONLY = new Set(["jumpingjack"])
+
+const PROFILES = []
+for (const level of ["beginner", "intermediate", "advanced"]) {
+  for (const goal of ["strength", "general", "fat_loss", "endurance"]) {
+    PROFILES.push({
+      onboarded: true, injuries: [], equipment: "gym",
+      equipmentItems: ["bodyweight", "machine", "bench", "barbell", "dumbbell", "pullup_bar"],
+      weight: 80, body: { age: 30, sex: "male", heightCm: 178 }, level, goal,
+      targetDate: "2027-03-01", plan: { setDelta: 0, cardio: false }, createdAt: Date.now(),
+    })
+  }
+}
+
+// the preview demo's shape too: a home setup with bands, dumbbells, a bar and a bench
+PROFILES.push({
+  onboarded: true, injuries: [{ region: "back", severity: "moderate" }], equipment: "home",
+  equipmentItems: ["bodyweight", "band", "dumbbell", "barbell", "bench"],
+  weight: 78, body: { age: 34, sex: "male", heightCm: 178 }, level: "intermediate", goal: "strength",
+  targetDate: "2027-03-01", plan: { setDelta: 0, cardio: false }, createdAt: Date.now(),
+  answers: { goal: "strength", daysPerWeek: 4, sessionMinutes: 50, experience: "intermediate", sleepHours: 7.5, activity: "moderate", diet: "none" },
+})
+
+// volume bounds per session, by level. The plan must fall inside these, not compute its way
+// to a number and call it a prescription.
+const SET_BOUND = { beginner: [8, 16], intermediate: [10, 22], advanced: [12, 28] }
+
+try {
+  const engineOut = join(out, "engine")
+  writeFileSync(join(out, "tsconfig.json"), JSON.stringify({
+    extends: join(process.cwd(), "tsconfig.json"),
+    compilerOptions: {
+      noEmit: false, outDir: engineOut, module: "commonjs", moduleResolution: "node",
+      jsx: "react-jsx", incremental: false, plugins: [], baseUrl: process.cwd(),
+    },
+    include: [],
+    files: [join(process.cwd(), "lib/coach/plan.ts"), join(process.cwd(), "lib/coach/engine.ts")],
+  }))
+  execFileSync("npx", ["tsc", "-p", join(out, "tsconfig.json")], { stdio: "pipe" })
+  const Module = require("node:module")
+  const origResolve = Module._resolveFilename
+  Module._resolveFilename = function (request, ...rest) {
+    if (typeof request === "string" && request.startsWith("@/")) {
+      return origResolve.call(this, join(engineOut, request.slice(2)) + ".js", ...rest)
+    }
+    return origResolve.call(this, request, ...rest)
+  }
+  const { programFor } = require(join(engineOut, "lib/coach/plan.js"))
+
+  const pressSessions = []
+  const unbalanced = []
+  const overCount = []
+  const outOfBounds = []
+  const flatRpe = []
+  const badFinishers = []
+
+  for (const profile of PROFILES) {
+    const prog = programFor(profile)
+    const tag = `${profile.level}/${profile.goal}`
+    for (const day of prog.days) {
+      const work = day.exercises ?? []
+      const finishers = day.finishers ?? []
+      const press = work.filter((x) => PRESS.has(x.id))
+      const pull = work.filter((x) => PULL.has(x.id))
+      const pressSets = press.reduce((n, x) => n + x.sets, 0)
+      const pullSets = pull.reduce((n, x) => n + x.sets, 0)
+      const totalSets = work.reduce((n, x) => n + x.sets, 0)
+
+      if (press.length > 2) overCount.push(`${tag} day ${day.weekday}: ${press.length} presses (${press.map((x) => x.id).join(", ")})`)
+      if (pullSets < pressSets) unbalanced.push(`${tag} day ${day.weekday}: press ${pressSets} sets vs pull ${pullSets}`)
+      if (pressSets > 0) pressSessions.push(`${tag} day ${day.weekday}: press ${pressSets} sets`)
+
+      const [lo, hi] = SET_BOUND[profile.level]
+      if (totalSets < lo || totalSets > hi) outOfBounds.push(`${tag} day ${day.weekday}: ${totalSets} sets, bound ${lo}-${hi}`)
+
+      const rpes = work.map((x) => x.rpe)
+      if (new Set(rpes).size < 2) flatRpe.push(`${tag} day ${day.weekday}: every movement at RPE ${rpes[0]}`)
+
+      for (const f of finishers) {
+        if (WARMUP_ONLY.has(f.id)) badFinishers.push(`${tag} day ${day.weekday}: ${f.id} is a warm-up, not a finisher`)
+      }
+    }
+  }
+
+  // 1. pulling at least matches pressing, every session
+  eq("every session pulls at least as much as it presses", unbalanced.slice(0, 6), [])
+  // 2. pressing is capped by count, not only by sets
+  eq("no session has more than two pressing movements", overCount.slice(0, 6), [])
+  // 3. volume falls inside a bound for the level
+  eq("every session's total sets fall inside the level's bound", outOfBounds.slice(0, 6), [])
+  // 4. effort varies by movement and position
+  eq("effort varies within a session", flatRpe.slice(0, 6), [])
+  // 5. a finisher is a finisher
+  eq("no warm-up move is prescribed as a finisher", badFinishers.slice(0, 6), [])
+
+  console.log(`\nPLAN: ${failures === 0 ? "OK" : "FAIL"} (${checks} constraints, ${failures} failing, ${PROFILES.length} profiles)`)
+  if (failures > 0) {
+    console.log("\nThe failing list is the record of what is wrong today. It is meant to fail until the")
+    console.log("selection module owns patterns, sets, effort and finishers.")
+    process.exitCode = 1
+  }
+} finally {
+  rmSync(out, { recursive: true, force: true })
+}

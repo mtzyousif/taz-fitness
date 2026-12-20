@@ -10,7 +10,8 @@
     "tokens:emit": "node tools/emit-anatomy-tokens.mjs",
     "tables:emit": "python3 tools/load-tables.py --rewrite",
     "tables:check": "python3 tools/load-tables.py",
-    "check:load": "node tools/load-model-check.mjs"
+    "check:load": "node tools/load-model-check.mjs",
+    "check:plan": "node tools/plan-check.mjs"
   },
   "dependencies": {
     "@swetate/auth": "0.1.0",
