@@ -109,6 +109,15 @@ The container serves from the root, and the `Dockerfile` pins the base path empt
 The image tag is immutable by design: `1.0.1` is the build submitted to Pi, and the workflow
 will not rebuild or republish an existing tag.
 
+### The figure
+
+`lib/taz/anatomy-figure.ts` is the vendored 22-layer figure (front and back) from the anatomy
+delivery; `app/anatomy.css` carries its palette and the three muscle states. Every exercise
+record names its muscles in the same 22 canonical ids, so a layer colours the shape that
+actually depicts it - `components/taz/body-figure.tsx` never guesses a neighbour. Primary is
+0.6 and above, secondary 0.4 and above; a whole-body movement (running, cardio) stays neutral
+with the whole-body note instead of lighting everything faintly.
+
 ### Local installs (SoloHost) and the Pi gate
 
 Pi sign-in cannot work from `http://127.0.0.1:<port>`, the origin Pi Desktop serves a

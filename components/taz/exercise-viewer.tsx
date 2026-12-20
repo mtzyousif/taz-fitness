@@ -6,7 +6,7 @@ import {
   exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
 } from "@/lib/taz/data"
 import { BodyFigure, HeatLegend } from "@/components/taz/body-figure"
-import { layerNoteForMuscles, muscleLabel, musclesByIntensity } from "@/lib/taz/muscles"
+import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
 import { Button, Card, Pill, Stepper, cx } from "@/components/taz/ui"
 import { Overlay } from "@/components/taz/feedback"
 import {
@@ -63,7 +63,19 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const done = isCompletedToday(ex.id)
   // canonical layers when the movement has them, so the screen names the muscle it really works
   const muscles = ex.muscles ? musclesByIntensity(ex.muscles) : []
-  const layerNote = ex.muscles ? layerNoteForMuscles(ex.muscles, lang) : null
+  // The exact layers behind the drawing: strongest work is primary, the rest assist. Taken from
+  // this movement's own data, so a chest press never lights a forearm.
+  // A whole-body movement (running, cardio) has no single working muscle to point at, so the
+  // figure stays neutral and the note says so instead of lighting everything faintly.
+  const systemic = ex.target === "cardiovascular system"
+  const primaryLayers = systemic ? [] : muscles.filter((m) => (ex.muscles?.[m] ?? 0) >= 0.6)
+  const secondaryLayers = systemic ? [] : muscles.filter((m) => {
+    const v = ex.muscles?.[m] ?? 0
+    return v >= 0.4 && v < 0.6
+  })
+  const layerNote = systemic
+    ? WHOLE_BODY_NOTE[lang] ?? WHOLE_BODY_NOTE.en
+    : ex.muscles ? layerNoteForMuscles(ex.muscles, lang) : null
   const sway = Math.sin((angle * Math.PI) / 180) * 10
 
   const onPointerDown = (e: React.PointerEvent) => { dragRef.current = { x: e.clientX, a: angle }; setPlaying(false) }
@@ -94,7 +106,14 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             onPointerLeave={onPointerUp}
           >
             <div className="h-full max-w-[210px] w-full py-4" style={{ transform: `perspective(700px) rotateY(${sway}deg)` }}>
-              <BodyFigure view={view} heat={ex.heat} injured={injuries} zoom={zoom} />
+              <BodyFigure
+                view={view}
+                heat={ex.heat}
+                injured={injuries}
+                zoom={zoom}
+                primary={primaryLayers}
+                secondary={secondaryLayers}
+              />
             </div>
             {shown?.adapted && (
               <div className="absolute top-2 left-2">

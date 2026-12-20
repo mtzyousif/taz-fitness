@@ -128,7 +128,7 @@ const UNDRAWN_NOTE: Partial<Record<MuscleLayer, Record<Lang, string>>> = {
 }
 
 /** Cardio is a state of the whole body, so it has no target layer at all. */
-const WHOLE_BODY_NOTE: Record<Lang, string> = {
+export const WHOLE_BODY_NOTE: Record<Lang, string> = {
   en: "Cardio is a whole-body state, not a muscle, so the figure stays neutral.",
   ar: "الكارديو حالة للجسم كله مش عضلة، فالشكل بيفضل محايد.",
   zh: "心肺训练是全身状态而非肌肉，因此图示保持中性。",
