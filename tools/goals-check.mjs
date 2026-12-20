@@ -6,7 +6,7 @@
  * Usage: node tools/goals-check.mjs
  */
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createRequire } from "node:module"
@@ -79,6 +79,30 @@ try {
 
   // the minutes are labelled as an estimate wherever they appear
   eq("the basis names what the minutes were computed from", g.minutesBasis(r), "6 sets, 2 logged entries")
+
+  // ---- one quantity, one source -------------------------------------------------------
+  // The defect this guards: the home screen's ring and its goals card both reported "energy
+  // today" and disagreed, because one read a stored running total and the other summed the log.
+  const drifted = { logs: [entry({ at: today.getTime(), energy: 28 })], energyToday: 92 }
+  eq("the derived value ignores a drifted stored total", g.energyTodayOf(drifted), 28)
+  eq("and the stored total is still visible to prove it drifted", drifted.energyToday, 92)
+
+  // and nothing outside the context may read the stored total directly
+  const files = []
+  const walk = (dir) => {
+    for (const name of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, name.name)
+      if (name.isDirectory()) { if (name.name !== "node_modules") walk(full); continue }
+      if (/\.(ts|tsx)$/.test(name.name)) files.push(full)
+    }
+  }
+  walk(join(process.cwd(), "components"))
+  walk(join(process.cwd(), "lib"))
+  const readers = files.filter((f) => {
+    const src = readFileSync(f, "utf8")
+    return /progress\.energyToday/.test(src) && !f.endsWith("goals.ts") && !f.endsWith("data.ts")
+  })
+  eq("no screen or component reads the stored energy total", readers.map((f) => f.replace(process.cwd() + "/", "")), [])
 
   console.log(`\nGOALS: ${failures === 0 ? "OK" : "FAIL"} (${checks} checks)`)
   if (failures > 0) process.exitCode = 1

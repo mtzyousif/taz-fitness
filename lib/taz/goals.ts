@@ -66,6 +66,16 @@ export function localDayKey(at: number): string {
   return `${d.getFullYear()}-${m}-${day}`
 }
 
+/**
+ * Today's energy, from the log. `progress.energyToday` is a stored running total that can drift
+ * from the entries it was accumulated from - a trimmed log, a seeded demo, an interrupted write -
+ * and two places on the same screen reporting the same quantity was exactly the defect this
+ * function exists to end. The log is the record; this is the only reader of "energy today".
+ */
+export function energyTodayOf(progress: Progress, now = Date.now()): number {
+  return rollupForDay(progress, localDayKey(now)).kcal
+}
+
 export interface GoalLine {
   /** what has been done */
   done: number

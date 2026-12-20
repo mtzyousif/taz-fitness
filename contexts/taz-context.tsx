@@ -34,6 +34,7 @@ import { programFor, todayFor, restDaysFor } from "@/lib/coach/plan"
 import type { Program } from "@/lib/coach/engine"
 import { uiFor } from "@/lib/taz/strings"
 import { oneRmFromSet } from "@/lib/taz/load"
+import { energyTodayOf } from "@/lib/taz/goals"
 import { LANG_KEY, type StorageAdapter } from "@/lib/taz/storage"
 
 /**
@@ -168,6 +169,8 @@ interface TazContextValue {
   /** Records a weight entry. `apply` false keeps the current plan numbers (the entry is still
    *  the record); true moves profile.weight to it, which is what the plan reads. */
   addWeight: (kg: number, apply: boolean) => void
+  /** today's energy, derived from the log: the only reader of that quantity in the app */
+  energyToday: number
   // plan assistant + injuries
   assistant: CoachMsg[]
   adjustPlan: (action: PlanAction) => void
@@ -549,6 +552,9 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     return progress.completedToday.includes(id)
   }
   const doneToday = progress.completedDate === todayKey() ? progress.completedToday.length : 0
+  // One source for today's energy: the log. The stored running total is still written for older
+  // records, but nothing reads it any more.
+  const energyToday = useMemo(() => energyTodayOf(progress), [progress])
 
   const addWeight = (kg: number, apply: boolean) => {
     setProfile((p) => {
@@ -610,7 +616,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     profile, completeOnboarding, updateProfile, resetOnboarding, hasPlan,
     planToday, program, knowledge, saveAnswers, setsFor, repsFor, unitFor, isFinisher,
     progress, streak, logExercise, isCompletedToday, doneToday,
-    oneRm, addOneRm, addWeight,
+    oneRm, addOneRm, addWeight, energyToday,
     assistant, adjustPlan, addInjury, setInjurySeverity, removeInjury,
     challenges, joinTemplate, leaveChallenge, createChallenge,
     earnedBadges,

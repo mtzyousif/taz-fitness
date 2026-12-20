@@ -41,7 +41,7 @@ const DEMO_PROGRESS: Partial<Progress> = {
   totalReps: 620,
   totalHoldSeconds: 240,
   totalWorkouts: 11,
-  energyToday: 92,
+  energyToday: 28,
   completedToday: ["pushup"],
   logs: [
     ...DEMO_LOGS,

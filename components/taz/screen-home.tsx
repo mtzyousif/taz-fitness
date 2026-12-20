@@ -17,7 +17,7 @@ import {
 } from "@/components/taz/icons"
 
 export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
-  const { dict, lang, profile, progress, streak, planToday, isCompletedToday, setsFor, repsFor, unitFor, isFinisher } = useTaz()
+  const { dict, lang, profile, progress, streak, planToday, isCompletedToday, setsFor, repsFor, unitFor, isFinisher, energyToday } = useTaz()
   const ex = extrasFor(lang)
   const ui = uiFor(lang)
   const [selected, setSelected] = useState<Exercise | null>(null)
@@ -53,7 +53,7 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
           </Ring>
           <div className="flex-1 space-y-3">
             <StatMini icon={<IconFlame width={16} height={16} />} label={dict.hStreak} value={`${streak}`} tone="warning" />
-            <StatMini icon={<IconBolt width={16} height={16} />} label={ui.energyEstimate} value={`≈${progress.energyToday}`} tone="accent" />
+            <StatMini icon={<IconBolt width={16} height={16} />} label={ui.energyEstimate} value={`≈${energyToday}`} tone="accent" />
             <StatMini icon={<IconCheckCircle width={16} height={16} />} label={dict.hTotalReps} value={`${progress.totalReps}`} tone="success" />
           </div>
         </div>
