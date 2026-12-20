@@ -36,6 +36,8 @@ export interface ProgramExercise {
 
 export interface ProgramDay {
   index: number
+  /** 0 = Sunday … 6 = Saturday: which calendar day this session sits on */
+  weekday: number
   label: string
   focus: RegionId[]
   /** the main work: primary lifts, accessories and core */
@@ -307,7 +309,7 @@ export function buildProgram(
       : upperCount === picks.length ? "upper"
       : lowerCount === picks.length ? "lower"
       : "full"
-    days.push({ index: i, label: effective, focus, exercises, finishers })
+    days.push({ index: i, weekday: (WEEK_LAYOUT[sessions] ?? WEEK_LAYOUT[3])[i] ?? i, label: effective, focus, exercises, finishers })
   }
 
   const layout = WEEK_LAYOUT[sessions] ?? WEEK_LAYOUT[3]
@@ -388,7 +390,9 @@ export function buildProgram(
   reasons.push({
     key: "deload",
     text: {
-      en: `This is week ${weekIndex}: ${deload ? `a deload week, so sets are cut to ${Math.round(knowledge.progression.deloadSetFactor * 100)}%` : `a normal week. Every ${knowledge.progression.deloadEveryWeeks}th week cuts sets to ${Math.round(knowledge.progression.deloadSetFactor * 100)}%`} with technique unchanged.`,
+      en: deload
+        ? `Week ${((weekIndex - 1) % knowledge.progression.deloadEveryWeeks) + 1} of the block is the deload: sets are cut to ${Math.round(knowledge.progression.deloadSetFactor * 100)}% with technique unchanged.`
+        : `Week ${((weekIndex - 1) % knowledge.progression.deloadEveryWeeks) + 1} of a ${knowledge.progression.deloadEveryWeeks}-week block: normal volume. The last week of each block cuts sets to ${Math.round(knowledge.progression.deloadSetFactor * 100)}%.`,
       ar: `كل ${knowledge.progression.deloadEveryWeeks} أسابيع، قلّل المجموعات لـ${Math.round(knowledge.progression.deloadSetFactor * 100)}٪ وحافظ على الأداء.`,
       zh: `每第 ${knowledge.progression.deloadEveryWeeks} 周把组数降到 ${Math.round(knowledge.progression.deloadSetFactor * 100)}%，保持动作质量。`,
       es: `Cada ${knowledge.progression.deloadEveryWeeks}.ª semana baja las series al ${Math.round(knowledge.progression.deloadSetFactor * 100)}% y cuida la técnica.`,

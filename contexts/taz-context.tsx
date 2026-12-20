@@ -400,8 +400,23 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     () => (profile.onboarded ? todayFor(profile, knowledge) : { rest: false, exercises: [] }),
     [profile, knowledge],
   )
-  const setsFor = useCallback((e: Exercise) => planSets(e, profile), [profile])
-  const repsFor = useCallback((e: Exercise) => planReps(e, profile), [profile])
+  // Today's prescribed numbers come from the coach program so the card on Home matches the plan
+  // on the coach screen; the older planSets/planReps stay as the fallback for anything unprescribed.
+  const todayRx = useMemo(() => {
+    const map = new Map<string, { sets: number; reps: number }>()
+    const day = program?.days.find((d) => d.weekday === new Date().getDay())
+    if (day) for (const x of [...day.exercises, ...day.finishers]) map.set(x.id, x)
+    return map
+  }, [program])
+
+  const setsFor = useCallback(
+    (e: Exercise) => todayRx.get(e.id)?.sets ?? planSets(e, profile),
+    [todayRx, profile],
+  )
+  const repsFor = useCallback(
+    (e: Exercise) => todayRx.get(e.id)?.reps ?? planReps(e, profile),
+    [todayRx, profile],
+  )
 
   const say = (text: string) => {
     const msg: CoachMsg = { id: uid(), role: "coach", text, at: Date.now() }
