@@ -22,6 +22,17 @@ const DEMO_PROFILE: Profile = {
   createdAt: 1766000000000,
 }
 
+/** A few days of history so the demo shows a real streak instead of an empty log. */
+const DEMO_LOGS = [1, 2, 4, 5].map((daysAgo) => ({
+  id: `demo-${daysAgo}`,
+  at: Date.now() - daysAgo * 86400000,
+  exerciseId: "squat",
+  sets: 3,
+  reps: 12,
+  unit: "reps" as const,
+  energy: 34,
+}))
+
 const DEMO_PROGRESS: Partial<Progress> = {
   streak: 4,
   totalReps: 620,
@@ -29,6 +40,10 @@ const DEMO_PROGRESS: Partial<Progress> = {
   totalWorkouts: 11,
   energyToday: 92,
   completedToday: ["pushup"],
+  logs: [
+    ...DEMO_LOGS,
+    { id: "demo-today", at: Date.now(), exerciseId: "pushup", sets: 3, reps: 12, unit: "reps" as const, energy: 28 },
+  ],
 }
 
 const DEMO_SEED = { profile: DEMO_PROFILE, progress: DEMO_PROGRESS }
