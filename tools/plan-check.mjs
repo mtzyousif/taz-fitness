@@ -106,6 +106,17 @@ try {
   const badFinishers = []
 
   const SETS_PER_EXERCISE = { beginner: [1, 4], intermediate: [2, 4], advanced: [2, 4] }
+
+  /**
+   * Documented exceptions to the general ceiling. An entry may only raise the ceiling for a
+   * named role, goal and level, and it must carry the citation that supports it - the check
+   * fails on an exception with no citation, so "5 sets because the code multiplied" and
+   * "5 sets on a primary compound in a strength block, cited" can never be the same fact.
+   *
+   * Empty on purpose: nothing in the repo supports five sets on a primary compound. If a
+   * source arrives, it goes here with its name and the ceiling moves for exactly that case.
+   */
+  const SET_EXCEPTIONS = []
   const weeklyVolume = []
 
   for (const profile of PROFILES) {
@@ -126,8 +137,15 @@ try {
 
       const [lo, hi] = SETS_PER_EXERCISE[profile.level]
       for (const x of work) {
-        if (x.sets < lo || x.sets > hi) {
-          outOfBounds.push(`${tag} day ${day.weekday}: ${x.id} at ${x.sets} sets, guideline ${lo}-${hi}`)
+        const ex = SET_EXCEPTIONS.find(
+          (e) => e.role === x.role && e.goal === profile.goal && e.level === profile.level,
+        )
+        if (ex && !ex.citation) {
+          outOfBounds.push(`${tag} day ${day.weekday}: ${x.id} has an exception with no citation`)
+        }
+        const ceiling = ex ? Math.max(hi, ex.maxSets) : hi
+        if (x.sets < lo || x.sets > ceiling) {
+          outOfBounds.push(`${tag} day ${day.weekday}: ${x.id} at ${x.sets} sets, guideline ${lo}-${ceiling}`)
         }
       }
       if (finishers.length > 0 && work.length < 2) {
