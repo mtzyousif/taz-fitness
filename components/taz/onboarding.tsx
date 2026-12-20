@@ -60,6 +60,13 @@ export function Onboarding() {
       weight: clampNum(parseFloat(weight) || 0, 25, 350, 70),
       level, goal, targetDate,
       plan: profile.plan ?? { setDelta: 0, cardio: false },
+      equipmentItems: equipment === "gym"
+        ? ["bodyweight", "machine", "bench", "barbell", "dumbbell", "pullup_bar"]
+        : ["bodyweight"],
+      answers: profile.answers ?? {
+        goal, experience: level, daysPerWeek: 3, sessionMinutes: 45,
+        sleepHours: 7, activity: "moderate", diet: "none",
+      },
     }
     completeOnboarding(p)
   }

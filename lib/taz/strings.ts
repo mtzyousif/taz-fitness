@@ -68,6 +68,25 @@ export interface UiStrings {
   reload: string
   invalidDate: string
   milestoneNote: string
+  // coaching interview
+  interviewIntro: string
+  buildPlan: string
+  yourWeek: string
+  whyThisPlan: string
+  nutritionTitle: string
+  changeAnswers: string
+  questionOf: string
+  dayFull: string
+  dayUpper: string
+  dayLower: string
+  dayPush: string
+  dayPull: string
+  dayLegs: string
+  kcal: string
+  protein: string
+  fat: string
+  carbs: string
+  knowledgeVersion: string
 }
 
 const EN: UiStrings = {
@@ -128,6 +147,16 @@ const EN: UiStrings = {
   reload: "Reload",
   invalidDate: "Enter a valid date.",
   milestoneNote: "Dates where the time to your target is 25, 50, 75 and 100% done.",
+  interviewIntro: "Seven questions, then a plan with the reason for every choice. Rule-based, not a model.",
+  buildPlan: "Build my plan",
+  yourWeek: "Your week",
+  whyThisPlan: "Why this plan",
+  nutritionTitle: "Nutrition",
+  changeAnswers: "Change my answers",
+  questionOf: "Question {n} of {total}",
+  dayFull: "Full body", dayUpper: "Upper", dayLower: "Lower", dayPush: "Push", dayPull: "Pull", dayLegs: "Legs",
+  kcal: "kcal", protein: "Protein", fat: "Fat", carbs: "Carbs",
+  knowledgeVersion: "Coaching data v{v}",
 }
 
 const AR: UiStrings = {
@@ -188,6 +217,16 @@ const AR: UiStrings = {
   reload: "تحديث",
   invalidDate: "اكتب تاريخ صحيح.",
   milestoneNote: "تواريخ بيكمل فيها ٢٥٪ و٥٠٪ و٧٥٪ و١٠٠٪ من المدة لهدفك.",
+  interviewIntro: "سبع أسئلة، وبعدها خطة مع سبب كل اختيار. قواعد مش موديل.",
+  buildPlan: "اعمل خطتي",
+  yourWeek: "أسبوعك",
+  whyThisPlan: "ليه الخطة دي",
+  nutritionTitle: "التغذية",
+  changeAnswers: "غيّر إجاباتي",
+  questionOf: "سؤال {n} من {total}",
+  dayFull: "كامل الجسم", dayUpper: "علوي", dayLower: "سفلي", dayPush: "دفع", dayPull: "سحب", dayLegs: "أرجل",
+  kcal: "سعرة", protein: "بروتين", fat: "دهون", carbs: "كارب",
+  knowledgeVersion: "بيانات التدريب إصدار {v}",
 }
 
 const ZH: UiStrings = {
@@ -245,6 +284,16 @@ const ZH: UiStrings = {
   reload: "刷新",
   invalidDate: "请输入有效日期。",
   milestoneNote: "距离目标 25%、50%、75% 和 100% 时间完成的日期。",
+  interviewIntro: "七个问题，然后给出计划并解释每个选择。基于规则，不是模型。",
+  buildPlan: "生成我的计划",
+  yourWeek: "你的一周",
+  whyThisPlan: "为什么这样安排",
+  nutritionTitle: "营养",
+  changeAnswers: "修改我的回答",
+  questionOf: "第 {n} 题，共 {total} 题",
+  dayFull: "全身", dayUpper: "上肢", dayLower: "下肢", dayPush: "推", dayPull: "拉", dayLegs: "腿",
+  kcal: "千卡", protein: "蛋白质", fat: "脂肪", carbs: "碳水",
+  knowledgeVersion: "训练数据 v{v}",
 }
 
 const ES: UiStrings = {
@@ -305,6 +354,16 @@ const ES: UiStrings = {
   reload: "Recargar",
   invalidDate: "Introduce una fecha válida.",
   milestoneNote: "Fechas en las que se cumple el 25, 50, 75 y 100% del tiempo hasta tu meta.",
+  interviewIntro: "Siete preguntas y un plan con el motivo de cada decisión. Basado en reglas, no un modelo.",
+  buildPlan: "Crear mi plan",
+  yourWeek: "Tu semana",
+  whyThisPlan: "Por qué este plan",
+  nutritionTitle: "Nutrición",
+  changeAnswers: "Cambiar mis respuestas",
+  questionOf: "Pregunta {n} de {total}",
+  dayFull: "Cuerpo completo", dayUpper: "Tren superior", dayLower: "Tren inferior", dayPush: "Empuje", dayPull: "Tirón", dayLegs: "Piernas",
+  kcal: "kcal", protein: "Proteína", fat: "Grasa", carbs: "Carbohidratos",
+  knowledgeVersion: "Datos de entrenamiento v{v}",
 }
 
 const HI: UiStrings = {
@@ -364,6 +423,16 @@ const HI: UiStrings = {
   reload: "रीलोड",
   invalidDate: "मान्य तिथि दर्ज करें।",
   milestoneNote: "वे तारीखें जब लक्ष्य तक का 25, 50, 75 और 100% समय पूरा होता है।",
+  interviewIntro: "सात सवाल, फिर हर चुनाव के कारण के साथ प्लान। नियम-आधारित, मॉडल नहीं।",
+  buildPlan: "मेरा प्लान बनाएँ",
+  yourWeek: "आपका हफ़्ता",
+  whyThisPlan: "यह प्लान क्यों",
+  nutritionTitle: "पोषण",
+  changeAnswers: "मेरे जवाब बदलें",
+  questionOf: "सवाल {n} / {total}",
+  dayFull: "पूरा शरीर", dayUpper: "ऊपरी", dayLower: "निचला", dayPush: "पुश", dayPull: "पुल", dayLegs: "लेग्स",
+  kcal: "kcal", protein: "प्रोटीन", fat: "फैट", carbs: "कार्ब्स",
+  knowledgeVersion: "कोचिंग डेटा v{v}",
 }
 
 const FR: UiStrings = {
@@ -424,6 +493,16 @@ const FR: UiStrings = {
   reload: "Recharger",
   invalidDate: "Saisissez une date valide.",
   milestoneNote: "Dates auxquelles 25, 50, 75 et 100 % du temps jusqu'à votre objectif sont écoulés.",
+  interviewIntro: "Sept questions, puis un plan avec la raison de chaque choix. À base de règles, pas un modèle.",
+  buildPlan: "Créer mon plan",
+  yourWeek: "Votre semaine",
+  whyThisPlan: "Pourquoi ce plan",
+  nutritionTitle: "Nutrition",
+  changeAnswers: "Modifier mes réponses",
+  questionOf: "Question {n} sur {total}",
+  dayFull: "Corps entier", dayUpper: "Haut du corps", dayLower: "Bas du corps", dayPush: "Poussée", dayPull: "Tirage", dayLegs: "Jambes",
+  kcal: "kcal", protein: "Protéines", fat: "Lipides", carbs: "Glucides",
+  knowledgeVersion: "Données d'entraînement v{v}",
 }
 
 const UI: Record<Lang, UiStrings> = { en: EN, ar: AR, zh: ZH, es: ES, hi: HI, fr: FR }

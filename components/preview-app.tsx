@@ -19,6 +19,8 @@ const DEMO_PROFILE: Profile = {
   goal: "strength",
   targetDate: dayOffsetKey(56),
   plan: { setDelta: 0, cardio: false },
+  equipmentItems: ["bodyweight", "band"],
+  answers: { goal: "strength", daysPerWeek: 4, sessionMinutes: 50, experience: "intermediate", sleepHours: 7.5, activity: "moderate", diet: "none" },
   createdAt: 1766000000000,
 }
 

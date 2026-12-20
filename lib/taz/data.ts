@@ -43,10 +43,25 @@ export interface PlanAdjust {
   cardio: boolean
 }
 
+/** The interview answers the coaching engine computes from. */
+export interface PlanAnswers {
+  goal: Goal
+  daysPerWeek: number
+  sessionMinutes: number
+  experience: Level
+  sleepHours: number
+  activity: "low" | "moderate" | "high"
+  diet: "none" | "vegetarian" | "vegan"
+}
+
 export interface Profile {
   onboarded: boolean
   injuries: Injury[]
   equipment: EquipMode
+  /** equipment items the user actually has; "home" plus this drives exercise selection */
+  equipmentItems?: string[]
+  /** interview answers; absent until the plan interview has been run */
+  answers?: PlanAnswers
   /** body weight in kg; the only body measurement the app uses (energy estimate) */
   weight: number
   level: Level
@@ -619,7 +634,12 @@ export function todayPlan(p: Profile): { rest: boolean; exercises: Exercise[] } 
  * on a rest day. Counting rest days is deliberate — the plan prescribes them, so a streak that
  * broke on every rest day punished the user for doing what the app asked.
  */
-export function computeStreak(p: Profile, logs: WorkoutLogEntry[], now = new Date()): number {
+export function computeStreak(
+  p: Profile,
+  logs: WorkoutLogEntry[],
+  restDays?: Set<number>,
+  now = new Date(),
+): number {
   const trained = new Set(logs.map((l) => todayKey(new Date(l.at))))
   const week = buildWeekPlan(p)
   const d = new Date(now)
@@ -627,7 +647,7 @@ export function computeStreak(p: Profile, logs: WorkoutLogEntry[], now = new Dat
   let first = true
   for (let i = 0; i < 400; i++) {
     const key = todayKey(d)
-    const rest = week[d.getDay()]?.rest ?? false
+    const rest = restDays ? restDays.has(d.getDay()) : (week[d.getDay()]?.rest ?? false)
     if (trained.has(key) || rest) streak++
     else if (first) { /* today is not over yet */ }
     else break
@@ -941,6 +961,20 @@ export function sanitizeProfile(blob: unknown): Profile {
   const goal: Goal = b.goal === "strength" || b.goal === "fat_loss" || b.goal === "endurance" ? (b.goal as Goal) : "general"
   const targetDate = isValidDayKey(b.targetDate) ? (b.targetDate as string) : DEFAULT_PROFILE.targetDate
   const planRaw = (b.plan && typeof b.plan === "object") ? (b.plan as Record<string, unknown>) : {}
+  const ansRaw = (b.answers && typeof b.answers === "object") ? (b.answers as Record<string, unknown>) : null
+  const answers: PlanAnswers | undefined = ansRaw
+    ? {
+        goal: (ansRaw.goal === "strength" || ansRaw.goal === "fat_loss" || ansRaw.goal === "endurance" ? ansRaw.goal : "general") as Goal,
+        daysPerWeek: clampNum(ansRaw.daysPerWeek, 2, 6, 3),
+        sessionMinutes: clampNum(ansRaw.sessionMinutes, 20, 120, 45),
+        experience: (ansRaw.experience === "intermediate" || ansRaw.experience === "advanced" ? ansRaw.experience : "beginner") as Level,
+        sleepHours: clampNum(ansRaw.sleepHours, 4, 12, 7),
+        activity: (ansRaw.activity === "low" || ansRaw.activity === "high" ? ansRaw.activity : "moderate") as "low" | "moderate" | "high",
+        diet: (ansRaw.diet === "vegetarian" || ansRaw.diet === "vegan" ? ansRaw.diet : "none") as "none" | "vegetarian" | "vegan",
+      }
+    : undefined
+  const itemsRaw = Array.isArray(b.equipmentItems) ? b.equipmentItems : []
+  const equipmentItems = itemsRaw.filter((x): x is string => typeof x === "string").slice(0, 8)
   return {
     onboarded: b.onboarded === true,
     injuries,
@@ -953,6 +987,8 @@ export function sanitizeProfile(blob: unknown): Profile {
       setDelta: clampNum(planRaw.setDelta, -1, 1, 0),
       cardio: planRaw.cardio === true,
     },
+    equipmentItems,
+    answers,
     createdAt: clampNum(b.createdAt, 0, 1e15, 0),
   }
 }

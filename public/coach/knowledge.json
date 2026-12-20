@@ -1,0 +1,800 @@
+{
+  "version": 1,
+  "updated": "2026-12-20",
+  "exercises": [
+    {
+      "id": "pushup",
+      "primary": "chest",
+      "secondary": [
+        "arms",
+        "core",
+        "neck_shoulders"
+      ],
+      "jointLoad": [
+        "shoulder",
+        "wrist"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": true,
+      "met": 8
+    },
+    {
+      "id": "squat",
+      "primary": "quads",
+      "secondary": [
+        "glutes",
+        "hamstrings",
+        "core"
+      ],
+      "jointLoad": [
+        "knee"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": true,
+      "met": 5.5
+    },
+    {
+      "id": "plank",
+      "primary": "core",
+      "secondary": [
+        "neck_shoulders",
+        "arms"
+      ],
+      "jointLoad": [
+        "shoulder",
+        "low_back"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 3.8
+    },
+    {
+      "id": "lunge",
+      "primary": "quads",
+      "secondary": [
+        "glutes",
+        "hamstrings",
+        "core"
+      ],
+      "jointLoad": [
+        "knee",
+        "ankle"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": true,
+      "met": 5
+    },
+    {
+      "id": "burpee",
+      "primary": "quads",
+      "secondary": [
+        "chest",
+        "core",
+        "calves"
+      ],
+      "jointLoad": [
+        "knee",
+        "impact",
+        "wrist",
+        "shoulder"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": true,
+      "met": 10
+    },
+    {
+      "id": "jumpingjack",
+      "primary": "calves",
+      "secondary": [
+        "neck_shoulders",
+        "quads"
+      ],
+      "jointLoad": [
+        "impact",
+        "ankle",
+        "knee"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 8
+    },
+    {
+      "id": "glutebridge",
+      "primary": "glutes",
+      "secondary": [
+        "hamstrings",
+        "core"
+      ],
+      "jointLoad": [
+        "low_back"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 3.5
+    },
+    {
+      "id": "bandrow",
+      "primary": "back",
+      "secondary": [
+        "arms"
+      ],
+      "jointLoad": [
+        "shoulder"
+      ],
+      "needs": [
+        "band"
+      ],
+      "compound": true,
+      "met": 4
+    },
+    {
+      "id": "benchpress",
+      "primary": "chest",
+      "secondary": [
+        "arms",
+        "neck_shoulders"
+      ],
+      "jointLoad": [
+        "shoulder",
+        "wrist"
+      ],
+      "needs": [
+        "barbell",
+        "bench"
+      ],
+      "compound": true,
+      "met": 5
+    },
+    {
+      "id": "legpress",
+      "primary": "quads",
+      "secondary": [
+        "glutes",
+        "hamstrings"
+      ],
+      "jointLoad": [
+        "knee",
+        "low_back"
+      ],
+      "needs": [
+        "machine"
+      ],
+      "compound": true,
+      "met": 5
+    },
+    {
+      "id": "legextension",
+      "primary": "quads",
+      "secondary": [],
+      "jointLoad": [
+        "knee"
+      ],
+      "needs": [
+        "machine"
+      ],
+      "compound": false,
+      "met": 4
+    },
+    {
+      "id": "latpulldown",
+      "primary": "back",
+      "secondary": [
+        "arms"
+      ],
+      "jointLoad": [
+        "shoulder"
+      ],
+      "needs": [
+        "machine"
+      ],
+      "compound": true,
+      "met": 4.5
+    },
+    {
+      "id": "shoulderpress",
+      "primary": "neck_shoulders",
+      "secondary": [
+        "arms",
+        "core"
+      ],
+      "jointLoad": [
+        "shoulder",
+        "low_back"
+      ],
+      "needs": [
+        "dumbbell"
+      ],
+      "compound": true,
+      "met": 4.5
+    },
+    {
+      "id": "calfraise",
+      "primary": "calves",
+      "secondary": [],
+      "jointLoad": [
+        "ankle"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 3.5
+    },
+    {
+      "id": "deadbug",
+      "primary": "core",
+      "secondary": [],
+      "jointLoad": [
+        "low_back"
+      ],
+      "needs": [
+        "bodyweight"
+      ],
+      "compound": false,
+      "met": 3
+    }
+  ],
+  "volume": [
+    {
+      "level": "beginner",
+      "setsPerWeek": [
+        8,
+        12
+      ],
+      "maxSetsPerSession": 4,
+      "startSessions": 3
+    },
+    {
+      "level": "intermediate",
+      "setsPerWeek": [
+        12,
+        18
+      ],
+      "maxSetsPerSession": 5,
+      "startSessions": 4
+    },
+    {
+      "level": "advanced",
+      "setsPerWeek": [
+        16,
+        22
+      ],
+      "maxSetsPerSession": 6,
+      "startSessions": 4
+    }
+  ],
+  "templates": [
+    {
+      "daysPerWeek": 2,
+      "split": [
+        "full",
+        "full"
+      ],
+      "note": {
+        "en": "Two full-body sessions: the minimum that still builds strength.",
+        "ar": "جلستان لكامل الجسم: أقل حاجة لبناء قوة.",
+        "zh": "两次全身训练：仍能增力的最低量。",
+        "es": "Dos sesiones de cuerpo completo: el mínimo que aún construye fuerza.",
+        "hi": "दो फुल-बॉडी सत्र: ताकत बनाने के लिए न्यूनतम।",
+        "fr": "Deux séances corps entier : le minimum qui construit encore de la force."
+      }
+    },
+    {
+      "daysPerWeek": 3,
+      "split": [
+        "full",
+        "full",
+        "full"
+      ],
+      "note": {
+        "en": "Three full-body sessions with a rest day between them.",
+        "ar": "ثلاث جلسات كامل الجسم وبينها يوم راحة.",
+        "zh": "三次全身训练，之间安排休息日。",
+        "es": "Tres sesiones de cuerpo completo con un día de descanso entre ellas.",
+        "hi": "तीन फुल-बॉडी सत्र, बीच में आराम के दिन।",
+        "fr": "Trois séances corps entier avec un jour de repos entre elles."
+      }
+    },
+    {
+      "daysPerWeek": 4,
+      "split": [
+        "upper",
+        "lower",
+        "upper",
+        "lower"
+      ],
+      "note": {
+        "en": "Upper/lower split: more volume per muscle without longer sessions.",
+        "ar": "تقسيم علوي/سفلي: حجم أكبر لكل عضلة بدون جلسات أطول.",
+        "zh": "上下肢分化：在不加长课时的前提下增加训练量。",
+        "es": "División tren superior/inferior: más volumen sin sesiones más largas.",
+        "hi": "ऊपरी/निचला विभाजन: लंबे सत्रों के बिना अधिक वॉल्यूम।",
+        "fr": "Haut/bas : plus de volume sans séances plus longues."
+      }
+    },
+    {
+      "daysPerWeek": 5,
+      "split": [
+        "push",
+        "pull",
+        "legs",
+        "upper",
+        "lower"
+      ],
+      "note": {
+        "en": "Push/pull/legs plus an upper/lower pair for extra frequency.",
+        "ar": "دفع/سحب/أرجل مع علوي وسفلي لزيادة التكرار الأسبوعي.",
+        "zh": "推/拉/腿加一次上下肢，提高频率。",
+        "es": "Empuje/tirón/pierna más superior/inferior para más frecuencia.",
+        "hi": "पुश/पुल/लेग्स और ऊपरी/निचला, अधिक आवृत्ति के लिए।",
+        "fr": "Poussée/tirage/jambes plus haut/bas pour plus de fréquence."
+      }
+    },
+    {
+      "daysPerWeek": 6,
+      "split": [
+        "push",
+        "pull",
+        "legs",
+        "push",
+        "pull",
+        "legs"
+      ],
+      "note": {
+        "en": "Six sessions is for advanced lifters with recovery to match.",
+        "ar": "ست جلسات للمتقدمين اللي عندهم تعافي كافي.",
+        "zh": "六次训练适合恢复能力足够的进阶者。",
+        "es": "Seis sesiones son para avanzados con recuperación suficiente.",
+        "hi": "छह सत्र उन्नत लोगों के लिए, जिनकी रिकवरी पर्याप्त हो।",
+        "fr": "Six séances pour des pratiquants avancés avec une récupération suffisante."
+      }
+    }
+  ],
+  "progression": {
+    "repRange": {
+      "strength": [
+        4,
+        6
+      ],
+      "fat_loss": [
+        8,
+        12
+      ],
+      "endurance": [
+        12,
+        20
+      ],
+      "general": [
+        8,
+        12
+      ]
+    },
+    "restSeconds": {
+      "strength": 180,
+      "fat_loss": 75,
+      "endurance": 45,
+      "general": 90
+    },
+    "rpe": {
+      "beginner": 6,
+      "intermediate": 7.5,
+      "advanced": 8
+    },
+    "deloadEveryWeeks": 4,
+    "deloadSetFactor": 0.6,
+    "note": {
+      "en": "Double progression: reach the top of the rep range on every set, then add the smallest load you can and drop back to the bottom. Every fourth week is a deload at 60% of the sets.",
+      "ar": "تدرّج مزدوج: اوصل لأعلى عدد تكرارات في كل مجموعة، بعدها زوّد أقل وزن ممكن وارجع لأقل عدد. كل أربعة أسابيع تخفيف للشدّة بـ٦٠٪ من المجموعات.",
+      "zh": "双重进阶：每组达到次数上限后，加最小重量并回到下限。每第四周减量到组数的 60%。",
+      "es": "Doble progresión: llega al tope de repeticiones en todas las series, añade la carga más pequeña y vuelve al mínimo. Cada cuarta semana es descarga al 60% de las series.",
+      "hi": "डबल प्रोग्रेसन: हर सेट में रेप्स की ऊपरी सीमा तक पहुँचें, फिर सबसे छोटा वज़न बढ़ाएँ और निचली सीमा पर लौटें। हर चौथे हफ़्ते 60% सेट के साथ डीलोड।",
+      "fr": "Double progression : atteignez le haut de la fourchette sur toutes les séries, ajoutez la plus petite charge et revenez en bas. Toutes les quatre semaines, décharge à 60 % des séries."
+    }
+  },
+  "nutrition": {
+    "kcalPerKg": {
+      "low": 29,
+      "moderate": 33,
+      "high": 37
+    },
+    "proteinPerKg": {
+      "strength": 1.8,
+      "fat_loss": 2.2,
+      "endurance": 1.6,
+      "general": 1.6
+    },
+    "fatPerKg": 0.9,
+    "targetRate": {
+      "strength": 0.15,
+      "fat_loss": -0.5,
+      "endurance": 0,
+      "general": -0.15
+    },
+    "note": {
+      "en": "Maintenance is estimated at 29-37 kcal per kg depending on daily activity, adjusted by the goal's weekly rate, with protein, fat and the rest as carbohydrate. It is an estimate, not a prescription.",
+      "ar": "الاحتياج التقديري ٢٩-٣٧ سعرة لكل كيلو حسب نشاط اليوم، وبيتعدّل حسب هدفك الأسبوعي، والباقي كارب. ده تقدير مش وصفة.",
+      "zh": "维持热量按每日活动量以每公斤 29-37 千卡估算，再按目标的每周变化调整，其余为碳水。这是估算，不是处方。",
+      "es": "El mantenimiento se estima en 29-37 kcal por kg según la actividad diaria, ajustado por el ritmo semanal del objetivo, con proteína, grasa y el resto en carbohidratos. Es una estimación, no una prescripción.",
+      "hi": "रखरखाव अनुमान: रोज़ की गतिविधि के अनुसार 29-37 kcal प्रति किलो, लक्ष्य की साप्ताहिक दर से समायोजित, बाकी कार्ब्स। यह अनुमान है, नुस्खा नहीं।",
+      "fr": "L'entretien est estimé à 29-37 kcal par kg selon l'activité quotidienne, ajusté par le rythme hebdomadaire de l'objectif, le reste en glucides. C'est une estimation, pas une ordonnance."
+    }
+  },
+  "contraindications": [
+    {
+      "jointLoad": "knee",
+      "regions": [
+        "quads",
+        "hamstrings",
+        "calves"
+      ],
+      "note": {
+        "en": "Knee loading is removed while the knee area is marked.",
+        "ar": "تحميل الركبة بيتشال طول ما المنطقة متعلّمة.",
+        "zh": "膝盖区域标记期间移除膝关节负荷。",
+        "es": "Se retira la carga de rodilla mientras la zona esté marcada.",
+        "hi": "घुटने का क्षेत्र चिह्नित रहने तक घुटने पर भार हटा दिया जाता है।",
+        "fr": "La charge sur le genou est retirée tant que la zone est marquée."
+      }
+    },
+    {
+      "jointLoad": "shoulder",
+      "regions": [
+        "neck_shoulders",
+        "chest"
+      ],
+      "note": {
+        "en": "Overhead and pressing work is removed while the shoulder area is marked.",
+        "ar": "الدفع فوق الرأس بيتشال طول ما منطقة الكتف متعلّمة.",
+        "zh": "肩部标记期间移除过头推举与推类动作。",
+        "es": "Se retira el trabajo por encima de la cabeza mientras el hombro esté marcado.",
+        "hi": "कंधे का क्षेत्र चिह्नित रहने तक ऊपर धकेलने वाले व्यायाम हटाए जाते हैं।",
+        "fr": "Le travail au-dessus de la tête est retiré tant que l'épaule est marquée."
+      }
+    },
+    {
+      "jointLoad": "low_back",
+      "regions": [
+        "back",
+        "core",
+        "glutes"
+      ],
+      "note": {
+        "en": "Spinal loading and long holds are removed while the back is marked.",
+        "ar": "تحميل العمود الفقري والثبات الطويل بيتشالوا طول ما الضهر متعلّم.",
+        "zh": "背部标记期间移除脊柱负荷与长时间静力。",
+        "es": "Se retira la carga espinal y los estáticos largos mientras la espalda esté marcada.",
+        "hi": "पीठ चिह्नित रहने तक रीढ़ पर भार और लंबे होल्ड हटाए जाते हैं।",
+        "fr": "La charge spinale et les statiques longs sont retirés tant que le dos est marqué."
+      }
+    },
+    {
+      "jointLoad": "impact",
+      "regions": [
+        "feet",
+        "calves",
+        "quads"
+      ],
+      "note": {
+        "en": "Jumping and impact work is removed while the foot or ankle area is marked.",
+        "ar": "القفز والصدمات بيتشالوا طول ما القدم أو الكاحل متعلّم.",
+        "zh": "足部或踝部标记期间移除跳跃与冲击动作。",
+        "es": "Se retira el trabajo de impacto mientras el pie o el tobillo estén marcados.",
+        "hi": "पैर या टखना चिह्नित रहने तक कूदने वाले व्यायाम हटाए जाते हैं।",
+        "fr": "Le travail d'impact est retiré tant que le pied ou la cheville est marqué."
+      }
+    }
+  ],
+  "interview": [
+    {
+      "id": "goal",
+      "kind": "choice",
+      "label": {
+        "en": "What are you training for?",
+        "ar": "بتتمرن لإيه؟",
+        "zh": "你的训练目标是什么？",
+        "es": "¿Para qué entrenas?",
+        "hi": "आप किस लिए ट्रेनिंग कर रहे हैं?",
+        "fr": "Pour quoi vous entraînez-vous ?"
+      },
+      "help": {
+        "en": "This sets the rep range, rest and the nutrition target.",
+        "ar": "ده اللي بيحدد التكرارات والراحة وهدف التغذية.",
+        "zh": "它决定次数范围、休息和营养目标。",
+        "es": "Define el rango de repeticiones, el descanso y la nutrición.",
+        "hi": "यह रेप्स, आराम और पोषण लक्ष्य तय करता है।",
+        "fr": "Cela fixe les répétitions, le repos et la nutrition."
+      },
+      "options": [
+        {
+          "value": "strength",
+          "label": {
+            "en": "Strength",
+            "ar": "قوة",
+            "zh": "力量",
+            "es": "Fuerza",
+            "hi": "ताकत",
+            "fr": "Force"
+          }
+        },
+        {
+          "value": "fat_loss",
+          "label": {
+            "en": "Fat loss",
+            "ar": "خسارة دهون",
+            "zh": "减脂",
+            "es": "Perder grasa",
+            "hi": "चर्बी घटाना",
+            "fr": "Perte de gras"
+          }
+        },
+        {
+          "value": "endurance",
+          "label": {
+            "en": "Endurance",
+            "ar": "تحمّل",
+            "zh": "耐力",
+            "es": "Resistencia",
+            "hi": "सहनशक्ति",
+            "fr": "Endurance"
+          }
+        },
+        {
+          "value": "general",
+          "label": {
+            "en": "General fitness",
+            "ar": "لياقة عامة",
+            "zh": "综合体能",
+            "es": "Forma general",
+            "hi": "सामान्य फ़िटनेस",
+            "fr": "Forme générale"
+          }
+        }
+      ]
+    },
+    {
+      "id": "daysPerWeek",
+      "kind": "number",
+      "min": 2,
+      "max": 6,
+      "label": {
+        "en": "How many days a week can you train?",
+        "ar": "تقدر تتمرن كام يوم في الأسبوع؟",
+        "zh": "每周能训练几天？",
+        "es": "¿Cuántos días por semana puedes entrenar?",
+        "hi": "हफ़्ते में कितने दिन ट्रेनिंग कर सकते हैं?",
+        "fr": "Combien de jours par semaine pouvez-vous vous entraîner ?"
+      },
+      "help": {
+        "en": "Choose what you can repeat every week, not your best week.",
+        "ar": "اختار اللي تقدر تكرره كل أسبوع، مش أحسن أسبوع.",
+        "zh": "选你每周都能坚持的天数，而不是最好的一周。",
+        "es": "Elige lo que puedas repetir cada semana, no tu mejor semana.",
+        "hi": "वह चुनें जो हर हफ़्ते दोहरा सकें, सबसे अच्छा हफ़्ता नहीं।",
+        "fr": "Choisissez ce que vous pouvez répéter chaque semaine, pas votre meilleure semaine."
+      }
+    },
+    {
+      "id": "sessionMinutes",
+      "kind": "number",
+      "min": 20,
+      "max": 120,
+      "label": {
+        "en": "How long is one session?",
+        "ar": "الجلسة كم دقيقة؟",
+        "zh": "一次训练多长时间？",
+        "es": "¿Cuánto dura una sesión?",
+        "hi": "एक सत्र कितने मिनट का है?",
+        "fr": "Combien de temps dure une séance ?"
+      },
+      "help": {
+        "en": "Exercise count is fitted to the time you actually have.",
+        "ar": "عدد التمارين بيتظبط على الوقت اللي عندك فعلاً.",
+        "zh": "动作数量按你实际拥有的时间安排。",
+        "es": "El número de ejercicios se ajusta al tiempo real.",
+        "hi": "व्यायामों की संख्या आपके वास्तविक समय के अनुसार तय होती है।",
+        "fr": "Le nombre d'exercices s'ajuste au temps réel."
+      }
+    },
+    {
+      "id": "experience",
+      "kind": "choice",
+      "label": {
+        "en": "How long have you been training?",
+        "ar": "بتتمرن من امتى؟",
+        "zh": "你训练多久了？",
+        "es": "¿Cuánto tiempo llevas entrenando?",
+        "hi": "आप कब से ट्रेनिंग कर रहे हैं?",
+        "fr": "Depuis combien de temps vous entraînez-vous ?"
+      },
+      "help": {
+        "en": "Experience sets volume, effort and how fast you progress.",
+        "ar": "الخبرة بتحدد الحجم والمجهود وسرعة التقدّم.",
+        "zh": "经验决定训练量、强度和进阶速度。",
+        "es": "La experiencia define el volumen, el esfuerzo y la velocidad.",
+        "hi": "अनुभव वॉल्यूम, प्रयास और प्रगति की गति तय करता है।",
+        "fr": "L'expérience fixe le volume, l'effort et la vitesse de progression."
+      },
+      "options": [
+        {
+          "value": "beginner",
+          "label": {
+            "en": "Under a year",
+            "ar": "أقل من سنة",
+            "zh": "不到一年",
+            "es": "Menos de un año",
+            "hi": "एक साल से कम",
+            "fr": "Moins d'un an"
+          }
+        },
+        {
+          "value": "intermediate",
+          "label": {
+            "en": "One to three years",
+            "ar": "سنة لثلاث",
+            "zh": "一到三年",
+            "es": "De uno a tres años",
+            "hi": "एक से तीन साल",
+            "fr": "Un à trois ans"
+          }
+        },
+        {
+          "value": "advanced",
+          "label": {
+            "en": "Three years or more",
+            "ar": "ثلاث سنين أو أكثر",
+            "zh": "三年以上",
+            "es": "Tres años o más",
+            "hi": "तीन साल या अधिक",
+            "fr": "Trois ans ou plus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sleepHours",
+      "kind": "number",
+      "min": 4,
+      "max": 12,
+      "label": {
+        "en": "How many hours do you sleep?",
+        "ar": "بتنام كام ساعة؟",
+        "zh": "你睡几个小时？",
+        "es": "¿Cuántas horas duermes?",
+        "hi": "आप कितने घंटे सोते हैं?",
+        "fr": "Combien d'heures dormez-vous ?"
+      },
+      "help": {
+        "en": "Under seven hours, the plan gets one fewer hard session and a deload sooner.",
+        "ar": "أقل من سبع ساعات: جلسة شاقة أقل وتخفيف أسرع.",
+        "zh": "少于七小时会减少一次高强度训练并提前减量。",
+        "es": "Menos de siete horas: una sesión dura menos y descarga antes.",
+        "hi": "सात घंटे से कम पर एक कठिन सत्र कम और जल्दी डीलोड।",
+        "fr": "Moins de sept heures : une séance dure en moins et une décharge plus tôt."
+      }
+    },
+    {
+      "id": "activity",
+      "kind": "choice",
+      "label": {
+        "en": "How active is the rest of your day?",
+        "ar": "باقي يومك فيه حركة قد إيه؟",
+        "zh": "一天中其他时间活动量如何？",
+        "es": "¿Cuánta actividad tienes el resto del día?",
+        "hi": "बाकी दिन आप कितने सक्रिय हैं?",
+        "fr": "Quelle est votre activité le reste de la journée ?"
+      },
+      "help": {
+        "en": "This is the activity multiplier for the calorie estimate.",
+        "ar": "ده معامل النشاط في تقدير السعرات.",
+        "zh": "这是热量估算的活动系数。",
+        "es": "Es el multiplicador de actividad para las calorías.",
+        "hi": "यह कैलोरी अनुमान का गतिविधि गुणक है।",
+        "fr": "C'est le multiplicateur d'activité des calories."
+      },
+      "options": [
+        {
+          "value": "low",
+          "label": {
+            "en": "Mostly sitting",
+            "ar": "قاعد معظم الوقت",
+            "zh": "多数时间坐着",
+            "es": "Casi siempre sentado",
+            "hi": "ज़्यादातर बैठे",
+            "fr": "Surtout assis"
+          }
+        },
+        {
+          "value": "moderate",
+          "label": {
+            "en": "On my feet part of the day",
+            "ar": "واقف جزء من اليوم",
+            "zh": "部分时间站着",
+            "es": "De pie parte del día",
+            "hi": "दिन का कुछ हिस्सा खड़े",
+            "fr": "Debout une partie de la journée"
+          }
+        },
+        {
+          "value": "high",
+          "label": {
+            "en": "Physical work or lots of walking",
+            "ar": "شغل بدني أو مشي كتير",
+            "zh": "体力工作或大量步行",
+            "es": "Trabajo físico o mucho caminar",
+            "hi": "शारीरिक काम या बहुत चलना",
+            "fr": "Travail physique ou beaucoup de marche"
+          }
+        }
+      ]
+    },
+    {
+      "id": "diet",
+      "kind": "choice",
+      "label": {
+        "en": "Any dietary pattern to respect?",
+        "ar": "فيه نظام أكل معين تحترمه؟",
+        "zh": "有需要遵循的饮食方式吗？",
+        "es": "¿Algún patrón alimentario que respetar?",
+        "hi": "कोई आहार शैली जिसका पालन करना है?",
+        "fr": "Un mode alimentaire à respecter ?"
+      },
+      "help": {
+        "en": "It changes the protein sources suggested, never the numbers.",
+        "ar": "بيغيّر مصادر البروتين المقترحة، مش الأرقام.",
+        "zh": "它改变建议的蛋白质来源，不改变数字。",
+        "es": "Cambia las fuentes de proteína, nunca los números.",
+        "hi": "यह प्रोटीन स्रोत बदलता है, संख्याएँ नहीं।",
+        "fr": "Cela change les sources de protéines, jamais les chiffres."
+      },
+      "options": [
+        {
+          "value": "none",
+          "label": {
+            "en": "No restriction",
+            "ar": "بدون قيود",
+            "zh": "无限制",
+            "es": "Sin restricciones",
+            "hi": "कोई प्रतिबंध नहीं",
+            "fr": "Sans restriction"
+          }
+        },
+        {
+          "value": "vegetarian",
+          "label": {
+            "en": "Vegetarian",
+            "ar": "نباتي (بيض وألبان)",
+            "zh": "素食（蛋奶）",
+            "es": "Vegetariano",
+            "hi": "शाकाहारी",
+            "fr": "Végétarien"
+          }
+        },
+        {
+          "value": "vegan",
+          "label": {
+            "en": "Vegan",
+            "ar": "نباتي بالكامل",
+            "zh": "纯素",
+            "es": "Vegano",
+            "hi": "वीगन",
+            "fr": "Végan"
+          }
+        }
+      ]
+    }
+  ]
+}

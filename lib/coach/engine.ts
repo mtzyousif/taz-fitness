@@ -1,0 +1,326 @@
+/**
+ * The coaching engine: pure functions over the knowledge base.
+ *
+ * It makes the decisions a coach makes - split, exercise selection, sets, reps, rest, effort,
+ * deload timing, calorie and macro targets - and returns the reason for each one. No coaching
+ * sentence lives in the code; every explanation is produced from the knowledge data.
+ */
+import {
+  EXERCISES, getExercise, injuryMap, type Exercise, type Goal, type Level, type PlanAnswers,
+  type Profile, type RegionId,
+} from "@/lib/taz/data"
+import type { Lang } from "@/lib/taz/i18n"
+import {
+  DEFAULT_KNOWLEDGE, type CoachKnowledge, type EquipmentItem, type JointLoad, type KnowledgeExercise,
+} from "./knowledge"
+
+export const DEFAULT_ANSWERS: PlanAnswers = {
+  goal: "general",
+  daysPerWeek: 3,
+  sessionMinutes: 45,
+  experience: "beginner",
+  sleepHours: 7,
+  activity: "moderate",
+  diet: "none",
+}
+
+export interface ProgramExercise {
+  id: string
+  sets: number
+  reps: number
+  unit: "reps" | "seconds"
+  restSec: number
+  rpe: number
+}
+
+export interface ProgramDay {
+  index: number
+  label: string
+  focus: RegionId[]
+  exercises: ProgramExercise[]
+}
+
+export interface NutritionPlan {
+  kcal: number
+  proteinG: number
+  fatG: number
+  carbsG: number
+  maintenanceKcal: number
+  ratePerWeekKg: number
+}
+
+export interface Reason {
+  /** stable id so the UI can translate the heading, with the engine's numbers inside */
+  key: string
+  text: Record<Lang, string>
+}
+
+export interface Program {
+  knowledgeVersion: number
+  answers: PlanAnswers
+  days: ProgramDay[]
+  /** 7 entries, sessions placed on the chosen days */
+  week: Array<{ rest: boolean; ids: string[] }>
+  nutrition: NutritionPlan
+  reasons: Reason[]
+  weeklySets: Record<string, number>
+  deloadEveryWeeks: number
+}
+
+const FOCUS: Record<string, RegionId[]> = {
+  full: ["chest", "back", "quads", "core", "neck_shoulders", "glutes", "hamstrings", "calves"],
+  upper: ["chest", "back", "neck_shoulders", "arms"],
+  lower: ["quads", "hamstrings", "glutes", "calves", "core"],
+  push: ["chest", "neck_shoulders", "arms"],
+  pull: ["back", "arms"],
+  legs: ["quads", "hamstrings", "glutes", "calves"],
+}
+
+/** Which weekdays carry sessions, for each weekly frequency. */
+const WEEK_LAYOUT: Record<number, number[]> = {
+  2: [1, 4],
+  3: [0, 2, 4],
+  4: [0, 1, 3, 4],
+  5: [0, 1, 2, 4, 5],
+  6: [0, 1, 2, 3, 4, 5],
+}
+
+const LEVEL_RANK: Record<Level, number> = { beginner: 0, intermediate: 1, advanced: 2 }
+const EXERCISE_LEVEL: Record<string, Level> = EXERCISES.reduce((m, e) => {
+  m[e.id] = e.difficulty
+  return m
+}, {} as Record<string, Level>)
+
+function equipmentItems(p: Profile): Set<EquipmentItem> {
+  const set = new Set<EquipmentItem>(["bodyweight"])
+  for (const item of p.equipmentItems ?? []) set.add(item as EquipmentItem)
+  if (p.equipment === "gym") {
+    for (const item of ["machine", "bench", "barbell", "dumbbell", "pullup_bar"] as EquipmentItem[]) set.add(item)
+  }
+  return set
+}
+
+function blockedLoads(p: Profile, k: CoachKnowledge): Set<JointLoad> {
+  const injuries = injuryMap(p)
+  const blocked = new Set<JointLoad>()
+  for (const rule of k.contraindications) {
+    for (const region of rule.regions) {
+      if (injuries.has(region)) blocked.add(rule.jointLoad)
+    }
+  }
+  return blocked
+}
+
+function available(k: CoachKnowledge, p: Profile): KnowledgeExercise[] {
+  const items = equipmentItems(p)
+  const blocked = blockedLoads(p, k)
+  const rank = LEVEL_RANK[p.level] ?? 0
+  return k.exercises.filter((e) => {
+    if (!e.needs.every((n) => n === "bodyweight" || items.has(n))) return false
+    if ((LEVEL_RANK[EXERCISE_LEVEL[e.id] ?? "beginner"] ?? 0) > rank) return false
+    if (e.jointLoad.some((l) => blocked.has(l))) return false
+    return Boolean(getExercise(e.id))
+  })
+}
+
+function sessionsFor(answers: PlanAnswers): number {
+  const template = DEFAULT_KNOWLEDGE.templates.find((t) => t.daysPerWeek === answers.daysPerWeek)
+  const base = template?.daysPerWeek ?? 3
+  // Under seven hours of sleep, one hard session comes off rather than piling volume on a body
+  // that is not recovering.
+  return answers.sleepHours < 7 ? Math.max(2, base - 1) : base
+}
+
+function exercisesPerSession(minutes: number): number {
+  if (minutes <= 30) return 2
+  if (minutes <= 45) return 3
+  if (minutes <= 60) return 4
+  return 5
+}
+
+function pickForDay(
+  focus: RegionId[],
+  pool: KnowledgeExercise[],
+  count: number,
+  usage: Map<string, number>,
+): KnowledgeExercise[] {
+  // Reuse across days is allowed when the pool is small (a heavily injured gym user may have
+  // four usable exercises); within a day it never repeats, and it prefers what was not done
+  // yesterday.
+  const scored = pool
+    .map((e) => {
+      const primaryHit = focus.includes(e.primary) ? 2 : 0
+      const secondaryHits = e.secondary.filter((r) => focus.includes(r)).length
+      const used = usage.get(e.id) ?? 0
+      return { e, used, score: primaryHit + secondaryHits + (e.compound ? 1 : 0) - used * 3 }
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.used - b.used)
+  const out: KnowledgeExercise[] = []
+  for (const { e } of scored) {
+    if (out.length >= count) break
+    out.push(e)
+  }
+  // Never leave a session empty: fall back to the whole pool, still without in-day duplicates.
+  if (out.length < count) {
+    for (const e of pool) {
+      if (out.length >= count) break
+      if (!out.some((x) => x.id === e.id)) out.push(e)
+    }
+  }
+  return out
+}
+
+export function buildProgram(
+  answers: PlanAnswers,
+  profile: Profile,
+  knowledge: CoachKnowledge = DEFAULT_KNOWLEDGE,
+): Program {
+  const a: PlanAnswers = { ...DEFAULT_ANSWERS, ...answers, experience: profile.level, goal: profile.goal }
+  const landmark = knowledge.volume.find((v) => v.level === a.experience) ?? knowledge.volume[0]
+  const sessions = Math.min(sessionsFor(a), Math.max(2, a.daysPerWeek))
+  const template = knowledge.templates.find((t) => t.daysPerWeek === sessions)
+    ?? knowledge.templates.find((t) => t.daysPerWeek === 3)
+    ?? knowledge.templates[0]
+  const pool = available(knowledge, profile)
+  const perSession = Math.min(exercisesPerSession(a.sessionMinutes), Math.max(pool.length, 1))
+  const [repMin, repMax] = knowledge.progression.repRange[a.goal]
+  const rest = knowledge.progression.restSeconds[a.goal]
+  let rpe = knowledge.progression.rpe[a.experience]
+  if (a.sleepHours < 7) rpe = Math.max(5, rpe - 0.5)
+
+  const setsPerExercise = Math.min(
+    landmark.maxSetsPerSession,
+    Math.max(2, Math.round(landmark.setsPerWeek[1] / Math.max(1, Math.round(sessions * 0.6)))),
+  )
+
+  const days: ProgramDay[] = []
+  const usage = new Map<string, number>()
+  for (let i = 0; i < sessions; i++) {
+    const label = template?.split[i] ?? "full"
+    const focus = FOCUS[label] ?? FOCUS.full
+    const picks = pickForDay(focus, pool, perSession, usage)
+    for (const p of picks) usage.set(p.id, (usage.get(p.id) ?? 0) + 1)
+    const exercises: ProgramExercise[] = picks.map((p) => {
+      const ex = getExercise(p.id) as Exercise
+      return {
+        id: p.id,
+        sets: setsPerExercise,
+        reps: ex.unit === "seconds" ? ex.defaultReps : repMax,
+        unit: ex.unit,
+        restSec: rest,
+        rpe,
+      }
+    })
+    days.push({ index: i, label, focus, exercises })
+  }
+
+  const layout = WEEK_LAYOUT[sessions] ?? WEEK_LAYOUT[3]
+  const week = Array.from({ length: 7 }, (_, d) => {
+    const slot = layout.indexOf(d)
+    if (slot === -1) return { rest: true, ids: [] as string[] }
+    return { rest: false, ids: days[slot]?.exercises.map((e) => e.id) ?? [] }
+  })
+
+  const weeklySets: Record<string, number> = {}
+  for (const day of days) {
+    for (const pe of day.exercises) {
+      const ke = knowledge.exercises.find((e) => e.id === pe.id)
+      if (!ke) continue
+      weeklySets[ke.primary] = (weeklySets[ke.primary] ?? 0) + pe.sets
+      for (const s of ke.secondary) weeklySets[s] = (weeklySets[s] ?? 0) + Math.round(pe.sets * 0.5)
+    }
+  }
+
+  const nutrition = nutritionPlan(a, profile, knowledge)
+
+  const reasons: Reason[] = []
+  const tpl = knowledge.templates.find((t) => t.daysPerWeek === sessions)
+  if (tpl) reasons.push({ key: "split", text: tpl.note })
+  if (a.sleepHours < 7) {
+    reasons.push({
+      key: "sleep",
+      text: {
+        en: `You sleep about ${a.sleepHours} h, so the plan runs ${sessions} sessions instead of ${a.daysPerWeek} and the effort ceiling is RPE ${rpe}.`,
+        ar: `بتنام حوالي ${a.sleepHours} ساعة، فالخطة ${sessions} جلسات بدل ${a.daysPerWeek} وسقف المجهود RPE ${rpe}.`,
+        zh: `你大约睡 ${a.sleepHours} 小时，所以计划改为 ${sessions} 次而不是 ${a.daysPerWeek} 次，强度上限为 RPE ${rpe}。`,
+        es: `Duermes unas ${a.sleepHours} h, así que el plan baja a ${sessions} sesiones en vez de ${a.daysPerWeek} y el esfuerzo máximo es RPE ${rpe}.`,
+        hi: `आप लगभग ${a.sleepHours} घंटे सोते हैं, इसलिए प्लान ${a.daysPerWeek} के बजाय ${sessions} सत्र करता है और अधिकतम प्रयास RPE ${rpe} है।`,
+        fr: `Vous dormez environ ${a.sleepHours} h : le plan passe à ${sessions} séances au lieu de ${a.daysPerWeek} et le plafond d'effort est RPE ${rpe}.`,
+      },
+    })
+  }
+  reasons.push({
+    key: "reps",
+    text: {
+      en: `${a.goal === "strength" ? "Strength" : a.goal === "fat_loss" ? "Fat loss" : a.goal === "endurance" ? "Endurance" : "General fitness"} sets the rep range to ${repMin}-${repMax} with ${rest} s rest and RPE ${rpe}.`,
+      ar: `${a.goal === "strength" ? "القوة" : a.goal === "fat_loss" ? "خسارة الدهون" : a.goal === "endurance" ? "التحمّل" : "اللياقة العامة"} بتحدد التكرارات ${repMin}-${repMax} وراحة ${rest} ثانية وRPE ${rpe}.`,
+      zh: `目标决定次数范围 ${repMin}-${repMax}，休息 ${rest} 秒，RPE ${rpe}。`,
+      es: `El objetivo fija ${repMin}-${repMax} repeticiones, ${rest} s de descanso y RPE ${rpe}.`,
+      hi: `लक्ष्य ${repMin}-${repMax} रेप्स, ${rest} सेकंड आराम और RPE ${rpe} तय करता है।`,
+      fr: `L'objectif fixe ${repMin}-${repMax} répétitions, ${rest} s de repos et RPE ${rpe}.`,
+    },
+  })
+  reasons.push({
+    key: "volume",
+    text: {
+      en: `At ${a.experience} level the productive range is ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} sets per muscle per week, so each exercise gets ${setsPerExercise} sets.`,
+      ar: `في مستوى ${a.experience} المدى المفيد ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} مجموعة لكل عضلة أسبوعيًا، فكل تمرين بياخد ${setsPerExercise} مجموعات.`,
+      zh: `${a.experience} 水平的有效范围是每块肌肉每周 ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} 组，所以每个动作 ${setsPerExercise} 组。`,
+      es: `En nivel ${a.experience} el rango productivo es ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} series por músculo y semana, así que cada ejercicio lleva ${setsPerExercise}.`,
+      hi: `${a.experience} स्तर पर प्रति मांसपेशी प्रति सप्ताह ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} सेट उपयोगी है, इसलिए हर व्यायाम ${setsPerExercise} सेट।`,
+      fr: `Au niveau ${a.experience}, la fourchette productive est de ${landmark.setsPerWeek[0]}-${landmark.setsPerWeek[1]} séries par muscle et par semaine, donc ${setsPerExercise} séries par exercice.`,
+    },
+  })
+  reasons.push({ key: "progression", text: knowledge.progression.note })
+  const blocked = blockedLoads(profile, knowledge)
+  if (blocked.size > 0) {
+    const notes = knowledge.contraindications.filter((c) => blocked.has(c.jointLoad)).map((c) => c.note)
+    reasons.push({
+      key: "injury",
+      text: {
+        en: `${notes.map((n) => n.en).join(" ")} Nothing here treats an injury - if pain persists, see a physiotherapist or doctor.`,
+        ar: `${notes.map((n) => n.ar).join(" ")} مفيش هنا علاج لإصابة — لو الألم مستمر، راجع دكتور أو أخصائي علاج طبيعي.`,
+        zh: `${notes.map((n) => n.zh).join(" ")} 这里不治疗伤病——若疼痛持续，请就医。`,
+        es: `${notes.map((n) => n.es).join(" ")} Nada de esto trata una lesión: si el dolor sigue, consulta a un fisioterapeuta o médico.`,
+        hi: `${notes.map((n) => n.hi).join(" ")} यहाँ कोई चोट का इलाज नहीं है — दर्द बना रहे तो डॉक्टर या फ़िज़ियोथेरेपिस्ट से मिलें।`,
+        fr: `${notes.map((n) => n.fr).join(" ")} Rien ici ne soigne une blessure : si la douleur persiste, consultez un kinésithérapeute ou un médecin.`,
+      },
+    })
+  }
+  reasons.push({ key: "nutrition", text: knowledge.nutrition.note })
+  reasons.push({
+    key: "deload",
+    text: {
+      en: `Every ${knowledge.progression.deloadEveryWeeks}th week, cut sets to ${Math.round(knowledge.progression.deloadSetFactor * 100)}% and keep the technique.`,
+      ar: `كل ${knowledge.progression.deloadEveryWeeks} أسابيع، قلّل المجموعات لـ${Math.round(knowledge.progression.deloadSetFactor * 100)}٪ وحافظ على الأداء.`,
+      zh: `每第 ${knowledge.progression.deloadEveryWeeks} 周把组数降到 ${Math.round(knowledge.progression.deloadSetFactor * 100)}%，保持动作质量。`,
+      es: `Cada ${knowledge.progression.deloadEveryWeeks}.ª semana baja las series al ${Math.round(knowledge.progression.deloadSetFactor * 100)}% y cuida la técnica.`,
+      hi: `हर ${knowledge.progression.deloadEveryWeeks}वें हफ़्ते सेट ${Math.round(knowledge.progression.deloadSetFactor * 100)}% कर दें और तकनीक बनाए रखें।`,
+      fr: `Toutes les ${knowledge.progression.deloadEveryWeeks}e semaines, réduisez les séries à ${Math.round(knowledge.progression.deloadSetFactor * 100)} % en gardant la technique.`,
+    },
+  })
+
+  return {
+    knowledgeVersion: knowledge.version,
+    answers: a,
+    days,
+    week,
+    nutrition,
+    reasons,
+    weeklySets,
+    deloadEveryWeeks: knowledge.progression.deloadEveryWeeks,
+  }
+}
+
+export function nutritionPlan(answers: PlanAnswers, profile: Profile, knowledge: CoachKnowledge): NutritionPlan {
+  const n = knowledge.nutrition
+  const kg = Math.min(350, Math.max(25, profile.weight || 70))
+  const maintenance = Math.round(kg * n.kcalPerKg[answers.activity])
+  const rate = n.targetRate[answers.goal]
+  const kcal = Math.round(maintenance + (rate * 7700) / 7)
+  const proteinG = Math.round(kg * n.proteinPerKg[answers.goal])
+  const fatG = Math.round(kg * n.fatPerKg)
+  const carbsG = Math.max(0, Math.round((kcal - proteinG * 4 - fatG * 9) / 4))
+  return { kcal, proteinG, fatG, carbsG, maintenanceKcal: maintenance, ratePerWeekKg: rate }
+}

@@ -19,14 +19,18 @@ import {
   sanitizeChallenges, challengesToBlob,
   sanitizeOneRm, oneRmToBlob,
   KEY_PROFILE, KEY_SETTINGS, KEY_PROGRESS, KEY_COACH, KEY_CHALLENGES, KEY_ONERM,
-  todayKey, todayPlan, planSets, planReps, estimateEnergyKcal, estimate1rm, computeStreak,
+  todayKey, planSets, planReps, estimateEnergyKcal, estimate1rm, computeStreak,
   uid, cleanStr, clampNum, regionLabel, creditMatches, challengeCredit, challengeActive,
   challengeGoal, challengeDays,
   earnedBadgeIds,
   type Profile, type Settings, type Progress, type CoachMsg, type ChallengeState,
-  type OneRmRecord, type BadgeId, type Injury, type Exercise, type Severity, type RegionId,
+  type OneRmRecord, type BadgeId, type Injury, type Exercise, type Severity, type RegionId, type PlanAnswers,
 } from "@/lib/taz/data"
 import { dictFor, detectLang, langDir, type Dict, type Lang } from "@/lib/taz/i18n"
+import { DEFAULT_KNOWLEDGE, type CoachKnowledge } from "@/lib/coach/knowledge"
+import { loadKnowledge } from "@/lib/coach/loader"
+import { programFor, todayFor, restDaysFor } from "@/lib/coach/plan"
+import type { Program } from "@/lib/coach/engine"
 import { uiFor } from "@/lib/taz/strings"
 import { LANG_KEY, type StorageAdapter } from "@/lib/taz/storage"
 
@@ -137,10 +141,14 @@ interface TazContextValue {
   // profile
   profile: Profile
   completeOnboarding: (p: Omit<Profile, "onboarded" | "createdAt">) => void
+  updateProfile: (patch: Partial<Profile>) => void
   resetOnboarding: () => void
   hasPlan: boolean
   // plan
   planToday: { rest: boolean; exercises: Exercise[] }
+  program: Program | null
+  knowledge: CoachKnowledge
+  saveAnswers: (answers: PlanAnswers) => void
   setsFor: (e: Exercise) => number
   repsFor: (e: Exercise) => number
   // progress
@@ -192,6 +200,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   const [challenges, setChallenges] = useState<ChallengeState[]>([])
   const [oneRm, setOneRm] = useState<OneRmRecord[]>([])
   const [toasts, setToasts] = useState<Toast[]>([])
+  const [knowledge, setKnowledge] = useState<CoachKnowledge>(DEFAULT_KNOWLEDGE)
 
   const profileRef = useRef(profile)
   const settingsRef = useRef(settings)
@@ -257,7 +266,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
         if (loadedProgress.completedDate !== tk) {
           loadedProgress = { ...loadedProgress, completedDate: tk, completedToday: [] }
         }
-        loadedProgress = { ...loadedProgress, streak: computeStreak(loadedProfile, loadedProgress.logs) }
+            loadedProgress = { ...loadedProgress, streak: loadedProgress.streak }
 
         setSettings(loadedSettings)
         setProfile(loadedProfile)
@@ -286,6 +295,17 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }, [store, seed, bootNonce])
 
   const retryBoot = useCallback(() => setBootNonce((n) => n + 1), [])
+
+  // Coaching data is loaded separately: the bundled copy is already usable, a newer published
+  // version is adopted in the background and never blocks the app.
+  useEffect(() => {
+    let cancelled = false
+    const controller = new AbortController()
+    void loadKnowledge(controller.signal).then((res) => {
+      if (!cancelled) setKnowledge(res.knowledge)
+    })
+    return () => { cancelled = true; controller.abort() }
+  }, [])
 
   // ---------- document lang/dir + the value the pre-hydration script reads ----------
   const dir = langDir(settings.lang)
@@ -338,6 +358,23 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     saveProfile(p, true)
   }
 
+  const updateProfile = (patch: Partial<Profile>) => {
+    setProfile((p) => {
+      const next = { ...p, ...patch }
+      saveProfile(next, true)
+      return next
+    })
+  }
+
+  const saveAnswers = (answers: PlanAnswers) => {
+    setProfile((p) => {
+      const next = { ...p, answers, goal: answers.goal, level: answers.experience }
+      saveProfile(next, true)
+      return next
+    })
+    say(ui.changedReset)
+  }
+
   const resetOnboarding = () => {
     setProfile((p) => {
       const next = { ...p, onboarded: false }
@@ -355,9 +392,13 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }
 
   const hasPlan = profile.onboarded
+  const program: Program | null = useMemo(
+    () => (profile.onboarded ? programFor(profile, knowledge) : null),
+    [profile, knowledge],
+  )
   const planToday = useMemo(
-    () => (profile.onboarded ? todayPlan(profile) : { rest: false, exercises: [] }),
-    [profile],
+    () => (profile.onboarded ? todayFor(profile, knowledge) : { rest: false, exercises: [] }),
+    [profile, knowledge],
   )
   const setsFor = useCallback((e: Exercise) => planSets(e, profile), [profile])
   const repsFor = useCallback((e: Exercise) => planReps(e, profile), [profile])
@@ -462,7 +503,10 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }
 
   // The streak is derived from the log and the plan's rest days, never a counter that can drift.
-  const streak = useMemo(() => computeStreak(profile, progress.logs), [profile, progress.logs])
+  const streak = useMemo(
+    () => computeStreak(profile, progress.logs, profile.onboarded ? restDaysFor(profile, knowledge) : undefined),
+    [profile, progress.logs, knowledge],
+  )
 
   const isCompletedToday = (id: string) => {
     if (progress.completedDate !== todayKey()) return false
@@ -514,8 +558,8 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
 
   const value: TazContextValue = {
     mode, ready, bootError, retryBoot, storageTrouble, dict, lang: settings.lang, dir, setLang,
-    profile, completeOnboarding, resetOnboarding, hasPlan,
-    planToday, setsFor, repsFor,
+    profile, completeOnboarding, updateProfile, resetOnboarding, hasPlan,
+    planToday, program, knowledge, saveAnswers, setsFor, repsFor,
     progress, streak, logExercise, isCompletedToday, doneToday,
     oneRm, addOneRm,
     assistant, adjustPlan, addInjury, setInjurySeverity, removeInjury,

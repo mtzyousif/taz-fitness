@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { TazProvider, useTaz, type AppMode, type TazSeed } from "@/contexts/taz-context"
 import { BootErrorScreen, LoadingScreen, StorageNotice, ToastHost } from "@/components/taz/feedback"
 import { Onboarding } from "@/components/taz/onboarding"
@@ -24,9 +24,36 @@ function PreviewBanner() {
   )
 }
 
+const TABS: TabId[] = ["home", "workouts", "coach", "community", "profile"]
+
+function tabFromHash(): TabId {
+  if (typeof window === "undefined") return "home"
+  const raw = window.location.hash.replace(/^#\/?/, "")
+  return (TABS as string[]).includes(raw) ? (raw as TabId) : "home"
+}
+
 function AppInner() {
   const { ready, bootError, retryBoot, dict, hasPlan, mode } = useTaz()
-  const [tab, setTab] = useState<TabId>("home")
+  // The tab lives in the URL, so back/forward and a shared link land on the same screen.
+  const [tab, setTab] = useState<TabId>(() => tabFromHash())
+
+  useEffect(() => {
+    const sync = () => setTab(tabFromHash())
+    window.addEventListener("hashchange", sync)
+    window.addEventListener("popstate", sync)
+    return () => {
+      window.removeEventListener("hashchange", sync)
+      window.removeEventListener("popstate", sync)
+    }
+  }, [])
+
+  const go = (next: TabId) => {
+    setTab(next)
+    if (typeof window !== "undefined") {
+      const url = `${window.location.pathname}${window.location.search}${next === "home" ? "" : `#${next}`}`
+      window.history.pushState({ tab: next }, "", url)
+    }
+  }
 
   if (bootError) return <BootErrorScreen onRetry={retryBoot} />
   if (!ready) return <LoadingScreen label={dict.appName} />
@@ -47,7 +74,7 @@ function AppInner() {
       {mode === "preview" && <PreviewBanner />}
       <div className="tz-safe-top" />
       <main className="mx-auto max-w-md">
-        {tab === "home" && <HomeScreen onTab={(t) => setTab(t as TabId)} />}
+        {tab === "home" && <HomeScreen onTab={(t) => go(t as TabId)} />}
         {tab === "workouts" && <WorkoutsScreen />}
         {tab === "coach" && (
           <div className="h-[calc(100dvh-4.5rem)] flex flex-col">
@@ -57,7 +84,7 @@ function AppInner() {
         {tab === "community" && <CommunityScreen />}
         {tab === "profile" && <ProfileScreen />}
       </main>
-      <BottomNav active={tab} onChange={setTab} />
+      <BottomNav active={tab} onChange={go} />
       <StorageNotice />
       <ToastHost />
     </div>

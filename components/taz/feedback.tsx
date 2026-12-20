@@ -1,6 +1,6 @@
 "use client"
 
-import React, { type ReactNode } from "react"
+import React, { useEffect, useRef, type ReactNode } from "react"
 import { cx } from "@/components/taz/ui"
 import { IconClose, IconLogo } from "@/components/taz/icons"
 import { useTaz, type Toast } from "@/contexts/taz-context"
@@ -89,15 +89,32 @@ export function ToastHost() {
   )
 }
 
+/** Escape closes, the dialog is announced, and focus returns to where it came from. */
+function useDialog(open: boolean, onClose: () => void) {
+  const restoreTo = useRef<Element | null>(null)
+  useEffect(() => {
+    if (!open) return
+    restoreTo.current = typeof document !== "undefined" ? document.activeElement : null
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose() }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      const el = restoreTo.current as HTMLElement | null
+      if (el && typeof el.focus === "function") el.focus()
+    }
+  }, [open, onClose])
+}
+
 export function Overlay({ open, onClose, children, title, right }: {
   open: boolean; onClose: () => void; children: ReactNode; title?: string; right?: ReactNode
 }) {
+  useDialog(open, onClose)
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-[60] bg-background flex flex-col tz-fade-in">
+    <div role="dialog" aria-modal="true" aria-label={title || "Dialog"} className="fixed inset-0 z-[60] bg-background flex flex-col tz-fade-in">
       <div className="tz-safe-top" />
       <header className="flex items-center gap-2 px-4 py-3 border-b border-border/60">
-        <button aria-label="Close" onClick={onClose} className="tz-press h-10 w-10 grid place-items-center rounded-full bg-secondary/70">
+        <button aria-label="Close" autoFocus onClick={onClose} className="tz-press h-10 w-10 grid place-items-center rounded-full bg-secondary/70">
           <IconClose width={20} height={20} />
         </button>
         {title ? <h2 className="flex-1 text-center font-bold truncate px-1">{title}</h2> : <div className="flex-1" />}
@@ -111,9 +128,10 @@ export function Overlay({ open, onClose, children, title, right }: {
 export function Sheet({ open, onClose, children, title }: {
   open: boolean; onClose: () => void; children: ReactNode; title?: string
 }) {
+  useDialog(open, onClose)
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-[65] flex flex-col justify-end tz-fade-in" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={title || "Sheet"} className="fixed inset-0 z-[65] flex flex-col justify-end tz-fade-in" onClick={onClose}>
       <div className="absolute inset-0 bg-black/60" />
       <div className="relative tz-slide-up rounded-t-3xl bg-card border-t border-border-gold/40 max-h-[85dvh] overflow-y-auto tz-no-scrollbar"
         onClick={(e) => e.stopPropagation()}>
