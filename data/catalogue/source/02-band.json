@@ -1,0 +1,387 @@
+[
+ {
+  "id": "bandbenchpress",
+  "source": "1254",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "pushup",
+   "bandshoulderpress"
+  ],
+  "name": {
+   "en": "Band chest press",
+   "ar": "ضغط الصدر بالحبل المطاطي",
+   "zh": "弹力带推胸",
+   "es": "Press de pecho con banda",
+   "hi": "बैंड चेस्ट प्रेस",
+   "fr": "Développé poitrine à l'élastique"
+  },
+  "steps": {
+   "en": "Band around your back, one end in each hand. Press both hands forward until the arms are straight, then return slowly.",
+   "ar": "الحبل ملفوف على ضهرك وطرفه في كل يد. ادفع يديك لقدام لحد ما الذراعين يستقيموا ثم ارجع ببطء.",
+   "zh": "弹力带绕在背后，两端各握一手。双手向前推至手臂伸直，再缓慢收回。",
+   "es": "Banda alrededor de la espalda, un extremo en cada mano. Empuja al frente hasta estirar los brazos y vuelve despacio.",
+   "hi": "बैंड पीठ के पीछे, दोनों हाथों में एक-एक सिरा। दोनों हाथ आगे धकेलें जब तक भुजाएँ सीधी हों, फिर धीरे लौटें।",
+   "fr": "Élastique dans le dos, une extrémité dans chaque main. Poussez devant jusqu'à tendre les bras puis revenez lentement."
+  }
+ },
+ {
+  "id": "bandreversefly",
+  "source": "0993",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dbreardeltfly",
+   "bandrow"
+  ],
+  "name": {
+   "en": "Band reverse fly",
+   "ar": "فتح خلفي بالحبل المطاطي",
+   "zh": "弹力带反向飞鸟",
+   "es": "Aperturas inversas con banda",
+   "hi": "बैंड रिवर्स फ्लाई",
+   "fr": "Oiseau à l'élastique"
+  },
+  "steps": {
+   "en": "Band held in front at chest height with straight arms. Open the arms out to the sides, squeeze the shoulder blades, then return.",
+   "ar": "الحبل قدامك في مستوى الصدر والذراعان مستقيمتان. افتح ذراعيك على الجانبين واعصر لوحي الكتف ثم ارجع.",
+   "zh": "弹力带在胸前，手臂伸直。向两侧打开手臂，收紧肩胛骨后收回。",
+   "es": "Banda al frente a la altura del pecho, brazos rectos. Abre los brazos, aprieta las escápulas y vuelve.",
+   "hi": "बैंड छाती की ऊँचाई पर आगे, भुजाएँ सीधी। भुजाएँ बगल में खोलें, कंधे की हड्डियाँ दबाएँ, फिर लौटें।",
+   "fr": "Élastique devant à hauteur de poitrine, bras tendus. Ouvrez les bras sur les côtés, serrez les omoplates puis revenez."
+  },
+  "layers": {
+   "posterior-deltoid": 0.85
+  }
+ },
+ {
+  "id": "bandshoulderpress",
+  "source": "0997",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 4.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "shoulderpress",
+   "pushup",
+   "pikepushup"
+  ],
+  "name": {
+   "en": "Band shoulder press",
+   "ar": "دفع الكتف بالحبل المطاطي",
+   "zh": "弹力带推肩",
+   "es": "Press de hombros con banda",
+   "hi": "बैंड शोल्डर प्रेस",
+   "fr": "Développé épaules à l'élastique"
+  },
+  "steps": {
+   "en": "Stand on the band and hold the ends at shoulder height. Press overhead until the arms are straight, then lower slowly.",
+   "ar": "قف على الحبل وامسك طرفيه في مستوى كتفك. ادفع فوق رأسك لحد ما الذراعين يستقيموا ثم انزل ببطء.",
+   "zh": "脚踩弹力带，两端握在肩高。向上推至手臂伸直，再缓慢放下。",
+   "es": "Pisa la banda y sujeta los extremos a la altura de los hombros. Empuja arriba hasta estirar y baja despacio.",
+   "hi": "बैंड पर खड़े हों, सिरे कंधे की ऊँचाई पर पकड़ें। ऊपर धकेलें जब तक भुजाएँ सीधी हों, फिर धीरे नीचे लाएँ।",
+   "fr": "Debout sur l'élastique, extrémités à hauteur d'épaules. Poussez au-dessus de la tête puis redescendez lentement."
+  },
+  "layers": {
+   "anterior-deltoid": 0.7,
+   "lateral-deltoid": 0.6
+  }
+ },
+ {
+  "id": "bandbicepscurl",
+  "source": "0968",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 14,
+  "met": 3.5,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [
+   "dbcurl",
+   "dbhammercurl"
+  ],
+  "name": {
+   "en": "Band biceps curl",
+   "ar": "ثني الباي بالحبل المطاطي",
+   "zh": "弹力带弯举",
+   "es": "Curl de bíceps con banda",
+   "hi": "बैंड बाइसेप्स कर्ल",
+   "fr": "Curl biceps à l'élastique"
+  },
+  "steps": {
+   "en": "Stand on the band and hold the ends with the palms up. Curl to the shoulders without swinging the elbows forward.",
+   "ar": "قف على الحبل وامسك طرفيه والكفان لأعلى. اثنِ لحد الكتف من غير ما تطلّع المرفقين لقدام.",
+   "zh": "脚踩弹力带，掌心向上握两端。弯举到肩部，肘部不要前移。",
+   "es": "Pisa la banda con las palmas hacia arriba. Sube hacia los hombros sin adelantar los codos.",
+   "hi": "बैंड पर खड़े हों, हथेलियाँ ऊपर। कोहनी आगे बढ़ाए बिना कंधों तक मोड़ें।",
+   "fr": "Debout sur l'élastique, paumes vers le haut. Fléchissez vers les épaules sans avancer les coudes."
+  }
+ },
+ {
+  "id": "bandtricepsext",
+  "source": "0998",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 14,
+  "met": 3.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dbtricepsext",
+   "benchdip"
+  ],
+  "name": {
+   "en": "Band triceps extension",
+   "ar": "تمديد التراي بالحبل المطاطي",
+   "zh": "弹力带臂屈伸",
+   "es": "Extensión de tríceps con banda",
+   "hi": "बैंड ट्राइसेप्स एक्सटेंशन",
+   "fr": "Extension triceps à l'élastique"
+  },
+  "steps": {
+   "en": "Band behind your back or under a foot, hands behind the head. Straighten the elbows, then return under control.",
+   "ar": "الحبل ورا ضهرك أو تحت قدمك ويداك خلف رأسك. افرد المرفقين ثم ارجع بتحكّم.",
+   "zh": "弹力带在背后或脚下，双手放在脑后。伸直肘部，再有控制地收回。",
+   "es": "Banda en la espalda o bajo el pie, manos tras la cabeza. Estira los codos y vuelve con control.",
+   "hi": "बैंड पीठ के पीछे या पैर के नीचे, हाथ सिर के पीछे। कोहनी सीधी करें, फिर नियंत्रित तरीके से लौटें।",
+   "fr": "Élastique dans le dos ou sous un pied, mains derrière la tête. Tendez les coudes puis revenez en contrôle."
+  }
+ },
+ {
+  "id": "bandpallof",
+  "source": "0979",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "core",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 3.5,
+  "jointLoad": [
+   "low_back"
+  ],
+  "compound": false,
+  "alternatives": [
+   "plank",
+   "sideplank"
+  ],
+  "name": {
+   "en": "Band Pallof press",
+   "ar": "ضغط بالوف بالحبل",
+   "zh": "弹力带帕洛夫推",
+   "es": "Press Pallof con banda",
+   "hi": "बैंड पैलॉफ प्रेस",
+   "fr": "Pallof press à l'élastique"
+  },
+  "steps": {
+   "en": "Band anchored at chest height to one side. Hold it at the chest with both hands, press straight out, and resist the twist.",
+   "ar": "الحبل مثبّت في مستوى صدرك على جنب. امسكه بيديك على صدرك وادفعه لقدام وانت مقاوم اللف.",
+   "zh": "弹力带固定在体侧胸高。双手握于胸前，向前推出，对抗旋转。",
+   "es": "Banda anclada a un lado a la altura del pecho. Sujétala al pecho, empuja al frente y resiste el giro.",
+   "hi": "बैंड एक तरफ छाती की ऊँचाई पर बाँधें। दोनों हाथों से छाती पर पकड़ें, आगे धकेलें और घुमाव का विरोध करें।",
+   "fr": "Élastique fixé sur le côté à hauteur de poitrine. Tenez-le au sternum, poussez devant et résistez à la rotation."
+  }
+ },
+ {
+  "id": "bandpullthrough",
+  "source": "0991",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 4.5,
+  "jointLoad": [
+   "low_back"
+  ],
+  "compound": true,
+  "alternatives": [
+   "glutebridge",
+   "rdl"
+  ],
+  "name": {
+   "en": "Band pull-through",
+   "ar": "سحب الحبل من بين القدمين",
+   "zh": "弹力带胯下拉",
+   "es": "Jalón entre piernas con banda",
+   "hi": "बैंड पुल-थ्रू",
+   "fr": "Tirage entre jambes à l'élastique"
+  },
+  "steps": {
+   "en": "Band behind you at hip height, hands between the legs. Hinge at the hips, then stand up by squeezing the glutes.",
+   "ar": "الحبل وراك في مستوى الحوض ويداك بين رجليك. ميل من الحوض وبعدين اقف عاصر الگلوت.",
+   "zh": "弹力带在身后髋高，双手在双腿之间。髋部折叠，然后夹紧臀部站起。",
+   "es": "Banda detrás a la altura de la cadera, manos entre las piernas. Flexiona la cadera y sube apretando glúteos.",
+   "hi": "बैंड पीछे कूल्हे की ऊँचाई पर, हाथ पैरों के बीच। कूल्हे से झुकें, फिर ग्लूट्स दबाकर खड़े हों।",
+   "fr": "Élastique derrière à hauteur de hanches, mains entre les jambes. Pliez les hanches puis redressez en serrant les fessiers."
+  }
+ },
+ {
+  "id": "bandstifflegdeadlift",
+  "source": "1009",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 5,
+  "jointLoad": [
+   "low_back"
+  ],
+  "compound": true,
+  "alternatives": [
+   "glutebridge",
+   "rdl"
+  ],
+  "name": {
+   "en": "Band stiff-leg deadlift",
+   "ar": "رفعة ميتة بساق مستقيمة بالحبل",
+   "zh": "弹力带直腿硬拉",
+   "es": "Peso muerto piernas rígidas con banda",
+   "hi": "बैंड स्टिफ-लेग डेडलिफ्ट",
+   "fr": "Soulevé de terre jambes tendues à l'élastique"
+  },
+  "steps": {
+   "en": "Stand on the band, hold the ends, knees soft. Push the hips back until you feel the hamstrings stretch, then stand tall.",
+   "ar": "قف على الحبل وامسك طرفيه وركبتاك لينة. دفع حوضك لورا لحد ما تحس بشد في السمانة الخلفية ثم اقف مستقيم.",
+   "zh": "脚踩弹力带，手握两端，膝盖微屈。髋部后推直到感觉大腿后侧拉伸，然后站直。",
+   "es": "Pisa la banda, sujeta los extremos, rodillas suaves. Lleva la cadera atrás hasta notar los isquios y ponte recto.",
+   "hi": "बैंड पर खड़े हों, सिरे पकड़ें, घुटने हल्के मुड़े। कूल्हे पीछे धकेलें जब तक हैमस्ट्रिंग में खिंचाव हो, फिर सीधे खड़े हों।",
+   "fr": "Debout sur l'élastique, extrémités en main, genoux souples. Poussez les hanches en arrière puis redressez-vous."
+  }
+ },
+ {
+  "id": "bandhipabduction",
+  "source": "3006",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [
+   "sidehipabduction",
+   "glutebridge"
+  ],
+  "name": {
+   "en": "Band hip abduction",
+   "ar": "إبعاد الفخذ بالحبل",
+   "zh": "弹力带髋外展",
+   "es": "Abducción de cadera con banda",
+   "hi": "बैंड हिप एब्डक्शन",
+   "fr": "Abduction de hanche à l'élastique"
+  },
+  "steps": {
+   "en": "Band around the thighs, sitting or standing. Push the knees apart against the band, hold a second, then return slowly.",
+   "ar": "الحبل حوالين فخذيك وانت قاعد أو واقف. باعد ركبتيك ضد الحبل، اثبت ثانية، ثم ارجع ببطء.",
+   "zh": "弹力带套在大腿上，坐姿或站姿。对抗弹力带把膝盖打开，停一秒，再缓慢收回。",
+   "es": "Banda alrededor de los muslos, sentado o de pie. Separa las rodillas contra la banda, aguanta y vuelve despacio.",
+   "hi": "बैंड जांघों के चारों ओर, बैठकर या खड़े होकर। बैंड के विरुद्ध घुटने अलग करें, एक सेकंड रुकें, फिर धीरे लौटें।",
+   "fr": "Élastique autour des cuisses, assis ou debout. Écartez les genoux contre l'élastique, tenez une seconde, revenez lentement."
+  }
+ },
+ {
+  "id": "bandpulldown",
+  "source": "0974",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "band"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 4,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "bandrow",
+   "pullup",
+   "invertedrow"
+  ],
+  "name": {
+   "en": "Band lat pulldown",
+   "ar": "سحب علوي بالحبل المطاطي",
+   "zh": "弹力带高位下拉",
+   "es": "Jalón al pecho con banda",
+   "hi": "बैंड लैट पुलडाउन",
+   "fr": "Tirage vertical à l'élastique"
+  },
+  "steps": {
+   "en": "Band fixed above head height. Pull the ends down towards the ribs, driving the elbows to the sides, then return slowly.",
+   "ar": "الحبل مثبّت فوق مستوى رأسك. اسحب طرفيه لناحية ضلوعك والمرفقين على الجانبين ثم ارجع ببطء.",
+   "zh": "弹力带固定在高处。把两端向下拉到肋旁，肘部向两侧，再缓慢收回。",
+   "es": "Banda fijada por encima de la cabeza. Tira hacia las costillas con los codos a los lados y vuelve despacio.",
+   "hi": "बैंड सिर से ऊपर बाँधें। सिरे पसलियों की ओर नीचे खींचें, कोहनी बगल में, फिर धीरे लौटें।",
+   "fr": "Élastique fixé au-dessus de la tête. Tirez vers les côtes, coudes sur les côtés, puis revenez lentement."
+  }
+ }
+]

@@ -1,0 +1,58 @@
+Taz Fitness - third-party notices
+
+==============================================================================
+1. Exercise catalogue data: hasaneyldrm/exercises-dataset
+==============================================================================
+
+The coach catalogue (names, body parts, equipment, target muscles, synergist
+muscles) and the movement list in this repository are derived from
+https://github.com/hasaneyldrm/exercises-dataset, whose DATA is released under
+the MIT licence reproduced below.
+
+  MIT License
+
+  Copyright (c) 2026 Hasan Emir Yıldırım
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation and data files (the
+  "Software"), to deal in the Software without restriction, including without
+  limitation the rights to use, copy, modify, merge, publish, distribute,
+  sublicense, and/or sell copies of the Software, and to permit persons to whom
+  the Software is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The upstream licence carries a media exception: its images/ and videos/
+(thumbnails and animation GIFs) are (c) Gym visual, included there under Gym
+visual's own permission, and the MIT licence above does not cover them.
+
+NO MEDIA FROM THAT REPOSITORY IS USED IN THIS PROJECT.
+
+- No image, GIF, thumbnail or video from it is copied, downloaded, embedded,
+  bundled, referenced by URL or served by the app.
+- data/catalogue/dataset-extract.json holds only the licence-clean fields this
+  project needs: exercise id, English name, target muscle, synergist muscles,
+  equipment and body part. The media columns (image, gif_url, media_id,
+  attribution) were dropped when the extract was made.
+- Every movement the app shows is drawn by our own SVG body figure and written
+  in our own words. The Arabic and the other five languages are our
+  translations, not the dataset's.
+
+What this project added on top of the dataset is our own work: the muscle-layer
+mapping, the six-language names and cues, difficulty, role, joint load,
+equipment tiering, alternatives and prescriptions.
+
+==============================================================================
+2. Fonts
+==============================================================================
+
+Geist, by Vercel, under the SIL Open Font License 1.1 (package: geist).

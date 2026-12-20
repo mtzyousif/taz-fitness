@@ -6,6 +6,7 @@ import {
   exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
 } from "@/lib/taz/data"
 import { BodyFigure, HeatLegend } from "@/components/taz/body-figure"
+import { layerNoteForMuscles, muscleLabel, musclesByIntensity } from "@/lib/taz/muscles"
 import { Button, Card, Pill, Stepper, cx } from "@/components/taz/ui"
 import { Overlay } from "@/components/taz/feedback"
 import {
@@ -60,6 +61,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   if (!ex) return null
 
   const done = isCompletedToday(ex.id)
+  // canonical layers when the movement has them, so the screen names the muscle it really works
+  const muscles = ex.muscles ? musclesByIntensity(ex.muscles) : []
+  const layerNote = ex.muscles ? layerNoteForMuscles(ex.muscles, lang) : null
   const sway = Math.sin((angle * Math.PI) / 180) * 10
 
   const onPointerDown = (e: React.PointerEvent) => { dragRef.current = { x: e.clientX, a: angle }; setPlaying(false) }
@@ -131,23 +135,28 @@ export function ExerciseViewer({ exercise, open, onClose }: {
         <div className="mt-3 px-1">
           <p className="mb-1.5 text-xs font-bold text-primary">{dict.wHeatmap}</p>
           <HeatLegend labels={{ low: dict.wLow, high: dict.wHigh }} />
+          {layerNote && (
+            <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground text-pretty">{layerNote}</p>
+          )}
         </div>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
           <span className="text-xs font-semibold text-muted-foreground me-1 self-center">{dict.wMuscles}:</span>
-          {ex.regions.map((r) => (
-            <Pill key={r} tone="accent">{regionLabel(r, dict)}</Pill>
-          ))}
+          {ex.muscles
+            ? muscles.map((m) => <Pill key={m} tone="accent">{muscleLabel(m, lang)}</Pill>)
+            : ex.regions.map((r) => <Pill key={r} tone="accent">{regionLabel(r, dict)}</Pill>)}
           <Pill tone="neutral">{difficultyLabel(ex.difficulty, dict)}</Pill>
         </div>
 
         <Card className="mt-4 p-4">
           <p className="text-xs font-bold text-primary mb-1.5">{dict.wInstructions}</p>
           <p className="text-sm leading-relaxed text-pretty">{ex.instructions[lang]}</p>
-          <div className="mt-3 flex items-start gap-2 rounded-xl bg-accent-soft/30 p-3">
-            <IconBolt width={16} height={16} className="mt-0.5 shrink-0 text-accent" />
-            <p className="text-xs text-accent leading-relaxed">{ex.voiceCue[lang]}</p>
-          </div>
+          {ex.voiceCue && (
+            <div className="mt-3 flex items-start gap-2 rounded-xl bg-accent-soft/30 p-3">
+              <IconBolt width={16} height={16} className="mt-0.5 shrink-0 text-accent" />
+              <p className="text-xs text-accent leading-relaxed">{ex.voiceCue[lang]}</p>
+            </div>
+          )}
         </Card>
 
         <Card gold className="mt-4 p-4">

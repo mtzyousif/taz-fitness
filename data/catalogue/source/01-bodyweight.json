@@ -1,0 +1,650 @@
+[
+ {
+  "id": "declinepushup",
+  "source": "0279",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "primary",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 7,
+  "jointLoad": [
+   "shoulder",
+   "wrist"
+  ],
+  "compound": true,
+  "alternatives": [
+   "pushup",
+   "inclinpushup"
+  ],
+  "name": {
+   "en": "Decline push-up",
+   "ar": "ضغط والقدمان مرفوعتان",
+   "zh": "下斜俯卧撑",
+   "es": "Flexión declinada",
+   "hi": "डिक्लाइन पुश-अप",
+   "fr": "Pompes déclinées"
+  },
+  "steps": {
+   "en": "Feet on a chair, hands under the shoulders. Lower the chest to the floor, then press back up.",
+   "ar": "قدماك على كرسي واليدان تحت الكتفين. أنزل صدرك للأرض ثم ادفع لأعلى.",
+   "zh": "双脚放在椅子上，双手位于肩下。胸部下降到地面，然后撑起。",
+   "es": "Pies en una silla, manos bajo los hombros. Baja el pecho al suelo y empuja.",
+   "hi": "पैर कुर्सी पर, हाथ कंधों के नीचे। छाती फर्श तक लाएँ, फिर ऊपर धकेलें।",
+   "fr": "Pieds sur une chaise, mains sous les épaules. Descendez la poitrine puis remontez."
+  }
+ },
+ {
+  "id": "diamondpushup",
+  "source": "0283",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 7,
+  "jointLoad": [
+   "shoulder",
+   "wrist"
+  ],
+  "compound": false,
+  "alternatives": [
+   "closegrippushup",
+   "benchdip"
+  ],
+  "name": {
+   "en": "Diamond push-up",
+   "ar": "ضغط الماسة",
+   "zh": "钻石俯卧撑",
+   "es": "Flexión diamante",
+   "hi": "डायमंड पुश-अप",
+   "fr": "Pompes diamant"
+  },
+  "steps": {
+   "en": "Hands together under the chest with the thumbs and index fingers touching. Keep the elbows close as you lower and press.",
+   "ar": "اليدان تحت الصدر والإبهامان والسبابتان متلامسان. خلّي المرفقين قريبين من الجسم وأنت بتنزل وتطلع.",
+   "zh": "双手在胸下，拇指与食指相触。下放和撑起时肘部贴近身体。",
+   "es": "Manos juntas bajo el pecho, pulgares e índices tocándose. Codos cerca del cuerpo al bajar y subir.",
+   "hi": "हाथ छाती के नीचे, अंगूठे और तर्जनी मिले हुए। नीचे-ऊपर करते समय कोहनियाँ शरीर के पास रखें।",
+   "fr": "Mains jointes sous la poitrine, pouces et index en contact. Gardez les coudes près du corps."
+  }
+ },
+ {
+  "id": "closegrippushup",
+  "source": "0259",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 6.5,
+  "jointLoad": [
+   "shoulder",
+   "wrist"
+  ],
+  "compound": false,
+  "alternatives": [
+   "benchdip",
+   "pushup"
+  ],
+  "name": {
+   "en": "Close-grip push-up",
+   "ar": "ضغط بقبضة ضيقة",
+   "zh": "窄距俯卧撑",
+   "es": "Flexión con agarre cerrado",
+   "hi": "क्लोज़-ग्रिप पुश-अप",
+   "fr": "Pompes prise serrée"
+  },
+  "steps": {
+   "en": "Hands directly under the shoulders, narrower than a normal push-up. Lower with the elbows tucked, then press up.",
+   "ar": "اليدان تحت الكتفين بمسافة أضيق من الضغط العادي. أنزل والمرفقان ملتصقان بالجسم ثم ادفع.",
+   "zh": "双手在肩下，距离比普通俯卧撑窄。肘部贴身下放，然后撑起。",
+   "es": "Manos bajo los hombros, más juntas que en una flexión normal. Baja con los codos pegados y empuja.",
+   "hi": "हाथ कंधों के नीचे, सामान्य पुश-अप से कम चौड़ाई में। कोहनी शरीर से सटाकर नीचे जाएँ और ऊपर धकेलें।",
+   "fr": "Mains sous les épaules, plus serrées qu'une pompe classique. Descendez coudes au corps puis poussez."
+  }
+ },
+ {
+  "id": "benchdip",
+  "source": "0129",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "chairdip",
+   "diamondpushup"
+  ],
+  "name": {
+   "en": "Bench dip",
+   "ar": "غطس على الكرسي",
+   "zh": "凳上臂屈伸",
+   "es": "Fondos en banco",
+   "hi": "बेंच डिप",
+   "fr": "Dips sur banc"
+  },
+  "steps": {
+   "en": "Hands on the edge of a chair behind you, knees bent. Bend the elbows to lower the hips, then press back up.",
+   "ar": "يداك على حرف كرسي وراك والركبتان مثنيتان. اثنِ المرفقين لتنزل بالحوض ثم ادفع لأعلى.",
+   "zh": "双手撑在身后椅子边缘，膝盖弯曲。屈肘下降髋部，然后撑起。",
+   "es": "Manos en el borde de una silla detrás de ti, rodillas flexionadas. Dobla los codos y empuja.",
+   "hi": "हाथ पीछे कुर्सी के किनारे पर, घुटने मुड़े। कोहनी मोड़कर कूल्हे नीचे लाएँ, फिर ऊपर धकेलें।",
+   "fr": "Mains sur le bord d'une chaise derrière vous, genoux fléchis. Pliez les coudes puis repoussez."
+  }
+ },
+ {
+  "id": "airbike",
+  "source": "0003",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "core",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "seconds",
+  "sets": 3,
+  "reps": 30,
+  "met": 6,
+  "jointLoad": [
+   "low_back"
+  ],
+  "compound": false,
+  "alternatives": [
+   "deadbug",
+   "russiantwist"
+  ],
+  "name": {
+   "en": "Air bike",
+   "ar": "الدراجة الهوائية الأرضية",
+   "zh": "空中自行车",
+   "es": "Bicicleta en el suelo",
+   "hi": "एयर बाइक",
+   "fr": "Vélo dans l'air"
+  },
+  "steps": {
+   "en": "On your back, hands behind the head. Bring the opposite elbow to the opposite knee, alternating slowly.",
+   "ar": "على ضهرك ويداك خلف رأسك. قرّب المرفق من الركبة المعاكسة بالتبادل وببطء.",
+   "zh": "仰卧，双手放在脑后。对侧肘膝相触，缓慢交替。",
+   "es": "Boca arriba, manos tras la cabeza. Junta el codo con la rodilla opuesta alternando despacio.",
+   "hi": "पीठ के बल लेटें, हाथ सिर के पीछे। विपरीत कोहनी और घुटने मिलाएँ, धीरे-धीरे बदलते हुए।",
+   "fr": "Sur le dos, mains derrière la tête. Amenez le coude opposé au genou opposé, en alternant lentement."
+  }
+ },
+ {
+  "id": "russiantwist",
+  "source": "0687",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "core",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 16,
+  "met": 5,
+  "jointLoad": [
+   "low_back"
+  ],
+  "compound": false,
+  "alternatives": [
+   "airbike",
+   "deadbug"
+  ],
+  "name": {
+   "en": "Russian twist",
+   "ar": "اللفة الروسية",
+   "zh": "俄罗斯转体",
+   "es": "Giro ruso",
+   "hi": "रशियन ट्विस्ट",
+   "fr": "Rotation russe"
+  },
+  "steps": {
+   "en": "Sit with the knees bent and lean back slightly. Rotate the trunk side to side, keeping the back long.",
+   "ar": "اقعد والركبتان مثنيتان وميّل جسمك لورا شوية. لف جذعك يمين وشمال مع الحفاظ على استقامة ضهرك.",
+   "zh": "坐姿屈膝，身体微微后倾。左右转动躯干，保持背部挺直。",
+   "es": "Sentado con rodillas flexionadas, inclinado atrás. Gira el tronco a los lados sin curvar la espalda.",
+   "hi": "घुटने मोड़कर बैठें और थोड़ा पीछे झुकें। धड़ को दाएँ-बाएँ घुमाएँ, पीठ सीधी रखें।",
+   "fr": "Assis, genoux fléchis, légèrement incliné. Faites pivoter le buste d'un côté à l'autre, dos long."
+  }
+ },
+ {
+  "id": "hyperextension",
+  "source": "0489",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 3.5,
+  "jointLoad": [
+   "low_back"
+  ],
+  "compound": false,
+  "alternatives": [
+   "superman",
+   "glutebridge"
+  ],
+  "name": {
+   "en": "Back extension",
+   "ar": "تقويس الظهر",
+   "zh": "背部伸展",
+   "es": "Extensión de espalda",
+   "hi": "बैक एक्सटेंशन",
+   "fr": "Extension lombaire"
+  },
+  "steps": {
+   "en": "Face down with the hands by the head. Lift the chest a few centimetres off the floor using the back, then lower slowly.",
+   "ar": "على بطنك ويداك بجانب رأسك. ارفع صدرك سنتيمترات قليلة عن الأرض بعضلات الضهر ثم انزل ببطء.",
+   "zh": "俯卧，双手放在头侧。用背部力量把胸部抬起几厘米，再缓慢放下。",
+   "es": "Boca abajo, manos junto a la cabeza. Sube el pecho unos centímetros con la espalda y baja despacio.",
+   "hi": "पेट के बल लेटें, हाथ सिर के पास। पीठ की मदद से छाती कुछ सेंटीमीटर उठाएँ, फिर धीरे नीचे लाएँ।",
+   "fr": "Sur le ventre, mains près de la tête. Soulevez la poitrine de quelques centimètres avec le dos, puis redescendez."
+  }
+ },
+ {
+  "id": "splitsquat",
+  "source": "2368",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 5,
+  "jointLoad": [
+   "knee",
+   "ankle"
+  ],
+  "compound": true,
+  "alternatives": [
+   "lunge",
+   "stepup"
+  ],
+  "name": {
+   "en": "Split squat",
+   "ar": "سكوات مشقوقة",
+   "zh": "分腿蹲",
+   "es": "Sentadilla búlgara dividida",
+   "hi": "स्प्लिट स्क्वाट",
+   "fr": "Squat fendu"
+  },
+  "steps": {
+   "en": "One foot forward and one back. Lower the back knee towards the floor, then push up through the front foot.",
+   "ar": "قدم أمام وقدم خلف. أنزل الركبة الخلفية ناحية الأرض ثم ادفع من القدم الأمامية لأعلى.",
+   "zh": "一前一后站好。后膝向地面下降，然后由前脚发力站起。",
+   "es": "Un pie delante y otro detrás. Baja la rodilla trasera y empuja con el pie delantero.",
+   "hi": "एक पैर आगे, एक पीछे। पिछला घुटना फर्श की ओर नीचे लाएँ, फिर आगे के पैर से ऊपर उठें।",
+   "fr": "Un pied devant, un derrière. Descendez le genou arrière puis poussez sur le pied avant."
+  }
+ },
+ {
+  "id": "inverselegcurl",
+  "source": "0496",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 5,
+  "jointLoad": [
+   "knee",
+   "low_back"
+  ],
+  "compound": false,
+  "alternatives": [
+   "glutebridge",
+   "rdl"
+  ],
+  "name": {
+   "en": "Inverse leg curl",
+   "ar": "ثني الرجل على المقعد",
+   "zh": "反向腿弯举",
+   "es": "Curl femoral inverso",
+   "hi": "इनवर्स लेग कर्ल",
+   "fr": "Curl inverse"
+  },
+  "steps": {
+   "en": "Heels on a bench, body straight, hips lifted. Pull the hips towards the bench with the hamstrings, then lower slowly.",
+   "ar": "كعباك على مقعد وجسمك مستقيم وحوضك مرفوع. اسحب حوضك ناحية المقعد بعضلات السمانة الخلفية ثم انزل ببطء.",
+   "zh": "脚跟放在凳上，身体成直线，髋部抬起。用大腿后侧把髋部拉向凳子，再缓慢放下。",
+   "es": "Talones en un banco, cuerpo recto y cadera elevada. Acerca la cadera al banco con los isquios y baja despacio.",
+   "hi": "एड़ियाँ बेंच पर, शरीर सीधा, कूल्हे ऊपर। हैमस्ट्रिंग से कूल्हे बेंच की ओर खींचें, फिर धीरे नीचे लाएँ।",
+   "fr": "Talons sur un banc, corps droit, hanches levées. Rapprochez les hanches du banc avec les ischios, puis redescendez."
+  }
+ },
+ {
+  "id": "sidehipabduction",
+  "source": "0710",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [
+   "glutebridge",
+   "bandhipabduction"
+  ],
+  "name": {
+   "en": "Side hip abduction",
+   "ar": "إبعاد الفخذ جانبيًا",
+   "zh": "侧卧髋外展",
+   "es": "Abducción de cadera",
+   "hi": "साइड हिप एब्डक्शन",
+   "fr": "Abduction de hanche"
+  },
+  "steps": {
+   "en": "Lie on your side with the legs straight. Lift the top leg slowly, then lower it without letting it rest.",
+   "ar": "على جنبك ورجلاك مستقيمتان. ارفع الرجل العليا ببطء ثم أنزلها من غير ما ترتاح على الأرض.",
+   "zh": "侧卧，双腿伸直。缓慢抬起上面的腿，放下时不要让腿完全落地。",
+   "es": "De lado con las piernas rectas. Sube la pierna de arriba despacio y bájala sin apoyarla.",
+   "hi": "करवट लेटें, पैर सीधे। ऊपर वाला पैर धीरे उठाएँ और बिना टिकाए नीचे लाएँ।",
+   "fr": "Sur le côté, jambes tendues. Montez la jambe du dessus lentement et redescendez sans la poser."
+  }
+ },
+ {
+  "id": "sidehipadduction",
+  "source": "3667",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [
+   "splitsquat"
+  ],
+  "name": {
+   "en": "Side-lying hip adduction",
+   "ar": "تقريب الفخذ جانبيًا",
+   "zh": "侧卧髋内收",
+   "es": "Aducción de cadera tumbado",
+   "hi": "साइड हिप एडक्शन",
+   "fr": "Adduction de hanche allongée"
+  },
+  "steps": {
+   "en": "Lie on your side with the top leg crossed in front. Lift the bottom leg towards the top one, then lower it slowly.",
+   "ar": "على جنبك والرجل العليا متقاطعة قدامك. ارفع الرجل السفلى ناحية العليا ثم أنزلها ببطء.",
+   "zh": "侧卧，上面的腿交叉在前。把下面的腿抬向上面那条腿，再缓慢放下。",
+   "es": "De lado con la pierna de arriba cruzada delante. Sube la de abajo hacia la de arriba y baja despacio.",
+   "hi": "करवट लेटें, ऊपर वाला पैर आगे क्रॉस करें। नीचे वाला पैर ऊपर वाले की ओर उठाएँ, फिर धीरे नीचे लाएँ।",
+   "fr": "Sur le côté, jambe du dessus croisée devant. Montez la jambe du dessous vers celle du dessus, puis redescendez."
+  }
+ },
+ {
+  "id": "scapulapushup",
+  "source": "3021",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 3,
+  "jointLoad": [
+   "shoulder",
+   "wrist"
+  ],
+  "compound": false,
+  "alternatives": [
+   "pushup",
+   "inclinpushup"
+  ],
+  "name": {
+   "en": "Scapula push-up",
+   "ar": "دفع لوح الكتف",
+   "zh": "肩胛俯卧撑",
+   "es": "Flexión escapular",
+   "hi": "स्कैपुला पुश-अप",
+   "fr": "Pompes scapulaires"
+  },
+  "steps": {
+   "en": "In a push-up position with straight arms, let the chest sink between the shoulder blades, then push the floor away.",
+   "ar": "في وضع الضغط والذراعان مستقيمتان، سيِّب صدرك ينزل بين لوحي الكتف ثم ادفع الأرض بعيدًا.",
+   "zh": "俯卧撑姿势，手臂伸直。让胸部在肩胛骨之间下沉，然后把地面推开。",
+   "es": "En posición de flexión con brazos rectos, deja caer el pecho entre las escápulas y empuja el suelo.",
+   "hi": "पुश-अप स्थिति में हाथ सीधे। छाती को कंधे की हड्डियों के बीच गिरने दें, फिर फर्श को दूर धकेलें।",
+   "fr": "En position de pompe, bras tendus. Laissez la poitrine descendre entre les omoplates puis repoussez le sol."
+  }
+ },
+ {
+  "id": "necksidestretch",
+  "source": "1403",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "core",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "seconds",
+  "sets": 2,
+  "reps": 30,
+  "met": 2.3,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [],
+  "name": {
+   "en": "Neck side stretch",
+   "ar": "إطالة جانبية للرقبة",
+   "zh": "颈部侧向拉伸",
+   "es": "Estiramiento lateral de cuello",
+   "hi": "गर्दन साइड स्ट्रेच",
+   "fr": "Étirement latéral du cou"
+  },
+  "steps": {
+   "en": "Sit tall and tilt the head towards one shoulder until you feel the side of the neck stretch. Hold, then swap sides.",
+   "ar": "اقعد مستقيم وميّل رأسك ناحية كتف واحدة لحد ما تحس بشد في جانب الرقبة. اثبت وبعدين بدّل الناحية.",
+   "zh": "坐直，把头向一侧肩膀倾斜，直到感觉颈侧拉伸。保持后换边。",
+   "es": "Sentado erguido, inclina la cabeza hacia un hombro hasta notar el estiramiento. Mantén y cambia de lado.",
+   "hi": "सीधे बैठें और सिर को एक कंधे की ओर झुकाएँ जब तक गर्दन के किनारे खिंचाव महसूस हो। रुकें, फिर दूसरी ओर।",
+   "fr": "Assis bien droit, inclinez la tête vers une épaule jusqu'à sentir l'étirement. Tenez, puis changez de côté."
+  }
+ },
+ {
+  "id": "pullup",
+  "source": "0652",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "primary",
+  "needs": [
+   "pullup_bar"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 6,
+  "met": 6,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "chinup",
+   "invertedrow",
+   "bandrow"
+  ],
+  "name": {
+   "en": "Pull-up",
+   "ar": "العقلة",
+   "zh": "引体向上",
+   "es": "Dominada",
+   "hi": "पुल-अप",
+   "fr": "Traction"
+  },
+  "steps": {
+   "en": "Hang from the bar with the palms facing away. Pull the chest towards the bar, then lower yourself under control.",
+   "ar": "اتعلّق بالبار والكفان للخارج. اسحب صدرك ناحية البار ثم انزل بتحكّم.",
+   "zh": "双手正握单杠悬垂。把胸部拉向横杠，然后有控制地放下。",
+   "es": "Cuélgate con las palmas hacia fuera. Sube el pecho a la barra y baja con control.",
+   "hi": "बार से लटकें, हथेलियाँ बाहर की ओर। छाती को बार की ओर खींचें, फिर नियंत्रित तरीके से नीचे आएँ।",
+   "fr": "Suspendu à la barre, paumes vers l'extérieur. Montez la poitrine vers la barre puis redescendez en contrôle."
+  }
+ },
+ {
+  "id": "chinup",
+  "source": "1326",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "primary",
+  "needs": [
+   "pullup_bar"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 6,
+  "met": 6,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "pullup",
+   "invertedrow",
+   "dbcurl"
+  ],
+  "name": {
+   "en": "Chin-up",
+   "ar": "عقلة بقبضة سفلية",
+   "zh": "反手引体向上",
+   "es": "Dominada supina",
+   "hi": "चिन-अप",
+   "fr": "Traction supination"
+  },
+  "steps": {
+   "en": "Hang with the palms facing you. Pull until the chin clears the bar, then lower slowly.",
+   "ar": "اتعلّق والكفان ناحيتك. اسحب لحد ما ذقنك يعدّي البار ثم انزل ببطء.",
+   "zh": "掌心朝向自己悬垂。拉到下巴超过横杠，然后缓慢放下。",
+   "es": "Cuélgate con las palmas hacia ti. Sube hasta pasar la barra con la barbilla y baja despacio.",
+   "hi": "हथेलियाँ अपनी ओर रखकर लटकें। ठुड्डी बार के ऊपर आने तक खींचें, फिर धीरे नीचे आएँ।",
+   "fr": "Suspendu, paumes vers vous. Montez jusqu'à passer le menton au-dessus de la barre, puis redescendez."
+  }
+ },
+ {
+  "id": "bearcrawl",
+  "source": "3360",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "conditioning",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "seconds",
+  "sets": 3,
+  "reps": 40,
+  "met": 8,
+  "jointLoad": [
+   "shoulder",
+   "wrist",
+   "knee"
+  ],
+  "compound": false,
+  "alternatives": [
+   "mountainclimber",
+   "run"
+  ],
+  "name": {
+   "en": "Bear crawl",
+   "ar": "زحف الدب",
+   "zh": "熊爬",
+   "es": "Paseo del oso",
+   "hi": "बेयर क्रॉल",
+   "fr": "Marche de l'ours"
+  },
+  "steps": {
+   "en": "On hands and feet with the knees just off the floor. Move the opposite hand and foot together, keeping the back flat.",
+   "ar": "على يديك وقدميك والركبتان قريبة من الأرض. حرّك اليد والقدم المتعاكستين مع بعض وخلّي ضهرك مستوي.",
+   "zh": "手脚撑地，膝盖略微离地。对侧手脚同时移动，保持背部平直。",
+   "es": "En cuadrupedia con las rodillas despegadas. Mueve mano y pie opuestos a la vez, espalda plana.",
+   "hi": "हाथ और पैरों पर, घुटने फर्श से थोड़ा ऊपर। विपरीत हाथ और पैर साथ बढ़ाएँ, पीठ सपाट रखें।",
+   "fr": "Sur mains et pieds, genoux juste au-dessus du sol. Avancez main et pied opposés, dos plat."
+  }
+ },
+ {
+  "id": "run",
+  "source": "0685",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "conditioning",
+  "needs": [
+   "bodyweight"
+  ],
+  "unit": "seconds",
+  "sets": 1,
+  "reps": 180,
+  "met": 9.8,
+  "jointLoad": [
+   "impact",
+   "knee",
+   "ankle"
+  ],
+  "compound": false,
+  "alternatives": [
+   "cycling",
+   "bearcrawl"
+  ],
+  "name": {
+   "en": "Run",
+   "ar": "جري",
+   "zh": "跑步",
+   "es": "Carrera",
+   "hi": "दौड़",
+   "fr": "Course"
+  },
+  "steps": {
+   "en": "Run at a pace you can hold and still speak a short sentence. Land under the body, not out in front.",
+   "ar": "اجري بسرعة تقدر تكمل عليها وتقول جملة قصيرة. خلّي نزولك تحت جسمك مش قدامك.",
+   "zh": "用还能说出短句的速度跑。落地在身体下方，不要伸到身前。",
+   "es": "Corre a un ritmo que te deje hablar en frases cortas. Aterriza bajo el cuerpo, no adelante.",
+   "hi": "ऐसी गति से दौड़ें जिसमें छोटा वाक्य बोल सकें। पैर शरीर के नीचे पड़े, आगे नहीं।",
+   "fr": "Courez à une allure qui vous laisse parler par phrases courtes. Posez le pied sous le corps, pas devant."
+  }
+ }
+]

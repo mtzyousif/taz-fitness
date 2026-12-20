@@ -14,6 +14,15 @@ Next 15 (static export) · React 19 · Tailwind 4 · TypeScript strict.
 | `/preview` | The whole app with demo data, no Pi provider and no persistence. This is the PiNet surface, not a convenience for judges: Pi's own guidance says an app that authenticates on first visit must let visitors browse before auth. `noindex`. |
 | `/privacy`, `/terms` | Static legal pages, linked from Profile. |
 
+## The coach catalogue
+
+The coach ships 87 movements: the original 26 plus 61 from
+[hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset),
+whose data is MIT. Its images and GIFs are not MIT and are not used here - the
+app draws its own figure and writes its own cues. See `NOTICE` for the licence
+and `docs/catalogue.md` for the muscle mapping, the equipment tiers, the
+regeneration commands and the Arabic coverage.
+
 ## Commands
 
 ```bash

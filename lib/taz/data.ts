@@ -1,4 +1,6 @@
 import type { Dict, Lang } from "./i18n"
+import { CATALOGUE_EXERCISES } from "./exercises-catalogue"
+import type { MuscleLayer } from "./muscles"
 
 export const APP_NAME = "Taz Fitness"
 
@@ -163,7 +165,11 @@ export interface Exercise {
   id: string
   name: Record<Lang, string>
   regions: RegionId[]
-  // heatmap intensity per region 0..1
+  /** which of the figure library's 22 muscle layers this works, and how hard, 0..1 */
+  muscles?: Partial<Record<MuscleLayer, number>>
+  /** the exercises-dataset target this movement was catalogued under, when it came from there */
+  target?: string
+  // the same thing collapsed onto the ten shapes the current drawing has, intensity 0..1
   heat: Partial<Record<RegionId, number>>
   equipment: "home" | "gym" | "both"
   difficulty: Difficulty
@@ -174,7 +180,8 @@ export interface Exercise {
   /** metabolic equivalent, used only for the energy estimate */
   met: number
   instructions: Record<Lang, string>
-  voiceCue: Record<Lang, string>
+  /** one short cue to say out loud; catalogue movements ship without one */
+  voiceCue?: Record<Lang, string>
   // alternate exercise id used when this one conflicts with an injury
   swapFor?: string
 }
@@ -189,7 +196,8 @@ export const EXERCISES: Exercise[] = [
     id: "pushup",
     name: L("Push-up", "تمرين الضغط", "俯卧撑", "Flexión", "पुश-अप", "Pompes"),
     regions: ["chest", "arms", "core"],
-    heat: { chest: 0.9, arms: 0.65, core: 0.45, neck_shoulders: 0.4 },
+    heat: { chest: 0.9, arms: 0.6, neck_shoulders: 0.45, core: 0.4 },
+    muscles: { "chest": 0.9, "triceps": 0.6, "anterior-deltoid": 0.45, "abs": 0.4 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 12, unit: "reps", met: 8,
     instructions: L(
       "Hands under shoulders, body in a straight line. Lower your chest to the floor, then press back up.",
@@ -205,7 +213,8 @@ export const EXERCISES: Exercise[] = [
     id: "squat",
     name: L("Bodyweight squat", "القرفصاء", "自重深蹲", "Sentadilla", "स्क्वैट", "Squat"),
     regions: ["quads", "glutes", "hamstrings", "core"],
-    heat: { quads: 0.9, glutes: 0.75, hamstrings: 0.5, core: 0.35 },
+    heat: { quads: 0.9, glutes: 0.6, hamstrings: 0.35, core: 0.25 },
+    muscles: { "quads": 0.9, "glutes": 0.6, "hamstrings": 0.35, "abs": 0.25 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 15, unit: "reps", met: 5.5,
     instructions: L(
       "Feet shoulder-width. Sit hips back and down until thighs are parallel, then stand tall.",
@@ -222,7 +231,8 @@ export const EXERCISES: Exercise[] = [
     id: "plank",
     name: L("Plank", "البلانك", "平板支撑", "Plancha", "प्लैंक", "Gainage"),
     regions: ["core", "neck_shoulders"],
-    heat: { core: 0.95, neck_shoulders: 0.4, arms: 0.3 },
+    heat: { core: 0.7, neck_shoulders: 0.35 },
+    muscles: { "abs": 0.7, "obliques": 0.5, "anterior-deltoid": 0.35 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 40, unit: "seconds", met: 3.8,
     instructions: L(
       "Forearms down, body straight from head to heels. Hold and breathe steadily.",
@@ -238,7 +248,8 @@ export const EXERCISES: Exercise[] = [
     id: "lunge",
     name: L("Lunge", "الاندفاع", "箭步蹲", "Zancada", "लंज", "Fente"),
     regions: ["quads", "glutes", "hamstrings"],
-    heat: { quads: 0.8, glutes: 0.7, hamstrings: 0.55, calves: 0.3 },
+    heat: { quads: 0.8, glutes: 0.65, hamstrings: 0.35, core: 0.25 },
+    muscles: { "quads": 0.8, "glutes": 0.65, "hamstrings": 0.35, "abs": 0.25 },
     equipment: "home", difficulty: "intermediate", defaultSets: 3, defaultReps: 12, unit: "reps", met: 5,
     instructions: L(
       "Step forward and lower until both knees bend to about 90°, then push back.",
@@ -255,7 +266,8 @@ export const EXERCISES: Exercise[] = [
     id: "burpee",
     name: L("Burpee", "البيربي", "波比跳", "Burpee", "बर्पी", "Burpee"),
     regions: ["chest", "quads", "core", "arms"],
-    heat: { chest: 0.6, quads: 0.7, core: 0.6, arms: 0.5, calves: 0.4 },
+    heat: { quads: 0.6, chest: 0.45, core: 0.45, calves: 0.4, arms: 0.35 },
+    muscles: { "quads": 0.6, "chest": 0.45, "abs": 0.45, "calves": 0.4, "triceps": 0.35 },
     equipment: "home", difficulty: "advanced", defaultSets: 4, defaultReps: 10, unit: "reps", met: 10,
     instructions: L(
       "Squat, kick to plank, do a push-up, jump feet in, then jump up.",
@@ -272,7 +284,8 @@ export const EXERCISES: Exercise[] = [
     id: "jumpingjack",
     name: L("Jumping jack", "قفز المقص", "开合跳", "Salto de tijera", "जंपिंग जैक", "Jumping jack"),
     regions: ["calves", "neck_shoulders", "core"],
-    heat: { calves: 0.7, neck_shoulders: 0.5, core: 0.35, quads: 0.4 },
+    heat: { calves: 0.6, quads: 0.4, neck_shoulders: 0.3 },
+    muscles: { "calves": 0.6, "quads": 0.4, "lateral-deltoid": 0.3 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 30, unit: "reps", met: 8,
     instructions: L(
       "Jump feet out while raising arms overhead, then back. Keep a steady rhythm.",
@@ -288,7 +301,8 @@ export const EXERCISES: Exercise[] = [
     id: "glutebridge",
     name: L("Glute bridge", "جسر المؤخرة", "臀桥", "Puente de glúteos", "ग्लूट ब्रिज", "Pont fessier"),
     regions: ["glutes", "hamstrings", "core"],
-    heat: { glutes: 0.9, hamstrings: 0.6, core: 0.4 },
+    heat: { glutes: 0.8, hamstrings: 0.45, core: 0.25 },
+    muscles: { "glutes": 0.8, "hamstrings": 0.45, "abs": 0.25 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 15, unit: "reps", met: 3.5,
     instructions: L(
       "Lie on your back, knees bent. Drive hips up, squeeze glutes, lower slowly.",
@@ -304,7 +318,8 @@ export const EXERCISES: Exercise[] = [
     id: "bandrow",
     name: L("Band row", "سحب بالحزام", "弹力带划船", "Remo con banda", "बैंड रो", "Rowing élastique"),
     regions: ["back", "arms", "neck_shoulders"],
-    heat: { back: 0.85, arms: 0.6, neck_shoulders: 0.45 },
+    heat: { back: 0.6, arms: 0.4, neck_shoulders: 0.3 },
+    muscles: { "lats": 0.6, "rhomboids": 0.6, "biceps": 0.4, "posterior-deltoid": 0.3 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 14, unit: "reps", met: 4,
     instructions: L(
       "Anchor the band, pull elbows back squeezing shoulder blades, then return slowly.",
@@ -321,7 +336,8 @@ export const EXERCISES: Exercise[] = [
     id: "benchpress",
     name: L("Bench press", "ضغط الصدر", "卧推", "Press de banca", "बेंच प्रेस", "Développé couché"),
     regions: ["chest", "arms", "neck_shoulders"],
-    heat: { chest: 0.95, arms: 0.6, neck_shoulders: 0.5 },
+    heat: { chest: 0.9, arms: 0.5, neck_shoulders: 0.5 },
+    muscles: { "chest": 0.9, "triceps": 0.5, "anterior-deltoid": 0.5 },
     equipment: "gym", difficulty: "intermediate", defaultSets: 4, defaultReps: 8, unit: "reps", met: 5,
     instructions: L(
       "Lie on the bench, lower the bar to mid-chest with control, then press up.",
@@ -337,7 +353,8 @@ export const EXERCISES: Exercise[] = [
     id: "legpress",
     name: L("Leg press", "ضغط الأرجل", "腿举", "Prensa de piernas", "लेग प्रेस", "Presse à cuisses"),
     regions: ["quads", "glutes", "hamstrings"],
-    heat: { quads: 0.9, glutes: 0.7, hamstrings: 0.5, calves: 0.3 },
+    heat: { quads: 0.9, glutes: 0.5, hamstrings: 0.35 },
+    muscles: { "quads": 0.9, "glutes": 0.5, "hamstrings": 0.35 },
     equipment: "gym", difficulty: "intermediate", defaultSets: 4, defaultReps: 10, unit: "reps", met: 5,
     instructions: L(
       "Feet on the platform, lower until knees near 90°, then press without locking out hard.",
@@ -354,7 +371,8 @@ export const EXERCISES: Exercise[] = [
     id: "legextension",
     name: L("Leg extension", "تمديد الساق", "腿屈伸", "Extensión de piernas", "लेग एक्सटेंशन", "Extension des jambes"),
     regions: ["quads"],
-    heat: { quads: 0.85 },
+    heat: { quads: 0.9 },
+    muscles: { "quads": 0.9 },
     equipment: "gym", difficulty: "beginner", defaultSets: 3, defaultReps: 12, unit: "reps", met: 4,
     instructions: L(
       "Sit with pad on shins. Extend knees smoothly, pause, then lower with control.",
@@ -370,7 +388,8 @@ export const EXERCISES: Exercise[] = [
     id: "latpulldown",
     name: L("Lat pulldown", "سحب علوي", "高位下拉", "Jalón al pecho", "लैट पुलडाउन", "Tirage vertical"),
     regions: ["back", "arms", "neck_shoulders"],
-    heat: { back: 0.9, arms: 0.6, neck_shoulders: 0.45 },
+    heat: { back: 0.8, arms: 0.45 },
+    muscles: { "lats": 0.8, "biceps": 0.45, "rhomboids": 0.35 },
     equipment: "gym", difficulty: "beginner", defaultSets: 4, defaultReps: 10, unit: "reps", met: 4.5,
     instructions: L(
       "Grip wide, pull the bar to your upper chest leading with the elbows, then release slowly.",
@@ -386,7 +405,8 @@ export const EXERCISES: Exercise[] = [
     id: "shoulderpress",
     name: L("Shoulder press", "ضغط الكتف", "肩上推举", "Press de hombros", "शोल्डर प्रेस", "Développé épaules"),
     regions: ["neck_shoulders", "arms", "core"],
-    heat: { neck_shoulders: 0.9, arms: 0.6, core: 0.35 },
+    heat: { neck_shoulders: 0.75, arms: 0.45, core: 0.3 },
+    muscles: { "anterior-deltoid": 0.75, "lateral-deltoid": 0.6, "triceps": 0.45, "abs": 0.3 },
     equipment: "both", difficulty: "intermediate", defaultSets: 3, defaultReps: 10, unit: "reps", met: 4.5,
     instructions: L(
       "Press the weights overhead until arms are nearly straight, then lower to ear level.",
@@ -403,7 +423,8 @@ export const EXERCISES: Exercise[] = [
     id: "pikepushup",
     name: L("Pike push-up", "ضغط مقلوب", "屈体俯卧撑", "Flexión pike", "पाइक पुश-अप", "Pompe piquée"),
     regions: ["neck_shoulders", "arms", "core"],
-    heat: { neck_shoulders: 0.8, arms: 0.55, core: 0.4 },
+    heat: { neck_shoulders: 0.8, arms: 0.5, core: 0.3 },
+    muscles: { "anterior-deltoid": 0.8, "lateral-deltoid": 0.4, "triceps": 0.5, "abs": 0.3 },
     equipment: "home", difficulty: "intermediate", defaultSets: 3, defaultReps: 8, unit: "reps", met: 5,
     instructions: L(
       "From a push-up position walk your feet in and lift your hips so your torso is close to vertical, then lower the top of your head toward the floor and press back up.",
@@ -420,7 +441,8 @@ export const EXERCISES: Exercise[] = [
     id: "chairdip",
     name: L("Chair dip", "غطس على الكرسي", "椅背臂屈伸", "Fondos en silla", "कुर्सी डिप", "Dips sur chaise"),
     regions: ["arms", "chest", "neck_shoulders"],
-    heat: { arms: 0.8, chest: 0.5, neck_shoulders: 0.4 },
+    heat: { arms: 0.85, chest: 0.4, neck_shoulders: 0.3 },
+    muscles: { "triceps": 0.85, "chest": 0.4, "anterior-deltoid": 0.3 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 10, unit: "reps", met: 5,
     instructions: L(
       "Hands on the edge of a chair behind you, legs out front, bend the elbows to lower your hips, then press back up without shrugging.",
@@ -437,7 +459,8 @@ export const EXERCISES: Exercise[] = [
     id: "superman",
     name: L("Superman hold", "حمل السوبرمان", "超人式", "Superman", "सुपरमैन होल्ड", "Superman"),
     regions: ["back", "glutes"],
-    heat: { back: 0.55, glutes: 0.4 },
+    heat: { back: 0.7, glutes: 0.45 },
+    muscles: { "lower-back": 0.7, "glutes": 0.45, "rhomboids": 0.3 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 20, unit: "seconds", met: 2.5,
     instructions: L(
       "Lying face down, lift your arms and legs a few centimetres off the floor and hold, keeping your neck in line with your spine.",
@@ -455,6 +478,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Calf raise", "رفع السمانة", "提踵", "Elevación de gemelos", "काफ रेज़", "Extension mollets"),
     regions: ["calves"],
     heat: { calves: 0.9 },
+    muscles: { "calves": 0.9 },
     equipment: "both", difficulty: "beginner", defaultSets: 3, defaultReps: 18, unit: "reps", met: 3.5,
     instructions: L(
       "Rise onto the balls of your feet as high as possible, pause, then lower slowly.",
@@ -470,7 +494,8 @@ export const EXERCISES: Exercise[] = [
     id: "deadbug",
     name: L("Dead bug", "الحشرة الميتة", "死虫式", "Dead bug", "डेड बग", "Dead bug"),
     regions: ["core"],
-    heat: { core: 0.85 },
+    heat: { core: 0.7 },
+    muscles: { "abs": 0.7, "hip-flexors": 0.4 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 12, unit: "reps", met: 3,
     instructions: L(
       "On your back, extend opposite arm and leg while keeping your lower back flat.",
@@ -486,7 +511,8 @@ export const EXERCISES: Exercise[] = [
     id: "gobletsquat",
     name: L("Goblet squat", "قرفصاء بالدمبل", "高脚杯深蹲", "Sentadilla goblet", "गोब्लेट स्क्वैट", "Squat gobelet"),
     regions: ["quads", "glutes", "core"],
-    heat: { quads: 0.9, glutes: 0.7, core: 0.45, hamstrings: 0.4 },
+    heat: { quads: 0.9, glutes: 0.55, core: 0.35 },
+    muscles: { "quads": 0.9, "glutes": 0.55, "abs": 0.35 },
     equipment: "both", difficulty: "beginner", defaultSets: 3, defaultReps: 10, unit: "reps", met: 6,
     instructions: L(
       "Hold one weight at your chest, sit down between your knees and stand back up.",
@@ -503,7 +529,8 @@ export const EXERCISES: Exercise[] = [
     id: "dbrow",
     name: L("Dumbbell row", "سحب بالدمبل", "哑铃划船", "Remo con mancuerna", "डम्बल रो", "Rowing haltère"),
     regions: ["back", "arms"],
-    heat: { back: 0.85, arms: 0.6, neck_shoulders: 0.35 },
+    heat: { back: 0.7, arms: 0.4, neck_shoulders: 0.3 },
+    muscles: { "lats": 0.7, "rhomboids": 0.5, "biceps": 0.4, "posterior-deltoid": 0.3 },
     equipment: "both", difficulty: "beginner", defaultSets: 3, defaultReps: 10, unit: "reps", met: 4.5,
     instructions: L(
       "Hinge over with a weight in one hand and pull it to your hip without twisting.",
@@ -520,7 +547,8 @@ export const EXERCISES: Exercise[] = [
     id: "rdl",
     name: L("Romanian deadlift", "الرفعة الرومانية", "罗马尼亚硬拉", "Peso muerto rumano", "रोमानियन डेडलिफ्ट", "Soulevé de terre roumain"),
     regions: ["hamstrings", "glutes", "back"],
-    heat: { hamstrings: 0.9, glutes: 0.75, back: 0.55, core: 0.4 },
+    heat: { hamstrings: 0.85, glutes: 0.6, back: 0.5 },
+    muscles: { "hamstrings": 0.85, "glutes": 0.6, "lower-back": 0.5 },
     equipment: "both", difficulty: "intermediate", defaultSets: 3, defaultReps: 8, unit: "reps", met: 6,
     instructions: L(
       "Knees soft, push your hips back with the weight close to your legs, then stand tall.",
@@ -534,10 +562,12 @@ export const EXERCISES: Exercise[] = [
     swapFor: "glutebridge",
   },
   {
+    // id kept as spelled in existing users' logs; the coach knowledge points at the same string
     id: "inclinpushup",
     name: L("Incline push-up", "ضغط مائل", "上斜俯卧撑", "Flexión inclinada", "इनक्लाइन पुश-अप", "Pompes inclinées"),
     regions: ["chest", "arms", "core"],
-    heat: { chest: 0.7, arms: 0.5, core: 0.3, neck_shoulders: 0.3 },
+    heat: { chest: 0.6, arms: 0.35, neck_shoulders: 0.3 },
+    muscles: { "chest": 0.6, "triceps": 0.35, "anterior-deltoid": 0.3 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 12, unit: "reps", met: 6,
     instructions: L(
       "Hands on a raised surface, body in a straight line, lower your chest and press back.",
@@ -554,7 +584,8 @@ export const EXERCISES: Exercise[] = [
     id: "invertedrow",
     name: L("Inverted row", "سحب أفقي", "反向划船", "Remo invertido", "इनवर्टेड रो", "Rowing inversé"),
     regions: ["back", "arms", "core"],
-    heat: { back: 0.8, arms: 0.6, core: 0.4 },
+    heat: { back: 0.6, arms: 0.45, core: 0.3 },
+    muscles: { "lats": 0.6, "rhomboids": 0.55, "biceps": 0.45, "abs": 0.3 },
     equipment: "gym", difficulty: "beginner", defaultSets: 3, defaultReps: 10, unit: "reps", met: 4.5,
     instructions: L(
       "Hang under a fixed bar, keep your body straight and pull your chest to the bar.",
@@ -571,7 +602,8 @@ export const EXERCISES: Exercise[] = [
     id: "mountainclimber",
     name: L("Mountain climber", "متسلّق الجبال", "登山跑", "Escalador", "माउंटेन क्लाइंबर", "Mountain climber"),
     regions: ["core", "quads", "neck_shoulders"],
-    heat: { core: 0.75, quads: 0.55, neck_shoulders: 0.4, calves: 0.35 },
+    heat: { core: 0.6, neck_shoulders: 0.35, quads: 0.35 },
+    muscles: { "abs": 0.6, "hip-flexors": 0.5, "anterior-deltoid": 0.35, "quads": 0.35 },
     equipment: "home", difficulty: "intermediate", defaultSets: 3, defaultReps: 40, unit: "seconds", met: 8,
     instructions: L(
       "From a plank, drive your knees toward your chest alternately at a steady pace.",
@@ -587,7 +619,8 @@ export const EXERCISES: Exercise[] = [
     id: "sideplank",
     name: L("Side plank", "بلانك جانبي", "侧平板", "Plancha lateral", "साइड प्लैंक", "Planche latérale"),
     regions: ["core", "neck_shoulders"],
-    heat: { core: 0.8, neck_shoulders: 0.5, glutes: 0.3 },
+    heat: { core: 0.8, glutes: 0.3 },
+    muscles: { "obliques": 0.8, "abs": 0.4, "glutes": 0.3 },
     equipment: "home", difficulty: "intermediate", defaultSets: 2, defaultReps: 30, unit: "seconds", met: 3.5,
     instructions: L(
       "On one forearm and the side of your foot, lift your hips into a straight line.",
@@ -603,7 +636,8 @@ export const EXERCISES: Exercise[] = [
     id: "stepup",
     name: L("Step-up", "طلوع على درجة", "登台阶", "Subida al cajón", "स्टेप-अप", "Montée sur banc"),
     regions: ["quads", "glutes", "calves"],
-    heat: { quads: 0.8, glutes: 0.7, calves: 0.5, core: 0.3 },
+    heat: { quads: 0.8, glutes: 0.7, calves: 0.45 },
+    muscles: { "quads": 0.8, "glutes": 0.7, "calves": 0.45 },
     equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 10, unit: "reps", met: 5.5,
     instructions: L(
       "Step onto a knee-high surface with one leg and stand up on it, then step down.",
@@ -615,7 +649,9 @@ export const EXERCISES: Exercise[] = [
     ),
     voiceCue: L("Push through the whole foot", "ادفع بالقدم كلها", "整只脚发力", "Empuja con todo el pie", "पूरे पैर से धकेलें", "Poussez avec tout le pied"),
     swapFor: "lunge",
-  }
+  },
+  // The catalogue movements from hasaneyldrm/exercises-dataset: generated, text only, no media.
+  ...CATALOGUE_EXERCISES,
 ]
 
 export const EXERCISE_MAP: Record<string, Exercise> = EXERCISES.reduce(
@@ -636,9 +672,11 @@ export function difficultyLabel(d: Difficulty, dict: Dict): string {
   return d === "beginner" ? dict.diffBeginner : d === "intermediate" ? dict.diffIntermediate : dict.diffAdvanced
 }
 
-// exercises available for an equipment mode
+// exercises available for an equipment mode. A gym has body weight and bands too, so "gym"
+// shows the whole library; "home" shows what needs nothing beyond a home.
 export function exercisesForMode(mode: EquipMode): Exercise[] {
-  return EXERCISES.filter((e) => e.equipment === "both" || e.equipment === mode)
+  if (mode === "gym") return EXERCISES
+  return EXERCISES.filter((e) => e.equipment === "both" || e.equipment === "home")
 }
 
 // ---------- plan generation (deterministic, equipment + injury aware) ----------

@@ -1,0 +1,268 @@
+{
+ "_doc": [
+  "Every value the exercises dataset uses for `target` and for `secondary_muscles`, mapped onto the figure library's 22 canonical muscle layers - and nothing else.",
+  "`layers` is what the figure colours, with intensity 0..1. `regions` is the coarser planning vocabulary the coach already uses (focus, day naming, injury rules), derived from the layers.",
+  "`needsHeads: true` means the dataset value alone is not precise enough to colour (the deltoid is three layers): the movement must name its own heads in data/catalogue/source/*.json, and the generator fails if it does not.",
+  "`figure` collapses a canonical layer onto a shape the current ten-shape drawing has, or null when it has none. It is the only place that knows the drawing is coarser than the library.",
+  "A secondary muscle set to null cannot be mapped honestly and is dropped rather than guessed.",
+  "The free-text secondary \"shoulders\" is dropped: it names no head, and colouring all three deltoid layers would claim the rear deltoid works in a chest press."
+ ],
+ "figure": {
+  "neck": "neck_shoulders",
+  "traps": "neck_shoulders",
+  "chest": "chest",
+  "anterior-deltoid": "neck_shoulders",
+  "lateral-deltoid": "neck_shoulders",
+  "posterior-deltoid": "neck_shoulders",
+  "biceps": "arms",
+  "triceps": "arms",
+  "forearms": "arms",
+  "serratus": null,
+  "abs": "core",
+  "obliques": "core",
+  "lats": "back",
+  "rhomboids": "back",
+  "lower-back": "back",
+  "hip-flexors": null,
+  "glutes": "glutes",
+  "quads": "quads",
+  "adductors": null,
+  "hamstrings": "hamstrings",
+  "calves": "calves",
+  "shins": null
+ },
+ "targets": {
+  "abs": {
+   "layers": {
+    "abs": 0.9
+   },
+   "regions": [
+    "core"
+   ]
+  },
+  "pectorals": {
+   "layers": {
+    "chest": 0.9
+   },
+   "regions": [
+    "chest"
+   ]
+  },
+  "biceps": {
+   "layers": {
+    "biceps": 0.85
+   },
+   "regions": [
+    "arms"
+   ]
+  },
+  "triceps": {
+   "layers": {
+    "triceps": 0.85
+   },
+   "regions": [
+    "arms"
+   ]
+  },
+  "forearms": {
+   "layers": {
+    "forearms": 0.85
+   },
+   "regions": [
+    "arms"
+   ]
+  },
+  "delts": {
+   "layers": {},
+   "regions": [
+    "neck_shoulders"
+   ],
+   "needsHeads": true
+  },
+  "traps": {
+   "layers": {
+    "traps": 0.8
+   },
+   "regions": [
+    "neck_shoulders",
+    "back"
+   ]
+  },
+  "levator scapulae": {
+   "layers": {
+    "neck": 0.6
+   },
+   "regions": [
+    "neck_shoulders"
+   ],
+   "propose": "levator-scapulae"
+  },
+  "lats": {
+   "layers": {
+    "lats": 0.85
+   },
+   "regions": [
+    "back"
+   ]
+  },
+  "upper back": {
+   "layers": {
+    "rhomboids": 0.7,
+    "traps": 0.4
+   },
+   "regions": [
+    "back"
+   ]
+  },
+  "spine": {
+   "layers": {
+    "lower-back": 0.75
+   },
+   "regions": [
+    "back"
+   ]
+  },
+  "glutes": {
+   "layers": {
+    "glutes": 0.85
+   },
+   "regions": [
+    "glutes"
+   ]
+  },
+  "abductors": {
+   "layers": {
+    "glutes": 0.5
+   },
+   "regions": [
+    "glutes"
+   ],
+   "propose": "abductors"
+  },
+  "quads": {
+   "layers": {
+    "quads": 0.9
+   },
+   "regions": [
+    "quads"
+   ]
+  },
+  "hamstrings": {
+   "layers": {
+    "hamstrings": 0.85
+   },
+   "regions": [
+    "hamstrings"
+   ]
+  },
+  "calves": {
+   "layers": {
+    "calves": 0.85
+   },
+   "regions": [
+    "calves"
+   ]
+  },
+  "adductors": {
+   "layers": {
+    "adductors": 0.8
+   },
+   "regions": [
+    "quads"
+   ]
+  },
+  "serratus anterior": {
+   "layers": {
+    "serratus": 0.8
+   },
+   "regions": [
+    "core",
+    "chest"
+   ]
+  },
+  "cardiovascular system": {
+   "layers": {},
+   "regions": [
+    "calves",
+    "quads",
+    "core"
+   ],
+   "noLayer": true,
+   "note": {
+    "en": "Cardio is a whole-body state, not a muscle, so the figure stays neutral.",
+    "ar": "الكارديو حالة للجسم كله مش عضلة، فالشكل بيفضل محايد.",
+    "zh": "心肺训练是全身状态而非肌肉，因此图示保持中性。",
+    "es": "El cardio es un estado global del cuerpo, no un músculo, así que la figura queda neutra.",
+    "hi": "कार्डियो पूरे शरीर की अवस्था है, मांसपेशी नहीं, इसलिए आकृति तटस्थ रहती है।",
+    "fr": "Le cardio est un état général du corps, pas un muscle : la silhouette reste neutre."
+   }
+  }
+ },
+ "secondary": {
+  "biceps": {
+   "biceps": 0.4
+  },
+  "brachialis": {
+   "biceps": 0.3
+  },
+  "triceps": {
+   "triceps": 0.4
+  },
+  "forearms": {
+   "forearms": 0.35
+  },
+  "shoulders": null,
+  "trapezius": {
+   "traps": 0.35
+  },
+  "traps": {
+   "traps": 0.35
+  },
+  "sternocleidomastoid": {
+   "neck": 0.3
+  },
+  "chest": {
+   "chest": 0.4
+  },
+  "latissimus dorsi": {
+   "lats": 0.4
+  },
+  "upper back": {
+   "rhomboids": 0.4,
+   "traps": 0.2
+  },
+  "rhomboids": {
+   "rhomboids": 0.4
+  },
+  "lower back": {
+   "lower-back": 0.4
+  },
+  "core": {
+   "abs": 0.35,
+   "obliques": 0.35
+  },
+  "obliques": {
+   "obliques": 0.4
+  },
+  "glutes": {
+   "glutes": 0.4
+  },
+  "hip flexors": {
+   "hip-flexors": 0.4
+  },
+  "quadriceps": {
+   "quads": 0.4
+  },
+  "hamstrings": {
+   "hamstrings": 0.4
+  },
+  "calves": {
+   "calves": 0.4
+  },
+  "soleus": {
+   "calves": 0.35
+  },
+  "ankles": null,
+  "ankle stabilizers": null
+ }
+}

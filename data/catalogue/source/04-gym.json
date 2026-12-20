@@ -1,0 +1,665 @@
+[
+ {
+  "id": "barbellsquat",
+  "source": "0043",
+  "equipment": "gym",
+  "difficulty": "intermediate",
+  "role": "primary",
+  "needs": [
+   "barbell"
+  ],
+  "unit": "reps",
+  "sets": 4,
+  "reps": 8,
+  "met": 6,
+  "jointLoad": [
+   "knee",
+   "low_back"
+  ],
+  "compound": true,
+  "alternatives": [
+   "squat",
+   "gobletsquat",
+   "legpress"
+  ],
+  "name": {
+   "en": "Barbell back squat",
+   "ar": "سكوات بالبار",
+   "zh": "杠铃深蹲",
+   "es": "Sentadilla con barra",
+   "hi": "बारबेल स्क्वाट",
+   "fr": "Squat à la barre"
+  },
+  "steps": {
+   "en": "Bar on the upper back, feet shoulder width. Sit down between the hips until the thighs are near parallel, then stand up.",
+   "ar": "البار على أعلى ضهرك والقدمان بعرض الكتف. انزل بين حوضك لحد ما فخذيك يقربوا من المستوي ثم قف.",
+   "zh": "杠铃放在上背，双脚与肩同宽。髋部向下坐到大腿接近水平，然后站起。",
+   "es": "Barra en la espalda alta, pies a la anchura de los hombros. Baja hasta que los muslos queden casi paralelos y sube.",
+   "hi": "बार ऊपरी पीठ पर, पैर कंधे की चौड़ाई पर। कूल्हों के बीच बैठें जब तक जांघें लगभग समानांतर हों, फिर खड़े हों।",
+   "fr": "Barre sur le haut du dos, pieds largeur d'épaules. Descendez entre les hanches puis remontez."
+  }
+ },
+ {
+  "id": "barbelldeadlift",
+  "source": "0032",
+  "equipment": "gym",
+  "difficulty": "intermediate",
+  "role": "primary",
+  "needs": [
+   "barbell"
+  ],
+  "unit": "reps",
+  "sets": 4,
+  "reps": 6,
+  "met": 6,
+  "jointLoad": [
+   "low_back",
+   "knee"
+  ],
+  "compound": true,
+  "alternatives": [
+   "rdl",
+   "glutebridge",
+   "barbellsquat"
+  ],
+  "name": {
+   "en": "Barbell deadlift",
+   "ar": "رفعة ميتة بالبار",
+   "zh": "杠铃硬拉",
+   "es": "Peso muerto con barra",
+   "hi": "बारबेल डेडलिफ्ट",
+   "fr": "Soulevé de terre à la barre"
+  },
+  "steps": {
+   "en": "Bar over mid-foot, shins close to it. Push the floor away and stand tall with a flat back, then lower under control.",
+   "ar": "البار فوق وسط قدمك وقريب من سمانتك. ادفع الأرض بعيدًا وقف مستقيم وضهرك مستوي ثم انزل بتحكّم.",
+   "zh": "杠铃在脚掌中部上方，贴近小腿。把地面推开，背部平直站起，再有控制地放下。",
+   "es": "Barra sobre el medio del pie, pegada a las espinillas. Empuja el suelo y sube con la espalda plana.",
+   "hi": "बार पैर के मध्य के ऊपर, पिंडली के पास। फर्श को दूर धकेलें और सपाट पीठ के साथ खड़े हों।",
+   "fr": "Barre au-dessus du milieu du pied, près des tibias. Poussez le sol et montez dos plat."
+  }
+ },
+ {
+  "id": "barbellrow",
+  "source": "0027",
+  "equipment": "gym",
+  "difficulty": "intermediate",
+  "role": "primary",
+  "needs": [
+   "barbell"
+  ],
+  "unit": "reps",
+  "sets": 4,
+  "reps": 8,
+  "met": 5,
+  "jointLoad": [
+   "low_back",
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "dbrow",
+   "bandrow",
+   "machinerow"
+  ],
+  "name": {
+   "en": "Barbell bent-over row",
+   "ar": "سحب بالبار من الوقوف",
+   "zh": "杠铃俯身划船",
+   "es": "Remo con barra inclinado",
+   "hi": "बारबेल बेंट-ओवर रो",
+   "fr": "Rowing barre penché"
+  },
+  "steps": {
+   "en": "Hinge forward until the torso is nearly flat, bar hanging. Pull the bar to the lower ribs, then lower it slowly.",
+   "ar": "ميل لقدام لحد ما جسمك يقرب يكون مستوي والبار مرتخي. اسحب البار لناحية ضلوعك السفلية ثم نزّله ببطء.",
+   "zh": "上身前倾到接近水平，杠铃自然下垂。把杠铃拉到下肋，再缓慢放下。",
+   "es": "Inclínate hasta que el torso quede casi horizontal. Tira de la barra a las costillas y baja despacio.",
+   "hi": "आगे झुकें जब तक धड़ लगभग सपाट हो, बार लटकी। बार को निचली पसलियों तक खींचें, फिर धीरे नीचे लाएँ।",
+   "fr": "Penchez le buste presque à l'horizontale, barre suspendue. Tirez la barre aux côtes basses puis redescendez."
+  }
+ },
+ {
+  "id": "barbellcurl",
+  "source": "0031",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "barbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 3.5,
+  "jointLoad": [
+   "wrist"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dbcurl",
+   "bandbicepscurl"
+  ],
+  "name": {
+   "en": "Barbell curl",
+   "ar": "ثني الباي بالبار",
+   "zh": "杠铃弯举",
+   "es": "Curl con barra",
+   "hi": "बारबेल कर्ल",
+   "fr": "Curl à la barre"
+  },
+  "steps": {
+   "en": "Standing with the bar at the thighs, palms up. Curl to the chest without swinging, then lower slowly.",
+   "ar": "واقف والبار قدام فخذيك والكفان لأعلى. اثنِ لحد صدرك من غير ما تتحرك بجسمك ثم انزل ببطء.",
+   "zh": "站立，杠铃在大腿前，掌心向上。弯举到胸前，身体不要摆动，再缓慢放下。",
+   "es": "De pie con la barra en los muslos, palmas arriba. Sube al pecho sin balancearte y baja despacio.",
+   "hi": "खड़े हों, बार जांघों के आगे, हथेलियाँ ऊपर। शरीर हिलाए बिना छाती तक मोड़ें, फिर धीरे नीचे लाएँ।",
+   "fr": "Debout, barre devant les cuisses, paumes vers le haut. Montez au buste sans balancer puis redescendez."
+  }
+ },
+ {
+  "id": "skullcrusher",
+  "source": "0060",
+  "equipment": "gym",
+  "difficulty": "intermediate",
+  "role": "accessory",
+  "needs": [
+   "barbell",
+   "bench"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 4,
+  "jointLoad": [
+   "shoulder",
+   "wrist"
+  ],
+  "compound": false,
+  "alternatives": [
+   "cablepushdown",
+   "dbtricepsext"
+  ],
+  "name": {
+   "en": "Skull crusher",
+   "ar": "تمديد التراي بالبار مستلقيًا",
+   "zh": "杠铃碎颅式",
+   "es": "Extensión de tríceps tumbado",
+   "hi": "स्कल क्रशर",
+   "fr": "Barre au front"
+  },
+  "steps": {
+   "en": "Lying with the bar over the chest and the upper arms vertical. Bend the elbows to bring the bar to the forehead, then straighten.",
+   "ar": "مستلقي والبار فوق صدرك والذراعين لفوق. اثنِ المرفقين لتنزل البار عند جبهتك ثم افردهما.",
+   "zh": "仰卧，杠铃在胸上方，上臂垂直。屈肘把杠铃降到额前，再伸直。",
+   "es": "Tumbado con la barra sobre el pecho y los brazos verticales. Baja la barra a la frente y estira.",
+   "hi": "लेटें, बार छाती के ऊपर, ऊपरी भुजाएँ सीधी ऊपर। कोहनी मोड़कर बार माथे तक लाएँ, फिर सीधा करें।",
+   "fr": "Allongé, barre au-dessus de la poitrine, bras verticaux. Pliez les coudes vers le front puis tendez."
+  }
+ },
+ {
+  "id": "legcurl",
+  "source": "0586",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 4,
+  "jointLoad": [
+   "knee"
+  ],
+  "compound": false,
+  "alternatives": [
+   "inverselegcurl",
+   "glutebridge"
+  ],
+  "name": {
+   "en": "Machine leg curl",
+   "ar": "ثني الرجل على الجهاز",
+   "zh": "器械腿弯举",
+   "es": "Curl femoral en máquina",
+   "hi": "मशीन लेग कर्ल",
+   "fr": "Leg curl à la machine"
+  },
+  "steps": {
+   "en": "Lying face down with the pad above the heels. Curl the heels towards the glutes, then lower slowly without dropping.",
+   "ar": "على بطنك والوسادة فوق كعبيك. اثنِ كعبيك ناحية الگلوت ثم انزل ببطء من غير ما تفلت.",
+   "zh": "俯卧，滚垫在脚跟上方。把脚跟弯向臀部，再缓慢放下，不要松脱。",
+   "es": "Boca abajo con la almohadilla sobre los talones. Lleva los talones a los glúteos y baja despacio.",
+   "hi": "पेट के बल लेटें, पैड एड़ियों के ऊपर। एड़ियाँ ग्लूट्स की ओर मोड़ें, फिर धीरे नीचे लाएँ।",
+   "fr": "Allongé sur le ventre, coussin au-dessus des talons. Ramenez les talons aux fessiers puis redescendez."
+  }
+ },
+ {
+  "id": "seatedcalfraise",
+  "source": "0594",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3.5,
+  "jointLoad": [
+   "ankle"
+  ],
+  "compound": false,
+  "alternatives": [
+   "calfraise",
+   "dbcalfraise"
+  ],
+  "name": {
+   "en": "Seated calf raise",
+   "ar": "رفع السمانة جالسًا",
+   "zh": "坐姿提踵",
+   "es": "Elevación de talones sentado",
+   "hi": "बैठकर काफ रेज़",
+   "fr": "Mollets assis"
+  },
+  "steps": {
+   "en": "Seated with the pad on the knees. Push through the balls of the feet, hold at the top, then lower the heels slowly.",
+   "ar": "قاعد والوسادة على ركبتيك. ادفع بأطراف قدميك، اثبت فوق، ثم نزّل الكعبين ببطء.",
+   "zh": "坐姿，滚垫压在膝盖上。用前脚掌发力上提，顶端停一下，再缓慢放下脚跟。",
+   "es": "Sentado con la almohadilla en las rodillas. Empuja con la punta de los pies y baja los talones despacio.",
+   "hi": "बैठकर पैड घुटनों पर। पंजों से धकेलें, ऊपर रुकें, फिर एड़ियाँ धीरे नीचे लाएँ।",
+   "fr": "Assis, coussin sur les genoux. Poussez sur l'avant-pied, tenez en haut puis redescendez lentement."
+  }
+ },
+ {
+  "id": "machineshoulderpress",
+  "source": "0603",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 4.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "shoulderpress",
+   "bandshoulderpress",
+   "pikepushup"
+  ],
+  "name": {
+   "en": "Machine shoulder press",
+   "ar": "دفع الكتف على الجهاز",
+   "zh": "器械推肩",
+   "es": "Press de hombros en máquina",
+   "hi": "मशीन शोल्डर प्रेस",
+   "fr": "Développé épaules machine"
+  },
+  "steps": {
+   "en": "Seated with the handles at shoulder height. Press up until the arms are straight, then lower until the elbows are level with the shoulders.",
+   "ar": "قاعد والمقابض في مستوى كتفك. ادفع لأعلى لحد ما الذراعين يستقيموا ثم انزل لحد ما مرفقيك يبقوا في مستوى كتفك.",
+   "zh": "坐姿，把手在肩高。向上推到手臂伸直，再下放到肘部与肩同高。",
+   "es": "Sentado con las asas a la altura de los hombros. Empuja hasta estirar y baja hasta que los codos queden a la altura de los hombros.",
+   "hi": "बैठकर हैंडल कंधे की ऊँचाई पर। ऊपर धकेलें जब तक भुजाएँ सीधी हों, फिर कोहनी कंधे के बराबर तक नीचे लाएँ।",
+   "fr": "Assis, poignées à hauteur d'épaules. Poussez jusqu'à tendre les bras puis redescendez coudes à hauteur d'épaules."
+  },
+  "layers": {
+   "anterior-deltoid": 0.7,
+   "lateral-deltoid": 0.6
+  }
+ },
+ {
+  "id": "machinechestpress",
+  "source": "0576",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 4.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "pushup",
+   "dbbenchpress",
+   "benchpress"
+  ],
+  "name": {
+   "en": "Machine chest press",
+   "ar": "ضغط الصدر على الجهاز",
+   "zh": "器械推胸",
+   "es": "Press de pecho en máquina",
+   "hi": "मशीन चेस्ट प्रेस",
+   "fr": "Développé poitrine machine"
+  },
+  "steps": {
+   "en": "Seated with the handles at chest height. Press forward until the arms are straight, then return slowly.",
+   "ar": "قاعد والمقابض في مستوى صدرك. ادفع لقدام لحد ما الذراعين يستقيموا ثم ارجع ببطء.",
+   "zh": "坐姿，把手在胸高。向前推至手臂伸直，再缓慢收回。",
+   "es": "Sentado con las asas a la altura del pecho. Empuja al frente hasta estirar y vuelve despacio.",
+   "hi": "बैठकर हैंडल छाती की ऊँचाई पर। आगे धकेलें जब तक भुजाएँ सीधी हों, फिर धीरे लौटें।",
+   "fr": "Assis, poignées à hauteur de poitrine. Poussez devant jusqu'à tendre puis revenez lentement."
+  }
+ },
+ {
+  "id": "machinerow",
+  "source": "1350",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 4.5,
+  "jointLoad": [
+   "shoulder",
+   "low_back"
+  ],
+  "compound": true,
+  "alternatives": [
+   "dbrow",
+   "bandrow",
+   "cablerow"
+  ],
+  "name": {
+   "en": "Machine seated row",
+   "ar": "سحب أرضي على الجهاز",
+   "zh": "器械坐姿划船",
+   "es": "Remo sentado en máquina",
+   "hi": "मशीन सीटेड रो",
+   "fr": "Rowing assis machine"
+  },
+  "steps": {
+   "en": "Chest against the pad, handles in front. Pull the handles to the ribs with the elbows back, then return slowly.",
+   "ar": "صدرك على الوسادة والمقابض قدامك. اسحب المقابض لناحية ضلوعك والمرفقين لورا ثم ارجع ببطء.",
+   "zh": "胸部贴住靠垫，把手在身前。肘部后拉，把手拉到肋旁，再缓慢收回。",
+   "es": "Pecho en el apoyo, asas al frente. Tira hacia las costillas con los codos atrás y vuelve despacio.",
+   "hi": "छाती पैड पर, हैंडल आगे। कोहनी पीछे करके हैंडल पसलियों तक खींचें, फिर धीरे लौटें।",
+   "fr": "Poitrine contre le support, poignées devant. Tirez vers les côtes coudes en arrière puis revenez."
+  }
+ },
+ {
+  "id": "machinehipabduction",
+  "source": "0597",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [
+   "bandhipabduction",
+   "sidehipabduction"
+  ],
+  "name": {
+   "en": "Machine hip abduction",
+   "ar": "إبعاد الفخذ على الجهاز",
+   "zh": "器械髋外展",
+   "es": "Abducción de cadera en máquina",
+   "hi": "मशीन हिप एब्डक्शन",
+   "fr": "Abduction de hanche machine"
+  },
+  "steps": {
+   "en": "Seated with the pads outside the knees. Press the knees apart against the pads, hold, then return slowly.",
+   "ar": "قاعد والوسادات على الجنب الخارجي لركبتيك. باعد ركبتيك ضد الوسادات، اثبت، ثم ارجع ببطء.",
+   "zh": "坐姿，滚垫在膝盖外侧。向外推开膝盖，停一下，再缓慢收回。",
+   "es": "Sentado con las almohadillas por fuera de las rodillas. Separa las rodillas, aguanta y vuelve despacio.",
+   "hi": "बैठकर पैड घुटनों के बाहर। घुटने बाहर धकेलें, रुकें, फिर धीरे लौटें।",
+   "fr": "Assis, coussins à l'extérieur des genoux. Écartez les genoux, tenez puis revenez lentement."
+  }
+ },
+ {
+  "id": "machinehipadduction",
+  "source": "0598",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [
+   "sidehipadduction"
+  ],
+  "name": {
+   "en": "Machine hip adduction",
+   "ar": "تقريب الفخذ على الجهاز",
+   "zh": "器械髋内收",
+   "es": "Aducción de cadera en máquina",
+   "hi": "मशीन हिप एडक्शन",
+   "fr": "Adduction de hanche machine"
+  },
+  "steps": {
+   "en": "Seated with the pads inside the knees. Squeeze the knees together against the pads, hold, then open slowly.",
+   "ar": "قاعد والوسادات على الجنب الداخلي لركبتيك. اضغط ركبتيك مع بعض ضد الوسادات، اثبت، ثم افتح ببطء.",
+   "zh": "坐姿，滚垫在膝盖内侧。向内夹紧膝盖，停一下，再缓慢打开。",
+   "es": "Sentado con las almohadillas por dentro de las rodillas. Junta las rodillas, aguanta y abre despacio.",
+   "hi": "बैठकर पैड घुटनों के अंदर। घुटने पास दबाएँ, रुकें, फिर धीरे खोलें।",
+   "fr": "Assis, coussins à l'intérieur des genoux. Serrez les genoux, tenez puis ouvrez lentement."
+  }
+ },
+ {
+  "id": "backextension",
+  "source": "0573",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 3.5,
+  "jointLoad": [
+   "low_back"
+  ],
+  "compound": false,
+  "alternatives": [
+   "hyperextension",
+   "superman"
+  ],
+  "name": {
+   "en": "Machine back extension",
+   "ar": "تمديد الظهر على الجهاز",
+   "zh": "器械背部伸展",
+   "es": "Extensión de espalda en máquina",
+   "hi": "मशीन बैक एक्सटेंशन",
+   "fr": "Extension lombaire machine"
+  },
+  "steps": {
+   "en": "Hips on the pad, ankles fixed. Lower the torso forward, then lift back to a straight line without over-arching.",
+   "ar": "حوضك على الوسادة وكعباك مثبتين. نزّل جسمك لقدام ثم ارجع لحد ما يبقى في خط مستقيم من غير ما تزوّد التقويس.",
+   "zh": "髋部贴住靠垫，脚踝固定。上身前俯，再回到一条直线，不要过度后仰。",
+   "es": "Cadera en el apoyo, tobillos fijos. Baja el tronco y vuelve a la línea recta sin arquear de más.",
+   "hi": "कूल्हे पैड पर, टखने स्थिर। धड़ आगे नीचे लाएँ, फिर सीधी रेखा तक वापस उठें, ज़्यादा न झुकें।",
+   "fr": "Hanches sur le support, chevilles fixes. Descendez le buste puis revenez dans l'axe sans cambrer."
+  }
+ },
+ {
+  "id": "cablerow",
+  "source": "0180",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 4.5,
+  "jointLoad": [
+   "low_back",
+   "shoulder"
+  ],
+  "compound": true,
+  "alternatives": [
+   "machinerow",
+   "dbrow",
+   "bandrow"
+  ],
+  "name": {
+   "en": "Cable seated row",
+   "ar": "سحب أرضي بالكابل",
+   "zh": "绳索坐姿划船",
+   "es": "Remo en polea baja",
+   "hi": "केबल सीटेड रो",
+   "fr": "Rowing assis à la poulie"
+  },
+  "steps": {
+   "en": "Seated with a straight back and the handle in both hands. Pull it to the navel with the elbows close, then return slowly.",
+   "ar": "قاعد وضهرك مستقيم والمقبض في يديك. اسحبه ناحية سرتك والمرفقان قريبان من جسمك ثم ارجع ببطء.",
+   "zh": "坐姿，背部挺直，双手握把手。肘部贴身，把把手拉到肚脐，再缓慢收回。",
+   "es": "Sentado con la espalda recta y el agarre a dos manos. Tira al ombligo con los codos cerca y vuelve despacio.",
+   "hi": "सीधी पीठ के साथ बैठें, हैंडल दोनों हाथों में। कोहनी पास रखकर नाभि तक खींचें, फिर धीरे लौटें।",
+   "fr": "Assis, dos droit, poignée à deux mains. Tirez au nombril, coudes près du corps, puis revenez lentement."
+  }
+ },
+ {
+  "id": "cablepushdown",
+  "source": "0201",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 14,
+  "met": 3.5,
+  "jointLoad": [
+   "wrist"
+  ],
+  "compound": false,
+  "alternatives": [
+   "skullcrusher",
+   "dbtricepsext",
+   "bandtricepsext"
+  ],
+  "name": {
+   "en": "Cable triceps pushdown",
+   "ar": "تمديد التراي بالكابل",
+   "zh": "绳索下压",
+   "es": "Extensión de tríceps en polea",
+   "hi": "केबल ट्राइसेप्स पुशडाउन",
+   "fr": "Extension triceps à la poulie"
+  },
+  "steps": {
+   "en": "Elbows pinned to your sides, handle at chest height. Push down until the arms are straight, then let it rise slowly.",
+   "ar": "مرفقيك ملتصقين بجنب جسمك والمقبض في مستوى صدرك. ادفع لتحت لحد ما الذراعين يستقيموا ثم سيبه يطلع ببطء.",
+   "zh": "肘部夹在体侧，把手在胸高。向下压至手臂伸直，再缓慢回升。",
+   "es": "Codos pegados al cuerpo, agarre a la altura del pecho. Empuja abajo hasta estirar y deja subir despacio.",
+   "hi": "कोहनी शरीर से सटी, हैंडल छाती की ऊँचाई पर। नीचे धकेलें जब तक भुजाएँ सीधी हों, फिर धीरे ऊपर आने दें।",
+   "fr": "Coudes collés au corps, poignée à hauteur de poitrine. Poussez vers le bas puis laissez remonter lentement."
+  }
+ },
+ {
+  "id": "cycling",
+  "source": "0798",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "conditioning",
+  "needs": [
+   "machine"
+  ],
+  "unit": "seconds",
+  "sets": 1,
+  "reps": 240,
+  "met": 7,
+  "jointLoad": [
+   "knee"
+  ],
+  "compound": false,
+  "alternatives": [
+   "run",
+   "mountainclimber"
+  ],
+  "name": {
+   "en": "Stationary bike",
+   "ar": "دراجة ثابتة",
+   "zh": "固定单车",
+   "es": "Bicicleta estática",
+   "hi": "स्टेशनरी बाइक",
+   "fr": "Vélo stationnaire"
+  },
+  "steps": {
+   "en": "Saddle at hip height, knees softly bent at the bottom. Pedal at a pace you can hold, keeping the upper body quiet.",
+   "ar": "السرج في مستوى حوضك والركبة مثنية شوية في آخر الدورة. دوّس بإيقاع تقدر تكمل عليه وجسمك العلوي ثابت.",
+   "zh": "坐垫与髋同高，最低点时膝盖微屈。用能坚持的节奏踩踏，上身保持稳定。",
+   "es": "Sillín a la altura de la cadera, rodillas algo flexionadas abajo. Pedalea a un ritmo sostenible con el torso quieto.",
+   "hi": "सीट कूल्हे की ऊँचाई पर, नीचे घुटने हल्के मुड़े। ऐसी गति से पैडल करें जो बनी रहे, ऊपरी शरीर स्थिर रखें।",
+   "fr": "Selle à hauteur de hanche, genoux légèrement fléchis en bas. Pédalez à une allure tenable, buste stable."
+  }
+ },
+ {
+  "id": "machinelateralraise",
+  "source": "0584",
+  "equipment": "gym",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "machine"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 14,
+  "met": 3.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dblateralraise",
+   "bandreversefly"
+  ],
+  "name": {
+   "en": "Machine lateral raise",
+   "ar": "رفع جانبي على الجهاز",
+   "zh": "器械侧平举",
+   "es": "Elevaciones laterales en máquina",
+   "hi": "मशीन लेटरल रेज़",
+   "fr": "Élévations latérales machine"
+  },
+  "steps": {
+   "en": "Seated with the pads against the outer arms. Lift the elbows to shoulder height, then lower slowly.",
+   "ar": "قاعد والوسادات على الجنب الخارجي لذراعيك. ارفع مرفقيك لحد مستوى كتفك ثم انزل ببطء.",
+   "zh": "坐姿，滚垫贴住上臂外侧。把肘部抬到肩高，再缓慢放下。",
+   "es": "Sentado con las almohadillas en la parte externa de los brazos. Sube los codos a los hombros y baja despacio.",
+   "hi": "बैठकर पैड भुजाओं के बाहर। कोहनी कंधे की ऊँचाई तक उठाएँ, फिर धीरे नीचे लाएँ।",
+   "fr": "Assis, coussins contre l'extérieur des bras. Montez les coudes à hauteur d'épaules puis redescendez."
+  },
+  "layers": {
+   "lateral-deltoid": 0.85
+  }
+ }
+]

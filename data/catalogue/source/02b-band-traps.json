@@ -1,0 +1,16 @@
+[
+ {
+  "id": "bandshrug", "source": "1018", "equipment": "home", "difficulty": "beginner",
+  "role": "accessory", "needs": ["band"], "unit": "reps", "sets": 3, "reps": 15, "met": 3.2,
+  "jointLoad": [], "compound": false, "alternatives": ["dbshrug", "bandrow"],
+  "name": {"en": "Band shrug", "ar": "رفع الأكتاف بالحبل المطاطي", "zh": "弹力带耸肩", "es": "Encogimiento con banda", "hi": "बैंड श्रग", "fr": "Haussement d'épaules à l'élastique"},
+  "steps": {
+   "en": "Stand on the band and hold the ends at your sides. Lift the shoulders towards the ears, hold, then lower slowly.",
+   "ar": "قف على الحبل وامسك طرفيه جنب جسمك. ارفع كتفيك ناحية ودنيك، اثبت، ثم انزل ببطء.",
+   "zh": "脚踩弹力带，两端垂于体侧。把肩膀耸向耳朵，停一下，再缓慢放下。",
+   "es": "Pisa la banda con los extremos a los lados. Sube los hombros hacia las orejas, aguanta y baja despacio.",
+   "hi": "बैंड पर खड़े हों, सिरे बगल में। कंधे कानों की ओर उठाएँ, रुकें, फिर धीरे नीचे लाएँ।",
+   "fr": "Debout sur l'élastique, extrémités sur les côtés. Montez les épaules vers les oreilles puis redescendez."
+  }
+ }
+]

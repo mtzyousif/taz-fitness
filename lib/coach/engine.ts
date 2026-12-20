@@ -145,9 +145,12 @@ function available(k: CoachKnowledge, p: Profile, role?: ExerciseRole): Knowledg
   }
   for (const e of k.exercises) {
     if (usable(e, p, k, items, blocked)) { push(e); continue }
+    // A substitute may sit at a different role - an incline push-up is the honest stand-in for a
+    // push-up even though it is prescribed as an accessory - but conditioning never stands in for
+    // a lift: it is a finisher and is chosen separately.
     for (const altId of e.alternatives) {
       const alt = k.exercises.find((x) => x.id === altId)
-      if (alt && alt.role === e.role && usable(alt, p, k, items, blocked)) { push(alt); break }
+      if (alt && alt.role !== "conditioning" && usable(alt, p, k, items, blocked)) { push(alt); break }
     }
   }
   return out
@@ -174,33 +177,49 @@ function pickForDay(
   count: number,
   usage: Map<string, number>,
 ): KnowledgeExercise[] {
-  // Reuse across days is allowed when the pool is small (a heavily injured gym user may have
-  // four usable exercises); within a day it never repeats, and it prefers what was not done
-  // yesterday.
-  const scored = pool
-    .map((e) => {
-      const primaryHit = focus.includes(e.primary) ? 2 : 0
-      const secondaryHits = e.secondary.filter((r) => focus.includes(r)).length
-      const used = usage.get(e.id) ?? 0
-      const relevance = primaryHit + secondaryHits
-      // A compound only gets its bonus once the movement is relevant to the day at all;
-      // otherwise every compound in the catalogue would qualify for every day.
-      const score = relevance === 0 ? 0 : relevance + (e.compound ? 1 : 0) - used * 3
-      return { e, used, score }
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || a.used - b.used)
+  // Picked greedily, one movement at a time, because the day's own picks change what the next
+  // pick is worth: after a squat, another squat-pattern movement is worth less than a hinge.
+  // Reuse across the week is allowed (a heavily injured gym user may have four usable
+  // movements), but it costs, so the week does not repeat the same session four times.
   const out: KnowledgeExercise[] = []
-  for (const { e } of scored) {
-    if (out.length >= count) break
-    out.push(e)
+  const taken = new Set<string>()
+  const pickedToday = new Map<RegionId, number>()
+
+  const scoreOf = (e: KnowledgeExercise): number => {
+    const primaryHit = focus.includes(e.primary) ? 2 : 0
+    const secondaryHits = e.secondary.filter((r) => focus.includes(r)).length
+    const relevance = primaryHit + secondaryHits
+    // A compound only gets its bonus once the movement is relevant to the day at all;
+    // otherwise every compound in the catalogue would qualify for every day.
+    if (relevance === 0) return 0
+    const used = usage.get(e.id) ?? 0
+    const sameMuscle = pickedToday.get(e.primary) ?? 0
+    return relevance + (e.compound ? 1 : 0) - used * 1.5 - sameMuscle * 2
   }
+
+  while (out.length < count) {
+    let best: KnowledgeExercise | null = null
+    let bestScore = 0
+    for (const e of pool) {
+      if (taken.has(e.id)) continue
+      const score = scoreOf(e)
+      if (score <= 0) continue
+      const better = score > bestScore
+        || (score === bestScore && best !== null && (usage.get(e.id) ?? 0) < (usage.get(best.id) ?? 0))
+      if (!best || better) { best = e; bestScore = score }
+    }
+    if (!best) break
+    out.push(best)
+    taken.add(best.id)
+    pickedToday.set(best.primary, (pickedToday.get(best.primary) ?? 0) + 1)
+  }
+
   // A day is allowed to be short when the focus genuinely has little left. Only an empty
   // session falls back to the whole pool.
   if (out.length === 0) {
     for (const e of pool) {
       if (out.length >= count) break
-      if (!out.some((x) => x.id === e.id)) out.push(e)
+      out.push(e)
     }
   }
   return out

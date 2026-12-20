@@ -56,6 +56,36 @@ export function extrasFor(l: Lang): Extras {
   return EXTRAS[l] ?? EXTRAS.en
 }
 
+/**
+ * Home equipment a person may already own. The coach only prescribes what they tick, so the
+ * catalogue's band and dumbbell movements are reachable without pretending to own a gym.
+ */
+export const HOME_EQUIPMENT: Array<{ id: string; label: Record<Lang, string> }> = [
+  { id: "band", label: { en: "Band", ar: "حبل مطاطي", zh: "弹力带", es: "Banda", hi: "बैंड", fr: "Élastique" } },
+  { id: "dumbbell", label: { en: "Dumbbells", ar: "دمبل", zh: "哑铃", es: "Mancuernas", hi: "डम्बल", fr: "Haltères" } },
+  { id: "pullup_bar", label: { en: "Pull-up bar", ar: "بار عقلة", zh: "单杠", es: "Barra de dominadas", hi: "पुल-अप बार", fr: "Barre de traction" } },
+  { id: "bench", label: { en: "Bench", ar: "مقعد", zh: "训练凳", es: "Banco", hi: "बेंच", fr: "Banc" } },
+  { id: "barbell", label: { en: "Barbell", ar: "بار حديد", zh: "杠铃", es: "Barra", hi: "बारबेल", fr: "Barre" } },
+]
+
+export const HOME_EQUIPMENT_TITLE: Record<Lang, string> = {
+  en: "Anything else at home?",
+  ar: "عندك حاجة تانية في البيت؟",
+  zh: "家里还有别的器械吗？",
+  es: "¿Tienes algo más en casa?",
+  hi: "घर पर और कुछ है?",
+  fr: "Autre chose à la maison ?",
+}
+
+export const HOME_EQUIPMENT_HINT: Record<Lang, string> = {
+  en: "Tick what you actually have. The plan only prescribes what it can see.",
+  ar: "علّم على اللي عندك فعلاً. الخطة بتوصف اللي تقدر تعمله بس.",
+  zh: "勾选你实际拥有的器械，计划只会安排你能做的动作。",
+  es: "Marca lo que realmente tienes. El plan solo receta lo que puede usar.",
+  hi: "जो वास्तव में है वही चुनें। प्लान उतना ही लिखेगा जो आप कर सकते हैं।",
+  fr: "Cochez ce que vous avez vraiment. Le plan ne prescrit que ce que vous pouvez faire.",
+}
+
 export interface Dict {
   appName: string
   // nav

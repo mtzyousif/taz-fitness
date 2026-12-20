@@ -10,6 +10,7 @@
  */
 import type { Goal, Level, RegionId } from "@/lib/taz/data"
 import type { Lang } from "@/lib/taz/i18n"
+import { CATALOGUE_KNOWLEDGE } from "./catalogue"
 
 export type JointLoad = "knee" | "shoulder" | "low_back" | "wrist" | "impact" | "ankle"
 export type EquipmentItem = "bodyweight" | "band" | "dumbbell" | "barbell" | "bench" | "machine" | "pullup_bar"
@@ -120,13 +121,13 @@ const L = (en: string, ar: string, zh: string, es: string, hi: string, fr: strin
   ({ en, ar, zh, es, hi, fr })
 
 export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
-  version: 3,
+  version: 4,
   updated: "2026-12-20",
 
   exercises: [
-    { id: "pushup", primary: "chest", secondary: ["arms", "core", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: true, met: 8, alternatives: ["inclinepushup", "benchpress"] },
-    { id: "inclinepushup", primary: "chest", secondary: ["arms", "core"], role: "accessory", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: false, met: 6, alternatives: ["pushup"] },
-    { id: "benchpress", primary: "chest", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["barbell", "bench"], compound: true, met: 5, alternatives: ["pushup", "inclinepushup"] },
+    { id: "pushup", primary: "chest", secondary: ["arms", "core", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: true, met: 8, alternatives: ["inclinpushup", "benchpress"] },
+    { id: "inclinpushup", primary: "chest", secondary: ["arms", "core"], role: "accessory", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: false, met: 6, alternatives: ["pushup"] },
+    { id: "benchpress", primary: "chest", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["barbell", "bench"], compound: true, met: 5, alternatives: ["pushup", "inclinpushup"] },
     { id: "squat", primary: "quads", secondary: ["glutes", "hamstrings", "core"], role: "primary", jointLoad: ["knee"], needs: ["bodyweight"], compound: true, met: 5.5, alternatives: ["gobletsquat", "stepup", "legextension"] },
     { id: "gobletsquat", primary: "quads", secondary: ["glutes", "core"], role: "primary", jointLoad: ["knee"], needs: ["dumbbell"], compound: true, met: 6, alternatives: ["squat", "legextension"] },
     { id: "lunge", primary: "quads", secondary: ["glutes", "hamstrings", "core"], role: "accessory", jointLoad: ["knee", "ankle"], needs: ["bodyweight"], compound: true, met: 5, alternatives: ["stepup", "legextension"] },
@@ -150,6 +151,10 @@ export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
     { id: "jumpingjack", primary: "calves", secondary: ["neck_shoulders", "quads"], role: "conditioning", jointLoad: ["impact", "ankle", "knee"], needs: ["bodyweight"], compound: false, met: 8, alternatives: ["mountainclimber"] },
     { id: "mountainclimber", primary: "core", secondary: ["quads", "neck_shoulders"], role: "conditioning", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: false, met: 8, alternatives: ["jumpingjack"] },
     { id: "burpee", primary: "quads", secondary: ["chest", "core", "calves"], role: "conditioning", jointLoad: ["knee", "impact", "wrist", "shoulder"], needs: ["bodyweight"], compound: false, met: 10, alternatives: ["mountainclimber", "jumpingjack"] },
+    // The catalogue, generated from data/catalogue by tools/build-catalogue.mjs. It sits after the
+    // hand-written core so a tie in selection prefers a movement that was chosen by hand, and it is
+    // home-first: body weight, then band, dumbbell, then the gym tiers.
+    ...CATALOGUE_KNOWLEDGE,
   ],
 
   volume: [

@@ -1,0 +1,664 @@
+[
+ {
+  "id": "0279",
+  "name": "decline push-up",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "body weight",
+  "body_part": "chest"
+ },
+ {
+  "id": "0283",
+  "name": "diamond push-up",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "equipment": "body weight",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0259",
+  "name": "close-grip push-up",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "equipment": "body weight",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0129",
+  "name": "bench dip (knees bent)",
+  "target": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ],
+  "equipment": "body weight",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0003",
+  "name": "air bike",
+  "target": "abs",
+  "secondary_muscles": [
+   "hip flexors"
+  ],
+  "equipment": "body weight",
+  "body_part": "waist"
+ },
+ {
+  "id": "0687",
+  "name": "russian twist",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "equipment": "body weight",
+  "body_part": "waist"
+ },
+ {
+  "id": "0489",
+  "name": "hyperextension",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "body weight",
+  "body_part": "back"
+ },
+ {
+  "id": "2368",
+  "name": "split squats",
+  "target": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings",
+   "calves"
+  ],
+  "equipment": "body weight",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0496",
+  "name": "inverse leg curl (bench support)",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "calves"
+  ],
+  "equipment": "body weight",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0710",
+  "name": "side hip abduction",
+  "target": "abductors",
+  "secondary_muscles": [
+   "glutes",
+   "quadriceps"
+  ],
+  "equipment": "body weight",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "3667",
+  "name": "side lying hip adduction (male)",
+  "target": "adductors",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "body weight",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "3021",
+  "name": "scapula push-up",
+  "target": "serratus anterior",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "body weight",
+  "body_part": "chest"
+ },
+ {
+  "id": "1403",
+  "name": "neck side stretch",
+  "target": "levator scapulae",
+  "secondary_muscles": [
+   "trapezius",
+   "sternocleidomastoid"
+  ],
+  "equipment": "body weight",
+  "body_part": "neck"
+ },
+ {
+  "id": "0652",
+  "name": "pull-up",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "equipment": "body weight",
+  "body_part": "back"
+ },
+ {
+  "id": "1326",
+  "name": "chin-up",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "equipment": "body weight",
+  "body_part": "back"
+ },
+ {
+  "id": "3360",
+  "name": "bear crawl",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "core",
+   "shoulders",
+   "triceps"
+  ],
+  "equipment": "body weight",
+  "body_part": "cardio"
+ },
+ {
+  "id": "0685",
+  "name": "run",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "equipment": "body weight",
+  "body_part": "cardio"
+ },
+ {
+  "id": "1254",
+  "name": "band bench press",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "band",
+  "body_part": "chest"
+ },
+ {
+  "id": "0993",
+  "name": "band reverse fly",
+  "target": "delts",
+  "secondary_muscles": [
+   "upper back",
+   "trapezius"
+  ],
+  "equipment": "band",
+  "body_part": "shoulders"
+ },
+ {
+  "id": "0997",
+  "name": "band shoulder press",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "upper back"
+  ],
+  "equipment": "band",
+  "body_part": "shoulders"
+ },
+ {
+  "id": "0968",
+  "name": "band alternating biceps curl",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "equipment": "band",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0998",
+  "name": "band side triceps extension",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "equipment": "band",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0979",
+  "name": "band horizontal pallof press",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques",
+   "glutes"
+  ],
+  "equipment": "band",
+  "body_part": "waist"
+ },
+ {
+  "id": "0991",
+  "name": "band pull through",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "equipment": "band",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "1009",
+  "name": "band stiff leg deadlift",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "equipment": "band",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "3006",
+  "name": "resistance band seated hip abduction",
+  "target": "abductors",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "resistance band",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0974",
+  "name": "band close-grip pulldown",
+  "target": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "equipment": "band",
+  "body_part": "back"
+ },
+ {
+  "id": "1018",
+  "name": "band shrug",
+  "target": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "equipment": "band",
+  "body_part": "back"
+ },
+ {
+  "id": "0289",
+  "name": "dumbbell bench press",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "chest"
+ },
+ {
+  "id": "0308",
+  "name": "dumbbell fly",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "chest"
+ },
+ {
+  "id": "0375",
+  "name": "dumbbell pullover",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "latissimus dorsi",
+   "triceps"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "chest"
+ },
+ {
+  "id": "0294",
+  "name": "dumbbell biceps curl",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0313",
+  "name": "dumbbell hammer curl",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "2188",
+  "name": "dumbbell seated triceps extension",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0364",
+  "name": "dumbbell one arm wrist curl",
+  "target": "forearms",
+  "secondary_muscles": [
+   "biceps",
+   "brachialis"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "lower arms"
+ },
+ {
+  "id": "0406",
+  "name": "dumbbell shrug",
+  "target": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "back"
+ },
+ {
+  "id": "0407",
+  "name": "dumbbell side bend",
+  "target": "abs",
+  "secondary_muscles": [
+   "obliques"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "waist"
+ },
+ {
+  "id": "1757",
+  "name": "dumbbell single leg deadlift",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0431",
+  "name": "dumbbell step-up",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0410",
+  "name": "dumbbell single leg split squat",
+  "target": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings",
+   "calves"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0417",
+  "name": "dumbbell standing calf raise",
+  "target": "calves",
+  "secondary_muscles": [
+   "ankles"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "lower legs"
+ },
+ {
+  "id": "0334",
+  "name": "dumbbell lateral raise",
+  "target": "delts",
+  "secondary_muscles": [
+   "traps"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "shoulders"
+ },
+ {
+  "id": "0310",
+  "name": "dumbbell front raise",
+  "target": "delts",
+  "secondary_muscles": [
+   "biceps",
+   "trapezius"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "shoulders"
+ },
+ {
+  "id": "0326",
+  "name": "dumbbell incline rear lateral raise",
+  "target": "delts",
+  "secondary_muscles": [
+   "traps",
+   "rhomboids"
+  ],
+  "equipment": "dumbbell",
+  "body_part": "shoulders"
+ },
+ {
+  "id": "0043",
+  "name": "barbell full squat",
+  "target": "glutes",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves",
+   "core"
+  ],
+  "equipment": "barbell",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0032",
+  "name": "barbell deadlift",
+  "target": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower back"
+  ],
+  "equipment": "barbell",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0027",
+  "name": "barbell bent over row",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "equipment": "barbell",
+  "body_part": "back"
+ },
+ {
+  "id": "0031",
+  "name": "barbell curl",
+  "target": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "equipment": "barbell",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0060",
+  "name": "barbell lying triceps extension skull crusher",
+  "target": "triceps",
+  "secondary_muscles": [
+   "shoulders"
+  ],
+  "equipment": "barbell",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0586",
+  "name": "lever lying leg curl",
+  "target": "hamstrings",
+  "secondary_muscles": [
+   "calves"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0594",
+  "name": "lever seated calf raise",
+  "target": "calves",
+  "secondary_muscles": [
+   "soleus",
+   "ankle stabilizers"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "lower legs"
+ },
+ {
+  "id": "0603",
+  "name": "lever shoulder press",
+  "target": "delts",
+  "secondary_muscles": [
+   "triceps",
+   "chest"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "shoulders"
+ },
+ {
+  "id": "0576",
+  "name": "lever chest press",
+  "target": "pectorals",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "chest"
+ },
+ {
+  "id": "1350",
+  "name": "lever seated row",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "back"
+ },
+ {
+  "id": "0597",
+  "name": "lever seated hip abduction",
+  "target": "abductors",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0598",
+  "name": "lever seated hip adduction",
+  "target": "adductors",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "upper legs"
+ },
+ {
+  "id": "0573",
+  "name": "lever back extension",
+  "target": "spine",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "back"
+ },
+ {
+  "id": "0180",
+  "name": "cable low seated row",
+  "target": "upper back",
+  "secondary_muscles": [
+   "biceps",
+   "forearms"
+  ],
+  "equipment": "cable",
+  "body_part": "back"
+ },
+ {
+  "id": "0201",
+  "name": "cable pushdown",
+  "target": "triceps",
+  "secondary_muscles": [
+   "forearms"
+  ],
+  "equipment": "cable",
+  "body_part": "upper arms"
+ },
+ {
+  "id": "0798",
+  "name": "stationary bike walk",
+  "target": "cardiovascular system",
+  "secondary_muscles": [
+   "quadriceps",
+   "hamstrings",
+   "calves"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "cardio"
+ },
+ {
+  "id": "0584",
+  "name": "lever lateral raise",
+  "target": "delts",
+  "secondary_muscles": [
+   "traps",
+   "upper back"
+  ],
+  "equipment": "leverage machine",
+  "body_part": "shoulders"
+ }
+]

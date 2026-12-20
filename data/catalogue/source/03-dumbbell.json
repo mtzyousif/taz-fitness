@@ -1,0 +1,622 @@
+[
+ {
+  "id": "dbbenchpress",
+  "source": "0289",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "primary",
+  "needs": [
+   "dumbbell",
+   "bench"
+  ],
+  "unit": "reps",
+  "sets": 4,
+  "reps": 10,
+  "met": 5.5,
+  "jointLoad": [
+   "shoulder",
+   "wrist"
+  ],
+  "compound": true,
+  "alternatives": [
+   "pushup",
+   "bandbenchpress",
+   "benchpress"
+  ],
+  "name": {
+   "en": "Dumbbell bench press",
+   "ar": "ضغط الدمبل على المقعد",
+   "zh": "哑铃卧推",
+   "es": "Press de banca con mancuernas",
+   "hi": "डम्बल बेंच प्रेस",
+   "fr": "Développé couché haltères"
+  },
+  "steps": {
+   "en": "Lying on the bench with a dumbbell in each hand at chest level. Press up until the arms are straight, then lower with control.",
+   "ar": "على المقعد وفي كل يد دمبل في مستوى صدرك. ادفع لأعلى لحد ما الذراعين يستقيموا ثم انزل بتحكّم.",
+   "zh": "躺在凳上，双手各持哑铃于胸侧。向上推至手臂伸直，再有控制地放下。",
+   "es": "Tumbado en el banco con una mancuerna en cada mano a la altura del pecho. Empuja arriba y baja con control.",
+   "hi": "बेंच पर लेटें, दोनों हाथों में डम्बल छाती के स्तर पर। ऊपर धकेलें जब तक भुजाएँ सीधी हों, फिर नियंत्रित तरीके से नीचे लाएँ।",
+   "fr": "Allongé sur le banc, un haltère dans chaque main au niveau de la poitrine. Poussez puis redescendez en contrôle."
+  }
+ },
+ {
+  "id": "dbfly",
+  "source": "0308",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "accessory",
+  "needs": [
+   "dumbbell",
+   "bench"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 4,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dbbenchpress",
+   "bandbenchpress"
+  ],
+  "name": {
+   "en": "Dumbbell fly",
+   "ar": "فتح الدمبل (فراشة)",
+   "zh": "哑铃飞鸟",
+   "es": "Aperturas con mancuernas",
+   "hi": "डम्बल फ्लाई",
+   "fr": "Écarté haltères"
+  },
+  "steps": {
+   "en": "On the bench with a slight bend in the elbows. Open the arms wide until you feel the chest stretch, then bring them back together.",
+   "ar": "على المقعد والمرفقان مثنيان شوية. افتح ذراعيك لحد ما تحس بشد في الصدر ثم لمّهما تاني.",
+   "zh": "躺在凳上，肘部微屈。向两侧打开手臂直到感觉胸部拉伸，再合拢。",
+   "es": "En el banco con los codos algo flexionados. Abre los brazos hasta notar el estiramiento y vuelve a juntarlos.",
+   "hi": "बेंच पर, कोहनी थोड़ी मुड़ी। भुजाएँ चौड़ी खोलें जब तक छाती में खिंचाव हो, फिर वापस मिलाएँ।",
+   "fr": "Sur le banc, coudes légèrement fléchis. Ouvrez les bras jusqu'à sentir l'étirement puis ramenez-les."
+  }
+ },
+ {
+  "id": "dbpullover",
+  "source": "0375",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "accessory",
+  "needs": [
+   "dumbbell",
+   "bench"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 4,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dbrow",
+   "bandpulldown"
+  ],
+  "name": {
+   "en": "Dumbbell pullover",
+   "ar": "سحب الدمبل من فوق الصدر",
+   "zh": "哑铃仰卧上拉",
+   "es": "Pullover con mancuerna",
+   "hi": "डम्बल पुलओवर",
+   "fr": "Pull-over haltère"
+  },
+  "steps": {
+   "en": "On the bench holding one dumbbell over the chest with both hands. Lower it behind the head until you feel the lats stretch, then pull back.",
+   "ar": "على المقعد وماسك دمبل واحد فوق صدرك بيديك الاتنين. نزّله ورا رأسك لحد ما تحس بشد في الضهر ثم ارجع اسحبه.",
+   "zh": "躺在凳上，双手共持一只哑铃于胸前。把它放到头后直到感觉背阔肌拉伸，再拉回。",
+   "es": "En el banco con una mancuerna sobre el pecho entre las dos manos. Bájala tras la cabeza y vuelve a subir.",
+   "hi": "बेंच पर एक डम्बल दोनों हाथों से छाती के ऊपर। सिर के पीछे ले जाएँ जब तक लैट्स में खिंचाव हो, फिर वापस खींचें।",
+   "fr": "Sur le banc, un haltère au-dessus de la poitrine à deux mains. Descendez-le derrière la tête puis remontez."
+  }
+ },
+ {
+  "id": "dbcurl",
+  "source": "0294",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 3.5,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [
+   "bandbicepscurl",
+   "dbhammercurl"
+  ],
+  "name": {
+   "en": "Dumbbell biceps curl",
+   "ar": "ثني الباي بالدمبل",
+   "zh": "哑铃弯举",
+   "es": "Curl de bíceps con mancuernas",
+   "hi": "डम्बल बाइसेप्स कर्ल",
+   "fr": "Curl biceps haltères"
+  },
+  "steps": {
+   "en": "Stand tall with the palms facing forward. Curl the dumbbells to the shoulders and lower them slowly, elbows staying at the sides.",
+   "ar": "قف مستقيم والكفان لقدام. اثنِ الدمبلين ناحية كتفيك ثم نزّلهما ببطء والمرفقان جنب جسمك.",
+   "zh": "站直，掌心向前。把哑铃弯举到肩部，再缓慢放下，肘部保持在体侧。",
+   "es": "De pie con las palmas al frente. Sube las mancuernas a los hombros y baja despacio con los codos pegados.",
+   "hi": "सीधे खड़े हों, हथेलियाँ आगे। डम्बल कंधों तक मोड़ें और धीरे नीचे लाएँ, कोहनी बगल में रहें।",
+   "fr": "Debout, paumes vers l'avant. Montez les haltères aux épaules et redescendez lentement, coudes au corps."
+  }
+ },
+ {
+  "id": "dbhammercurl",
+  "source": "0313",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 3.5,
+  "jointLoad": [
+   "wrist"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dbcurl",
+   "bandbicepscurl"
+  ],
+  "name": {
+   "en": "Hammer curl",
+   "ar": "ثني الباي بالمطرقة",
+   "zh": "锤式弯举",
+   "es": "Curl martillo",
+   "hi": "हैमर कर्ल",
+   "fr": "Curl marteau"
+  },
+  "steps": {
+   "en": "Palms facing each other. Curl the dumbbells straight up without turning the wrists, then lower slowly.",
+   "ar": "الكفان في مواجهة بعض. اثنِ الدمبلين لفوق من غير ما تلف الرسغين ثم انزل ببطء.",
+   "zh": "掌心相对。不转腕，把哑铃直接弯举上来，再缓慢放下。",
+   "es": "Palmas enfrentadas. Sube los pesos sin girar las muñecas y baja despacio.",
+   "hi": "हथेलियाँ आपस में। कलाई घुमाए बिना डम्बल सीधे ऊपर मोड़ें, फिर धीरे नीचे लाएँ।",
+   "fr": "Paumes face à face. Montez sans tourner les poignets puis redescendez lentement."
+  }
+ },
+ {
+  "id": "dbtricepsext",
+  "source": "2188",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 12,
+  "met": 3.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "bandtricepsext",
+   "benchdip"
+  ],
+  "name": {
+   "en": "Seated dumbbell triceps extension",
+   "ar": "تمديد التراي بالدمبل جالسًا",
+   "zh": "坐姿哑铃臂屈伸",
+   "es": "Extensión de tríceps sentado",
+   "hi": "बैठकर डम्बल ट्राइसेप्स एक्सटेंशन",
+   "fr": "Extension triceps assis haltère"
+  },
+  "steps": {
+   "en": "Sitting with one dumbbell held over the head in both hands. Bend the elbows to lower it behind the head, then straighten.",
+   "ar": "قاعد وماسك دمبل فوق رأسك بيديك الاتنين. اثنِ المرفقين لتنزله ورا رأسك ثم افردهما.",
+   "zh": "坐姿，双手共持一只哑铃举过头顶。屈肘把它放到头后，再伸直。",
+   "es": "Sentado con una mancuerna sobre la cabeza entre las dos manos. Baja tras la cabeza y estira.",
+   "hi": "बैठकर एक डम्बल दोनों हाथों से सिर के ऊपर। कोहनी मोड़कर सिर के पीछे लाएँ, फिर सीधा करें।",
+   "fr": "Assis, un haltère au-dessus de la tête à deux mains. Pliez les coudes derrière la tête puis tendez."
+  }
+ },
+ {
+  "id": "dbwristcurl",
+  "source": "0364",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 2.8,
+  "jointLoad": [
+   "wrist"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dbhammercurl"
+  ],
+  "name": {
+   "en": "Dumbbell wrist curl",
+   "ar": "ثني الرسغ بالدمبل",
+   "zh": "哑铃腕弯举",
+   "es": "Flexión de muñeca con mancuerna",
+   "hi": "डम्बल रिस्ट कर्ल",
+   "fr": "Flexion de poignet haltère"
+  },
+  "steps": {
+   "en": "Forearm resting on your thigh, palm up, wrist past the knee. Curl the wrist up, hold a beat, then lower slowly.",
+   "ar": "ساعدك مستند على فخذك والكف لأعلى والرسغ خارج الركبة. اثنِ الرسغ لأعلى واثبت لحظة ثم انزل ببطء.",
+   "zh": "前臂靠在大腿上，掌心向上，手腕超过膝盖。手腕向上弯起，稍停，再缓慢放下。",
+   "es": "Antebrazo apoyado en el muslo, palma arriba, muñeca fuera de la rodilla. Sube la muñeca y baja despacio.",
+   "hi": "अग्रबाहु जांघ पर, हथेली ऊपर, कलाई घुटने से आगे। कलाई ऊपर मोड़ें, रुकें, फिर धीरे नीचे लाएँ।",
+   "fr": "Avant-bras sur la cuisse, paume vers le haut, poignet au-delà du genou. Montez le poignet puis redescendez."
+  }
+ },
+ {
+  "id": "dbshrug",
+  "source": "0406",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3.5,
+  "jointLoad": [],
+  "compound": false,
+  "alternatives": [
+   "bandshrug",
+   "dbrow"
+  ],
+  "name": {
+   "en": "Dumbbell shrug",
+   "ar": "رفع الأكتاف بالدمبل",
+   "zh": "哑铃耸肩",
+   "es": "Encogimiento de hombros con mancuernas",
+   "hi": "डम्बल श्रग",
+   "fr": "Haussement d'épaules haltères"
+  },
+  "steps": {
+   "en": "Stand tall with a dumbbell in each hand. Lift the shoulders towards the ears, hold a second, then lower slowly.",
+   "ar": "قف مستقيم وفي كل يد دمبل. ارفع كتفيك ناحية ودنيك، اثبت ثانية، ثم انزل ببطء.",
+   "zh": "站直，双手各持哑铃。把肩膀耸向耳朵，停一秒，再缓慢放下。",
+   "es": "De pie con una mancuerna en cada mano. Sube los hombros hacia las orejas, aguanta y baja despacio.",
+   "hi": "सीधे खड़े हों, दोनों हाथों में डम्बल। कंधे कानों की ओर उठाएँ, एक सेकंड रुकें, फिर धीरे नीचे लाएँ।",
+   "fr": "Debout, un haltère dans chaque main. Montez les épaules vers les oreilles, tenez, puis redescendez."
+  }
+ },
+ {
+  "id": "dbsidebend",
+  "source": "0407",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "core",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 14,
+  "met": 3,
+  "jointLoad": [
+   "low_back"
+  ],
+  "compound": false,
+  "alternatives": [
+   "russiantwist",
+   "bandpallof"
+  ],
+  "name": {
+   "en": "Dumbbell side bend",
+   "ar": "الميل الجانبي بالدمبل",
+   "zh": "哑铃体侧屈",
+   "es": "Flexión lateral con mancuerna",
+   "hi": "डम्बल साइड बेंड",
+   "fr": "Flexion latérale haltère"
+  },
+  "steps": {
+   "en": "Stand with one dumbbell at your side. Bend sideways away from the weight, then pull back up using the waist, not the arm.",
+   "ar": "قف ودمبل في يد واحدة جنب جسمك. ميل على الجنب البعيد عن الدمبل ثم ارجع لفوق من وسطك مش من دراعك.",
+   "zh": "站立，一只手握哑铃垂于体侧。向远离哑铃的一侧侧屈，再用腰侧力量回正。",
+   "es": "De pie con una mancuerna a un lado. Inclínate al lado contrario y vuelve usando la cintura, no el brazo.",
+   "hi": "खड़े हों, एक हाथ में डम्बल बगल में। डम्बल के विपरीत झुकें, फिर कमर से ऊपर आएँ, हाथ से नहीं।",
+   "fr": "Debout, un haltère sur le côté. Inclinez-vous du côté opposé puis revenez avec la taille, pas le bras."
+  }
+ },
+ {
+  "id": "dbsldl",
+  "source": "1757",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 5,
+  "jointLoad": [
+   "low_back",
+   "ankle"
+  ],
+  "compound": true,
+  "alternatives": [
+   "rdl",
+   "glutebridge"
+  ],
+  "name": {
+   "en": "Single-leg deadlift",
+   "ar": "رفعة ميتة على رجل واحدة",
+   "zh": "单腿硬拉",
+   "es": "Peso muerto a una pierna",
+   "hi": "सिंगल-लेग डेडलिफ्ट",
+   "fr": "Soulevé de terre une jambe"
+  },
+  "steps": {
+   "en": "One dumbbell in the opposite hand to the standing leg. Hinge forward as the free leg reaches back, then stand up tall.",
+   "ar": "دمبل في اليد المعاكسة للرجل اللي واقف عليها. ميل لقدام والرجل التانية تمد لورا ثم اقف مستقيم.",
+   "zh": "哑铃放在支撑腿对侧的手里。上身前倾、另一条腿向后伸，然后站直。",
+   "es": "Mancuerna en la mano contraria a la pierna de apoyo. Inclínate mientras la otra pierna va atrás y sube.",
+   "hi": "डम्बल सहारे वाली टांग के विपरीत हाथ में। आगे झुकें और दूसरा पैर पीछे जाए, फिर सीधे खड़े हों।",
+   "fr": "Haltère dans la main opposée à la jambe d'appui. Penchez-vous en tendant l'autre jambe derrière, puis redressez-vous."
+  }
+ },
+ {
+  "id": "dbstepup",
+  "source": "0431",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 5.5,
+  "jointLoad": [
+   "knee",
+   "ankle"
+  ],
+  "compound": true,
+  "alternatives": [
+   "stepup",
+   "splitsquat"
+  ],
+  "name": {
+   "en": "Dumbbell step-up",
+   "ar": "الصعود على درجة بالدمبل",
+   "zh": "哑铃登台阶",
+   "es": "Subida al cajón con mancuernas",
+   "hi": "डम्बल स्टेप-अप",
+   "fr": "Montée sur banc haltères"
+  },
+  "steps": {
+   "en": "Dumbbells at your sides, one foot on a step. Push through the top foot to stand up, then lower yourself slowly.",
+   "ar": "دمبل في كل يد وقدمك على درجة. ادفع بالقدم العليا لحد ما تقف ثم انزل ببطء.",
+   "zh": "双手持哑铃，一只脚踏上台阶。用上面那条腿发力站起，再缓慢下放。",
+   "es": "Mancuernas a los lados, un pie en el cajón. Empuja con la pierna de arriba y baja despacio.",
+   "hi": "दोनों हाथों में डम्बल, एक पैर सीढ़ी पर। ऊपर वाले पैर से धकेलकर खड़े हों, फिर धीरे नीचे आएँ।",
+   "fr": "Haltères sur les côtés, un pied sur le banc. Poussez avec la jambe du dessus puis redescendez lentement."
+  }
+ },
+ {
+  "id": "dbsplitsquat",
+  "source": "0410",
+  "equipment": "home",
+  "difficulty": "intermediate",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 10,
+  "met": 5.5,
+  "jointLoad": [
+   "knee",
+   "ankle"
+  ],
+  "compound": true,
+  "alternatives": [
+   "splitsquat",
+   "dbstepup"
+  ],
+  "name": {
+   "en": "Dumbbell split squat",
+   "ar": "سكوات مشقوقة بالدمبل",
+   "zh": "哑铃分腿蹲",
+   "es": "Sentadilla dividida con mancuernas",
+   "hi": "डम्बल स्प्लिट स्क्वाट",
+   "fr": "Squat fendu haltères"
+  },
+  "steps": {
+   "en": "Dumbbells at your sides, one foot forward and one back. Lower the back knee, then push up through the front foot.",
+   "ar": "دمبل في كل يد وقدم أمام وقدم خلف. أنزل الركبة الخلفية ثم ادفع من القدم الأمامية لأعلى.",
+   "zh": "双手持哑铃，一前一后站立。后膝下降，再由前脚发力站起。",
+   "es": "Mancuernas a los lados, un pie delante y otro detrás. Baja la rodilla trasera y empuja con el pie delantero.",
+   "hi": "दोनों हाथों में डम्बल, एक पैर आगे एक पीछे। पिछला घुटना नीचे लाएँ, फिर आगे के पैर से धकेलें।",
+   "fr": "Haltères sur les côtés, un pied devant, un derrière. Descendez le genou arrière puis poussez sur le pied avant."
+  }
+ },
+ {
+  "id": "dbcalfraise",
+  "source": "0417",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 15,
+  "met": 3.5,
+  "jointLoad": [
+   "ankle"
+  ],
+  "compound": false,
+  "alternatives": [
+   "calfraise"
+  ],
+  "name": {
+   "en": "Dumbbell calf raise",
+   "ar": "رفع السمانة بالدمبل",
+   "zh": "哑铃提踵",
+   "es": "Elevación de talones con mancuernas",
+   "hi": "डम्बल काफ रेज़",
+   "fr": "Extension mollets haltères"
+  },
+  "steps": {
+   "en": "Stand with the balls of the feet on a step and a dumbbell in one hand. Rise onto the toes, hold a second, then lower the heels.",
+   "ar": "قف ومقدمة قدميك على درجة ودمبل في يدك. اطلع على أطراف أصابعك، اثبت ثانية، ثم نزّل الكعبين.",
+   "zh": "前脚掌踩在台阶上，一手持哑铃。踮起到脚尖，停一秒，再放下脚跟。",
+   "es": "De pie con la punta de los pies en un escalón y una mancuerna en la mano. Sube de puntillas y baja los talones.",
+   "hi": "पंजों के अगले हिस्से सीढ़ी पर, एक हाथ में डम्बल। पंजों पर ऊपर उठें, रुकें, फिर एड़ियाँ नीचे लाएँ।",
+   "fr": "Avant-pieds sur une marche, un haltère en main. Montez sur la pointe des pieds puis redescendez les talons."
+  }
+ },
+ {
+  "id": "dblateralraise",
+  "source": "0334",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 14,
+  "met": 3.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dbfrontraise",
+   "bandreversefly",
+   "machinelateralraise"
+  ],
+  "name": {
+   "en": "Dumbbell lateral raise",
+   "ar": "رفع جانبي بالدمبل",
+   "zh": "哑铃侧平举",
+   "es": "Elevaciones laterales",
+   "hi": "डम्बल लेटरल रेज़",
+   "fr": "Élévations latérales"
+  },
+  "steps": {
+   "en": "Stand with the arms slightly bent at your sides. Lift the dumbbells out to shoulder height, then lower slowly.",
+   "ar": "قف والذراعان مثنيتان شوية جنب جسمك. ارفع الدمبلين على الجانبين لحد مستوى الكتف ثم انزل ببطء.",
+   "zh": "站立，手臂微屈垂于体侧。把哑铃向两侧抬到肩高，再缓慢放下。",
+   "es": "De pie con los brazos algo flexionados a los lados. Sube las mancuernas a la altura de los hombros y baja despacio.",
+   "hi": "खड़े हों, भुजाएँ थोड़ी मुड़ी बगल में। डम्बल कंधे की ऊँचाई तक बगल में उठाएँ, फिर धीरे नीचे लाएँ।",
+   "fr": "Debout, bras légèrement fléchis sur les côtés. Montez les haltères à hauteur d'épaules puis redescendez."
+  },
+  "layers": {
+   "lateral-deltoid": 0.85
+  }
+ },
+ {
+  "id": "dbfrontraise",
+  "source": "0310",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 14,
+  "met": 3.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "dblateralraise",
+   "bandshoulderpress"
+  ],
+  "name": {
+   "en": "Dumbbell front raise",
+   "ar": "رفع أمامي بالدمبل",
+   "zh": "哑铃前平举",
+   "es": "Elevaciones frontales",
+   "hi": "डम्बल फ्रंट रेज़",
+   "fr": "Élévations frontales"
+  },
+  "steps": {
+   "en": "Dumbbells in front of the thighs. Lift one or both straight forward to shoulder height, then lower slowly.",
+   "ar": "الدمبلين قدام فخذيك. ارفع واحدة أو الاتنين لقدام لحد مستوى الكتف ثم انزل ببطء.",
+   "zh": "哑铃放在大腿前。向前抬到肩高，再缓慢放下。",
+   "es": "Mancuernas delante de los muslos. Súbelas al frente hasta los hombros y baja despacio.",
+   "hi": "डम्बल जांघों के आगे। सीधे आगे कंधे की ऊँचाई तक उठाएँ, फिर धीरे नीचे लाएँ।",
+   "fr": "Haltères devant les cuisses. Montez devant jusqu'aux épaules puis redescendez lentement."
+  },
+  "layers": {
+   "anterior-deltoid": 0.85
+  }
+ },
+ {
+  "id": "dbreardeltfly",
+  "source": "0326",
+  "equipment": "home",
+  "difficulty": "beginner",
+  "role": "accessory",
+  "needs": [
+   "dumbbell"
+  ],
+  "unit": "reps",
+  "sets": 3,
+  "reps": 14,
+  "met": 3.5,
+  "jointLoad": [
+   "shoulder"
+  ],
+  "compound": false,
+  "alternatives": [
+   "bandreversefly",
+   "dbrow"
+  ],
+  "name": {
+   "en": "Dumbbell rear delt fly",
+   "ar": "فتح خلفي بالدمبل",
+   "zh": "哑铃反向飞鸟",
+   "es": "Aperturas posteriores con mancuernas",
+   "hi": "डम्बल रियर डेल्ट फ्लाई",
+   "fr": "Oiseau haltères"
+  },
+  "steps": {
+   "en": "Hinge forward with a flat back, arms hanging. Lift the dumbbells out to the sides, squeeze the shoulder blades, then lower.",
+   "ar": "ميل لقدام وضهرك مستوي وذراعيك مرتخية. ارفع الدمبلين على الجانبين واعصر لوحي الكتف ثم انزل.",
+   "zh": "上身前倾、背部平直，手臂自然下垂。把哑铃向两侧抬起，收紧肩胛骨后放下。",
+   "es": "Inclinado con la espalda plana y los brazos colgando. Sube los pesos a los lados, aprieta las escápulas y baja.",
+   "hi": "पीठ सपाट रखकर आगे झुकें, भुजाएँ लटकी हों। डम्बल बगल में उठाएँ, कंधे की हड्डियाँ दबाएँ, फिर नीचे लाएँ।",
+   "fr": "Penché dos plat, bras qui pendent. Montez les haltères sur les côtés, serrez les omoplates puis redescendez."
+  },
+  "layers": {
+   "posterior-deltoid": 0.85
+  }
+ }
+]
