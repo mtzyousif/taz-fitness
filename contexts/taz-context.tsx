@@ -443,10 +443,14 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }
 
   const adjustPlan = (action: PlanAction) => {
+    // Only claim what the plan can actually do: "add cardio" needs a second conditioning
+    // movement to exist for this profile's equipment, and if it does not, the app says so
+    // rather than announcing a change that never happened.
+    const conditioningAvailable = knowledge.exercises.filter((e) => e.role === "conditioning").length
     const text =
       action === "easier" ? ui.changedEasier
       : action === "harder" ? ui.changedHarder
-      : action === "cardio" ? ui.changedCardio
+      : action === "cardio" ? (conditioningAvailable > 1 ? ui.changedCardio : ui.changedCardioNone)
       : ui.changedReset
     setProfile((p) => {
       const plan = { ...p.plan }

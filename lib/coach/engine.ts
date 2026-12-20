@@ -50,6 +50,9 @@ export interface ProgramDay {
 
 export interface NutritionPlan {
   kcal: number
+  /** the protein sources the interview's diet answer selects. It changes these and never the
+   *  numbers, which is exactly what the question promises. */
+  proteinSources: Record<Lang, string>
   proteinG: number
   fatG: number
   carbsG: number
@@ -322,10 +325,20 @@ export function buildProgram(
     const focus = FOCUS[label] ?? FOCUS.full
     const picks = pickForDay(focus, pool, perSession, usage)
     for (const p of picks) usage.set(p.id, (usage.get(p.id) ?? 0) + 1)
+    // The user's own adjustments, applied where the plan is built rather than promised in a
+    // message: "make it easier" takes a set off and 20% off the reps, "make it harder" adds a
+    // set. Bounded so a button cannot walk the plan outside the guideline ceiling.
+    const setDelta = Math.max(-1, Math.min(1, profile.plan?.setDelta ?? 0))
     const exercises = picks.map((ke) => {
       const ex = getExercise(ke.id) as Exercise
       const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe, repRange)
-      return { ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }
+      const sets = Math.max(2, Math.round(pe.sets * deloadFactor))
+      const reps = Math.max(4, Math.round(pe.reps * deloadFactor))
+      return {
+        ...pe,
+        sets: Math.max(1, Math.min(5, sets + setDelta)),
+        reps: setDelta < 0 ? Math.max(4, Math.round(reps * 0.8)) : reps,
+      }
     })
     // one conditioning finisher, rotated so the same one does not land every session
     let finishers: ProgramExercise[] = []
@@ -338,6 +351,19 @@ export function buildProgram(
         const pe = prescribe(next, ex, "conditioning", a, landmark, knowledge, rpe, repRange)
         finishers = [{ ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }]
         conditioningUsage.set(next.id, (conditioningUsage.get(next.id) ?? 0) + 1)
+      }
+      // "Add cardio" means a second conditioning piece on every training day, and it only
+      // claims that when a second one actually exists for this profile's equipment.
+      if (profile.plan?.cardio) {
+        const second = conditioningPool
+          .filter((x) => !finishers.some((f) => f.id === x.id))
+          .sort((x, y) => (conditioningUsage.get(x.id) ?? 0) - (conditioningUsage.get(y.id) ?? 0))[0]
+        if (second) {
+          const ex = getExercise(second.id) as Exercise
+          const pe = prescribe(second, ex, "conditioning", a, landmark, knowledge, rpe, repRange)
+          finishers = [...finishers, { ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }]
+          conditioningUsage.set(second.id, (conditioningUsage.get(second.id) ?? 0) + 1)
+        }
       }
     }
     // Name the day by what it actually trains: an injured lower body can leave a "lower" day
@@ -467,5 +493,32 @@ export function nutritionPlan(answers: PlanAnswers, profile: Profile, knowledge:
   const proteinG = Math.round(kg * n.proteinPerKg[answers.goal])
   const fatG = Math.round(kg * n.fatPerKg)
   const carbsG = Math.max(0, Math.round((kcal - proteinG * 4 - fatG * 9) / 4))
-  return { kcal, proteinG, fatG, carbsG, maintenanceKcal: maintenance, ratePerWeekKg: rate }
+  const proteinSources: Record<Lang, string> =
+    answers.diet === "vegan"
+      ? {
+          en: "Protein sources: legumes, soy, seitan, nuts and seeds.",
+          ar: "مصادر البروتين: بقوليات، صويا، سيتان، مكسرات وبذور.",
+          zh: "蛋白质来源：豆类、大豆、面筋、坚果和种子。",
+          es: "Fuentes de proteína: legumbres, soja, seitán, frutos secos y semillas.",
+          hi: "प्रोटीन स्रोत: दालें, सोया, सीतान, मेवे और बीज।",
+          fr: "Sources de protéines : légumineuses, soja, seitan, noix et graines.",
+        }
+      : answers.diet === "vegetarian"
+        ? {
+            en: "Protein sources: eggs, dairy, legumes and soy.",
+            ar: "مصادر البروتين: بيض، ألبان، بقوليات وصويا.",
+            zh: "蛋白质来源：鸡蛋、乳制品、豆类和大豆。",
+            es: "Fuentes de proteína: huevos, lácteos, legumbres y soja.",
+            hi: "प्रोटीन स्रोत: अंडे, दूध, दालें और सोया।",
+            fr: "Sources de protéines : œufs, laitages, légumineuses et soja.",
+          }
+        : {
+            en: "Protein sources: poultry, fish, eggs, dairy and legumes.",
+            ar: "مصادر البروتين: دواجن، سمك، بيض، ألبان وبقوليات.",
+            zh: "蛋白质来源：禽肉、鱼、鸡蛋、乳制品和豆类。",
+            es: "Fuentes de proteína: aves, pescado, huevos, lácteos y legumbres.",
+            hi: "प्रोटीन स्रोत: पोल्ट्री, मछली, अंडे, दूध और दालें।",
+            fr: "Sources de protéines : volaille, poisson, œufs, laitages et légumineuses.",
+          }
+  return { kcal, proteinG, fatG, carbsG, maintenanceKcal: maintenance, ratePerWeekKg: rate, proteinSources }
 }

@@ -164,6 +164,20 @@ try {
     }
   }
 
+  // 0. the plan buttons do something, and the message cannot lie
+  const base = PROFILES[1]
+  const normal = programFor({ ...base, plan: { setDelta: 0, cardio: false } })
+  const easier = programFor({ ...base, plan: { setDelta: -1, cardio: false } })
+  const harder = programFor({ ...base, plan: { setDelta: 1, cardio: false } })
+  const cardio = programFor({ ...base, plan: { setDelta: 0, cardio: true } })
+  const sum = (p, f) => p.days.reduce((n, d) => n + (d.exercises ?? []).reduce((m, x) => m + f(x), 0), 0)
+  const finCount = (p) => p.days.reduce((n, d) => n + (d.finishers ?? []).length, 0)
+  eq("'make it easier' takes sets off the plan", sum(easier, (x) => x.sets) < sum(normal, (x) => x.sets), true)
+  eq("'make it easier' takes reps off the plan", sum(easier, (x) => x.reps) < sum(normal, (x) => x.reps), true)
+  eq("'make it harder' adds sets", sum(harder, (x) => x.sets) > sum(normal, (x) => x.sets), true)
+  eq("'add cardio' adds conditioning to every day", finCount(cardio) > finCount(normal), true)
+  eq("and the message is only claimed when a second conditioning movement exists", finCount(cardio) === cardio.days.length * 2, true)
+
   // 1. pulling at least matches pressing, every session
   eq("every session pulls at least as much as it presses", unbalanced.slice(0, 6), [])
   // 2. pressing is capped by count, not only by sets

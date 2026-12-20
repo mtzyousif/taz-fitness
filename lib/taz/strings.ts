@@ -36,6 +36,7 @@ export interface UiStrings {
   changedEasier: string
   changedHarder: string
   changedCardio: string
+  changedCardioNone: string
   changedInjury: string
   changedReset: string
   noChanges: string
@@ -127,6 +128,7 @@ const EN: UiStrings = {
   changedEasier: "Done: one set off every exercise, and 20% fewer reps.",
   changedHarder: "Done: one extra set on every exercise.",
   changedCardio: "Done: a conditioning exercise added to every training day.",
+  changedCardioNone: "No second conditioning exercise fits your equipment, so nothing changed.",
   changedInjury: "Done: that region is now protected. Mild takes a set off, moderate swaps the exercise, severe removes it.",
   changedReset: "Done: back to the plan's default sets and reps.",
   noChanges: "No plan changes applied yet. Use the buttons above.",
@@ -204,6 +206,7 @@ const AR: UiStrings = {
   changedEasier: "تم: مجموعة أقل من كل تمرين، وتكرارات أقل ٢٠٪.",
   changedHarder: "تم: مجموعة زيادة في كل تمرين.",
   changedCardio: "تم: تمرين لياقة مضاف لكل يوم تدريب.",
+  changedCardioNone: "مفيش تمرين كارديو تاني يناسب أدواتك، فمفيش حاجة اتغيرت.",
   changedInjury: "تم: المنطقة دي بقت محمية. البسيط بيشيل مجموعة، والمتوسط بيستبدل التمرين، والشديد بيشيله.",
   changedReset: "تم: رجعنا للمجموعات والتكرارات الأصلية.",
   noChanges: "مفيش تغييرات في الخطة لحد دلوقتي. استخدم الأزرار فوق.",
@@ -278,6 +281,7 @@ const ZH: UiStrings = {
   changedEasier: "已完成：每个动作减少一组，次数减少 20%。",
   changedHarder: "已完成：每个动作增加一组。",
   changedCardio: "已完成：每个训练日增加一个体能动作。",
+  changedCardioNone: "没有第二个适合你器械的体能动作，所以没有变化。",
   changedInjury: "已完成：该部位已受保护。轻微减一组，中等替换动作，严重则移除。",
   changedReset: "已完成：恢复默认组数与次数。",
   noChanges: "还没有调整计划。请使用上方按钮。",
@@ -355,6 +359,7 @@ const ES: UiStrings = {
   changedEasier: "Hecho: una serie menos en cada ejercicio y 20% menos repeticiones.",
   changedHarder: "Hecho: una serie más en cada ejercicio.",
   changedCardio: "Hecho: un ejercicio de acondicionamiento en cada día de entrenamiento.",
+  changedCardioNone: "Ningún segundo ejercicio de acondicionamiento encaja con tu equipo, así que nada cambió.",
   changedInjury: "Hecho: esa zona queda protegida. Leve quita una serie, moderada cambia el ejercicio, grave lo elimina.",
   changedReset: "Hecho: vuelta a las series y repeticiones por defecto.",
   noChanges: "Aún no hay cambios en el plan. Usa los botones de arriba.",
@@ -431,6 +436,7 @@ const HI: UiStrings = {
   changedEasier: "हो गया: हर व्यायाम से एक सेट कम, और 20% कम रेप्स।",
   changedHarder: "हो गया: हर व्यायाम में एक सेट ज़्यादा।",
   changedCardio: "हो गया: हर ट्रेनिंग दिन में एक कंडीशनिंग व्यायाम जोड़ा।",
+  changedCardioNone: "आपके उपकरणों के लिए दूसरा कंडीशनिंग व्यायाम नहीं है, इसलिए कुछ नहीं बदला।",
   changedInjury: "हो गया: वह हिस्सा सुरक्षित है। हल्का एक सेट कम करता है, मध्यम व्यायाम बदलता है, गंभीर हटा देता है।",
   changedReset: "हो गया: डिफ़ॉल्ट सेट और रेप्स पर वापस।",
   noChanges: "अभी कोई बदलाव नहीं। ऊपर के बटन इस्तेमाल करें।",
@@ -508,6 +514,7 @@ const FR: UiStrings = {
   changedEasier: "Fait : une série de moins par exercice et 20 % de répétitions en moins.",
   changedHarder: "Fait : une série de plus par exercice.",
   changedCardio: "Fait : un exercice de conditionnement ajouté chaque jour d'entraînement.",
+  changedCardioNone: "Aucun second exercice de conditionnement ne correspond à votre matériel, donc rien n'a changé.",
   changedInjury: "Fait : cette zone est protégée. Léger retire une série, modéré remplace l'exercice, sévère le supprime.",
   changedReset: "Fait : retour aux séries et répétitions par défaut.",
   noChanges: "Aucun changement de plan pour l'instant. Utilisez les boutons ci-dessus.",
