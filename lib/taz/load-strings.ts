@@ -259,6 +259,23 @@ export const LOAD_STRINGS = {
   bmiObeseLean: L("Well above the usual range on a lean build: at this level the number is not describing your body usefully, and the app does not lower your load because of it.", "أعلى بكتير من النطاق المعتاد مع بنية نحيفة: الرقم في المستوى ده مش بيوصف جسمك بشكل مفيد، والتطبيق مش بيقلل وزنك بسببه.", "偏瘦体型却明显高于常规范围：在这一水平上，数字无法有效描述你的身体，应用也不会因此降低你的负重。", "Muy por encima del rango habitual con constitución delgada: a este nivel el número no describe bien tu cuerpo y la app no baja tu carga por él.", "दुबली बनावट के साथ सामान्य सीमा से काफ़ी ऊपर: इस स्तर पर आंकड़ा आपके शरीर का उपयोगी वर्णन नहीं करता, और ऐप इसके कारण भार नहीं घटाता।", "Bien au-dessus de la plage habituelle avec une carrure mince : à ce niveau, le chiffre ne décrit pas utilement votre corps et l'app ne réduit pas votre charge pour autant."),
   bmiUnderLean: L("Below the usual range. Training to build is the right goal here, and the app starts conservative.", "أقل من النطاق المعتاد. هدفك هنا بناء، والتطبيق بيبدأ حذر.", "低于常规范围。这里的目标是增肌，应用会从保守处开始。", "Por debajo del rango habitual. Aquí el objetivo es construir, y la app empieza con prudencia.", "सामान्य सीमा से नीचे। यहाँ लक्ष्य बनाना है, और ऐप सतर्कता से शुरू करता है।", "Sous la plage habituelle. Ici l'objectif est de construire, et l'app démarre prudemment."),
   bmiUnderHeavier: L("Below the usual range with a heavier build: check the height entry before reading anything into this.", "أقل من النطاق المعتاد مع بنية أتقل: راجع الطول اللي كتبته قبل ما تقرا حاجة في الرقم.", "体型偏重却低于常规范围：在解读之前先核对身高。", "Por debajo del rango habitual con constitución más pesada: revisa la altura antes de interpretarlo.", "भारी बनावट के साथ सामान्य सीमा से नीचे: इससे कोई अर्थ निकालने से पहले लंबाई जाँचें।", "Sous la plage habituelle avec une carrure plus lourde : vérifiez la taille avant d'en tirer quoi que ce soit."),
+  bmiBasedOn: L(
+    "Read against the build you described.",
+    "مقروء على البنية اللي وصفتها.",
+    "依据你描述的体型来解读。",
+    "Leído según la constitución que describiste.",
+    "आपने जो बनावट बताई, उसके अनुसार पढ़ा गया।",
+    "Lu d'après la carrure que vous avez décrite.",
+  ),
+  bmiNoShape: L(
+    "You have not described your build, so this reads the average case. Answering it makes this sentence yours.",
+    "إنت ما وصفتش بنيتك، فالقراءة دي على الحالة المتوسطة. لو جاوبت هتبقى الجملة عنك إنت.",
+    "你还没有描述体型，所以这里按一般情况解读。回答后这句话才会针对你。",
+    "No has descrito tu constitución, así que esto lee el caso medio. Responder la hace tuya.",
+    "आपने अपनी बनावट नहीं बताई, इसलिए यह औसत स्थिति पर है। जवाब देने से यह वाक्य आपका हो जाएगा।",
+    "Vous n'avez pas décrit votre carrure, donc ceci lit le cas moyen. Répondre rend cette phrase la vôtre.",
+  ),
+
   bmiNeedsBody: L("BMI needs your height and your weight. Both live in your numbers.", "مؤشر كتلة الجسم محتاج طولك ووزنك. الاتنين في أرقامك.", "BMI 需要你的身高和体重，两者都在你的数据里。", "El IMC necesita tu altura y tu peso. Ambos están en tus datos.", "BMI के लिए आपकी लंबाई और वज़न चाहिए। दोनों आपके आंकड़ों में हैं।", "L'IMC a besoin de votre taille et de votre poids. Les deux sont dans vos données."),
 
   notIncluded: L(

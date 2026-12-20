@@ -60,9 +60,17 @@ export function BmiCard() {
               {!readingAllowed ? <Pill tone="neutral">{ls.notIncluded}</Pill> : null}
             </div>
             {readingAllowed ? (
-              <p className="text-[11px] text-muted-foreground text-pretty">
-                {readingText[readingFor(bmi.band!, profile.bodyShape)]}
-              </p>
+              <>
+                <p className="text-[11px] text-muted-foreground text-pretty">
+                  {readingText[readingFor(bmi.band!, profile.bodyShape)]}
+                </p>
+                {/* The reading rests on an answer the user gave, so it names that answer - the
+                    same way the load card names bodyweight - and says so plainly when the answer
+                    was never given. */}
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  {profile.bodyShape ? ls.bmiBasedOn : ls.bmiNoShape}
+                </p>
+              </>
             ) : null}
           </div>
         </>
