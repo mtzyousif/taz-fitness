@@ -15,6 +15,13 @@ const PRIMARY_AT = 0.6
 const SECONDARY_AT = 0.4
 
 /**
+ * The figure contract.
+ *
+ * Props are the contract, not the drawing: view, primary, secondary, coverage, variant, zoom.
+ * The SVG inside is a placeholder until the 3D pipeline lands its renders; whatever replaces it
+ * must accept the same props and keep the same three states, so the viewer, the chips and the
+ * legend do not change with it.
+ *
  * The 22-layer figure.
  *
  * Every layer is drawn and named by the anatomy library, so a muscle id colours the shape

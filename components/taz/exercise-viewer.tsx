@@ -159,8 +159,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             <div className="absolute top-2 end-2">
               <Pill tone={done ? "success" : "neutral"}>{view === "front" ? dict.wFront : dict.wBack}</Pill>
             </div>
-            <p className="absolute bottom-1.5 inset-x-0 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
           </div>
+          <p className="border-t border-border/40 py-1.5 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
         </Card>
 
         {/* ---- what is lit, and in which state ---- */}

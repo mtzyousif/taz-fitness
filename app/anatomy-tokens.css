@@ -65,6 +65,7 @@
   --red-500: #d63a2a;
   --amber-600: #f06423;
   --amber-500: #ff9f1c;
+  --blue-500: #38a3ff;
   --gold-500: #dda63f;
   --cyan-400: #3ec6dd;
 
@@ -82,7 +83,10 @@
 
   /* ---- semantic: muscle states. A renderer should read these, not the scale. ---- */
   --muscle-primary: var(--red-600);      /* the muscle doing the work */
-  --muscle-secondary: var(--amber-500);  /* assisting; far from the red in lightness as well as hue */
+  --muscle-secondary: var(--blue-500);   /* assisting: #38a3ff, locked by the colour study. It
+                                            separates from the red in lightness as well as hue, so
+                                            the pair survives greyscale and red-green deficiency.
+                                            Amber was option 2 and is dead. */
   --muscle-idle: var(--grey-250);        /* in the drawing, not involved in this movement */
   --muscle-line: var(--grey-650);        /* separation stroke between muscle groups */
   --muscle-injured: var(--red-600);      /* a joint the user marked; painted quiet, never as work */
