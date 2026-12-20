@@ -9,6 +9,7 @@ import {
 import { LANGUAGES, langDir, extrasFor, type Lang } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
 import { Button, Card, Pill, SectionTitle, cx } from "@/components/taz/ui"
+import { ShapePicker } from "@/components/taz/shape-picker"
 import { Sheet } from "@/components/taz/feedback"
 import {
   IconUser, IconGlobe, IconMedal, IconLock, IconCheck, IconCheckCircle,
@@ -29,12 +30,13 @@ function detectUsername(): string | null {
 export function ProfileScreen() {
   const {
     dict, lang, setLang, progress, streak, profile, mode,
-    addInjury, setInjurySeverity, removeInjury, earnedBadges, resetOnboarding,
+    addInjury, setInjurySeverity, removeInjury, earnedBadges, resetOnboarding, updateProfile,
   } = useTaz()
   const ui = uiFor(lang)
   const extras = extrasFor(lang)
   const [langOpen, setLangOpen] = useState(false)
   const [injuryOpen, setInjuryOpen] = useState(false)
+  const [shapeOpen, setShapeOpen] = useState(false)
   const [newRegion, setNewRegion] = useState<RegionId | null>(null)
   const [newSeverity, setNewSeverity] = useState<Severity>("moderate")
   const username = useMemo(() => detectUsername(), [])
@@ -113,6 +115,18 @@ export function ProfileScreen() {
         </div>
       )}
 
+      {/* body shape: editable, never shown back as a label */}
+      <SectionTitle>{ui.shapeTitle}</SectionTitle>
+      <Card className="p-4 mb-5">
+        <p className="text-[11px] leading-relaxed text-muted-foreground text-pretty">{ui.shapeBody}</p>
+        <button
+          onClick={() => setShapeOpen(true)}
+          className="tz-press mt-3 rounded-xl border border-border/60 bg-secondary/50 px-3 py-2 text-xs font-semibold"
+        >
+          {ui.shapeChange}
+        </button>
+      </Card>
+
       {/* achievements */}
       <section className="mb-5">
         <SectionTitle action={<Pill tone="neutral">{earnedBadges.size}/{BADGES.length}</Pill>}>
@@ -156,6 +170,17 @@ export function ProfileScreen() {
               {lang === l.id ? <IconCheck width={18} height={18} className="text-primary" /> : null}
             </button>
           ))}
+        </div>
+      </Sheet>
+
+      <Sheet open={shapeOpen} onClose={() => setShapeOpen(false)} title={ui.shapeTitle}>
+        <div className="p-4">
+          <ShapePicker
+            value={profile.bodyShape}
+            onChange={(v) => { updateProfile({ bodyShape: v }); setShapeOpen(false) }}
+            lang={lang}
+            heading={false}
+          />
         </div>
       </Sheet>
 

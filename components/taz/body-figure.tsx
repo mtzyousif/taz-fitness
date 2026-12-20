@@ -7,6 +7,7 @@ import { TazFigure } from "@/lib/taz/anatomy-figure"
 import { LAYER_REGION, MUSCLE_LAYERS, type MuscleLayer } from "@/lib/taz/muscles"
 import type { RegionId } from "@/lib/taz/data"
 import { FIGURE_COVERAGE, type FigureCoverage, type FigureVariant } from "@/lib/taz/figure-config"
+import type { BodyShape } from "@/lib/taz/shape"
 
 type Heat = Partial<Record<RegionId, number>>
 
@@ -31,7 +32,7 @@ const SECONDARY_AT = 0.4
  */
 export function BodyFigure({
   view, heat = {}, injured = new Set(), onRegion, zoom = 1, primary, secondary, muscles,
-  variant = "viewer", coverage = FIGURE_COVERAGE,
+  variant = "viewer", coverage = FIGURE_COVERAGE, bodyShape,
 }: {
   view: "front" | "back"
   heat?: Heat
@@ -45,6 +46,12 @@ export function BodyFigure({
   variant?: FigureVariant
   /** one switch for the whole catalogue; see lib/taz/figure-config.ts */
   coverage?: FigureCoverage
+  /**
+   * The user's self-reported build, one of three bands (lib/taz/shape.ts). The drawn figure has
+   * no body variants yet, so it reads the value and does nothing with it; when the pipeline
+   * ships three bodies this prop is where they arrive. Declared now so nobody retrofits it.
+   */
+  bodyShape?: BodyShape
   primary?: MuscleLayer[]
   secondary?: MuscleLayer[]
 }) {
@@ -113,6 +120,7 @@ export function BodyFigure({
   return (
     <div
       className={`tz-anatomy tz-figure-${variant} tz-coverage-${coverage} h-full w-full`}
+      data-body-shape={bodyShape ?? "average"}
       onClick={onClick}
       style={{
         cursor: onRegion ? "pointer" : "default",

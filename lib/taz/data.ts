@@ -1,6 +1,7 @@
 import type { Dict, Lang } from "./i18n"
 import { CATALOGUE_EXERCISES } from "./exercises-catalogue"
 import type { MuscleLayer } from "./muscles"
+import { isBodyShape, type BodyShape } from "./shape"
 
 export const APP_NAME = "Taz Fitness"
 
@@ -66,6 +67,9 @@ export interface Profile {
   answers?: PlanAnswers
   /** body weight in kg; the only body measurement the app uses (energy estimate) */
   weight: number
+  /** self-reported build, three bands. Read by the plan, the exercise selection and the figure.
+   *  Absent means average; see lib/taz/shape.ts. Never shown back as a label. */
+  bodyShape?: BodyShape
   level: Level
   goal: Goal
   targetDate: string // YYYY-MM-DD
@@ -1203,6 +1207,7 @@ export function sanitizeProfile(blob: unknown): Profile {
     injuries,
     equipment,
     weight: clampNum(b.weight, 25, 350, 70),
+    bodyShape: isBodyShape(b.bodyShape) ? b.bodyShape : undefined,
     level,
     goal,
     targetDate,

@@ -88,6 +88,9 @@ export interface UiStrings {
   carbs: string
   knowledgeVersion: string
   finisher: string
+  shapeTitle: string
+  shapeBody: string
+  shapeChange: string
   muscleWorking: string
   muscleAssisting: string
   muscleInactive: string
@@ -165,6 +168,9 @@ const EN: UiStrings = {
   muscleWorking: "Working",
   muscleAssisting: "Assisting",
   muscleInactive: "Not involved",
+  shapeTitle: "Your build",
+  shapeBody: "A starting point for the plan, not a measurement. It is not a body-fat estimate and not a health assessment. You can change it any time.",
+  shapeChange: "Change your answer",
 }
 
 const AR: UiStrings = {
@@ -239,6 +245,9 @@ const AR: UiStrings = {
   muscleWorking: "يعمل",
   muscleAssisting: "يساعد",
   muscleInactive: "غير مشارك",
+  shapeTitle: "بنية جسمك",
+  shapeBody: "دي نقطة بداية للخطة، مش قياس. مش تقدير دهون ومش تقييم صحي. تقدر تغيّرها في أي وقت.",
+  shapeChange: "غيّر إجابتك",
 }
 
 const ZH: UiStrings = {
@@ -310,6 +319,9 @@ const ZH: UiStrings = {
   muscleWorking: "主要发力",
   muscleAssisting: "辅助",
   muscleInactive: "未参与",
+  shapeTitle: "你的体型",
+  shapeBody: "这是计划的起点，不是测量。它不是体脂估算，也不是健康评估。你可以随时修改。",
+  shapeChange: "修改答案",
 }
 
 const ES: UiStrings = {
@@ -384,6 +396,9 @@ const ES: UiStrings = {
   muscleWorking: "Trabaja",
   muscleAssisting: "Asiste",
   muscleInactive: "Sin participar",
+  shapeTitle: "Tu complexión",
+  shapeBody: "Es un punto de partida para el plan, no una medición. No es una estimación de grasa ni una valoración de salud. Puedes cambiarla cuando quieras.",
+  shapeChange: "Cambiar tu respuesta",
 }
 
 const HI: UiStrings = {
@@ -457,6 +472,9 @@ const HI: UiStrings = {
   muscleWorking: "काम कर रही",
   muscleAssisting: "सहायक",
   muscleInactive: "शामिल नहीं",
+  shapeTitle: "आपकी बनावट",
+  shapeBody: "यह प्लान की शुरुआत है, कोई माप नहीं। यह फैट का अनुमान या स्वास्थ्य मूल्यांकन नहीं है। आप इसे कभी भी बदल सकते हैं।",
+  shapeChange: "अपना जवाब बदलें",
 }
 
 const FR: UiStrings = {
@@ -531,6 +549,9 @@ const FR: UiStrings = {
   muscleWorking: "Travaille",
   muscleAssisting: "Assiste",
   muscleInactive: "Non sollicité",
+  shapeTitle: "Ta carrure",
+  shapeBody: "Un point de départ pour le plan, pas une mesure. Ce n'est ni une estimation de masse grasse ni une évaluation de santé. Tu peux la changer à tout moment.",
+  shapeChange: "Changer ta réponse",
 }
 
 const UI: Record<Lang, UiStrings> = { en: EN, ar: AR, zh: ZH, es: ES, hi: HI, fr: FR }

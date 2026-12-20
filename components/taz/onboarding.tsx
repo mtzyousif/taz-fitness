@@ -9,6 +9,8 @@ import {
 import { extrasFor, HOME_EQUIPMENT, HOME_EQUIPMENT_TITLE, HOME_EQUIPMENT_HINT } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
 import { BodyFigure } from "@/components/taz/body-figure"
+import { ShapePicker } from "@/components/taz/shape-picker"
+import { DEFAULT_BODY_SHAPE, type BodyShape } from "@/lib/taz/shape"
 import { Button, Card, Pill, Field, TextInput, cx, Segmented } from "@/components/taz/ui"
 import {
   IconLogo, IconChevronRight, IconChevronLeft, IconHome, IconDumbbell, IconTarget,
@@ -30,6 +32,7 @@ export function Onboarding() {
     (profile.equipmentItems ?? []).filter((i) => i !== "bodyweight"),
   )
   const [weight, setWeight] = useState(String(profile.weight || 70))
+  const [bodyShape, setBodyShape] = useState<BodyShape>(profile.bodyShape ?? DEFAULT_BODY_SHAPE)
   const [level, setLevel] = useState<Level>(profile.level)
   const [goal, setGoal] = useState<Goal>(profile.goal)
   const [targetDate, setTargetDate] = useState(
@@ -61,6 +64,7 @@ export function Onboarding() {
       injuries: injuries.slice(0, 12),
       equipment,
       weight: clampNum(parseFloat(weight) || 0, 25, 350, 70),
+      bodyShape,
       level, goal, targetDate,
       plan: profile.plan ?? { setDelta: 0, cardio: false },
       equipmentItems: equipment === "gym"
@@ -205,6 +209,7 @@ export function Onboarding() {
             <Field label={dict.obWeight}>
               <TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} />
             </Field>
+            <ShapePicker value={bodyShape} onChange={setBodyShape} lang={lang} />
             <Field label={dict.obLevel}>
               <Segmented value={level} onChange={(v) => setLevel(v as Level)} options={[
                 { id: "beginner", label: dict.obBeginner },

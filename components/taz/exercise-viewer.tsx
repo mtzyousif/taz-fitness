@@ -144,6 +144,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 primary={primaryLayers}
                 secondary={secondaryLayers}
                 variant="viewer"
+                bodyShape={profile.bodyShape}
               />
             </div>
             {shown?.adapted && (
