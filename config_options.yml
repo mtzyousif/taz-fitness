@@ -1,0 +1,18 @@
+# config_options.yml - the install form Pi Desktop renders.
+#
+# Taz Fitness is a static app: no account, no server, no keys, no settings. There is
+# nothing to ask the operator, so there are no fields. The form shows the title and
+# description and saves immediately.
+title: Taz Fitness
+eyebrow: SoloHost App
+description: >-
+  Training plans with the reason for every choice. A rule-based coach asks seven
+  questions and builds a week of sessions, sets, reps and RPE from a knowledge file.
+  Runs entirely on your computer: no account, no server, no API key.
+footer_hint: >-
+  Opens at http://127.0.0.1:18778. The app stores your plan in this browser only.
+output_file: .env
+# A static app has nothing to ask. The key is required by the schema, so it is empty.
+fields: []
+after_save: >-
+  Saved. Install or open Taz Fitness from your app list.

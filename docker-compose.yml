@@ -1,0 +1,18 @@
+# docker-compose.yml - the containers Pi Desktop runs for Taz Fitness.
+#
+# One service, one static site. The image is pinned to an immutable release tag; it is
+# never ":latest", so an install always resolves to the build that was submitted.
+services:
+  web:
+    image: ghcr.io/mtzyousif/taz-fitness:1.0.0
+    restart: unless-stopped
+    labels:
+      pi.ui.primary: "true"          # the one service Pi Desktop surfaces and embeds
+    ports:
+      - "127.0.0.1:18778:80"         # loopback host port -> nginx's port 80
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

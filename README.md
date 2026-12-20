@@ -79,3 +79,23 @@ Not done here, and tracked separately (sections B–D of the 20 Dec review): del
 and fake-social surfaces, the new exercise schema, the planner, session logging and history, the
 coach rework, and the SVG exercise visuals. The copy in the app still says "AI Coach" and
 "interactive models"; both are accurate to fix in that pass.
+
+## Container build (SoloHost / Pi Next)
+
+The GitHub Pages build and the container build differ in one thing only: the base path.
+Pages serves from `/taz-fitness`, so its workflow sets `NEXT_PUBLIC_BASE_PATH=/taz-fitness`.
+The container serves from the root, and the `Dockerfile` pins the base path empty.
+
+- `Dockerfile` - Node build stage running `next build` (static export), then nginx:1.30.9-alpine
+  serving `out/` on port 80. Same nginx line as the Taz Trading image.
+- `docker-compose.yml` - SoloHost package: one service, `pi.ui.primary: "true"`,
+  `127.0.0.1:18778:80`, healthcheck.
+- `config_options.yml` - install form with no fields; a static app has nothing to configure.
+- `.github/workflows/docker-publish.yml` - builds and pushes `ghcr.io/mtzyousif/taz-fitness:<version>`
+  from a release tag, refuses to overwrite a tag that already exists, then pulls that tag into a
+  clean runner and checks the paths a judge touches (root, `/preview/`, assets, knowledge file)
+  and fails on any 404 in the container log.
+- `docs/demo-video-shot-list.md` - the three-minute demo video script.
+
+The image tag is immutable by design: `1.0.0` is the build submitted to Pi, and the workflow
+will not rebuild or republish an existing tag.

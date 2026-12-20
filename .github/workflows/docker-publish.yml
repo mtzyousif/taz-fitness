@@ -1,0 +1,219 @@
+name: Build and publish Docker image
+
+# One immutable image tag per release. The tag comes from the release itself (a v1.2.3
+# release and a 1.2.3 release both publish 1.2.3), never from a string hard-coded here,
+# and a run fails instead of pushing over a tag that already exists in the registry.
+#
+# The 1.0.0 image is the build submitted to Pi for judging. The immutability check below
+# means no later run can rebuild or republish it: it refuses any tag that already exists.
+#
+# The publish job builds and pushes. The verify job then pulls that exact tag into a clean
+# container and checks what a judge would actually get: the app served from the root path,
+# the preview route, and no 404s on assets. A green build is not proof; the container has
+# to serve it.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without the leading v (for example 1.0.0). Must match a tag that already exists in this repository."
+        required: true
+        type: string
+
+env:
+  IMAGE: ghcr.io/mtzyousif/taz-fitness
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: docker-publish-${{ github.event.release.tag_name || inputs.version }}
+      cancel-in-progress: false
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Resolve the image tag from the release
+        id: tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          raw="${RELEASE_TAG:-${INPUT_VERSION:-}}"
+          if [ -z "$raw" ]; then
+            echo "::error::No release tag and no version input; nothing to publish."
+            exit 1
+          fi
+          # One leading v is dropped so v1.2.3 and 1.2.3 publish the same tag.
+          tag="${raw#v}"
+          if ! printf '%s' "$tag" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::'${raw}' is not a release version such as 1.2.3 or v1.2.3; refusing to build."
+            exit 1
+          fi
+          # The tag must exist, and the tree being built must be the tagged one.
+          if git rev-parse -q --verify "refs/tags/${raw}" >/dev/null; then
+            tagref="refs/tags/${raw}"
+          elif git rev-parse -q --verify "refs/tags/v${tag}" >/dev/null; then
+            tagref="refs/tags/v${tag}"
+          else
+            echo "::error::No tag '${raw}' or 'v${tag}' exists in this repository. Publish a release first, then publish its image."
+            exit 1
+          fi
+          if [ "$(git rev-parse "${tagref}^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::HEAD ($(git rev-parse --short HEAD)) is not the commit of ${tagref} ($(git rev-parse --short "${tagref}^{commit}")). Re-run this workflow with the release tag selected as the ref."
+            exit 1
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Release ${raw} will publish ${IMAGE}:${tag}"
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Refuse to overwrite an existing image tag
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if out=$(docker buildx imagetools inspect "${IMAGE}:${TAG}" 2>&1); then
+            echo "::error::${IMAGE}:${TAG} already exists in the registry. Published tags are immutable; publish a new release version instead."
+            exit 1
+          fi
+          if ! printf '%s' "$out" | grep -qiE 'not found|manifest unknown|name unknown|404'; then
+            echo "::error::Could not confirm that ${IMAGE}:${TAG} is unused; refusing to push."
+            printf '%s\n' "$out"
+            exit 1
+          fi
+          echo "${IMAGE}:${TAG} does not exist yet; publishing it."
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+          build-args: |
+            APP_VERSION=${{ steps.tag.outputs.tag }}
+
+      - name: Show the published image
+        run: |
+          echo "image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}"
+          echo "digest: ${{ steps.build.outputs.digest }}"
+
+  verify:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Pull the published tag into a clean runner
+        env:
+          TAG: ${{ needs.build-and-push.outputs.tag }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # A judge pulls with no credentials, so try that first.
+          docker logout ghcr.io >/dev/null 2>&1 || true
+          if docker pull "${IMAGE}:${TAG}"; then
+            echo "anonymous=true" >> "$GITHUB_ENV"
+            echo "Pulled ${IMAGE}:${TAG} anonymously: the package is public."
+          else
+            echo "::warning::Anonymous pull failed, so the package is not public yet. Falling back to an authenticated pull to verify the image itself; a judge still cannot pull it until the package is made public."
+            echo "anonymous=false" >> "$GITHUB_ENV"
+            echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            docker pull "${IMAGE}:${TAG}"
+          fi
+          docker image inspect "${IMAGE}:${TAG}" --format 'image id: {{.Id}}'
+
+      - name: Run it the way SoloHost will
+        env:
+          TAG: ${{ needs.build-and-push.outputs.tag }}
+        run: |
+          set -euo pipefail
+          docker run -d --name taz-fitness -p 127.0.0.1:18778:80 \
+            --health-cmd 'wget -qO- http://127.0.0.1/ >/dev/null || exit 1' \
+            --health-interval 2s --health-retries 20 \
+            "${IMAGE}:${TAG}"
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' taz-fitness 2>/dev/null || echo starting)
+            if [ "$status" = "healthy" ]; then echo "container healthy after ${i}s"; break; fi
+            sleep 1
+          done
+          docker ps --format 'table {{.Image}}\t{{.Ports}}\t{{.Status}}'
+
+      - name: Check every path a judge touches
+        run: |
+          set -uo pipefail
+          base="http://127.0.0.1:18778"
+          fail=0
+          check() {
+            code=$(curl -s -o /tmp/body -w '%{http_code}' "$base$1")
+            size=$(wc -c < /tmp/body | tr -d ' ')
+            printf '%-28s %s  %s bytes\n' "$1" "$code" "$size"
+            if [ "$code" != "200" ]; then echo "::error::$1 returned $code"; fail=1; fi
+            if [ "$size" -lt 200 ]; then echo "::error::$1 body is only $size bytes"; fail=1; fi
+          }
+          for p in / /preview/ /privacy/ /terms/ /coach/knowledge.json /manifest.webmanifest /icons/icon-512.png /og.png; do check "$p"; done
+
+          echo "--- root page markers"
+          curl -s "$base/" > /tmp/index.html
+          grep -q "Taz Fitness" /tmp/index.html || { echo "::error::root page has no app title"; fail=1; }
+          grep -qE 'src="/_next/static/' /tmp/index.html || { echo "::error::root page has no root-relative asset paths"; fail=1; }
+          grep -qE '(src|href)="/taz-fitness' /tmp/index.html && { echo "::error::root page still carries the /taz-fitness Pages base path on an asset"; fail=1; }
+
+          echo "--- every script and stylesheet the root page references"
+          for asset in $(grep -oE '(src|href)="/[^"]+"' /tmp/index.html | sed -E 's/.*="([^"]+)"/\1/' | sort -u); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$base$asset")
+            if [ "$code" != "200" ]; then echo "::error::asset $asset returned $code"; fail=1; fi
+          done
+          echo "checked $(grep -oE '(src|href)="/[^"]+"' /tmp/index.html | sort -u | wc -l | tr -d ' ') assets"
+
+          echo "--- coaching knowledge served from the image"
+          version=$(curl -s "$base/coach/knowledge.json" | jq -r '.version')
+          exercises=$(curl -s "$base/coach/knowledge.json" | jq -r '.exercises | length')
+          echo "knowledge version $version, $exercises exercises"
+          [ "$version" != "null" ] || { echo "::error::knowledge.json is not valid JSON"; fail=1; }
+          [ "$exercises" -ge 20 ] || { echo "::error::knowledge.json has only $exercises exercises"; fail=1; }
+
+          echo "--- preview route is the PiNet compliance surface"
+          curl -s "$base/preview/" | grep -q "Preview build" || { echo "::error::/preview/ is not serving the preview build banner"; fail=1; }
+
+          echo "--- server log: any 404 the pages caused"
+          docker logs taz-fitness 2>&1 | tail -40
+          if docker logs taz-fitness 2>&1 | grep -qE '" 404 '; then
+            echo "::error::the container logged 404s"; fail=1
+          fi
+
+          exit $fail
+
+      - name: Summarise
+        run: |
+          echo "### Taz Fitness image" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- image: \`${IMAGE}:${{ needs.build-and-push.outputs.tag }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- anonymous pull: \`${anonymous}\`" >> "$GITHUB_STEP_SUMMARY"
+          docker inspect --format '{{index .RepoDigests 0}}' "${IMAGE}:${{ needs.build-and-push.outputs.tag }}" >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Stop the container
+        if: always()
+        run: docker rm -f taz-fitness >/dev/null 2>&1 || true

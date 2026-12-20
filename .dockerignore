@@ -1,0 +1,11 @@
+# Files that never need to enter the image build context.
+.git
+.github
+node_modules
+.next
+out
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yml
+config_options.yml
