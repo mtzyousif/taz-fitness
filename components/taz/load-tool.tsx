@@ -123,6 +123,7 @@ function LoadBody({ result, onSetup }: { result: LoadResult; onSetup: () => void
 
   const sentence =
     result.sentence === "first_session" ? ls.sentenceFirstSession
+    : result.sentence === "first_session_trained" ? ls.sentenceFirstSessionTrained
     : result.sentence === "older_beginner" ? ls.sentenceOlderBeginner
     : result.sentence === "working_trained" ? ls.sentenceWorkingTrained
     : result.sentence === "capped_health" ? ls.sentenceCapped
@@ -180,10 +181,12 @@ function LoadBody({ result, onSetup }: { result: LoadResult; onSetup: () => void
         </div>
         <div className="rounded-xl bg-background/40 border border-border/50 p-3">
           <p className="text-[10px] text-muted-foreground mb-1">
-            {result.implement === "dumbbell" ? ls.eachHand : ls.oneRmLabel}
+            {result.implement === "dumbbell" ? ls.nextDumbbell : ls.oneRmLabel}
           </p>
           <p className="text-xs font-bold tz-nums" dir="ltr">
-            {result.implement === "dumbbell" ? `${formatLoad(result.kg)} kg` : `${result.oneRm} kg`}
+            {result.implement === "dumbbell"
+              ? `${formatLoad(result.kg + result.step)} kg ${ls.eachHand}`
+              : `${result.oneRm} kg`}
           </p>
         </div>
       </div>

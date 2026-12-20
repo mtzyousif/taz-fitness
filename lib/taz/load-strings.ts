@@ -174,6 +174,16 @@ export const LOAD_STRINGS = {
     "यह इस कसरत में नए व्यक्ति के लिए शुरुआती वज़न है, आपके शरीर के वज़न से तय। आपका पहला सेशन इसे आपके अपने आंकड़े से बदल देगा।",
     "C'est une charge de départ pour quelqu'un qui débute sur ce mouvement, calculée d'après votre poids de corps. Votre première séance la remplace par votre propre chiffre.",
   ),
+  sentenceFirstSessionTrained: L(
+    "This is a starting point for this block, sized from your bodyweight. Your first logged set replaces it with your own number.",
+    "دي نقطة بداية للبلوك ده، متحددة من وزن جسمك. أول مجموعة تسجلها هتبدلها برقمك إنت.",
+    "这是本区块的起点，根据你的体重推算。你记录的第一组会换成你自己的数字。",
+    "Es un punto de partida para este bloque, calculado a partir de tu peso corporal. Tu primera serie registrada lo cambia por tu propio número.",
+    "यह इस ब्लॉक के लिए शुरुआती बिंदु है, आपके शरीर के वज़न से तय। आपका पहला दर्ज सेट इसे आपके अपने आंकड़े से बदल देगा।",
+    "C'est un point de départ pour ce bloc, calculé d'après votre poids de corps. Votre première série enregistrée le remplace par votre propre chiffre.",
+  ),
+  nextDumbbell: L("next dumbbell up", "الدمبل اللي بعده", "下一档哑铃", "siguiente mancuerna", "अगला डम्बल", "haltère suivante"),
+
   sentenceWorkingBeginner: L(
     "This is your working weight for 8 to 12 good repetitions. It goes up when you beat the top of the range twice.",
     "ده وزن شغلك من ٨ لـ ١٢ تكرار كويسين. بيزيد لما تعدّي آخر عدد في المدى مرتين.",

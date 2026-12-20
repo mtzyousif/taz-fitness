@@ -148,6 +148,16 @@ try {
   eq("dumbbell curl has no published ratio: start light", prescribeLoad("dbcurl", base()).kind, "start_light")
   eq("machine chest press has no source: start light", prescribeLoad("machinechestpress", base()).kind, "start_light")
 
+  // ---- the sentence follows the tier, never the card ------------------------------
+  const untrainedCard = prescribeLoad("benchpress", base({ trainingWeeks: 2 }))
+  eq("a first-month card says the lift is new", untrainedCard.kind === "load" ? untrainedCard.sentence : null, "first_session")
+  const trainedCard = prescribeLoad("benchpress", base({ level: "intermediate" }))
+  eq("an intermediate card never says the lift is new", trainedCard.kind === "load" ? trainedCard.sentence : null, "first_session_trained")
+  const advCard = prescribeLoad("benchpress", base({ level: "advanced" }))
+  eq("advanced gets the trained provisional sentence too", advCard.kind === "load" ? advCard.sentence : null, "first_session_trained")
+  const advCal = prescribeLoad("benchpress", base({ level: "advanced", calibratedOneRm: 120 }))
+  eq("and the trained working sentence once calibrated", advCal.kind === "load" ? advCal.sentence : null, "working_trained")
+
   // ---- §7.7: the ratio applies to the 1RM prior, not to the opening set --------------
   // The named case: an 80 kg male beginner's dumbbell bench press is 16 kg PER HAND.
   // 32 is the total across both hands; reading the ratio as per hand would double it to 32,

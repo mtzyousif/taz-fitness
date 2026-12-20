@@ -67,8 +67,8 @@ export type NoteKey =
   | "below_bar" | "machine_stack" | "dumbbell_pair" | "return_after_break"
 
 export type SentenceKey =
-  | "first_session" | "working_beginner" | "working_trained" | "older_beginner"
-  | "start_light" | "capped_health" | "bodyweight"
+  | "first_session" | "first_session_trained" | "working_beginner" | "working_trained"
+  | "older_beginner" | "start_light" | "capped_health" | "bodyweight"
 
 export interface LoadInput {
   /** kg. The app's only body measurement today. */
@@ -415,9 +415,13 @@ export function prescribeLoad(exerciseId: string, input: LoadInput): LoadResult 
   if (belowBar) notes.add("below_bar")
 
   const provisional = calibrated === null
+  const thisTier = tierFor(input)
+  const trained = thisTier === "intermediate" || thisTier === "advanced"
   let sentence: SentenceKey
   if (capped) sentence = "capped_health"
-  else if (provisional) sentence = "first_session"
+  // The provisional sentence follows the tier: telling an intermediate they are "new to this
+  // lift" is a claim the app has no business making, and the number is the same either way.
+  else if (provisional) sentence = trained ? "first_session_trained" : "first_session"
   else if (age >= 60 && (tierFor(input) === "untrained" || tierFor(input) === "beginner")) {
     sentence = "older_beginner"
   } else if (tierFor(input) === "intermediate" || tierFor(input) === "advanced") {
