@@ -7,6 +7,7 @@ import { exercisesForProfile } from "@/lib/coach/engine"
 import { extrasFor } from "@/lib/taz/i18n"
 import { loadStringsFor } from "@/lib/taz/load-strings"
 import { can } from "@/lib/taz/entitlements"
+import { BmiCard } from "@/components/taz/bmi-card"
 import { formatLoad, prescribeLoad, type LoadResult, type Sex } from "@/lib/taz/load"
 import { MiniTrend } from "@/components/taz/ring"
 import { Button, Card, Field, Pill, Segmented, SectionTitle, Select, TextInput, cx } from "@/components/taz/ui"
@@ -59,6 +60,7 @@ export function LoadTool() {
 
   return (
     <div className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-28">
+      <BmiCard />
       <Card gold className="p-4 mb-4">
         <div className="flex items-center gap-2 mb-1">
           <IconBolt width={16} height={16} className="text-primary" />

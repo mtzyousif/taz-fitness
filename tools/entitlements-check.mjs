@@ -32,7 +32,7 @@ try {
       jsx: "react-jsx", incremental: false, plugins: [], baseUrl: process.cwd(),
     },
     include: [],
-    files: [join(process.cwd(), "lib/taz/entitlements.ts")],
+    files: [join(process.cwd(), "lib/taz/entitlements.ts"), join(process.cwd(), "lib/taz/bmi.ts")],
   }))
   execFileSync("npx", ["tsc", "-p", join(out, "tsconfig.json")], { stdio: "pipe" })
   const Module = require("node:module")
@@ -88,6 +88,17 @@ try {
   walk(join(process.cwd(), "components"))
   const offenders = files.filter((f) => /\.entitlement\b/.test(readFileSync(f, "utf8")))
   eq("no component reads profile.entitlement directly", offenders.map((f) => f.replace(process.cwd() + "/", "")), [])
+
+  // ---- BMI: the number is free, the reading is the paid surface ----------------------
+  const bmiMod = require(join(out, "e", "lib/taz/bmi.js"))
+  eq("BMI of 80 kg at 1.78 m", bmiMod.computeBmi({ weightKg: 80, body: { heightCm: 178, age: 30, sex: "male" }, level: "beginner" }).value, 25.2)
+  eq("a missing height gives no number", bmiMod.computeBmi({ weightKg: 80, body: {}, level: "beginner" }).value, null)
+  eq("the band comes from the number", bmiMod.bmiBand(24.9), "normal")
+  eq("and the cut-offs are the published ones", [bmiMod.bmiBand(18.4), bmiMod.bmiBand(25), bmiMod.bmiBand(30)], ["under", "over", "obese"])
+  eq("a normal BMI on a lean build", bmiMod.readingFor("normal", "lean"), "normal_lean")
+  eq("the same normal BMI on a heavier build", bmiMod.readingFor("normal", "heavier"), "normal_heavier")
+  eq("a BMI over 30 on a lean build is not read as fat", bmiMod.readingFor("obese", "lean"), "obese_lean")
+  eq("and an unanswered shape defaults to average", bmiMod.readingFor("over", undefined), "over_average")
 
   console.log(`\nENTITLEMENTS: ${failures === 0 ? "OK" : "FAIL"} (${checks} checks)`)
   if (failures > 0) process.exitCode = 1
