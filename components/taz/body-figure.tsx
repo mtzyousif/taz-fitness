@@ -6,6 +6,7 @@ import "@/app/anatomy.css"
 import { TazFigure } from "@/lib/taz/anatomy-figure"
 import { LAYER_REGION, MUSCLE_LAYERS, type MuscleLayer } from "@/lib/taz/muscles"
 import type { RegionId } from "@/lib/taz/data"
+import { FIGURE_COVERAGE, type FigureCoverage, type FigureVariant } from "@/lib/taz/figure-config"
 
 type Heat = Partial<Record<RegionId, number>>
 
@@ -23,6 +24,7 @@ const SECONDARY_AT = 0.4
  */
 export function BodyFigure({
   view, heat = {}, injured = new Set(), onRegion, zoom = 1, primary, secondary, muscles,
+  variant = "viewer", coverage = FIGURE_COVERAGE,
 }: {
   view: "front" | "back"
   heat?: Heat
@@ -32,6 +34,10 @@ export function BodyFigure({
   injured?: Set<RegionId>
   onRegion?: (r: RegionId) => void
   zoom?: number
+  /** viewer: the three-quarter stage. thumb: the flatter, closer framing a grid needs. */
+  variant?: FigureVariant
+  /** one switch for the whole catalogue; see lib/taz/figure-config.ts */
+  coverage?: FigureCoverage
   primary?: MuscleLayer[]
   secondary?: MuscleLayer[]
 }) {
@@ -99,7 +105,7 @@ export function BodyFigure({
 
   return (
     <div
-      className="tz-anatomy h-full w-full"
+      className={`tz-anatomy tz-figure-${variant} tz-coverage-${coverage} h-full w-full`}
       onClick={onClick}
       style={{
         cursor: onRegion ? "pointer" : "default",

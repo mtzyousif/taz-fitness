@@ -77,7 +77,7 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
                 <button key={e.id} onClick={() => openEx(e)} className="tz-press w-full text-left">
                   <Card className={cx("p-3 flex items-center gap-3", isDone && "opacity-70")}>
                     <div className="h-14 w-14 shrink-0 rounded-xl tz-hero-grad grid place-items-center overflow-hidden">
-                      <div className="h-full max-w-9 py-1"><BodyFigure view={bodyViewFor(e)} heat={e.heat} muscles={e.muscles} /></div>
+                      <div className="h-full max-w-9 py-1"><BodyFigure view={bodyViewFor(e)} heat={e.heat} muscles={e.muscles} variant="thumb" /></div>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm tz-clamp-1">

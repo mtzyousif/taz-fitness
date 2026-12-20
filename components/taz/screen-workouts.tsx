@@ -56,7 +56,7 @@ export function WorkoutsScreen() {
                 <button key={e.id} onClick={() => openEx(e)} className="tz-press shrink-0 w-36 text-left">
                   <Card gold className="overflow-hidden">
                     <div className="h-28 tz-hero-grad grid place-items-center relative">
-                      <div className="h-full max-w-[76px] py-2"><BodyFigure view={bodyViewFor(e)} heat={e.heat} muscles={e.muscles} /></div>
+                      <div className="h-full max-w-[76px] py-2"><BodyFigure view={bodyViewFor(e)} heat={e.heat} muscles={e.muscles} variant="thumb" /></div>
                       {done && <div className="absolute top-1.5 right-1.5 text-success"><IconCheckCircle width={18} height={18} /></div>}
                     </div>
                     <div className="p-2.5">
@@ -107,7 +107,7 @@ function ExerciseCard({ exercise, onClick, done }: {
     <button onClick={onClick} className="tz-press text-left">
       <Card className="overflow-hidden h-full">
         <div className="h-32 tz-hero-grad grid place-items-center relative">
-          <div className="h-full max-w-[84px] py-2"><BodyFigure view={bodyViewFor(exercise)} heat={exercise.heat} muscles={exercise.muscles} /></div>
+          <div className="h-full max-w-[84px] py-2"><BodyFigure view={bodyViewFor(exercise)} heat={exercise.heat} muscles={exercise.muscles} variant="thumb" /></div>
           {done && <div className="absolute top-2 right-2 text-success"><IconCheckCircle width={18} height={18} /></div>}
           {adapted && <div className="absolute top-2 left-2"><Pill tone="warning"><IconBolt width={10} height={10} /></Pill></div>}
         </div>

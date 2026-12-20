@@ -60,7 +60,7 @@ function AppInner() {
 
   if (!hasPlan) {
     return (
-      <div className="min-h-dvh bg-background">
+      <div className="min-h-dvh bg-background" data-preview={mode === "preview" ? "1" : undefined}>
         {mode === "preview" && <PreviewBanner />}
         <Onboarding />
         <StorageNotice />
@@ -70,7 +70,7 @@ function AppInner() {
   }
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-background" data-preview={mode === "preview" ? "1" : undefined}>
       {mode === "preview" && <PreviewBanner />}
       <div className="tz-safe-top" />
       <main className="mx-auto max-w-md">

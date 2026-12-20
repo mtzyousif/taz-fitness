@@ -156,3 +156,9 @@
   opacity: 0.55;
   filter: none;
 }
+
+/* ---- Framing variants and the one coverage switch (lib/taz/figure-config.ts) ---- */
+/* thumbnails: flatter and closer, so the movement is readable at 56px in a list */
+.tz-figure-thumb > svg { transform: none; }
+/* bare hides the drawn shorts; clothed shows them. Nothing per exercise decides this. */
+.tz-coverage-bare .shorts { display: none; }
