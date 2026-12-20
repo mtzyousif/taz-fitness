@@ -11,6 +11,12 @@ import {
   type Profile, type RegionId,
 } from "@/lib/taz/data"
 import { planRepRange } from "@/lib/taz/load"
+import {
+  EFFORT_BASE, EFFORT_FIRST_EXPOSURE_DELTA, EFFORT_LATE_POSITION_AFTER,
+  EFFORT_LATE_POSITION_DELTA, EFFORT_MAX, EFFORT_MIN, EFFORT_ROLE_DELTA, FINISHER_POOL,
+  MAX_MOVEMENTS, NOT_PRESCRIBABLE, PATTERNS, ROLE_SETS, SET_RANGE,
+  type Pattern,
+} from "./plan-tables"
 import type { Lang } from "@/lib/taz/i18n"
 import {
   DEFAULT_KNOWLEDGE, type CoachKnowledge, type EquipmentItem, type ExerciseRole, type JointLoad,
@@ -126,6 +132,7 @@ function blockedLoads(p: Profile, k: CoachKnowledge): Set<JointLoad> {
 }
 
 function usable(e: KnowledgeExercise, p: Profile, k: CoachKnowledge, items: Set<EquipmentItem>, blocked: Set<JointLoad>): boolean {
+  if (NOT_PRESCRIBABLE.includes(e.id)) return false
   if (!e.needs.every((n) => n === "bodyweight" || items.has(n))) return false
   if ((LEVEL_RANK[EXERCISE_LEVEL[e.id] ?? "beginner"] ?? 0) > (LEVEL_RANK[p.level] ?? 0)) return false
   if (e.jointLoad.some((l) => blocked.has(l))) return false
@@ -147,6 +154,38 @@ export function exercisesForProfile(p: Profile, k: CoachKnowledge): Exercise[] {
     if (ex) out.push(ex)
   }
   return out
+}
+
+/**
+ * The effort a movement is prescribed at. The level sets the base; the role moves it (the day's
+ * primary movement is the hardest prescribed effort), a movement the person has not done before
+ * sits lower because nobody knows their effort on an unfamiliar lift, and later movements in the
+ * session sit lower again. It answers "why 6 and not 7" for a named movement in a named position.
+ */
+export function effortFor(
+  level: Level,
+  role: ExerciseRole,
+  position: number,
+  firstExposure: boolean,
+): number {
+  // "The primary movement of the day" is one movement, not every movement the catalogue calls
+  // primary: the first one carries the top effort and the rest sit below it.
+  const effective: ExerciseRole = role === "primary" && position > 0 ? "accessory" : role
+  let v = (EFFORT_BASE[level] ?? EFFORT_BASE.beginner) + (EFFORT_ROLE_DELTA[effective] ?? 0)
+  if (firstExposure) v += EFFORT_FIRST_EXPOSURE_DELTA
+  // Position inside the session matters on its own: the same accessory is a harder ask as the
+  // second movement than as the fourth, so each step after the first costs half a point, up to
+  // the table's own late-position floor.
+  if (position > 0) v -= 0.5 * Math.min(position, 2)
+  if (position > EFFORT_LATE_POSITION_AFTER) v += EFFORT_LATE_POSITION_DELTA
+  return Math.max(EFFORT_MIN, Math.min(EFFORT_MAX, Math.round(v * 2) / 2))
+}
+
+/** Sets for a role, inside the guideline range for the level. */
+export function setsFor(level: Level, role: ExerciseRole, landmarkMax: number): number {
+  const [lo, hi] = SET_RANGE[level] ?? SET_RANGE.beginner
+  const want = Math.round(landmarkMax * (ROLE_SETS[role] ?? 0.75))
+  return Math.max(lo, Math.min(hi, want))
 }
 
 /**
@@ -198,6 +237,7 @@ function pickForDay(
   pool: KnowledgeExercise[],
   count: number,
   usage: Map<string, number>,
+  level: Level,
 ): KnowledgeExercise[] {
   // Picked greedily, one movement at a time, because the day's own picks change what the next
   // pick is worth: after a squat, another squat-pattern movement is worth less than a hinge.
@@ -206,6 +246,14 @@ function pickForDay(
   const out: KnowledgeExercise[] = []
   const taken = new Set<string>()
   const pickedToday = new Map<RegionId, number>()
+  const caps = MAX_MOVEMENTS[level] ?? MAX_MOVEMENTS.beginner
+  const byPattern = new Map<Pattern, number>()
+  const patternOf = (e: KnowledgeExercise): Pattern | undefined => PATTERNS[e.id]
+  const allowed = (e: KnowledgeExercise): boolean => {
+    const p = patternOf(e)
+    if (!p) return true
+    return (byPattern.get(p) ?? 0) < (caps[p] ?? 99)
+  }
 
   const scoreOf = (e: KnowledgeExercise): number => {
     const primaryHit = focus.includes(e.primary) ? 2 : 0
@@ -224,6 +272,7 @@ function pickForDay(
     let bestScore = 0
     for (const e of pool) {
       if (taken.has(e.id)) continue
+      if (!allowed(e)) continue
       const score = scoreOf(e)
       if (score <= 0) continue
       const better = score > bestScore
@@ -234,6 +283,31 @@ function pickForDay(
     out.push(best)
     taken.add(best.id)
     pickedToday.set(best.primary, (pickedToday.get(best.primary) ?? 0) + 1)
+    const bp = patternOf(best)
+    if (bp) byPattern.set(bp, (byPattern.get(bp) ?? 0) + 1)
+  }
+
+  // The balance rule, enforced on the session rather than checked afterwards: pulling must at
+  // least match pressing. If the greedy pass left more presses than pulls, the last press is
+  // swapped for the best available pull; if there is no pull left, the press is dropped, because
+  // a push-only session is worse than a short one.
+  const countOf = (p: Pattern) => out.filter((e) => patternOf(e) === p).length
+  let guard = 0
+  while (countOf("press") > countOf("pull") && guard++ < 6) {
+    const lastPress = [...out].reverse().find((e) => patternOf(e) === "press")
+    if (!lastPress) break
+    const replacement = pool
+      .filter((e) => patternOf(e) === "pull" && !taken.has(e.id))
+      .sort((x, y) => (usage.get(x.id) ?? 0) - (usage.get(y.id) ?? 0))[0]
+    if (replacement) {
+      const at = out.indexOf(lastPress)
+      out[at] = replacement
+      taken.delete(lastPress.id)
+      taken.add(replacement.id)
+    } else {
+      out.splice(out.indexOf(lastPress), 1)
+      taken.delete(lastPress.id)
+    }
   }
 
   // A day is allowed to be short when the focus genuinely has little left. Only an empty
@@ -323,27 +397,32 @@ export function buildProgram(
   for (let i = 0; i < sessions; i++) {
     const label = template?.split[i] ?? "full"
     const focus = FOCUS[label] ?? FOCUS.full
-    const picks = pickForDay(focus, pool, perSession, usage)
+    const picks = pickForDay(focus, pool, perSession, usage, a.experience)
     for (const p of picks) usage.set(p.id, (usage.get(p.id) ?? 0) + 1)
     // The user's own adjustments, applied where the plan is built rather than promised in a
     // message: "make it easier" takes a set off and 20% off the reps, "make it harder" adds a
     // set. Bounded so a button cannot walk the plan outside the guideline ceiling.
     const setDelta = Math.max(-1, Math.min(1, profile.plan?.setDelta ?? 0))
-    const exercises = picks.map((ke) => {
+    const exercises = picks.map((ke, position) => {
       const ex = getExercise(ke.id) as Exercise
       const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe, repRange)
-      const sets = Math.max(2, Math.round(pe.sets * deloadFactor))
+      // Sets from the role's share of the level's range, effort from the effort table: the
+      // position and whether this is a first exposure are inputs, not decoration.
+      const firstExposure = (usage.get(ke.id) ?? 0) === 0
+      const sets = Math.max(2, Math.round(setsFor(a.experience, ke.role, landmark.maxSetsPerSession) * deloadFactor))
       const reps = Math.max(4, Math.round(pe.reps * deloadFactor))
       return {
         ...pe,
-        sets: Math.max(1, Math.min(5, sets + setDelta)),
+        sets: Math.max(1, Math.min(4, sets + setDelta)),
         reps: setDelta < 0 ? Math.max(4, Math.round(reps * 0.8)) : reps,
+        rpe: effortFor(a.experience, ke.role, position, firstExposure),
       }
     })
     // one conditioning finisher, rotated so the same one does not land every session
     let finishers: ProgramExercise[] = []
-    if (conditioningPool.length > 0) {
-      const next = conditioningPool
+    const finisherPool = conditioningPool.filter((e) => FINISHER_POOL.includes(e.id))
+    if (finisherPool.length > 0) {
+      const next = finisherPool
         .slice()
         .sort((x, y) => (conditioningUsage.get(x.id) ?? 0) - (conditioningUsage.get(y.id) ?? 0))[0]
       if (next) {
@@ -355,7 +434,7 @@ export function buildProgram(
       // "Add cardio" means a second conditioning piece on every training day, and it only
       // claims that when a second one actually exists for this profile's equipment.
       if (profile.plan?.cardio) {
-        const second = conditioningPool
+        const second = finisherPool
           .filter((x) => !finishers.some((f) => f.id === x.id))
           .sort((x, y) => (conditioningUsage.get(x.id) ?? 0) - (conditioningUsage.get(y.id) ?? 0))[0]
         if (second) {

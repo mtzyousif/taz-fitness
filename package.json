@@ -11,7 +11,9 @@
     "tables:emit": "python3 tools/load-tables.py --rewrite",
     "tables:check": "python3 tools/load-tables.py",
     "check:load": "node tools/load-model-check.mjs",
-    "check:plan": "node tools/plan-check.mjs"
+    "check:plan": "node tools/plan-check.mjs",
+    "plan:emit": "python3 tools/plan-tables.py --rewrite",
+    "plan:check": "python3 tools/plan-tables.py"
   },
   "dependencies": {
     "@swetate/auth": "0.1.0",
