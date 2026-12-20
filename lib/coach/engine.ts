@@ -152,7 +152,11 @@ function pickForDay(
       const primaryHit = focus.includes(e.primary) ? 2 : 0
       const secondaryHits = e.secondary.filter((r) => focus.includes(r)).length
       const used = usage.get(e.id) ?? 0
-      return { e, used, score: primaryHit + secondaryHits + (e.compound ? 1 : 0) - used * 3 }
+      const relevance = primaryHit + secondaryHits
+      // A compound only gets its bonus once the movement is relevant to the day at all;
+      // otherwise every compound in the catalogue would qualify for every day.
+      const score = relevance === 0 ? 0 : relevance + (e.compound ? 1 : 0) - used * 3
+      return { e, used, score }
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || a.used - b.used)
