@@ -97,5 +97,13 @@ The container serves from the root, and the `Dockerfile` pins the base path empt
   and fails on any 404 in the container log.
 - `docs/demo-video-shot-list.md` - the three-minute demo video script.
 
-The image tag is immutable by design: `1.0.0` is the build submitted to Pi, and the workflow
+The image tag is immutable by design: `1.0.1` is the build submitted to Pi, and the workflow
 will not rebuild or republish an existing tag.
+
+### Local installs (SoloHost) and the Pi gate
+
+Pi sign-in cannot work from `http://127.0.0.1:<port>`, the origin Pi Desktop serves a
+SoloHost app from, so on exactly those two hostnames (`127.0.0.1`, `localhost`) the app
+renders the preview surface instead of the gate: same demo data, same "nothing is saved"
+banner, no account invented. Every other host - the Pages build, Pi Browser, any real
+domain - keeps the gate. See `isLocalInstallHost` in `components/pi-app.tsx`.
