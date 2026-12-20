@@ -3,16 +3,17 @@
 import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, exercisesForMode, estimate1rm, regionLabel, REGIONS, getExercise,
+  exName, exercisesForMode, regionLabel, REGIONS, getExercise,
   type PlanAnswers, type RegionId, type Severity, type Goal, type Level,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
 import type { InterviewQuestion } from "@/lib/coach/knowledge"
 import type { ProgramDay } from "@/lib/coach/engine"
-import { MiniTrend } from "@/components/taz/ring"
 import { Button, Card, Pill, Segmented, SectionTitle, TextInput, Select, cx } from "@/components/taz/ui"
 import { Sheet } from "@/components/taz/feedback"
+import { LoadTool } from "@/components/taz/load-tool"
+import { loadStringsFor } from "@/lib/taz/load-strings"
 import {
   IconCoach, IconTrend, IconBolt, IconTarget, IconHeart, IconCheck, IconSparkle, IconChevronRight, IconChevronLeft,
 } from "@/components/taz/icons"
@@ -33,9 +34,9 @@ export function CoachScreen() {
       </header>
       <div className="px-4 pb-3">
         <Segmented value={tab} onChange={(v) => setTab(v as Tab)}
-          options={[{ id: "plan", label: ui.assistantTitle }, { id: "tools", label: ex.tools }]} />
+          options={[{ id: "plan", label: ui.assistantTitle }, { id: "tools", label: loadStringsFor(lang).title }]} />
       </div>
-      {tab === "plan" ? <PlanCoach /> : <OneRmTools />}
+      {tab === "plan" ? <PlanCoach /> : <LoadTool />}
     </div>
   )
 }
@@ -311,68 +312,4 @@ function ActionBtn({ icon, label, onClick }: { icon: React.ReactNode; label: str
   )
 }
 
-/* ------------------------------ 1RM tools ------------------------------ */
 
-function OneRmTools() {
-  const { dict, lang, profile, oneRm, addOneRm, pushToast } = useTaz()
-  const pool = useMemo(() => exercisesForMode(profile.equipment), [profile.equipment])
-  const [exId, setExId] = useState<string>(pool[0]?.id ?? "")
-  const [weight, setWeight] = useState("40")
-  const [reps, setReps] = useState("5")
-
-  const estimate = () => {
-    const w = parseFloat(weight) || 0
-    const r = parseInt(reps, 10) || 0
-    const val = addOneRm(exId, w, r)
-    pushToast(`${dict.wYour1rm}: ${val} kg`, "success")
-  }
-
-  const series = useMemo(() => oneRm.filter((o) => o.exerciseId === exId).map((o) => o.value), [oneRm, exId])
-  const preview = estimate1rm(parseFloat(weight) || 0, parseInt(reps, 10) || 0)
-
-  return (
-    <div className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-28">
-      <Card gold className="p-4 mb-4">
-        <div className="flex items-center gap-2 mb-3">
-          <IconTarget width={16} height={16} className="text-primary" />
-          <span className="font-bold text-sm">{dict.w1rm}</span>
-        </div>
-        <p className="text-xs text-muted-foreground mb-4">{dict.w1rmDesc}</p>
-
-        <label className="block mb-3">
-          <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">{extrasFor(lang).exercise}</span>
-          <Select value={exId} onChange={(e) => setExId(e.target.value)}>
-            {pool.map((e) => <option key={e.id} value={e.id}>{exName(e, lang)}</option>)}
-          </Select>
-        </label>
-
-        <div className="grid grid-cols-2 gap-3 mb-4">
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">{dict.wWeightLifted}</span>
-            <TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">{dict.wRepsDone}</span>
-            <TextInput inputMode="numeric" value={reps} onChange={(e) => setReps(e.target.value.replace(/[^0-9]/g, ""))} maxLength={2} />
-          </label>
-        </div>
-
-        <div className="flex items-center justify-between rounded-xl bg-secondary/60 px-4 py-3 mb-4">
-          <span className="text-xs text-muted-foreground">{dict.wYour1rm}</span>
-          <span className="text-2xl font-black tz-nums tz-gold-text">{preview} <span className="text-sm">kg</span></span>
-        </div>
-
-        <Button full onClick={estimate}><IconBolt width={18} height={18} /> {dict.wEstimate}</Button>
-      </Card>
-
-      {series.length > 0 ? (
-        <Card className="p-4">
-          <SectionTitle action={<Pill tone="accent"><IconTrend width={12} height={12} /> {series[series.length - 1]} kg</Pill>}>{dict.wTrend}</SectionTitle>
-          <MiniTrend values={series} />
-        </Card>
-      ) : (
-        <p className="text-center text-xs text-muted-foreground py-4">{dict.wNoData}</p>
-      )}
-    </div>
-  )
-}

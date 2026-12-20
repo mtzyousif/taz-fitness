@@ -1,0 +1,248 @@
+/**
+ * Copy for the load module, in all six app languages.
+ *
+ * Kept out of lib/taz/i18n.ts because this is one feature's vocabulary, and because the
+ * sentences here are the spec's own (§6.3a): they are written to be true, short and free of
+ * promises. Two rules come straight from TRAINING-LOAD-SPEC and apply to every string below:
+ *
+ *  - never a result ("add 5 kg a week and you will..."), never a rank ("you are beginner
+ *    level"), never a percentage of a maximum the user has not measured;
+ *  - the screening questions say why they are asking. A question that looks like a form gets
+ *    answered carelessly or not at all, and a careless answer is worse than a declined one.
+ *
+ * The Arabic is authored rather than translated and still needs a native speaker's read
+ * before it ships, the same as the body-shape bands.
+ */
+import type { Lang } from "@/lib/taz/i18n"
+
+const L = (en: string, ar: string, zh: string, es: string, hi: string, fr: string): Record<Lang, string> =>
+  ({ en, ar, zh, es, hi, fr })
+
+export const LOAD_STRINGS = {
+  title: L("Load", "الأوزان", "负荷", "Carga", "भार", "Charge"),
+  subtitle: L(
+    "The weight to lift, and where the number came from.",
+    "الوزن اللي ترفعه، ومصدر الرقم.",
+    "该举多重，以及这个数字的来源。",
+    "El peso que toca levantar y de dónde sale el número.",
+    "कितना वज़न उठाना है, और यह आंकड़ा कहाँ से आया।",
+    "Le poids à soulever, et d'où vient le chiffre.",
+  ),
+
+  needBody: L(
+    "Three facts and this works: your age, your height and whether you train as a man or a woman. The weight tables differ by sex, and height is what tells a heavy frame from a strong one.",
+    "محتاجين تلات حاجات: سنك، طولك، وهل بتتمرن كراجل ولا ست. جداول الأوزان بتختلف حسب النوع، والطول هو اللي بيفرّق بين جسم تقيل وجسم قوي.",
+    "需要三项信息：年龄、身高，以及你按男性还是女性训练。负重表按性别区分，身高决定身体是偏重还是偏壮。",
+    "Tres datos y funciona: tu edad, tu altura y si entrenas como hombre o como mujer. Las tablas de peso cambian según el sexo, y la altura distingue un cuerpo pesado de uno fuerte.",
+    "तीन बातें और यह काम करेगा: आपकी उम्र, लंबाई, और आप पुरुष या महिला के रूप में ट्रेनिंग करते हैं। वज़न की तालिकाएँ लिंग के अनुसार बदलती हैं, और लंबाई भारी शरीर और मज़बूत शरीर में फ़र्क बताती है।",
+    "Trois informations et cela fonctionne : votre âge, votre taille et si vous vous entraînez comme homme ou comme femme. Les tables de charge diffèrent selon le sexe, et la taille distingue une charpente lourde d'une charpente solide.",
+  ),
+  needBodyCta: L("Add them", "ضيفهم", "添加", "Añadirlos", "जोड़ें", "Les ajouter"),
+
+  workingFor: L("Working weight", "وزن الشغل", "工作重量", "Peso de trabajo", "कार्य भार", "Charge de travail"),
+  firstSet: L("Starting weight", "وزن البداية", "起始重量", "Peso inicial", "शुरुआती भार", "Charge de départ"),
+  eachHand: L("in each hand", "في كل إيد", "每只手", "en cada mano", "हर हाथ में", "dans chaque main"),
+  plates: L("Plates per side", "الأقراص لكل ناحية", "每侧杠片", "Discos por lado", "प्रत्येक ओर प्लेट", "Disques par côté"),
+  bareBar: L("the bar alone", "البار لوحده", "只有杠铃杆", "solo la barra", "सिर्फ़ बार", "la barre seule"),
+  stackNumber: L("the number on the stack", "الرقم على الأثقال", "配重片上的数字", "el número de la pila", "स्टैक पर लिखा नंबर", "le numéro sur la pile"),
+  repsTarget: L("reps", "تكرار", "次", "reps", "रेप", "répétitions"),
+  pairLabel: L("the pair", "الاتنين مع بعض", "两只合计", "el par", "जोड़ी", "la paire"),
+  provisional: L("starting point", "نقطة بداية", "起点", "punto de partida", "शुरुआती बिंदु", "point de départ"),
+  yourNumber: L("from your own set", "من مجموعتك إنت", "来自你自己的一组", "de tu propia serie", "आपके अपने सेट से", "d'après votre propre série"),
+  nextLine: L("After one set it moves to", "بعد مجموعة واحدة يبقى", "完成一组后变为", "Tras una serie pasa a", "एक सेट के बाद हो जाएगा", "Après une série, cela passe à"),
+  rampHint: L(
+    "Do 3 to 8 reps. If you get more than 8, add one step and try again.",
+    "اعمل من ٣ لـ ٨ تكرارات. لو عملت أكتر من ٨، زوّد درجة واحدة وجرب تاني.",
+    "做 3 到 8 次。如果超过 8 次，加一档再试。",
+    "Haz de 3 a 8 repeticiones. Si pasas de 8, sube un escalón y vuelve a probar.",
+    "3 से 8 रेप करें। अगर 8 से ज़्यादा हो जाएँ, तो एक स्टेप बढ़ाकर फिर कोशिश करें।",
+    "Faites 3 à 8 répétitions. Si vous en faites plus de 8, montez d'un cran et recommencez.",
+  ),
+
+  calibrateTitle: L("Log a set", "سجّل مجموعة", "记录一组", "Registra una serie", "एक सेट दर्ज करें", "Enregistrer une série"),
+  calibrateBody: L(
+    "Tell it what you actually lifted. Your own number replaces the estimate for this exercise.",
+    "قولّه إنت رفعت كام. رقمك إنت بيحل محل التقدير في التمرين ده.",
+    "写下你实际举起的重量。你自己的数字会取代这个动作的估算。",
+    "Di lo que levantaste de verdad. Tu número sustituye la estimación en este ejercicio.",
+    "बताएँ आपने असल में कितना उठाया। आपका अपना आंकड़ा इस कसरत का अनुमान बदल देगा।",
+    "Dites ce que vous avez réellement soulevé. Votre chiffre remplace l'estimation pour cet exercice.",
+  ),
+  weightLifted: L("Weight", "الوزن", "重量", "Peso", "वज़न", "Poids"),
+  repsDone: L("Reps", "التكرارات", "次数", "Reps", "रेप", "Répétitions"),
+  calibrate: L("Save this set", "احفظ المجموعة", "保存这一组", "Guardar la serie", "यह सेट सहेजें", "Enregistrer la série"),
+  calibrateInvalid: L(
+    "Use 3 to 8 reps. Above 8 the estimate gets unreliable, so add weight instead.",
+    "استخدم من ٣ لـ ٨ تكرارات. فوق ٨ التقدير بيبقى غير دقيق، فزوّد الوزن بدل كده.",
+    "请用 3 到 8 次。超过 8 次估算就不准了，请加重。",
+    "Usa de 3 a 8 repeticiones. Por encima de 8 la estimación deja de ser fiable: sube el peso.",
+    "3 से 8 रेप इस्तेमाल करें। 8 से ऊपर अनुमान भरोसेमंद नहीं रहता, इसलिए वज़न बढ़ाएँ।",
+    "Utilisez 3 à 8 répétitions. Au-delà de 8, l'estimation n'est plus fiable : augmentez la charge.",
+  ),
+
+  referTitle: L("This needs a doctor's answer", "ده محتاج رد من دكتور", "这需要医生的答复", "Esto necesita la respuesta de un médico", "इसके लिए डॉक्टर का जवाब चाहिए", "Cela demande l'avis d'un médecin"),
+  referBody: L(
+    "Before we set a weight, one of your answers needs a clinician. Nothing here is a diagnosis, and you can still train: ask what you are cleared to lift, then come back and we will set the number.",
+    "قبل ما نحدد وزن، إجابة من إجاباتك محتاجة دكتور. الكلام هنا مش تشخيص، وتقدر تتمرن برضه: اسأل إيه المسموح ليك تشيله، وارجع نحدد الرقم.",
+    "在设定重量之前，你的一项回答需要医生确认。这里不是诊断，你仍然可以训练：问清可以举多重，再回来设定数字。",
+    "Antes de poner un peso, una de tus respuestas necesita un clínico. Nada de esto es un diagnóstico y puedes seguir entrenando: pregunta qué puedes levantar y vuelve para poner el número.",
+    "वज़न तय करने से पहले आपके एक जवाब पर डॉक्टर की राय चाहिए। यह निदान नहीं है, और आप ट्रेनिंग कर सकते हैं: पूछें कि आप कितना उठा सकते हैं, फिर आकर हम आंकड़ा तय करेंगे।",
+    "Avant de fixer une charge, une de vos réponses demande un avis médical. Rien ici n'est un diagnostic, et vous pouvez continuer à vous entraîner : demandez ce que vous êtes autorisé à soulever, puis revenez fixer le chiffre.",
+  ),
+
+  startLightTitle: L("Start light and log it", "ابدأ خفيف وسجّلها", "先轻一点并记录", "Empieza ligero y regístralo", "हल्का शुरू करें और दर्ज करें", "Commencez léger et notez-le"),
+  startLightBody: L(
+    "There is no published table for this movement, so the app will not invent one. Take the lightest weight you can control for the reps, log that set, and the next number comes from you.",
+    "مفيش جدول منشور للتمرين ده، والتطبيق مش هيخترع واحد. خد أخف وزن تقدر تتحكم فيه للعدد ده، سجّل المجموعة، والرقم الجاي هيبقى منك إنت.",
+    "这个动作没有公开的数据表，应用不会凭空编一个。选你能控制的最轻重量完成这些次数，记录这一组，下一个数字来自你自己。",
+    "No hay tabla publicada para este movimiento y la app no va a inventarla. Coge el peso más ligero que controles para esas repeticiones, registra la serie y el siguiente número saldrá de ti.",
+    "इस मूवमेंट के लिए कोई प्रकाशित तालिका नहीं है, और ऐप कोई बना नहीं देगा। इतने रेप के लिए जो सबसे हल्का वज़न आप नियंत्रित कर सकें वह लें, वह सेट दर्ज करें, अगला आंकड़ा आपसे आएगा।",
+    "Aucune table publiée n'existe pour ce mouvement, et l'app n'en inventera pas. Prenez la charge la plus légère que vous contrôlez sur ces répétitions, enregistrez la série, et le chiffre suivant viendra de vous.",
+  ),
+
+  setupTitle: L("Your numbers", "أرقامك", "你的数据", "Tus datos", "आपके आंकड़े", "Vos données"),
+  setupBody: L(
+    "Used to size the weight. Not a body-fat estimate, not a health score, and never shown back to you as a label.",
+    "بتُستخدم لتحديد الوزن. مش تقدير دهون، ومش تقييم صحة، وعمرها ما هتظهرلك كتصنيف.",
+    "只用于确定重量。不是体脂估算，不是健康评分，也不会作为标签显示给你。",
+    "Sirven para calcular el peso. No son una estimación de grasa ni una nota de salud, y nunca se te muestran como etiqueta.",
+    "वज़न तय करने के लिए इस्तेमाल होते हैं। यह फैट का अनुमान नहीं, सेहत का स्कोर नहीं, और कभी लेबल के रूप में नहीं दिखाया जाएगा।",
+    "Servent à caler la charge. Ce n'est pas une estimation de masse grasse, ni une note de santé, et cela ne vous est jamais renvoyé comme une étiquette.",
+  ),
+  ageLabel: L("Age", "السن", "年龄", "Edad", "उम्र", "Âge"),
+  sexLabel: L("You train as", "بتتمرن كـ", "你的训练身份", "Entrenas como", "आप ट्रेनिंग करते हैं", "Vous vous entraînez comme"),
+  sexMale: L("A man", "راجل", "男性", "Hombre", "पुरुष", "Homme"),
+  sexFemale: L("A woman", "ست", "女性", "Mujer", "महिला", "Femme"),
+  sexPrivate: L("Prefer not to say", "أفضّل ما أقولش", "不想说", "Prefiero no decirlo", "नहीं बताना चाहते", "Je préfère ne pas le dire"),
+  heightLabel: L("Height, cm", "الطول بالسنتيمتر", "身高（厘米）", "Altura, cm", "लंबाई, सेमी", "Taille, cm"),
+
+  screenTitle: L("Six quick questions", "ست أسئلة سريعة", "六个小问题", "Seis preguntas rápidas", "छह छोटे सवाल", "Six questions rapides"),
+  screenBody: L(
+    "Each one changes the weight or stops it. Skip any you like: skipping gives you the cautious version, not a locked app.",
+    "كل سؤال بيغيّر الوزن أو بيوقفه. تقدر تسيب اللي يعجبك: السكوت معناه نسخة حذرة، مش تطبيق مقفول.",
+    "每个问题都会改变重量或叫停。可以跳过任何一个：跳过得到的是保守版本，不是被锁住的应用。",
+    "Cada una cambia el peso o lo detiene. Puedes saltarte las que quieras: saltar te da la versión prudente, no una app bloqueada.",
+    "हर सवाल वज़न बदलता है या रोक देता है। जिसे चाहें छोड़ दें: छोड़ने पर सतर्क वाला रूप मिलता है, ऐप बंद नहीं होता।",
+    "Chacune change la charge ou l'arrête. Sautez celles que vous voulez : sauter donne la version prudente, pas une app verrouillée.",
+  ),
+  screenSkip: L("Skip the rest", "سيب الباقي", "跳过其余", "Saltar el resto", "बाकी छोड़ें", "Passer le reste"),
+  why: L("Why:", "ليه:", "为什么：", "Por qué:", "क्यों:", "Pourquoi :"),
+
+  qSymptoms: L("Chest pain, dizziness or breathlessness, or a heart, kidney or metabolic condition?", "ألم في الصدر، دوخة، أو نهجان، أو مرض في القلب أو الكلى أو التمثيل الغذائي؟", "胸痛、头晕或气短，或有心脏、肾脏或代谢疾病？", "¿Dolor en el pecho, mareos o falta de aire, o una enfermedad del corazón, riñón o metabólica?", "सीने में दर्द, चक्कर या साँस फूलना, या दिल, गुर्दे या मेटाबॉलिक बीमारी?", "Douleur thoracique, vertiges ou essoufflement, ou une maladie cardiaque, rénale ou métabolique ?"),
+  whySymptoms: L("These are the answers that stop a prescription and send it to a clinician.", "دي الإجابات اللي بتوقف وصف الوزن وتروح لدكتور.", "这些回答会中止负荷建议，转交医生。", "Son las respuestas que detienen la prescripción y la envían a un clínico.", "ये जवाब भार की सलाह रोककर डॉक्टर के पास भेजते हैं।", "Ce sont les réponses qui arrêtent la prescription et l'adressent à un clinicien."),
+
+  qBp: L("Your blood pressure", "ضغط الدم", "你的血压", "Tu presión arterial", "आपका ब्लड प्रेशर", "Votre tension artérielle"),
+  whyBp: L("A high reading caps the load, a very high one stops it until a doctor clears you.", "الضغط العالي بيحدد سقف للوزن، والضغط العالي جداً بيوقفه لحد ما دكتور يوافق.", "偏高会限制重量，很高则在医生确认前叫停。", "Una lectura alta limita la carga; una muy alta la detiene hasta que un médico te autorice.", "ज़्यादा रीडिंग भार सीमित करती है, बहुत ज़्यादा डॉक्टर की मंज़ूरी तक रोक देती है।", "Une tension élevée plafonne la charge ; une tension très élevée l'arrête jusqu'à l'accord d'un médecin."),
+  bpNormal: L("Normal", "طبيعي", "正常", "Normal", "सामान्य", "Normale"),
+  bpHigh: L("High", "عالي", "偏高", "Alta", "ज़्यादा", "Élevée"),
+  bpVeryHigh: L("180/110 or above", "١٨٠/١١٠ أو أكتر", "180/110 或更高", "180/110 o más", "180/110 या ज़्यादा", "180/110 ou plus"),
+  bpUnknown: L("I don't know", "مش عارف", "不知道", "No lo sé", "पता नहीं", "Je ne sais pas"),
+
+  qDiabetes: L("Diabetes", "السكري", "糖尿病", "Diabetes", "डायबिटीज़", "Diabète"),
+  whyDiabetes: L("It changes the pace, not the weight: heavier work is better for it, so you are not sent to the lightest dumbbells.", "بيغيّر الإيقاع مش الوزن: الشغل التقيل أحسن له، فمش هتتحول لأخف دمبل.", "它改变节奏而非重量：较重训练对它更好，所以不会把你推向最轻的哑铃。", "Cambia el ritmo, no el peso: el trabajo pesado le va mejor, así que no te mandamos a las mancuernas más ligeras.", "यह गति बदलता है, वज़न नहीं: भारी काम इसके लिए बेहतर है, इसलिए आपको सबसे हल्के डम्बल पर नहीं भेजा जाता।", "Cela change le rythme, pas la charge : le travail lourd lui est préférable, vous n'êtes donc pas renvoyé aux haltères les plus légers."),
+  dNone: L("No", "لا", "没有", "No", "नहीं", "Non"),
+  dType2: L("Type 2", "النوع التاني", "2 型", "Tipo 2", "टाइप 2", "Type 2"),
+  dType1: L("Type 1", "النوع الأول", "1 型", "Tipo 1", "टाइप 1", "Type 1"),
+
+  qPregnancy: L("Pregnant, or within 12 weeks of giving birth?", "حامل، أو عدّى أقل من ١٢ أسبوع على الولادة؟", "怀孕中，或产后 12 周内？", "¿Embarazada o dentro de las 12 semanas tras el parto?", "गर्भवती, या प्रसव के 12 हफ़्ते के भीतर?", "Enceinte, ou dans les 12 semaines après l'accouchement ?"),
+  whyPregnancy: L("Load stays moderate and breathing is never held. Your clinician's plan wins over anything here.", "الوزن بيفضل متوسط ومفيش حبس للنفس. خطة دكتورك أهم من أي حاجة هنا.", "负荷保持中等，绝不憋气。医生的方案优先于这里的一切。", "La carga se queda moderada y nunca se aguanta la respiración. El plan de tu clínico manda sobre todo esto.", "भार मध्यम रहता है और साँस कभी नहीं रोकी जाती। आपके डॉक्टर की योजना यहाँ सबसे ऊपर है।", "La charge reste modérée et la respiration n'est jamais bloquée. Le plan de votre clinicien prime sur tout ici."),
+  pNo: L("No", "لا", "不是", "No", "नहीं", "Non"),
+  pPregnant: L("Pregnant", "حامل", "怀孕中", "Embarazada", "गर्भवती", "Enceinte"),
+  pPostpartum: L("Gave birth recently", "ولدت قريب", "近期生产", "Di a luz hace poco", "हाल में प्रसव", "Accouchement récent"),
+
+  qJoint: L("Any injury or pain right now?", "في إصابة أو وجع دلوقتي؟", "现在有受伤或疼痛吗？", "¿Alguna lesión o dolor ahora?", "अभी कोई चोट या दर्द?", "Une blessure ou une douleur en ce moment ?"),
+  whyJoint: L("Pain up to 5 of 10 that settles within a day is workable; anything sharper means less load or less range.", "وجع لحد ٥ من ١٠ ويهدى في يوم مقبول؛ أي حاجة أقوى معناها وزن أقل أو مدى أقل.", "疼痛不超过 5 分且一天内缓解可以练；更强就要减重量或缩小幅度。", "Un dolor de hasta 5 sobre 10 que baja en un día es aceptable; si es más fuerte, menos carga o menos recorrido.", "10 में 5 तक दर्द जो एक दिन में कम हो जाए ठीक है; उससे तेज़ हो तो वज़न या रेंज कम करें।", "Une douleur jusqu'à 5 sur 10 qui retombe en une journée est gérable ; au-delà, moins de charge ou d'amplitude."),
+
+  qRestriction: L("Has a clinician given you a weight limit or told you to avoid something?", "دكتور حددلك حد للوزن أو قالك تتجنب حاجة؟", "有医生给你设过重量上限，或让你避免某些动作吗？", "¿Un clínico te ha puesto un límite de peso o te ha dicho que evites algo?", "किसी डॉक्टर ने वज़न की सीमा दी है या कुछ करने से मना किया है?", "Un clinicien vous a-t-il fixé une limite de charge ou demandé d'éviter quelque chose ?"),
+  whyRestriction: L("A limit is held exactly. An instruction to avoid something means a clinician sets the plan, not the app.", "الحد بيتمسك بيه بالحرف. لو فيه حاجة اتقال تتجنبها، يبقى الدكتور هو اللي يحدد الخطة مش التطبيق.", "上限会被严格执行。如果被要求避免某些动作，由医生制定方案，而不是应用。", "El límite se respeta tal cual. Si te han dicho que evites algo, el plan lo pone un clínico, no la app.", "सीमा का ठीक से पालन होता है। कुछ टालने को कहा गया हो तो योजना डॉक्टर बनाते हैं, ऐप नहीं।", "Une limite est respectée à la lettre. Une consigne d'éviter quelque chose signifie qu'un clinicien fait le plan, pas l'app."),
+  rNone: L("No", "لا", "没有", "No", "नहीं", "Non"),
+  rCeiling: L("A weight limit", "حد للوزن", "重量上限", "Un límite de peso", "वज़न की सीमा", "Une limite de charge"),
+  rAvoid: L("Told me to avoid something", "قالّي أتجنب حاجة", "让我避免某些动作", "Me dijeron que evitara algo", "कुछ टालने को कहा", "On m'a dit d'éviter quelque chose"),
+  ceilingLabel: L("The limit, kg", "الحد بالكيلو", "上限（公斤）", "El límite, kg", "सीमा, किग्रा", "La limite, kg"),
+
+  yes: L("Yes", "أيوه", "是", "Sí", "हाँ", "Oui"),
+  no: L("No", "لا", "不是", "No", "नहीं", "Non"),
+  notSure: L("Not sure", "مش متأكد", "不确定", "No estoy seguro", "पक्का नहीं", "Pas sûr"),
+  preferNot: L("Rather not say", "أفضّل ما أقولش", "不想说", "Prefiero no decirlo", "नहीं बताना", "Préfère ne pas dire"),
+  save: L("Save", "احفظ", "保存", "Guardar", "सहेजें", "Enregistrer"),
+
+  sentenceFirstSession: L(
+    "This is a starting weight for someone new to this lift, chosen from your bodyweight. Your first session replaces it with your own number.",
+    "ده وزن بداية لواحد جديد في التمرين ده، متحدد من وزن جسمك. أول جلسة هتبدله برقمك إنت.",
+    "这是根据你的体重为初次练这个动作的人选的起始重量。第一次训练后会换成你自己的数字。",
+    "Es un peso de partida para alguien nuevo en este ejercicio, elegido a partir de tu peso corporal. Tu primera sesión lo cambia por tu propio número.",
+    "यह इस कसरत में नए व्यक्ति के लिए शुरुआती वज़न है, आपके शरीर के वज़न से तय। आपका पहला सेशन इसे आपके अपने आंकड़े से बदल देगा।",
+    "C'est une charge de départ pour quelqu'un qui débute sur ce mouvement, calculée d'après votre poids de corps. Votre première séance la remplace par votre propre chiffre.",
+  ),
+  sentenceWorkingBeginner: L(
+    "This is your working weight for 8 to 12 good repetitions. It goes up when you beat the top of the range twice.",
+    "ده وزن شغلك من ٨ لـ ١٢ تكرار كويسين. بيزيد لما تعدّي آخر عدد في المدى مرتين.",
+    "这是你做 8 到 12 次标准动作的工作重量。连续两次超过次数上限就会加重。",
+    "Este es tu peso de trabajo para 8 a 12 repeticiones buenas. Sube cuando superas el tope del rango dos veces.",
+    "यह 8 से 12 अच्छे रेप के लिए आपका कार्य भार है। जब आप दो बार रेंज के ऊपरी सिरे को पार करेंगे तो यह बढ़ेगा।",
+    "C'est votre charge de travail pour 8 à 12 répétitions propres. Elle monte quand vous dépassez deux fois le haut de la fourchette.",
+  ),
+  sentenceWorkingTrained: L(
+    "This is your working weight for this block, based on what you lifted last time.",
+    "ده وزن شغلك للبلوك ده، مبني على اللي رفعته آخر مرة.",
+    "这是你这个区块的工作重量，基于你上次举起的重量。",
+    "Este es tu peso de trabajo para este bloque, según lo que levantaste la última vez.",
+    "यह इस ब्लॉक के लिए आपका कार्य भार है, पिछली बार आपने जो उठाया उसके आधार पर।",
+    "C'est votre charge de travail pour ce bloc, d'après ce que vous avez soulevé la dernière fois.",
+  ),
+  sentenceOlderBeginner: L(
+    "This starts light on purpose. The first weeks are for the movement, not for the weight.",
+    "البداية خفيفة عن قصد. الأسابيع الأولى للحركة مش للوزن.",
+    "起步偏轻是故意的。前几周练的是动作，不是重量。",
+    "Empieza ligero a propósito. Las primeras semanas son para el movimiento, no para el peso.",
+    "शुरुआत जान-बूझकर हल्की है। पहले हफ़्ते मूवमेंट के हैं, वज़न के नहीं।",
+    "Le départ est léger exprès. Les premières semaines servent au mouvement, pas à la charge.",
+  ),
+  sentenceStartLight: L(
+    "Start at the lightest weight you control, then log the set.",
+    "ابدأ بأخف وزن تتحكم فيه، وبعدين سجّل المجموعة.",
+    "从你能控制的最轻重量开始，然后记录这一组。",
+    "Empieza con el peso más ligero que controles y luego registra la serie.",
+    "जो सबसे हल्का वज़न आप नियंत्रित कर सकें उससे शुरू करें, फिर सेट दर्ज करें।",
+    "Commencez à la charge la plus légère que vous contrôlez, puis enregistrez la série.",
+  ),
+  sentenceCapped: L(
+    "Your weight is held at a level your clinician's guidance allows. It will not go up until that changes.",
+    "وزنك متثبّت عند حد إرشادات دكتورك بتسمح بيه. مش هيزيد لحد ما ده يتغير.",
+    "你的重量被限制在医生指导允许的水平，直到情况改变前不会增加。",
+    "Tu peso se mantiene en el nivel que permite la indicación de tu clínico. No subirá hasta que eso cambie.",
+    "आपका वज़न उस स्तर पर रोका गया है जो आपके डॉक्टर की सलाह अनुमति देती है। वह बदलने तक यह नहीं बढ़ेगा।",
+    "Votre charge est maintenue au niveau autorisé par votre clinicien. Elle ne montera pas tant que cela ne change pas.",
+  ),
+
+  noteCardiac: L("Capped for a heart condition.", "محدود بسبب حالة في القلب.", "因心脏状况受限。", "Limitado por una condición cardíaca.", "दिल की स्थिति के कारण सीमित।", "Plafonné pour une condition cardiaque."),
+  notePregnancy: L("Moderate load, no breath-holding.", "وزن متوسط، بدون حبس نفس.", "中等负荷，不憋气。", "Carga moderada, sin aguantar la respiración.", "मध्यम भार, साँस न रोकें।", "Charge modérée, sans blocage respiratoire."),
+  notePain: L("Load to pain, not to a percentage: up to 5 of 10 if it settles within a day.", "امشي على الوجع مش على نسبة: لحد ٥ من ١٠ لو هدى في يوم.", "按疼痛调节，而不是按百分比：不超过 5 分且一天内缓解。", "Guíate por el dolor, no por un porcentaje: hasta 5 sobre 10 si baja en un día.", "दर्द के हिसाब से चलें, प्रतिशत से नहीं: 10 में 5 तक अगर एक दिन में कम हो।", "Réglez sur la douleur, pas sur un pourcentage : jusqu'à 5 sur 10 si ça retombe en un jour."),
+  noteDiabetes: L("Heavier work suits this better than light work. Ask your clinician about glucose around sessions.", "الشغل التقيل أنسب من الخفيف. اسأل دكتورك عن السكر حوالين التمرين.", "较重训练比轻训练更适合。请向医生咨询训练前后的血糖。", "El trabajo pesado le va mejor que el ligero. Pregunta a tu clínico por la glucosa alrededor de las sesiones.", "भारी काम हल्के से बेहतर है। सेशन के आसपास शुगर के बारे में डॉक्टर से पूछें।", "Le travail lourd convient mieux que le léger. Demandez à votre clinicien pour la glycémie autour des séances."),
+  noteBp: L("Controlled blood pressure: no breath-holding on any set.", "ضغط متحكم فيه: ممنوع حبس النفس في أي مجموعة.", "血压受控：任何一组都不要憋气。", "Presión controlada: no aguantes la respiración en ninguna serie.", "नियंत्रित ब्लड प्रेशर: किसी भी सेट में साँस न रोकें।", "Tension contrôlée : ne bloquez pas la respiration sur une série."),
+  noteUnscreened: L("You skipped a question, so this is the cautious version.", "سيبت سؤال، فالنسخة دي هي الحذرة.", "你跳过了一个问题，所以这是保守版本。", "Te saltaste una pregunta, así que esta es la versión prudente.", "आपने एक सवाल छोड़ा, इसलिए यह सतर्क वाला रूप है।", "Vous avez sauté une question, c'est donc la version prudente."),
+  noteShape: L("One step lighter because of build and weight together.", "درجة أخف بسبب البنية والوزن مع بعض.", "因体型和体重，低一档。", "Un escalón más ligero por constitución y peso juntos.", "बनावट और वज़न साथ में होने से एक स्टेप हल्का।", "Un cran plus léger à cause de la carrure et du poids ensemble."),
+  noteCeiling: L("Held at the limit your clinician gave.", "متثبّت عند الحد اللي دكتورك حدده.", "按医生给的上限执行。", "Fijado en el límite que dio tu clínico.", "आपके डॉक्टर की दी सीमा पर रोका गया।", "Maintenu à la limite donnée par votre clinicien."),
+  noteBelowBar: L("Below the 20 kg bar: use dumbbells or a lighter bar.", "أقل من بار ٢٠ كيلو: استخدم دمبل أو بار أخف.", "低于 20 公斤杠铃：用哑铃或更轻的杠。", "Por debajo de la barra de 20 kg: usa mancuernas o una barra más ligera.", "20 किग्रा बार से कम: डम्बल या हल्की बार लें।", "Sous la barre de 20 kg : haltères ou barre plus légère."),
+  noteMachine: L("This is the number on the stack, not a bar.", "ده الرقم على الأثقال، مش بار.", "这是配重片上的数字，不是杠铃。", "Este es el número de la pila, no una barra.", "यह स्टैक पर लिखा नंबर है, बार नहीं।", "C'est le numéro sur la pile, pas une barre."),
+  noteDumbbell: L("One hand. The pair is double this.", "إيد واحدة. الاتنين ضعف الرقم.", "单只。两只加倍。", "Una mano. El par es el doble.", "एक हाथ। जोड़ी इससे दोगुनी है।", "Une main. La paire vaut le double."),
+  noteNoNumber: L("No published table for this one.", "مفيش جدول منشور للتمرين ده.", "这个动作没有公开数据表。", "No hay tabla publicada para este.", "इसके लिए कोई प्रकाशित तालिका नहीं।", "Aucune table publiée pour celui-ci."),
+
+  historyTitle: L("Your estimates", "تقديراتك", "你的估算", "Tus estimaciones", "आपके अनुमान", "Vos estimations"),
+  noHistory: L("No sets logged yet.", "مفيش مجموعات متسجلة لسه.", "还没有记录任何一组。", "Aún no hay series registradas.", "अभी कोई सेट दर्ज नहीं।", "Aucune série enregistrée pour l'instant."),
+  oneRmLabel: L("Estimated max", "أقصى تقديري", "估算最大重量", "Máximo estimado", "अनुमानित अधिकतम", "Maximum estimé"),
+  oneRmNote: L("An estimate from one set, not a tested maximum.", "تقدير من مجموعة واحدة، مش أقصى متقاس.", "由一组推算的估算值，不是实测最大重量。", "Una estimación de una serie, no un máximo probado.", "एक सेट से अनुमान, मापा हुआ अधिकतम नहीं।", "Une estimation d'après une série, pas un maximum testé."),
+
+  profileRow: L("Your numbers and screening", "أرقامك والأسئلة", "你的数据与筛查", "Tus datos y preguntas", "आपके आंकड़े और स्क्रीनिंग", "Vos données et questions"),
+  profileRowHint: L("What the load is sized from", "اللي الوزن بيتحدد منه", "重量依据什么而定", "De dónde sale la carga", "भार किससे तय होता है", "Ce qui détermine la charge"),
+} as const
+
+export type LoadStrings = { -readonly [K in keyof typeof LOAD_STRINGS]: string }
+
+export function loadStringsFor(lang: Lang): LoadStrings {
+  const out = {} as LoadStrings
+  for (const key of Object.keys(LOAD_STRINGS) as (keyof typeof LOAD_STRINGS)[]) {
+    out[key] = LOAD_STRINGS[key][lang]
+  }
+  return out
+}

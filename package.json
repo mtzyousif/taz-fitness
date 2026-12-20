@@ -7,7 +7,10 @@
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "check:palette": "node tools/check-anatomy-palette.mjs",
-    "tokens:emit": "node tools/emit-anatomy-tokens.mjs"
+    "tokens:emit": "node tools/emit-anatomy-tokens.mjs",
+    "tables:emit": "python3 tools/load-tables.py --rewrite",
+    "tables:check": "python3 tools/load-tables.py",
+    "check:load": "node tools/load-model-check.mjs"
   },
   "dependencies": {
     "@swetate/auth": "0.1.0",

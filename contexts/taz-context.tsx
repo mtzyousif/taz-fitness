@@ -32,6 +32,7 @@ import { loadKnowledge } from "@/lib/coach/loader"
 import { programFor, todayFor, restDaysFor } from "@/lib/coach/plan"
 import type { Program } from "@/lib/coach/engine"
 import { uiFor } from "@/lib/taz/strings"
+import { oneRmFromSet } from "@/lib/taz/load"
 import { LANG_KEY, type StorageAdapter } from "@/lib/taz/storage"
 
 /**
@@ -542,7 +543,10 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   const doneToday = progress.completedDate === todayKey() ? progress.completedToday.length : 0
 
   const addOneRm = (exerciseId: string, weight: number, reps: number): number => {
-    const value = estimate1rm(weight, reps)
+    // Inside the 3 to 8 rep calibration window the estimate averages the two published
+    // equations (TRAINING-LOAD-SPEC §2.3); outside it, the single Epley estimate the app has
+    // always used, so an old record keeps its meaning.
+    const value = oneRmFromSet(weight, reps) ?? estimate1rm(weight, reps)
     const rec: OneRmRecord = { id: uid(), exerciseId, value, at: Date.now() }
     const next = [...oneRmRef.current, rec].slice(-40)
     setOneRm(next)

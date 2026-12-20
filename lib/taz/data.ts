@@ -2,6 +2,7 @@ import type { Dict, Lang } from "./i18n"
 import { CATALOGUE_EXERCISES } from "./exercises-catalogue"
 import type { MuscleLayer } from "./muscles"
 import { isBodyShape, type BodyShape } from "./shape"
+import type { BodyBasics, LoadInput, Screening, Sex } from "./load"
 
 export const APP_NAME = "Taz Fitness"
 
@@ -70,6 +71,12 @@ export interface Profile {
   /** self-reported build, three bands. Read by the plan, the exercise selection and the figure.
    *  Absent means average; see lib/taz/shape.ts. Never shown back as a label. */
   bodyShape?: BodyShape
+  /** the three facts the load model cannot size a weight without: age, sex, height.
+   *  All optional and skippable; without them the load card asks for them instead of guessing. */
+  body?: BodyBasics
+  /** the §5.1 screening answers. Absent means never asked, which the load model treats as
+   *  the cautious version: a first-set number, flagged, rather than a wall. */
+  screening?: Screening
   level: Level
   goal: Goal
   targetDate: string // YYYY-MM-DD
@@ -1208,6 +1215,8 @@ export function sanitizeProfile(blob: unknown): Profile {
     equipment,
     weight: clampNum(b.weight, 25, 350, 70),
     bodyShape: isBodyShape(b.bodyShape) ? b.bodyShape : undefined,
+    body: sanitizeBody(b.body),
+    screening: sanitizeScreening(b.screening),
     level,
     goal,
     targetDate,
@@ -1220,6 +1229,72 @@ export function sanitizeProfile(blob: unknown): Profile {
     createdAt: clampNum(b.createdAt, 0, 1e15, 0),
   }
 }
+/** Age, sex and height, each validated on its own: a bad height must not throw away a good age. */
+export function sanitizeBody(blob: unknown): BodyBasics | undefined {
+  if (!blob || typeof blob !== "object") return undefined
+  const b = blob as Record<string, unknown>
+  const out: BodyBasics = {}
+  if (b.age !== undefined && b.age !== null && b.age !== "") out.age = clampNum(b.age, 13, 100, 30)
+  const sex: Sex | undefined =
+    b.sex === "male" || b.sex === "female" || b.sex === "unspecified" ? b.sex : undefined
+  if (sex) out.sex = sex
+  if (b.heightCm !== undefined && b.heightCm !== null && b.heightCm !== "") {
+    out.heightCm = clampNum(b.heightCm, 120, 230, 170)
+  }
+  return out.age === undefined && out.sex === undefined && out.heightCm === undefined ? undefined : out
+}
+
+const SCREEN_YES_NO = new Set(["yes", "no", "unsure", "declined"])
+const yn = (v: unknown) => (typeof v === "string" && SCREEN_YES_NO.has(v) ? v : undefined)
+
+/** Screening answers. Anything unrecognised is dropped, which reads as "not answered". */
+export function sanitizeScreening(blob: unknown): Screening | undefined {
+  if (!blob || typeof blob !== "object") return undefined
+  const b = blob as Record<string, unknown>
+  const out: Screening = {}
+  const symptoms = yn(b.symptoms)
+  if (symptoms) out.symptoms = symptoms as Screening["symptoms"]
+  const heart = yn(b.heart)
+  if (heart) out.heart = heart as Screening["heart"]
+  if (b.bp === "normal" || b.bp === "high" || b.bp === "very_high" || b.bp === "unknown" || b.bp === "declined") out.bp = b.bp
+  if (b.diabetes === "none" || b.diabetes === "type1" || b.diabetes === "type2" || b.diabetes === "declined") out.diabetes = b.diabetes
+  if (b.pregnancy === "na" || b.pregnancy === "pregnant" || b.pregnancy === "postpartum" || b.pregnancy === "declined") out.pregnancy = b.pregnancy
+  const joint = yn(b.jointPain)
+  if (joint) out.jointPain = joint as Screening["jointPain"]
+  if (b.restriction === "none" || b.restriction === "ceiling" || b.restriction === "avoid" || b.restriction === "declined") out.restriction = b.restriction
+  if (b.ceilingKg !== undefined && b.ceilingKg !== null && b.ceilingKg !== "") {
+    out.ceilingKg = clampNum(b.ceilingKg, 1, 400, 20)
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
+/**
+ * Weeks of training the app can actually vouch for: weeks since this profile was created.
+ * Not a claim about the user's history before the app met them, which is why an imported or
+ * reset profile reads as untrained and the load card says its number is provisional.
+ */
+export function weeksTraining(p: Profile): number | undefined {
+  if (!p.createdAt || p.createdAt <= 0) return undefined
+  const ms = Date.now() - p.createdAt
+  if (ms < 0) return undefined
+  return Math.floor(ms / (7 * 86400000))
+}
+
+/**
+ * What the load model is given, from what the app already knows. The calibrated 1RM is added
+ * by the caller, per exercise, because it is the only part that is per-lift.
+ */
+export function loadInputFrom(p: Profile, trainingWeeks?: number): Omit<LoadInput, "calibratedOneRm"> {
+  return {
+    weightKg: p.weight,
+    body: p.body ?? {},
+    shape: p.bodyShape,
+    level: p.level,
+    trainingWeeks,
+    screening: p.screening,
+  }
+}
+
 export function profileToBlob(p: Profile): Record<string, unknown> {
   return {
     ...p,

@@ -1,0 +1,180 @@
+#!/usr/bin/env node
+/**
+ * Run the real TypeScript load model against the spec's own reference rows, plus the cases
+ * that must refuse or cap. Compiles lib/taz/load.ts and its tables to plain CommonJS in a
+ * temp dir, then calls them; nothing here re-implements the model, so a disagreement means
+ * the model is wrong, not the harness.
+ *
+ * Usage: node tools/load-model-check.mjs
+ */
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { createRequire } from "node:module"
+
+const out = mkdtempSync(join(tmpdir(), "loadcheck-"))
+const require = createRequire(import.meta.url)
+let failures = 0
+let checks = 0
+
+function fail(msg) {
+  failures++
+  console.log("  FAIL " + msg)
+}
+
+function eq(what, got, want) {
+  checks++
+  const ok = typeof want === "number" && typeof got === "number"
+    ? Math.abs(got - want) < 0.051
+    : JSON.stringify(got) === JSON.stringify(want)
+  if (!ok) fail(`${what}: got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`)
+}
+
+try {
+  execFileSync("npx", [
+    "tsc", "lib/taz/load.ts", "lib/taz/load-tables.ts",
+    "--outDir", out, "--module", "commonjs", "--target", "es2020",
+    "--moduleResolution", "node", "--strict", "--skipLibCheck",
+  ], { stdio: "pipe" })
+
+  const load = require(join(out, "load.js"))
+  const { prescribeLoad, priorOneRm, oneRmFromSet, clearanceOf, priorTier, bmi, platesFor } = load
+
+  const base = (over) => ({
+    weightKg: 80,
+    body: { age: 30, sex: "male", heightCm: 180 },
+    shape: "average",
+    level: "beginner",
+    trainingWeeks: 12,
+    ...over,
+  })
+
+  // ---- §7.3 and §7.4: every published row, through the model -------------------------
+  const REF = {
+    male: { bw: 80, heightCm: 180, rows: [
+      ["squat", "beginner", 100, 65], ["squat", "intermediate", 140, 90], ["squat", "advanced", 180, 145],
+      ["bench", "beginner", 80, 50], ["bench", "intermediate", 100, 65], ["bench", "advanced", 120, 95],
+      ["deadlift", "beginner", 120, 80], ["deadlift", "intermediate", 160, 105], ["deadlift", "advanced", 200, 160],
+      ["row", "beginner", 60, 40], ["row", "intermediate", 80, 50], ["row", "advanced", 120, 95],
+      ["curl", "beginner", 33, 20], ["curl", "intermediate", 46, 30], ["curl", "advanced", 62, 50],
+      ["skullcrusher", "beginner", 28, 20], ["skullcrusher", "intermediate", 44, 30], ["skullcrusher", "advanced", 60, 50],
+    ] },
+    female: { bw: 60, heightCm: 165, rows: [
+      ["squat", "beginner", 45, 30], ["squat", "intermediate", 75, 50], ["squat", "advanced", 105, 85],
+      ["bench", "beginner", 30, 20], ["bench", "intermediate", 45, 30], ["bench", "advanced", 66, 55],
+      ["deadlift", "beginner", 60, 40], ["deadlift", "intermediate", 90, 60], ["deadlift", "advanced", 120, 95],
+      ["row", "beginner", 27, 20], ["row", "intermediate", 42, 25], ["row", "advanced", 57, 45],
+      ["curl", "beginner", 14, null], ["curl", "intermediate", 23, null], ["curl", "advanced", 35, 30],
+      ["skullcrusher", "beginner", 12, null], ["skullcrusher", "intermediate", 18, null], ["skullcrusher", "advanced", 30, 25],
+    ] },
+  }
+  const FAMILY_EXERCISE = {
+    squat: "barbellsquat", bench: "benchpress", deadlift: "barbelldeadlift",
+    row: "barbellrow", curl: "barbellcurl", skullcrusher: "skullcrusher",
+  }
+
+  for (const sex of ["male", "female"]) {
+    const { bw, heightCm, rows } = REF[sex]
+    for (const [family, level, e1rm, working] of rows) {
+      const input = base({ weightKg: bw, body: { age: 30, sex, heightCm }, level })
+      const prior = priorOneRm(family, input)
+      eq(`§7 reference ${sex} ${family} ${level} e1RM`, Math.round(prior), e1rm)
+      const r = prescribeLoad(FAMILY_EXERCISE[family], { ...input, calibratedOneRm: prior })
+      if (r.kind !== "load") {
+        fail(`${sex} ${family} ${level}: expected a load, got ${r.kind}`)
+        continue
+      }
+      if (working === null) {
+        checks++
+        if (r.kg >= 20) fail(`${sex} ${family} ${level}: should sit below the 20 kg bar, got ${r.kg}`)
+      } else {
+        eq(`§7 reference ${sex} ${family} ${level} working`, r.kg, working)
+      }
+    }
+  }
+
+  // ---- the shape band cancels the BMI downgrade (§4.2, §4.5) --------------------------
+  const heavy = base({ weightKg: 100, body: { age: 30, sex: "male", heightCm: 175 }, level: "intermediate" })
+  eq("BMI of the heavy case", Math.round(bmi(heavy) * 10) / 10, 32.7)
+  eq("heavy + average shape downgrades a tier", priorTier(heavy).tier, "beginner")
+  eq("heavy + lean shape does not", priorTier({ ...heavy, shape: "lean" }).tier, "intermediate")
+
+  // ---- age -----------------------------------------------------------------------------
+  eq("age 30 plateau", load.ageFactor(30), 1)
+  eq("age 65 factor", load.ageFactor(65), 0.67)
+  const older = base({ body: { age: 65, sex: "male", heightCm: 175 }, trainingWeeks: 0 })
+  eq("older beginner first phase band", load.bandFor(older).band, 0.45)
+  eq("older beginner after four weeks", load.bandFor({ ...older, trainingWeeks: 6 }).band, 0.6)
+  eq("older beginner reps", load.repRangeFor(older), [10, 15])
+  const teen = base({ body: { age: 16, sex: "male", heightCm: 175 } })
+  eq("youth cap", load.bandFor(teen).band, 0.6)
+
+  // ---- screening -----------------------------------------------------------------------
+  eq("chest pain refers", clearanceOf(base({ screening: { symptoms: "yes" } })).status, "refer")
+  eq("180/110 refers", clearanceOf(base({ screening: { bp: "very_high" } })).status, "refer")
+  eq("clinician 'avoid' refers", clearanceOf(base({ screening: { restriction: "avoid" } })).status, "refer")
+  const cardiac = prescribeLoad("benchpress", base({ screening: { heart: "yes" }, calibratedOneRm: 100 }))
+  checks++
+  if (cardiac.kind !== "load" || Math.abs(cardiac.band - 0.6) > 1e-9) fail(`cardiac cap: ${JSON.stringify(cardiac)}`)
+  const declined = prescribeLoad("benchpress", base({ screening: { symptoms: "declined" } }))
+  checks++
+  if (declined.kind !== "load") fail("a declined screening must still produce a conservative number")
+  else if (!declined.notes.includes("unscreened")) fail("a declined screening must be marked unscreened")
+  const ceiling = prescribeLoad("benchpress", base({
+    screening: { restriction: "ceiling", ceilingKg: 30 }, calibratedOneRm: 120,
+  }))
+  eq("clinician ceiling holds the load", ceiling.kind === "load" ? ceiling.kg : null, 30)
+  eq("ceiling is flagged", ceiling.kind === "load" ? ceiling.capped : null, true)
+
+  // ---- calibration ---------------------------------------------------------------------
+  eq("calibration needs 3 reps", oneRmFromSet(60, 2), null)
+  eq("calibration refuses 9 reps", oneRmFromSet(60, 9), null)
+  eq("60 kg x 5 reps", oneRmFromSet(60, 5), 69)
+  const before = prescribeLoad("benchpress", base())
+  const after = prescribeLoad("benchpress", base({ calibratedOneRm: 71 }))
+  eq("before calibration the card is provisional", before.kind === "load" ? before.provisional : null, true)
+  eq("after calibration it is the user's number", after.kind === "load" ? after.basis : null, "calibrated")
+
+  // ---- missing body facts ---------------------------------------------------------------
+  const missing = prescribeLoad("benchpress", base({ body: { sex: "male" } }))
+  eq("missing age and height are named", missing.kind === "missing_body" ? missing.missing : null, ["age", "height"])
+
+  // ---- a movement with no published ratio ----------------------------------------------
+  const fly = prescribeLoad("dbfly", base())
+  eq("flys get start-light, not an invented ratio", fly.kind, "start_light")
+
+  // ---- plates ---------------------------------------------------------------------------
+  eq("65 kg on a 20 kg bar", platesFor(65), [20, 2.5])
+  eq("95 kg on a 20 kg bar", platesFor(95), [25, 10, 2.5])
+  eq("the bar alone", platesFor(20), [])
+
+  // ---- the question the owner asked: 30, average, first month, dumbbells only ----------
+  console.log("\n30 years old, average build, first month of training, dumbbells only")
+  for (const [sex, bw] of [["male", 80], ["female", 60], ["unspecified", 70]]) {
+    const input = {
+      weightKg: bw,
+      body: { age: 30, sex, heightCm: sex === "female" ? 165 : 178 },
+      shape: "average",
+      level: "beginner",
+      trainingWeeks: 4,
+    }
+    const first = prescribeLoad("dbbenchpress", input)
+    const barbell = prescribeLoad("benchpress", input)
+    console.log(
+      `  ${sex.padEnd(12)} ${String(bw).padStart(3)} kg  ` +
+      `dumbbell first set ${first.kind === "load" ? first.kg + " kg/hand" : first.kind}` +
+      `, becomes ${first.kind === "load" ? first.nextKg + " kg/hand" : "-"} once a set is logged` +
+      `  |  barbell equivalent ${barbell.kind === "load" ? barbell.kg + " kg" : barbell.kind}`,
+    )
+  }
+
+  if (failures > 0) {
+    console.log(`\nLOAD MODEL: FAIL (${failures} of ${checks} checks)`)
+    process.exitCode = 1
+  } else {
+    console.log(`\nLOAD MODEL: OK (${checks} checks, including all 36 published reference rows)`)
+  }
+} finally {
+  rmSync(out, { recursive: true, force: true })
+}

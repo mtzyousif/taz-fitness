@@ -128,6 +128,23 @@ function usable(e: KnowledgeExercise, p: Profile, k: CoachKnowledge, items: Set<
 }
 
 /**
+ * Every exercise this profile can actually do, as the plan would pick them. The load tool
+ * uses this so it never offers a weight for a bar the user does not own, or for a movement
+ * an injury has ruled out.
+ */
+export function exercisesForProfile(p: Profile, k: CoachKnowledge): Exercise[] {
+  const items = equipmentItems(p)
+  const blocked = blockedLoads(p, k)
+  const out: Exercise[] = []
+  for (const e of k.exercises) {
+    if (!usable(e, p, k, items, blocked)) continue
+    const ex = getExercise(e.id)
+    if (ex) out.push(ex)
+  }
+  return out
+}
+
+/**
  * The exercises this profile can actually do. When an injury or missing equipment rules one
  * out, its declared alternatives are tried in order, which is how a knee problem turns a squat
  * into a leg extension instead of silently dropping the pattern.

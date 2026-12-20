@@ -11,7 +11,9 @@ import { uiFor } from "@/lib/taz/strings"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { ShapePicker } from "@/components/taz/shape-picker"
 import { DEFAULT_BODY_SHAPE, type BodyShape } from "@/lib/taz/shape"
-import { Button, Card, Pill, Field, TextInput, cx, Segmented } from "@/components/taz/ui"
+import type { Sex } from "@/lib/taz/load"
+import { loadStringsFor } from "@/lib/taz/load-strings"
+import { Button, Card, Pill, Field, TextInput, Select, cx, Segmented } from "@/components/taz/ui"
 import {
   IconLogo, IconChevronRight, IconChevronLeft, IconHome, IconDumbbell, IconTarget,
   IconCheck, IconClose, IconCalendar, IconSparkle, IconHeart, IconCoach, IconTrophy,
@@ -32,6 +34,11 @@ export function Onboarding() {
     (profile.equipmentItems ?? []).filter((i) => i !== "bodyweight"),
   )
   const [weight, setWeight] = useState(String(profile.weight || 70))
+  // The three facts the load model cannot size a weight without. Optional here: the card in
+  // the coach screen asks again, and a user who skips gets a start-light prescription.
+  const [age, setAge] = useState(profile.body?.age ? String(profile.body.age) : "")
+  const [height, setHeight] = useState(profile.body?.heightCm ? String(profile.body.heightCm) : "")
+  const [sex, setSex] = useState<Sex>(profile.body?.sex ?? "unspecified")
   const [bodyShape, setBodyShape] = useState<BodyShape>(profile.bodyShape ?? DEFAULT_BODY_SHAPE)
   const [level, setLevel] = useState<Level>(profile.level)
   const [goal, setGoal] = useState<Goal>(profile.goal)
@@ -65,6 +72,12 @@ export function Onboarding() {
       equipment,
       weight: clampNum(parseFloat(weight) || 0, 25, 350, 70),
       bodyShape,
+      body: {
+        age: parseInt(age, 10) > 0 ? clampNum(parseInt(age, 10), 13, 100, 30) : undefined,
+        sex,
+        heightCm: parseInt(height, 10) > 0 ? clampNum(parseInt(height, 10), 120, 230, 170) : undefined,
+      },
+      screening: profile.screening,
       level, goal, targetDate,
       plan: profile.plan ?? { setDelta: 0, cardio: false },
       equipmentItems: equipment === "gym"
@@ -206,9 +219,26 @@ export function Onboarding() {
         {step === 3 && (
           <div className="tz-fade-up space-y-4">
             <StepHead title={dict.obBioTitle} text={dict.obBioBody} />
-            <Field label={dict.obWeight}>
-              <TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} />
-            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={dict.obWeight}>
+                <TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} />
+              </Field>
+              <Field label={loadStringsFor(lang).heightLabel}>
+                <TextInput inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value.replace(/[^0-9]/g, ""))} maxLength={3} />
+              </Field>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={loadStringsFor(lang).ageLabel}>
+                <TextInput inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/[^0-9]/g, ""))} maxLength={3} />
+              </Field>
+              <Field label={loadStringsFor(lang).sexLabel}>
+                <Select value={sex} onChange={(e) => setSex(e.target.value as Sex)}>
+                  <option value="male">{loadStringsFor(lang).sexMale}</option>
+                  <option value="female">{loadStringsFor(lang).sexFemale}</option>
+                  <option value="unspecified">{loadStringsFor(lang).sexPrivate}</option>
+                </Select>
+              </Field>
+            </div>
             <ShapePicker value={bodyShape} onChange={setBodyShape} lang={lang} />
             <Field label={dict.obLevel}>
               <Segmented value={level} onChange={(v) => setLevel(v as Level)} options={[

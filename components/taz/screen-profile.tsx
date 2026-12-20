@@ -10,6 +10,8 @@ import { LANGUAGES, langDir, extrasFor, type Lang } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
 import { Button, Card, Pill, SectionTitle, cx } from "@/components/taz/ui"
 import { ShapePicker } from "@/components/taz/shape-picker"
+import { LoadSetupSheet } from "@/components/taz/load-tool"
+import { loadStringsFor } from "@/lib/taz/load-strings"
 import { Sheet } from "@/components/taz/feedback"
 import {
   IconUser, IconGlobe, IconMedal, IconLock, IconCheck, IconCheckCircle,
@@ -33,10 +35,12 @@ export function ProfileScreen() {
     addInjury, setInjurySeverity, removeInjury, earnedBadges, resetOnboarding, updateProfile,
   } = useTaz()
   const ui = uiFor(lang)
+  const ls = loadStringsFor(lang)
   const extras = extrasFor(lang)
   const [langOpen, setLangOpen] = useState(false)
   const [injuryOpen, setInjuryOpen] = useState(false)
   const [shapeOpen, setShapeOpen] = useState(false)
+  const [numbersOpen, setNumbersOpen] = useState(false)
   const [newRegion, setNewRegion] = useState<RegionId | null>(null)
   const [newSeverity, setNewSeverity] = useState<Severity>("moderate")
   const username = useMemo(() => detectUsername(), [])
@@ -126,6 +130,20 @@ export function ProfileScreen() {
           {ui.shapeChange}
         </button>
       </Card>
+
+      {/* your numbers: the load model's inputs, editable, never shown back as a label */}
+      <SectionTitle>{ls.profileRow}</SectionTitle>
+      <Card className="p-4 mb-5">
+        <p className="text-[11px] leading-relaxed text-muted-foreground text-pretty">{ls.profileRowHint}</p>
+        <button
+          onClick={() => setNumbersOpen(true)}
+          className="tz-press mt-3 rounded-xl border border-border/60 bg-secondary/50 px-3 py-2 text-xs font-semibold"
+        >
+          {ls.setupTitle}
+        </button>
+      </Card>
+
+      <LoadSetupSheet open={numbersOpen} onClose={() => setNumbersOpen(false)} />
 
       {/* achievements */}
       <section className="mb-5">
