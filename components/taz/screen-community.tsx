@@ -41,8 +41,6 @@ export function CommunityScreen() {
         </button>
       </header>
 
-      <p className="mb-4 text-[11px] text-muted-foreground text-pretty">{ui.soloOnly}</p>
-
       <SectionTitle>{dict.cmActive}</SectionTitle>
       {challenges.length === 0 ? (
         <Card className="mb-6">
