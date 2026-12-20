@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react"
 import { useTaz } from "@/contexts/taz-context"
-import { goalLine, localDayKey, minutesBasis, rollupForDay, DEFAULT_GOAL } from "@/lib/taz/goals"
+import { goalLine, localDayKey, minutesBasis, plannedSessionEnergy, rollupForDay, DEFAULT_GOAL } from "@/lib/taz/goals"
 import { loadStringsFor } from "@/lib/taz/load-strings"
 import { Card, Pill } from "@/components/taz/ui"
 import { IconBolt, IconCheck } from "@/components/taz/icons"
@@ -12,12 +12,24 @@ import { IconBolt, IconCheck } from "@/components/taz/icons"
  * the app says which is which and what it was computed from - the same rule as the load card.
  */
 export function GoalsCard() {
-  const { lang, progress, profile, program } = useTaz()
+  const { lang, progress, profile, planToday, setsFor, repsFor, unitFor } = useTaz()
   const ls = loadStringsFor(lang)
-  // The default energy goal is the nutrition target the plan already computed, so the two
-  // numbers on the home screen cannot disagree. Minutes have no such source: 30 is the app's
-  // own default and the card says so.
-  const goal = profile.goals ?? { kcal: program?.nutrition.kcal ?? DEFAULT_GOAL.kcal, minutes: DEFAULT_GOAL.minutes }
+  // The default energy goal is the session the plan asked for today, computed with the same
+  // per-exercise estimate the app uses when a set is logged. Not the nutrition target: food
+  // energy and exercise energy are different quantities that share a word.
+  const planned = useMemo(() => {
+    const items = planToday.exercises.map((e) => ({
+      met: e.met,
+      unit: unitFor(e),
+      sets: setsFor(e),
+      reps: repsFor(e),
+    }))
+    return plannedSessionEnergy(items, profile.weight)
+  }, [planToday, setsFor, repsFor, unitFor, profile.weight])
+  const goal = profile.goals ?? {
+    kcal: Math.max(50, planned || DEFAULT_GOAL.kcal),
+    minutes: DEFAULT_GOAL.minutes,
+  }
   const rollup = useMemo(() => rollupForDay(progress, localDayKey(Date.now())), [progress])
   const kcal = goalLine(rollup.kcal, goal.kcal)
   const mins = goalLine(rollup.minutes, goal.minutes)
@@ -49,7 +61,10 @@ export function GoalsCard() {
         {ls.goalsEstimate} {minutesBasis(rollup)}.
       </p>
       {isDefault ? (
-        <p className="mt-1 text-[11px] text-muted-foreground text-pretty">{ls.goalsDefault}</p>
+        <>
+          <p className="mt-1 text-[11px] text-muted-foreground text-pretty">{ls.goalsPlanned}</p>
+          <p className="mt-1 text-[11px] text-muted-foreground text-pretty">{ls.goalsDefault}</p>
+        </>
       ) : null}
     </Card>
   )

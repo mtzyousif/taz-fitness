@@ -80,6 +80,25 @@ try {
   // the minutes are labelled as an estimate wherever they appear
   eq("the basis names what the minutes were computed from", g.minutesBasis(r), "6 sets, 2 logged entries")
 
+  // ---- the goal and the tracked number are the same kind of quantity ------------------
+  // The defect: a bar showing 28 of 2739, exercise energy against a day of food. It could never
+  // fill. The goal is now the planned session, computed the same way as the logged number.
+  const session = [
+    { met: 8, unit: "reps", sets: 4, reps: 8 },
+    { met: 6, unit: "reps", sets: 4, reps: 12 },
+    { met: 6, unit: "reps", sets: 4, reps: 12 },
+    { met: 6, unit: "reps", sets: 4, reps: 12 },
+  ]
+  const planned = g.plannedSessionEnergy(session, 78)
+  eq("a planned session is a plausible exercise number, not a food target", planned > 50 && planned < 1500, true)
+  const logged = session.map((it, i) => ({
+    id: `p${i}`, at: today.getTime(), exerciseId: "x", sets: it.sets, reps: it.reps, unit: it.unit,
+    energy: Math.round((it.met * 3.5 * 78) / 200 * ((it.sets * (it.reps * 3 + 45)) / 60)),
+  }))
+  const fullDay = g.rollupForDay({ logs: logged }, g.localDayKey(today.getTime()))
+  eq("logging the planned session reaches the goal", g.goalLine(fullDay.kcal, planned).pct >= 0.95, true)
+  eq("the default goal is exercise-sized, not intake-sized", g.DEFAULT_GOAL.kcal < 1000, true)
+
   // ---- one quantity, one source -------------------------------------------------------
   // The defect this guards: the home screen's ring and its goals card both reported "energy
   // today" and disagreed, because one read a stored running total and the other summed the log.

@@ -12,6 +12,25 @@
  */
 import type { Progress, WorkoutLogEntry } from "./data"
 
+/**
+ * The energy a planned session is worth, from the same per-exercise estimate the app uses when a
+ * set is logged. This is what the daily goal defaults to, so the bar measures one kind of
+ * quantity: exercise energy against the exercise the plan asked for. It is deliberately NOT the
+ * nutrition target - 2739 kcal of food and 28 kcal of lifting share the word "energy" and nothing
+ * else, and comparing them made a bar that could never fill.
+ */
+export function plannedSessionEnergy(
+  items: Array<{ met: number; unit: "reps" | "seconds"; sets: number; reps: number }>,
+  weightKg: number,
+): number {
+  let kcal = 0
+  for (const it of items) {
+    const minutes = it.unit === "seconds" ? (it.sets * (it.reps + 45)) / 60 : (it.sets * (it.reps * 3 + 45)) / 60
+    kcal += (it.met * 3.5 * weightKg) / 200 * minutes
+  }
+  return Math.round(kcal)
+}
+
 export interface DailyGoal {
   /** kcal for the day. Defaults to the nutrition target the plan already computes. */
   kcal: number
@@ -19,7 +38,9 @@ export interface DailyGoal {
   minutes: number
 }
 
-export const DEFAULT_GOAL: DailyGoal = { kcal: 2600, minutes: 30 }
+/** Fallback only: the real default is the planned session (plannedSessionEnergy). Kept small on
+ *  purpose - a fallback must never be an intake target wearing an exercise label. */
+export const DEFAULT_GOAL: DailyGoal = { kcal: 250, minutes: 30 }
 export const GOAL_MIN = { kcal: 800, minutes: 5 }
 export const GOAL_MAX = { kcal: 6000, minutes: 240 }
 

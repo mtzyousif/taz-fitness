@@ -239,7 +239,7 @@ export const LOAD_STRINGS = {
   noteNoNumber: L("No published table for this one.", "مفيش جدول منشور للتمرين ده.", "这个动作没有公开数据表。", "No hay tabla publicada para este.", "इसके लिए कोई प्रकाशित तालिका नहीं।", "Aucune table publiée pour celui-ci."),
 
   goalsTitle: L("Today's goals", "أهداف النهارده", "今天的目标", "Objetivos de hoy", "आज के लक्ष्य", "Objectifs du jour"),
-  goalsKcal: L("Energy", "الطاقة", "能量", "Energía", "ऊर्जा", "Énergie"),
+  goalsKcal: L("Exercise energy", "طاقة التمرين", "运动能量", "Energía de ejercicio", "व्यायाम ऊर्जा", "Énergie d'exercice"),
   goalsMinutes: L("Active minutes", "دقايق نشاط", "活动分钟", "Minutos activos", "सक्रिय मिनट", "Minutes actives"),
   goalsEstimate: L(
     "Estimated from your sets and reps, not timed.",
@@ -248,6 +248,14 @@ export const LOAD_STRINGS = {
     "Estimado a partir de tus series y repeticiones, no cronometrado.",
     "आपके सेट और रेप से अनुमान, समय नहीं मापा।",
     "Estimé d'après vos séries et répétitions, pas chronométré.",
+  ),
+  goalsPlanned: L(
+    "The goal is today's planned session, estimated the same way as the number beside it.",
+    "الهدف هو تمرين النهارده المخطط، متقدّر بنفس طريقة الرقم اللي جنبه.",
+    "目标就是今天计划的那次训练，估算方式与旁边的数字相同。",
+    "El objetivo es la sesión prevista de hoy, estimada igual que el número de al lado.",
+    "लक्ष्य आज का नियोजित सेशन है, उसी तरह अनुमानित जैसे बगल का आंकड़ा।",
+    "L'objectif est la séance prévue du jour, estimée de la même façon que le chiffre à côté.",
   ),
   goalsDefault: L(
     "This is the app's default goal. Set your own in your profile.",
