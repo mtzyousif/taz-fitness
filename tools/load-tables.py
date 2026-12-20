@@ -70,43 +70,39 @@ PLATE_LADDER_KG = [25, 20, 15, 10, 5, 2.5]
 # rack step per hand. Machine: a 5 kg stack step (CONVENTION: stacks vary by gym).
 INCREMENT_KG = {"barbell": 5, "dumbbell": 2.5, "machine": 5}
 
-# CONVENTION. The spec publishes no ratio for a dumbbell or a machine version of a barbell
-# lift; §8 says only that the dumbbell version is a different lift and must not be converted
-# from the barbell number. These factors are the smallest defensible conversion, they are
-# applied to the working load (not the 1RM), and every card built on one says it is
-# provisional. A dumbbell factor of 0.40 is the total for both hands, so 0.40 of a barbell
-# working load per hand is 0.80 of it across the pair.
-IMPLEMENT_FACTOR = {"barbell": 1.00, "dumbbell": 0.40, "machine": 0.80}
+# §7.7. Dumbbell ratios, measured against the dumbbell 1RM in resistance-trained men and
+# stated as TOTAL LOAD ACROSS BOTH HANDS. Two movements only, because only two have a
+# published 1RM comparison:
+#   bench  0.80  Saeterbakken, van den Tillaar & Fimland, J Sports Sci 2011;29(5):533-538
+#                (dumbbell 17% below barbell, 12 trained males); Jackson, Arkansas State MSc
+#                2012 (~20% across 56 males). The lower of the two is used.
+#   press  0.93  Saeterbakken & Fimland, J Strength Cond Res 2013;27(7):1824-1831
+#                (dumbbell ~7% below barbell, 15 healthy men).
+# There is no default: the 13-point spread between them is why a single global factor is
+# wrong on one of them by construction. Dumbbell squat, deadlift, row, curl and skullcrusher
+# have no published comparison and take the no-table path.
+DB_RATIO = {"bench": 0.80, "press": 0.93}
+
+# The barbell is the reference, so its factor is 1. There is no dumbbell or machine entry
+# here: a dumbbell movement carries its own §7.7 ratio in MOVEMENTS, and a machine has none.
+IMPLEMENT_FACTOR = {"barbell": 1.00}
 
 # Which catalogue ids get a number, and from which published family. Everything absent from
 # this map gets no prior: the app says "start light and calibrate" rather than inventing a
 # ratio for a movement the source table does not cover (flys, raises, calves, shrugs,
 # pullovers, hip work, leg press, leg curl, leg extension, pushdowns, back extension).
 MOVEMENTS = {
-    # barbell, sourced directly
-    "barbellsquat":    ("squat", "barbell"),
-    "benchpress":      ("bench", "barbell"),
-    "barbelldeadlift": ("deadlift", "barbell"),
-    "barbellrow":      ("row", "barbell"),
-    "barbellcurl":     ("curl", "barbell"),
-    "skullcrusher":    ("skullcrusher", "barbell"),
-    # dumbbell versions of a published family, CONVENTION factor
-    "gobletsquat":     ("squat", "dumbbell"),
-    "dbbenchpress":    ("bench", "dumbbell"),
-    "dbrow":           ("row", "dumbbell"),
-    "dbcurl":          ("curl", "dumbbell"),
-    "dbhammercurl":    ("curl", "dumbbell"),
-    "dbtricepsext":    ("skullcrusher", "dumbbell"),
-    "shoulderpress":   ("press", "dumbbell"),
-    "rdl":             ("rdl", "dumbbell"),
-    "dbsldl":          ("rdl", "dumbbell"),
-    # machine versions of a published family, CONVENTION factor; the number is a stack
-    # number and the card says so, because a stack is not a bar
-    "machinechestpress":   ("bench", "machine"),
-    "machineshoulderpress": ("press", "machine"),
-    "machinerow":          ("row", "machine"),
-    "latpulldown":         ("row", "machine"),
-    "cablerow":            ("row", "machine"),
+    # Barbell movements: the ids the published ratio table names. Factor 1.0.
+    "barbellsquat":    ("squat", "barbell", 1.0),
+    "benchpress":      ("bench", "barbell", 1.0),
+    "barbelldeadlift": ("deadlift", "barbell", 1.0),
+    "barbellrow":      ("row", "barbell", 1.0),
+    "barbellcurl":     ("curl", "barbell", 1.0),
+    "skullcrusher":    ("skullcrusher", "barbell", 1.0),
+    # Dumbbell movements with a published ratio (§7.7). The factor applies to the 1RM prior,
+    # and the resulting load is the TOTAL across both hands.
+    "dbbenchpress":    ("bench", "dumbbell", DB_RATIO["bench"]),
+    "shoulderpress":   ("press", "dumbbell", DB_RATIO["press"]),
 }
 
 # Rep ranges per level, §2.1 and §3.3. The band sizes the load; this says how many reps that
@@ -168,13 +164,17 @@ def emit():
     lines.append("")
     lines.append("/** CONVENTION: the spec publishes no dumbbell or machine ratio (§8). Applied to the")
     lines.append(" *  working load, never the 1RM, and every card built on one is labelled provisional. */")
-    lines.append("export const IMPLEMENT_FACTOR: Record<Implement, number> = { " +
+    lines.append("export const IMPLEMENT_FACTOR: Partial<Record<Implement, number>> = { " +
                  ", ".join(f"{k}: {v:g}" for k, v in IMPLEMENT_FACTOR.items()) + " }")
     lines.append("")
+    lines.append("/** §7.7. Dumbbell-to-barbell 1RM ratios, total load across both hands. */")
+    lines.append("export const DB_RATIO: Record<string, number> = { " +
+                 ", ".join(f'{k}: {v:g}' for k, v in DB_RATIO.items()) + " }")
+    lines.append("")
     lines.append("/** Catalogue ids that get a number, and the published family each comes from. */")
-    lines.append("export const MOVEMENTS: Record<string, { family: LiftFamily; implement: Implement }> = {")
-    for k, (fam, impl) in MOVEMENTS.items():
-        lines.append(f'  "{k}": {{ family: "{fam}", implement: "{impl}" }},')
+    lines.append("export const MOVEMENTS: Record<string, { family: LiftFamily; implement: Implement; factor: number }> = {")
+    for k, (fam, impl, factor) in MOVEMENTS.items():
+        lines.append(f'  "{k}": {{ family: "{fam}", implement: "{impl}", factor: {factor:g} }},')
     lines.append("}")
     lines.append("")
     lines.append("/** §2.1, §3.3. The rep range the band is sized for, by tier. */")
@@ -208,8 +208,8 @@ def parse(path):
     m = re.search(r"export const IMPLEMENT_FACTOR[^=]*= \{(.*?)\}", src, re.S)
     out["factor"] = {k: float(v) for k, v in re.findall(r"(\w+): ([0-9.]+)", m.group(1))}
     m = re.search(r"export const MOVEMENTS[^=]*= \{(.*?)\n\}", src, re.S)
-    for k, fam, impl in re.findall(r'"([\w]+)": \{ family: "(\w+)", implement: "(\w+)" \}', m.group(1)):
-        out["movements"][k] = (fam, impl)
+    for k, fam, impl, fac in re.findall(r'"([\w]+)": \{ family: "(\w+)", implement: "(\w+)", factor: ([0-9.]+) \}', m.group(1)):
+        out["movements"][k] = (fam, impl, float(fac))
     m = re.search(r"export const REP_RANGE[^=]*= \{(.*?)\n\}", src, re.S)
     for k, a, b in re.findall(r"(\w+): \[(\d+), (\d+)\]", m.group(1)):
         out["reps"][k] = (int(a), int(b))
@@ -351,13 +351,17 @@ def check(path):
         prev = v
 
     # every movement maps to a family and implement that exist
-    for ex_id, (fam, impl) in t["movements"].items():
+    for ex_id, (fam, impl, fac) in t["movements"].items():
         if fam not in FAMILIES:
             fails.append(f"{ex_id}: unknown family {fam}")
-        if impl not in IMPLEMENT_FACTOR:
+        if impl not in ("barbell", "dumbbell"):
             fails.append(f"{ex_id}: unknown implement {impl}")
-        if impl == "barbell" and IMPLEMENT_FACTOR[impl] != 1.0:
+        if impl == "barbell" and fac != 1.0:
             fails.append(f"{ex_id}: a barbell movement must use the sourced ratio")
+        if impl == "dumbbell" and fam not in DB_RATIO:
+            fails.append(f"{ex_id}: a dumbbell movement needs a published ratio, not a default")
+        if impl == "dumbbell" and abs(fac - DB_RATIO[fam]) > 1e-9:
+            fails.append(f"{ex_id}: dumbbell factor {fac} is not the published {DB_RATIO[fam]}")
 
     if fails:
         print("LOAD TABLES: FAIL")

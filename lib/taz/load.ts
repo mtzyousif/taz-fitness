@@ -28,7 +28,6 @@ import {
 
 export type Sex = "male" | "female" | "unspecified"
 export type LoadLevel = "beginner" | "intermediate" | "advanced"
-export type LoadShape = "lean" | "average" | "heavier"
 
 /** The three body facts the prior cannot be computed without. All optional: the app asks for
  *  them, and a user who declines gets a start-light prescription instead of a wrong number. */
@@ -64,7 +63,7 @@ export type ReferReason = "symptoms" | "blood_pressure" | "clinician_restriction
 
 export type NoteKey =
   | "cardiac_cap" | "pregnancy" | "pain_rule" | "diabetes" | "bp_controlled"
-  | "unscreened" | "shape_downgrade" | "older_beginner" | "youth_cap" | "ceiling_applied"
+  | "unscreened" | "bmi_downgrade" | "older_beginner" | "youth_cap" | "ceiling_applied"
   | "below_bar" | "machine_stack" | "dumbbell_pair" | "return_after_break"
 
 export type SentenceKey =
@@ -75,8 +74,6 @@ export interface LoadInput {
   /** kg. The app's only body measurement today. */
   weightKg: number
   body: BodyBasics
-  /** three bands, §4.5. Absent means average. */
-  shape?: LoadShape
   level: LoadLevel
   /** weeks of consistent training. Absent means unknown, which is treated as untrained. */
   trainingWeeks?: number
@@ -86,6 +83,28 @@ export interface LoadInput {
 }
 
 export type LoadBasis = "first_set" | "calibrated"
+
+/**
+ * Every step of the arithmetic for one card, so the number can be followed rather than
+ * trusted. The card shows this behind a disclosure; the tests assert it.
+ */
+export interface LoadChain {
+  bodyweight: number
+  sex: Sex
+  tier: Tier
+  ratio: number
+  ageFactor: number
+  prior: number
+  /** the fraction of the 1RM the opening set uses, or 0 when the user's own number is in use */
+  openingFraction: number
+  openingKg: number
+  band: number
+  workingFromPriorKg: number
+  implementFactor: number
+  calibratedOneRm?: number
+  step: number
+  roundedKg: number
+}
 
 export type LoadResult =
   | { kind: "refer"; reason: ReferReason; notes: NoteKey[] }
@@ -106,6 +125,8 @@ export type LoadResult =
       kg: number
       /** the smallest step this equipment can express, for the ramp and the progression */
       step: number
+      /** the figure before the rack step was applied: the chain's own answer */
+      exactKg: number
       perHand: boolean
       implement: Implement
       /** barbell only: plates per side, inner to outer */
@@ -126,12 +147,13 @@ export type LoadResult =
       capped: boolean
       sentence: SentenceKey
       notes: NoteKey[]
+      chain: LoadChain
     }
 
 const NOTE_ORDER: NoteKey[] = [
   "cardiac_cap", "pregnancy", "pain_rule", "diabetes", "bp_controlled", "unscreened",
-  "shape_downgrade", "older_beginner", "youth_cap", "ceiling_applied", "return_after_break",
-  "below_bar", "machine_stack", "dumbbell_pair",
+  "bmi_downgrade", "older_beginner", "youth_cap", "ceiling_applied", "return_after_break",
+  "below_bar",
 ]
 
 function sortedNotes(set: Set<NoteKey>): NoteKey[] {
@@ -190,11 +212,19 @@ function ratioFor(family: LiftFamily, sex: Sex, tier: Tier): number {
   return (row.male[tier] + row.female[tier]) / 2
 }
 
-/** §4.2. One tier down at BMI >= 30 unless the user reports a lean shape, which cancels it. */
+/**
+ * §4.2, as the load specialist narrowed it on 20 December. BMI >= 30 drops the prior one tier
+ * and nothing else does. The body-shape band used to cancel that drop for a lean answer, and
+ * on one path it doubled a beginner's opening bench; no guideline in the spec contains a
+ * body-shape-to-load formula, the BMI rule is itself CONVENTION, and the muscular case the
+ * lean override was written for is already answered by the training-history question. The
+ * band keeps its real job - exercise selection, the plan and the figure - and does not move
+ * weight. Its only remaining influence here is the BMI it can no longer argue with.
+ */
 export function priorTier(input: LoadInput): { tier: Tier; downgraded: boolean } {
   const tier = tierFor(input)
   const b = bmi(input)
-  const heavy = b !== null && b >= 30 && input.shape !== "lean"
+  const heavy = b !== null && b >= 30
   if (!heavy) return { tier, downgraded: false }
   const i = TIERS.indexOf(tier)
   if (i <= 0) return { tier, downgraded: false }
@@ -314,14 +344,18 @@ export function prescribeLoad(exerciseId: string, input: LoadInput): LoadResult 
   const reps = repRangeFor(input)
 
   const movement = MOVEMENTS[exerciseId]
+  // A number exists only where a published ratio exists: the barbell table, plus the two
+  // dumbbell movements that have a measured 1RM comparison (§7.7). Everything else - dumbbell
+  // squat, row, curl, machine work, flys, raises - takes the no-table path rather than an
+  // invented factor.
   if (!movement) {
     // No published ratio for this movement (flys, raises, calves, hip work, leg press, ...).
     // The spec's own mechanism replaces a prior with the user's number within one session,
     // so the honest prescription is a light first set and a calibration, not a guess.
     return {
       kind: "start_light",
-      implement: "machine",
-      step: 5,
+      implement: "dumbbell",
+      step: 2.5,
       reps,
       sentence: "start_light",
       notes: sortedNotes(notes),
@@ -337,16 +371,16 @@ export function prescribeLoad(exerciseId: string, input: LoadInput): LoadResult 
   const family = movement.family
   const implement = movement.implement
   const downgraded = priorTier(input).downgraded
-  if (downgraded) notes.add("shape_downgrade")
+  if (downgraded) notes.add("bmi_downgrade")
 
   const bandResult = bandFor(input, clear.cap)
   for (const n of bandResult.notes) notes.add(n)
   const band = bandResult.band
 
-  const factor = IMPLEMENT_FACTOR[implement]
-  const step = INCREMENT_KG[implement]
-  if (implement === "machine") notes.add("machine_stack")
-  if (implement === "dumbbell") notes.add("dumbbell_pair")
+  // The movement's own ratio: 1.0 for a barbell, the published §7.7 figure for a dumbbell.
+  const factor = movement.factor
+  const perHand = implement === "dumbbell"
+  const step = perHand ? 2.5 : INCREMENT_KG[implement]
 
   const age = input.body.age ?? 30
   const opening = age >= 60 ? BANDS.firstSetOlder : BANDS.firstSet
@@ -355,9 +389,17 @@ export function prescribeLoad(exerciseId: string, input: LoadInput): LoadResult 
   const calibrated =
     input.calibratedOneRm !== undefined && input.calibratedOneRm > 0 ? input.calibratedOneRm : null
 
-  const raw = calibrated !== null ? calibrated * band : prior * opening
-  const oneRm = calibrated !== null ? calibrated : prior
-  let kg = roundToStep(raw * factor, step)
+  // Order matters, and this is the line the specialist's test names: the ratio is applied to
+  // the 1RM prior FIRST, and the opening set is taken from the adjusted prior. The dumbbell
+  // figure is a total across both hands, so the number the card shows is half of it.
+  const adjustedOneRm = prior * factor
+  const raw = calibrated !== null ? calibrated * band * factor : adjustedOneRm * opening
+  const oneRm = calibrated !== null ? calibrated : adjustedOneRm
+  // A barbell rounds as a total on the 5 kg ladder. A dumbbell rounds per hand on a 2.5 kg
+  // rack step, and exactKg keeps the unrounded figure so the chain can be followed exactly.
+  const exactKg = perHand ? raw / 2 : raw
+  const totalKg = perHand ? roundToStep(raw, 5) : roundToStep(raw, step)
+  let kg = roundToStep(exactKg, step)
 
   const ceiling =
     input.screening?.restriction === "ceiling" ? input.screening.ceilingKg : undefined
@@ -382,13 +424,34 @@ export function prescribeLoad(exerciseId: string, input: LoadInput): LoadResult 
     sentence = "working_trained"
   } else sentence = "working_beginner"
 
-  const nextKg = provisional ? Math.max(step, roundToStep(prior * band * factor, step)) : undefined
+  const nextKg = provisional
+    ? Math.max(step, roundToStep(adjustedOneRm * band / (perHand ? 2 : 1), step))
+    : undefined
+
+  const chain: LoadChain = {
+    bodyweight: input.weightKg,
+    sex: input.body.sex ?? "unspecified",
+    tier: tierFor(input),
+    ratio: ratioFor(family, input.body.sex ?? "unspecified", priorTier(input).tier),
+    ageFactor: Math.round(ageFactor(input.body.age) * 1000) / 1000,
+    prior: Math.round(adjustedOneRm * 10) / 10,
+    openingFraction: calibrated !== null ? 0 : opening,
+    openingKg: Math.round(adjustedOneRm * opening * 10) / 10,
+    band,
+    workingFromPriorKg: Math.round(adjustedOneRm * band * 10) / 10,
+    implementFactor: factor,
+    step,
+    roundedKg: totalKg,
+  }
+  if (calibrated !== null) chain.calibratedOneRm = calibrated
 
   const out: LoadResult = {
     kind: "load",
     kg,
     step,
-    perHand: implement === "dumbbell",
+    exactKg: Math.round(exactKg * 10) / 10,
+    chain,
+    perHand,
     implement,
     belowBar,
     reps,
@@ -400,10 +463,8 @@ export function prescribeLoad(exerciseId: string, input: LoadInput): LoadResult 
     sentence,
     notes: sortedNotes(notes),
   }
-  if (implement === "barbell") {
-    out.plates = platesFor(kg)
-    out.barKg = BAR_KG
-  }
+  out.plates = platesFor(kg)
+  out.barKg = BAR_KG
   if (nextKg !== undefined) out.nextKg = nextKg
   return out
 }

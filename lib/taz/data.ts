@@ -1288,7 +1288,6 @@ export function loadInputFrom(p: Profile, trainingWeeks?: number): Omit<LoadInpu
   return {
     weightKg: p.weight,
     body: p.body ?? {},
-    shape: p.bodyShape,
     level: p.level,
     trainingWeeks,
     screening: p.screening,

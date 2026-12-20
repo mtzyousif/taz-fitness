@@ -52,30 +52,21 @@ export const INCREMENT_KG: Record<Implement, number> = { barbell: 5, dumbbell: 2
 
 /** CONVENTION: the spec publishes no dumbbell or machine ratio (§8). Applied to the
  *  working load, never the 1RM, and every card built on one is labelled provisional. */
-export const IMPLEMENT_FACTOR: Record<Implement, number> = { barbell: 1, dumbbell: 0.4, machine: 0.8 }
+export const IMPLEMENT_FACTOR: Partial<Record<Implement, number>> = { barbell: 1 }
+
+/** §7.7. Dumbbell-to-barbell 1RM ratios, total load across both hands. */
+export const DB_RATIO: Record<string, number> = { bench: 0.8, press: 0.93 }
 
 /** Catalogue ids that get a number, and the published family each comes from. */
-export const MOVEMENTS: Record<string, { family: LiftFamily; implement: Implement }> = {
-  "barbellsquat": { family: "squat", implement: "barbell" },
-  "benchpress": { family: "bench", implement: "barbell" },
-  "barbelldeadlift": { family: "deadlift", implement: "barbell" },
-  "barbellrow": { family: "row", implement: "barbell" },
-  "barbellcurl": { family: "curl", implement: "barbell" },
-  "skullcrusher": { family: "skullcrusher", implement: "barbell" },
-  "gobletsquat": { family: "squat", implement: "dumbbell" },
-  "dbbenchpress": { family: "bench", implement: "dumbbell" },
-  "dbrow": { family: "row", implement: "dumbbell" },
-  "dbcurl": { family: "curl", implement: "dumbbell" },
-  "dbhammercurl": { family: "curl", implement: "dumbbell" },
-  "dbtricepsext": { family: "skullcrusher", implement: "dumbbell" },
-  "shoulderpress": { family: "press", implement: "dumbbell" },
-  "rdl": { family: "rdl", implement: "dumbbell" },
-  "dbsldl": { family: "rdl", implement: "dumbbell" },
-  "machinechestpress": { family: "bench", implement: "machine" },
-  "machineshoulderpress": { family: "press", implement: "machine" },
-  "machinerow": { family: "row", implement: "machine" },
-  "latpulldown": { family: "row", implement: "machine" },
-  "cablerow": { family: "row", implement: "machine" },
+export const MOVEMENTS: Record<string, { family: LiftFamily; implement: Implement; factor: number }> = {
+  "barbellsquat": { family: "squat", implement: "barbell", factor: 1 },
+  "benchpress": { family: "bench", implement: "barbell", factor: 1 },
+  "barbelldeadlift": { family: "deadlift", implement: "barbell", factor: 1 },
+  "barbellrow": { family: "row", implement: "barbell", factor: 1 },
+  "barbellcurl": { family: "curl", implement: "barbell", factor: 1 },
+  "skullcrusher": { family: "skullcrusher", implement: "barbell", factor: 1 },
+  "dbbenchpress": { family: "bench", implement: "dumbbell", factor: 0.8 },
+  "shoulderpress": { family: "press", implement: "dumbbell", factor: 0.93 },
 }
 
 /** §2.1, §3.3. The rep range the band is sized for, by tier. */

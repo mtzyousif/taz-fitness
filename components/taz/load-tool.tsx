@@ -108,7 +108,6 @@ function LoadBody({ result, onSetup }: { result: LoadResult; onSetup: () => void
       <div className="rounded-xl bg-secondary/50 p-4">
         <p className="font-bold text-sm mb-1">{ls.startLightTitle}</p>
         <p className="text-xs text-muted-foreground text-pretty">{ls.startLightBody}</p>
-        <p className="mt-3 text-[11px] text-muted-foreground">{ls.noteNoNumber}</p>
       </div>
     )
   }
@@ -136,7 +135,7 @@ function LoadBody({ result, onSetup }: { result: LoadResult; onSetup: () => void
     diabetes: ls.noteDiabetes,
     bp_controlled: ls.noteBp,
     unscreened: ls.noteUnscreened,
-    shape_downgrade: ls.noteShape,
+    bmi_downgrade: ls.noteBmi,
     ceiling_applied: ls.noteCeiling,
     below_bar: ls.noteBelowBar,
     machine_stack: ls.noteMachine,
@@ -195,7 +194,44 @@ function LoadBody({ result, onSetup }: { result: LoadResult; onSetup: () => void
           {ls.nextLine} <span dir="ltr" className="font-bold tz-nums text-foreground inline-block">{formatLoad(result.nextKg)} kg</span>
         </p>
       ) : null}
-      {result.provisional ? <p className="text-[11px] text-muted-foreground mb-2">{ls.rampHint}</p> : null}
+
+
+      <details className="mt-3 rounded-xl bg-background/40 border border-border/50 p-3">
+        <summary className="cursor-pointer text-[11px] font-semibold">{ls.chainTitle}</summary>
+        <ul className="mt-2 space-y-1 text-[11px] text-muted-foreground tz-nums">
+          <li dir="ltr">
+            {result.chain.bodyweight} kg x {result.chain.ratio} x {result.chain.ageFactor} ={" "}
+            <span className="font-semibold text-foreground">{result.chain.prior} kg</span> {ls.chainMax} ({result.chain.tier})
+          </li>
+          {result.chain.calibratedOneRm !== undefined ? (
+            <li dir="ltr">
+              {ls.chainCalibrated}: {result.chain.calibratedOneRm} kg x {result.chain.band} ={" "}
+              <span className="font-semibold text-foreground">{result.chain.roundedKg} kg</span>
+            </li>
+          ) : (
+            <>
+              <li dir="ltr">
+                {ls.chainOpening}: {result.chain.openingFraction} x {result.chain.prior} = {result.chain.openingKg} kg
+              </li>
+              <li dir="ltr">
+                {ls.chainWorking}: {result.chain.band} x {result.chain.prior} = {result.chain.workingFromPriorKg} kg
+              </li>
+              <li dir="ltr">
+                x {result.chain.implementFactor} {ls.chainFactor} = {result.chain.roundedKg} kg
+              </li>
+            </>
+          )}
+          {result.perHand ? (
+            <li dir="ltr">
+              {ls.chainFactor}: {result.chain.roundedKg} kg total ÷ 2 = {result.exactKg} kg {ls.eachHand}
+            </li>
+          ) : null}
+          <li dir="ltr">
+            {ls.chainRounded}: {result.chain.step} kg ={" "}
+            <span className="font-semibold text-foreground">{formatLoad(result.kg)} kg</span>
+          </li>
+        </ul>
+      </details>
 
       {visibleNotes.length > 0 ? (
         <ul className="mt-2 space-y-1">
@@ -245,7 +281,8 @@ function CalibrateCard({ exerciseId }: { exerciseId: string }) {
         <IconTarget width={16} height={16} className="text-primary" />
         <span className="font-bold text-sm">{ls.calibrateTitle}</span>
       </div>
-      <p className="text-xs text-muted-foreground mb-3">{ls.calibrateBody}</p>
+      <p className="text-xs text-muted-foreground mb-2">{ls.calibrateBody}</p>
+      <p className="text-[11px] text-muted-foreground mb-3">{ls.rampHint}</p>
       {last !== undefined ? (
         <p className="text-xs mb-3">
           <span className="text-muted-foreground">{ls.oneRmLabel}: </span>

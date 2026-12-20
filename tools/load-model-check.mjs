@@ -97,8 +97,10 @@ try {
   // ---- the shape band cancels the BMI downgrade (§4.2, §4.5) --------------------------
   const heavy = base({ weightKg: 100, body: { age: 30, sex: "male", heightCm: 175 }, level: "intermediate" })
   eq("BMI of the heavy case", Math.round(bmi(heavy) * 10) / 10, 32.7)
-  eq("heavy + average shape downgrades a tier", priorTier(heavy).tier, "beginner")
-  eq("heavy + lean shape does not", priorTier({ ...heavy, shape: "lean" }).tier, "intermediate")
+  eq("BMI 30+ drops the tier", priorTier(heavy).tier, "beginner")
+  eq("BMI 30+ drops it whatever the shape band says", priorTier({ ...heavy, shape: "lean" }).tier, "beginner")
+  const noShape = prescribeLoad("benchpress", { ...heavy, calibratedOneRm: 120 })
+  eq("a lean shape cannot restore a tier", noShape.kind === "load" ? noShape.kg : null, 80)
 
   // ---- age -----------------------------------------------------------------------------
   eq("age 30 plateau", load.ageFactor(30), 1)
@@ -141,8 +143,25 @@ try {
   eq("missing age and height are named", missing.kind === "missing_body" ? missing.missing : null, ["age", "height"])
 
   // ---- a movement with no published ratio ----------------------------------------------
-  const fly = prescribeLoad("dbfly", base())
-  eq("flys get start-light, not an invented ratio", fly.kind, "start_light")
+  eq("flys get start-light, not an invented ratio", prescribeLoad("dbfly", base()).kind, "start_light")
+  eq("dumbbell row has no published ratio: start light", prescribeLoad("dbrow", base()).kind, "start_light")
+  eq("dumbbell curl has no published ratio: start light", prescribeLoad("dbcurl", base()).kind, "start_light")
+  eq("machine chest press has no source: start light", prescribeLoad("machinechestpress", base()).kind, "start_light")
+
+  // ---- §7.7: the ratio applies to the 1RM prior, not to the opening set --------------
+  // The named case: an 80 kg male beginner's dumbbell bench press is 16 kg PER HAND.
+  // 32 is the total across both hands; reading the ratio as per hand would double it to 32,
+  // and applying it after the opening would give the old 20 kg convention number.
+  const dbBench = prescribeLoad("dbbenchpress", base()) // 80 kg, beginner tier, the specialist's worked example
+  eq("dumbbell bench is a per-hand number", dbBench.kind === "load" ? dbBench.perHand : null, true)
+  eq("80 kg male beginner dumbbell bench: 16 kg per hand before the rack step", dbBench.kind === "load" ? dbBench.exactKg : null, 16)
+  eq("and 15 kg on a 2.5 kg rack", dbBench.kind === "load" ? dbBench.kg : null, 15)
+  eq("the dumbbell prior is 0.80 of the barbell prior, as a total", dbBench.kind === "load" ? dbBench.chain.prior : null, 64)
+  eq("the opening set is half of the adjusted prior, as a total", dbBench.kind === "load" ? dbBench.chain.openingKg : null, 32)
+  eq("the ratio is not applied per hand", dbBench.kind === "load" ? dbBench.exactKg * 2 : null, 32)
+  const dbPress = prescribeLoad("shoulderpress", base({ trainingWeeks: 4 }))
+  eq("dumbbell press uses its own 0.93 ratio", dbPress.kind === "load" ? dbPress.chain.ratio : null, 0.35)
+  eq("press prior is the 0.93 of the barbell prior", dbPress.kind === "load" ? dbPress.chain.prior : null, 26)
 
   // ---- plates ---------------------------------------------------------------------------
   eq("65 kg on a 20 kg bar", platesFor(65), [20, 2.5])
@@ -163,9 +182,8 @@ try {
     const barbell = prescribeLoad("benchpress", input)
     console.log(
       `  ${sex.padEnd(12)} ${String(bw).padStart(3)} kg  ` +
-      `dumbbell first set ${first.kind === "load" ? first.kg + " kg/hand" : first.kind}` +
-      `, becomes ${first.kind === "load" ? first.nextKg + " kg/hand" : "-"} once a set is logged` +
-      `  |  barbell equivalent ${barbell.kind === "load" ? barbell.kg + " kg" : barbell.kind}`,
+      `dumbbells: ${first.kind === "load" ? first.kg + " kg/hand" : first.kind}` +
+      `  |  barbell opening ${barbell.kind === "load" ? barbell.kg + " kg" : barbell.kind}`,
     )
   }
 
