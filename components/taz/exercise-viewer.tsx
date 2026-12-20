@@ -1,0 +1,181 @@
+"use client"
+
+import React, { useEffect, useRef, useState } from "react"
+import { useTaz } from "@/contexts/taz-context"
+import {
+  exName, regionLabel, difficultyLabel, injuredRegions, adaptExercise, type Exercise,
+} from "@/lib/taz/data"
+import { BodyFigure, HeatLegend } from "@/components/taz/body-figure"
+import { Button, Card, Pill, Stepper, cx } from "@/components/taz/ui"
+import { Overlay } from "@/components/taz/feedback"
+import {
+  IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt, IconMic,
+} from "@/components/taz/icons"
+
+export function ExerciseViewer({ exercise, open, onClose }: {
+  exercise: Exercise | null
+  open: boolean
+  onClose: () => void
+}) {
+  const { dict, lang, profile, logExercise, isCompletedToday, pushToast } = useTaz()
+  const [view, setView] = useState<"front" | "back">("front")
+  const [playing, setPlaying] = useState(true)
+  const [slow, setSlow] = useState(false)
+  const [zoom, setZoom] = useState(1)
+  const [angle, setAngle] = useState(0)
+  const [sets, setSets] = useState(3)
+  const [reps, setReps] = useState(10)
+  const dragRef = useRef<{ x: number; a: number } | null>(null)
+
+  const injured = injuredRegions(profile)
+  const shown = exercise ? adaptExercise(exercise, injured) : null
+  const ex = shown?.exercise ?? exercise
+
+  useEffect(() => {
+    if (exercise) {
+      setSets(exercise.defaultSets)
+      setReps(exercise.defaultReps)
+      setView("front"); setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
+    }
+  }, [exercise])
+
+  useEffect(() => {
+    if (!playing) return
+    let raf = 0
+    let last = performance.now()
+    const speed = slow ? 8 : 22
+    const loop = (t: number) => {
+      const dt = (t - last) / 1000
+      last = t
+      setAngle((a) => (a + speed * dt) % 360)
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [playing, slow])
+
+  if (!ex) return null
+
+  const done = isCompletedToday(ex.id)
+  const sway = Math.sin((angle * Math.PI) / 180) * 10
+
+  const onPointerDown = (e: React.PointerEvent) => { dragRef.current = { x: e.clientX, a: angle }; setPlaying(false) }
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!dragRef.current) return
+    const dx = e.clientX - dragRef.current.x
+    const norm = ((dragRef.current.a + dx) % 360 + 360) % 360
+    setAngle(norm)
+    setView(norm > 90 && norm < 270 ? "back" : "front")
+  }
+  const onPointerUp = () => { dragRef.current = null }
+  const flipView = () => setView((v) => (v === "front" ? "back" : "front"))
+
+  const complete = () => { logExercise(ex, sets, reps); pushToast(dict.wSetLogged, "success") }
+
+  return (
+    <Overlay open={open} onClose={onClose} title={exName(ex, lang)}>
+      <div className="px-4 pb-28 pt-3">
+        <Card gold className="relative overflow-hidden">
+          <div
+            className="relative h-80 tz-hero-grad grid place-items-center touch-none"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerLeave={onPointerUp}
+          >
+            <div className="h-full max-w-[210px] w-full py-4" style={{ transform: `perspective(700px) rotateY(${sway}deg)` }}>
+              <BodyFigure view={view} heat={ex.heat} injured={injured} zoom={zoom} />
+            </div>
+            {shown?.adapted && (
+              <div className="absolute top-2 left-2">
+                <Pill tone="warning"><IconBolt width={11} height={11} /> {dict.wAdaptedNote}</Pill>
+              </div>
+            )}
+            <div className="absolute top-2 right-2">
+              <Pill tone={done ? "success" : "neutral"}>
+                {done ? <><IconCheckCircle width={11} height={11} /> {dict.wExerciseDone}</> : (view === "front" ? dict.wFront : dict.wBack)}
+              </Pill>
+            </div>
+            <p className="absolute bottom-2 inset-x-0 text-center text-[11px] text-muted-foreground">{dict.wRotate}</p>
+          </div>
+
+          <div className="flex items-center justify-center gap-2 p-3 border-t border-border/60">
+            <CtrlBtn label={dict.wPlay} active={playing} onClick={() => setPlaying((p) => !p)}>
+              {playing ? <IconPause width={18} height={18} /> : <IconPlay width={18} height={18} />}
+            </CtrlBtn>
+            <CtrlBtn label={dict.wSlowMo} active={slow} onClick={() => setSlow((s) => !s)}>
+              <IconSlow width={18} height={18} />
+            </CtrlBtn>
+            <CtrlBtn label={view === "front" ? dict.wBack : dict.wFront} onClick={flipView}>
+              <IconCamera width={18} height={18} />
+            </CtrlBtn>
+            <CtrlBtn label={dict.wRotate} onClick={() => { setAngle(0); setView("front") }}>
+              <IconRotate width={18} height={18} />
+            </CtrlBtn>
+            <div className="mx-1 h-6 w-px bg-border" />
+            <CtrlBtn label={`${dict.wZoom} -`} onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.15).toFixed(2)))}>
+              <span className="text-lg leading-none">−</span>
+            </CtrlBtn>
+            <CtrlBtn label={`${dict.wZoom} +`} onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.15).toFixed(2)))}>
+              <span className="text-lg leading-none">+</span>
+            </CtrlBtn>
+          </div>
+        </Card>
+
+        <div className="mt-3 px-1">
+          <p className="mb-1.5 text-xs font-bold text-primary">{dict.wHeatmap}</p>
+          <HeatLegend labels={{ low: dict.wLow, high: dict.wHigh }} />
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          <span className="text-xs font-semibold text-muted-foreground me-1 self-center">{dict.wMuscles}:</span>
+          {ex.regions.map((r) => (
+            <Pill key={r} tone="accent">{regionLabel(r, dict)}</Pill>
+          ))}
+          <Pill tone="neutral">{difficultyLabel(ex.difficulty, dict)}</Pill>
+        </div>
+
+        <Card className="mt-4 p-4">
+          <p className="text-xs font-bold text-primary mb-1.5">{dict.wInstructions}</p>
+          <p className="text-sm leading-relaxed text-pretty">{ex.instructions[lang]}</p>
+          <div className="mt-3 flex items-start gap-2 rounded-xl bg-accent-soft/30 p-3">
+            <IconMic width={16} height={16} className="mt-0.5 shrink-0 text-accent" />
+            <p className="text-xs text-accent leading-relaxed">{ex.voiceCue[lang]}</p>
+          </div>
+        </Card>
+
+        <Card gold className="mt-4 p-4">
+          <p className="text-xs font-bold text-primary mb-3">{dict.wLogSet}</p>
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm text-muted-foreground">{dict.wSets}</span>
+            <Stepper value={sets} onChange={setSets} min={1} max={20} />
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-muted-foreground">{dict.wReps}</span>
+            <Stepper value={reps} onChange={setReps} min={1} max={100} />
+          </div>
+        </Card>
+      </div>
+
+      <div className="fixed bottom-0 inset-x-0 z-[62] border-t border-border/60 bg-background/95 backdrop-blur px-4 py-3 tz-safe-bottom">
+        <div className="mx-auto max-w-md">
+          <Button full variant={done ? "success" : "primary"} onClick={complete}>
+            {done ? <><IconCheckCircle width={18} height={18} /> {dict.wLogSet}</> : <><IconCheck width={18} height={18} /> {dict.wCompleteExercise}</>}
+          </Button>
+        </div>
+      </div>
+    </Overlay>
+  )
+}
+
+function CtrlBtn({ children, label, onClick, active }: {
+  children: React.ReactNode; label: string; onClick: () => void; active?: boolean
+}) {
+  return (
+    <button aria-label={label} onClick={onClick}
+      className={cx("tz-press h-11 w-11 rounded-full grid place-items-center",
+        active ? "bg-primary text-primary-foreground" : "bg-secondary/70 text-foreground")}>
+      {children}
+    </button>
+  )
+}

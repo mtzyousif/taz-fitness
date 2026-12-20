@@ -1,0 +1,118 @@
+"use client"
+
+import React, { useMemo, useState } from "react"
+import { useTaz } from "@/contexts/taz-context"
+import {
+  exName, regionLabel, difficultyLabel, exercisesForMode, injuredRegions, adaptExercise,
+  todayExercises, type Exercise, type EquipMode, type RegionId,
+} from "@/lib/taz/data"
+import { extrasFor } from "@/lib/taz/i18n"
+import { BodyFigure } from "@/components/taz/body-figure"
+import { ExerciseViewer } from "@/components/taz/exercise-viewer"
+import { Card, Pill, Segmented, SectionTitle, cx } from "@/components/taz/ui"
+import { IconChevronRight, IconCheckCircle, IconBolt, IconFlame } from "@/components/taz/icons"
+
+const REGION_FILTERS: Array<RegionId | "all"> = ["all", "chest", "back", "arms", "core", "quads", "hamstrings", "glutes"]
+
+export function WorkoutsScreen() {
+  const { dict, lang, profile, isCompletedToday } = useTaz()
+  const ex = extrasFor(lang)
+  const [mode, setMode] = useState<EquipMode>(profile.equipment)
+  const [region, setRegion] = useState<RegionId | "all">("all")
+  const [selected, setSelected] = useState<Exercise | null>(null)
+  const [open, setOpen] = useState(false)
+
+  const injured = injuredRegions(profile)
+  const today = useMemo(() => todayExercises(profile), [profile])
+
+  const list = useMemo(() => {
+    const pool = exercisesForMode(mode)
+    const filtered = region === "all" ? pool : pool.filter((e) => e.regions.includes(region))
+    return filtered.filter((e, i, arr) => arr.findIndex((x) => x.id === e.id) === i)
+  }, [mode, region])
+
+  const openEx = (e: Exercise) => { setSelected(e); setOpen(true) }
+
+  return (
+    <div className="px-4 pb-28 pt-3">
+      <header className="mb-4">
+        <h1 className="text-2xl font-black tracking-tight">{dict.wHub}</h1>
+        <p className="text-sm text-muted-foreground">{dict.wHubBody}</p>
+      </header>
+
+      <div className="mb-4">
+        <Segmented value={mode} onChange={(v) => setMode(v as EquipMode)}
+          options={[{ id: "home", label: dict.wHomeMode }, { id: "gym", label: dict.wGymMode }]} />
+      </div>
+
+      {today.length > 0 && (
+        <section className="mb-5">
+          <SectionTitle action={<Pill tone="primary"><IconFlame width={12} height={12} /> {today.length}</Pill>}>{dict.hTodayPlan}</SectionTitle>
+          <div className="flex gap-3 overflow-x-auto tz-no-scrollbar -mx-4 px-4 pb-1">
+            {today.map((e) => {
+              const done = isCompletedToday(e.id)
+              return (
+                <button key={e.id} onClick={() => openEx(e)} className="tz-press shrink-0 w-36 text-left">
+                  <Card gold className="overflow-hidden">
+                    <div className="h-28 tz-hero-grad grid place-items-center relative">
+                      <div className="h-full max-w-[76px] py-2"><BodyFigure view="front" heat={e.heat} /></div>
+                      {done && <div className="absolute top-1.5 right-1.5 text-success"><IconCheckCircle width={18} height={18} /></div>}
+                    </div>
+                    <div className="p-2.5">
+                      <p className="font-semibold text-sm tz-clamp-1">{exName(e, lang)}</p>
+                      <p className="text-[11px] text-muted-foreground">{e.defaultSets}×{e.defaultReps}</p>
+                    </div>
+                  </Card>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
+
+      <div className="mb-3 flex gap-2 overflow-x-auto tz-no-scrollbar -mx-4 px-4">
+        {REGION_FILTERS.map((r) => (
+          <button key={r} onClick={() => setRegion(r)}
+            className={cx("tz-press shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold",
+              region === r ? "bg-primary text-primary-foreground" : "bg-secondary/70 text-muted-foreground")}>
+            {r === "all" ? ex.all : regionLabel(r, dict)}
+          </button>
+        ))}
+      </div>
+
+      <SectionTitle>{ex.library} <span className="text-muted-foreground font-medium">({list.length})</span></SectionTitle>
+      <div className="grid grid-cols-2 gap-3">
+        {list.map((e) => (
+          <ExerciseCard key={e.id} exercise={e} injured={injured} onClick={() => openEx(e)} done={isCompletedToday(e.id)} />
+        ))}
+      </div>
+
+      <ExerciseViewer exercise={selected} open={open} onClose={() => setOpen(false)} />
+    </div>
+  )
+}
+
+function ExerciseCard({ exercise, onClick, done, injured }: {
+  exercise: Exercise; onClick: () => void; done: boolean; injured: Set<RegionId>
+}) {
+  const { dict, lang } = useTaz()
+  const adapted = adaptExercise(exercise, injured).adapted
+  return (
+    <button onClick={onClick} className="tz-press text-left">
+      <Card className="overflow-hidden h-full">
+        <div className="h-32 tz-hero-grad grid place-items-center relative">
+          <div className="h-full max-w-[84px] py-2"><BodyFigure view="front" heat={exercise.heat} /></div>
+          {done && <div className="absolute top-2 right-2 text-success"><IconCheckCircle width={18} height={18} /></div>}
+          {adapted && <div className="absolute top-2 left-2"><Pill tone="warning"><IconBolt width={10} height={10} /></Pill></div>}
+        </div>
+        <div className="p-3">
+          <p className="font-semibold text-sm tz-clamp-1">{exName(exercise, lang)}</p>
+          <div className="mt-1 flex items-center justify-between">
+            <span className="text-[11px] text-muted-foreground">{difficultyLabel(exercise.difficulty, dict)}</span>
+            <IconChevronRight width={15} height={15} className="text-muted-foreground" />
+          </div>
+        </div>
+      </Card>
+    </button>
+  )
+}
