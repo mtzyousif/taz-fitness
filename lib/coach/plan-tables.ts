@@ -117,6 +117,11 @@ export const SET_RANGE: Record<PlanLevel, [number, number]> = {
 
 export const ROLE_SETS: Record<string, number> = { primary: 1.0, accessory: 0.75, core: 0.75, conditioning: 0.6 }
 
+/** Per movement first; a duration is about the movement, not its category. */
+export const HOLD_BY_MOVEMENT: Record<string, number> = { run: 180, cycling: 240, mountainclimber: 40, bearcrawl: 40, burpee: 40, plank: 30, sideplank: 30, deadbug: 40, airbike: 40, russiantwist: 40 }
+
+export const CONTINUOUS_MIN_SECONDS: Record<string, number> = { run: 120, cycling: 180 }
+
 export const HOLD_SECONDS: Record<string, number> = { core: 30, conditioning: 40 }
 
 export const EFFORT_BASE: Record<PlanLevel, number> = { beginner: 6.0, intermediate: 7.5, advanced: 8.0 }

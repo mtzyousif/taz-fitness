@@ -14,7 +14,7 @@ import { planRepRange } from "@/lib/taz/load"
 import {
   EFFORT_BASE, EFFORT_FIRST_EXPOSURE_DELTA, EFFORT_LATE_POSITION_AFTER,
   EFFORT_LATE_POSITION_DELTA, EFFORT_MAX, EFFORT_MIN, EFFORT_ROLE_DELTA, FINISHER_POOL,
-  HOLD_SECONDS, MAX_MOVEMENTS, NOT_PRESCRIBABLE, PATTERNS, ROLE_SETS, SET_RANGE,
+  HOLD_BY_MOVEMENT, HOLD_SECONDS, MAX_MOVEMENTS, NOT_PRESCRIBABLE, PATTERNS, ROLE_SETS, SET_RANGE,
   type Pattern,
 } from "./plan-tables"
 import type { Lang } from "@/lib/taz/i18n"
@@ -348,7 +348,7 @@ function prescribe(
   // which is why an accessory is 12 and not 16. Isometrics are not rep-counted at all; they take
   // their duration from the hold table.
   const reps = timed
-    ? (HOLD_SECONDS[role] ?? (ex.unit === "seconds" ? ex.defaultReps : 30))
+    ? (HOLD_BY_MOVEMENT[ke.id] ?? HOLD_SECONDS[role] ?? (ex.unit === "seconds" ? ex.defaultReps : 30))
     : (role === "primary" && position === 0 ? repMin : repMax)
   const baseRest = knowledge.progression.restSeconds[answers.goal]
   const restSec = role === "primary" ? baseRest

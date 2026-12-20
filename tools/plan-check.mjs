@@ -199,7 +199,7 @@ try {
   for (const profile of PROFILES) {
     for (const day of programFor(profile).days) {
       for (const x of [...(day.exercises ?? []), ...(day.finishers ?? [])]) {
-        if (x.unit === "seconds" && (x.reps < 10 || x.reps > 120)) {
+        if (x.unit === "seconds" && (x.reps < 10 || x.reps > 600)) {
           badHolds.push(`${profile.level}/${profile.goal} day ${day.weekday}: ${x.id} at ${x.reps}s`)
         }
       }
