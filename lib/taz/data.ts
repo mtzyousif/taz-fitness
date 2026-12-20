@@ -9,7 +9,6 @@ export const KEY_PROGRESS = "taz.progress"
 export const KEY_COACH = "taz.coach"
 export const KEY_CHALLENGES = "taz.challenges"
 export const KEY_ONERM = "taz.onerm"
-export const KEY_BADGES = "taz.badges"
 
 export const LOG_CAP = 60
 export const COACH_CAP = 60
@@ -36,24 +35,29 @@ export interface Injury {
   note?: string
 }
 
+/** What the plan assistant changed, and why the plan is what it is. */
+export interface PlanAdjust {
+  /** -1 easier, 0 as written, +1 harder */
+  setDelta: number
+  /** add one conditioning exercise to every training day */
+  cardio: boolean
+}
+
 export interface Profile {
   onboarded: boolean
   injuries: Injury[]
   equipment: EquipMode
-  age: number
+  /** body weight in kg; the only body measurement the app uses (energy estimate) */
   weight: number
-  height: number
   level: Level
   goal: Goal
   targetDate: string // YYYY-MM-DD
+  plan: PlanAdjust
   createdAt: number
 }
 
 export interface Settings {
   lang: Lang
-  web3Enabled: boolean
-  walletAddress: string
-  walletKind: "" | "metamask" | "walletconnect"
 }
 
 export interface WorkoutLogEntry {
@@ -62,17 +66,20 @@ export interface WorkoutLogEntry {
   exerciseId: string
   sets: number
   reps: number
-  kcal: number
+  unit: "reps" | "seconds"
+  /** estimated energy for this entry, kcal */
+  energy: number
 }
 
 export interface Progress {
   streak: number
   lastWorkoutDate: string // YYYY-MM-DD
   totalReps: number
+  /** seconds held across all holds; kept apart from reps on purpose */
+  totalHoldSeconds: number
   totalWorkouts: number
-  calorieGoal: number
-  caloriesDate: string // YYYY-MM-DD
-  caloriesToday: number
+  energyDate: string // YYYY-MM-DD
+  energyToday: number
   completedToday: string[] // exercise ids
   completedDate: string
   logs: WorkoutLogEntry[]
@@ -91,6 +98,8 @@ export interface ChallengeState {
   name?: string
   durationDays?: number
   goalReps?: number
+  /** what counts toward it; custom challenges default to "any" */
+  credit?: CreditType
   joinedAt: number
   progressReps: number
 }
@@ -145,7 +154,10 @@ export interface Exercise {
   difficulty: Difficulty
   defaultSets: number
   defaultReps: number
-  kcalPerSet: number
+  /** reps, or seconds for a hold */
+  unit: "reps" | "seconds"
+  /** metabolic equivalent, used only for the energy estimate */
+  met: number
   instructions: Record<Lang, string>
   voiceCue: Record<Lang, string>
   // alternate exercise id used when this one conflicts with an injury
@@ -163,7 +175,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Push-up", "تمرين الضغط", "俯卧撑", "Flexión", "पुश-अप", "Pompes"),
     regions: ["chest", "arms", "core"],
     heat: { chest: 0.9, arms: 0.65, core: 0.45, neck_shoulders: 0.4 },
-    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 12, kcalPerSet: 8,
+    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 12, unit: "reps", met: 8,
     instructions: L(
       "Hands under shoulders, body in a straight line. Lower your chest to the floor, then press back up.",
       "اليدان أسفل الكتفين والجسم بخط مستقيم. اخفض صدرك نحو الأرض ثم ادفع للأعلى.",
@@ -179,7 +191,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Bodyweight squat", "القرفصاء", "自重深蹲", "Sentadilla", "स्क्वैट", "Squat"),
     regions: ["quads", "glutes", "hamstrings", "core"],
     heat: { quads: 0.9, glutes: 0.75, hamstrings: 0.5, core: 0.35 },
-    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 15, kcalPerSet: 9,
+    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 15, unit: "reps", met: 5.5,
     instructions: L(
       "Feet shoulder-width. Sit hips back and down until thighs are parallel, then stand tall.",
       "القدمان بعرض الكتفين. أنزل الوركين للخلف والأسفل حتى يوازي الفخذان الأرض ثم قف.",
@@ -196,7 +208,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Plank", "البلانك", "平板支撑", "Plancha", "प्लैंक", "Gainage"),
     regions: ["core", "neck_shoulders"],
     heat: { core: 0.95, neck_shoulders: 0.4, arms: 0.3 },
-    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 40, kcalPerSet: 5,
+    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 40, unit: "seconds", met: 3.8,
     instructions: L(
       "Forearms down, body straight from head to heels. Hold and breathe steadily.",
       "الساعدان على الأرض والجسم مستقيم من الرأس للكعبين. اثبت وتنفّس بانتظام.",
@@ -212,7 +224,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Lunge", "الاندفاع", "箭步蹲", "Zancada", "लंज", "Fente"),
     regions: ["quads", "glutes", "hamstrings"],
     heat: { quads: 0.8, glutes: 0.7, hamstrings: 0.55, calves: 0.3 },
-    equipment: "home", difficulty: "intermediate", defaultSets: 3, defaultReps: 12, kcalPerSet: 8,
+    equipment: "home", difficulty: "intermediate", defaultSets: 3, defaultReps: 12, unit: "reps", met: 5,
     instructions: L(
       "Step forward and lower until both knees bend to about 90°, then push back.",
       "اخطُ للأمام واخفض حتى تنثني الركبتان بزاوية 90° ثم ادفع للخلف.",
@@ -229,7 +241,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Burpee", "البيربي", "波比跳", "Burpee", "बर्पी", "Burpee"),
     regions: ["chest", "quads", "core", "arms"],
     heat: { chest: 0.6, quads: 0.7, core: 0.6, arms: 0.5, calves: 0.4 },
-    equipment: "home", difficulty: "advanced", defaultSets: 4, defaultReps: 10, kcalPerSet: 14,
+    equipment: "home", difficulty: "advanced", defaultSets: 4, defaultReps: 10, unit: "reps", met: 10,
     instructions: L(
       "Squat, kick to plank, do a push-up, jump feet in, then jump up.",
       "اقرفص، ارمِ القدمين للبلانك، اعمل ضغطة، اسحب القدمين ثم اقفز.",
@@ -246,7 +258,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Jumping jack", "قفز المقص", "开合跳", "Salto de tijera", "जंपिंग जैक", "Jumping jack"),
     regions: ["calves", "neck_shoulders", "core"],
     heat: { calves: 0.7, neck_shoulders: 0.5, core: 0.35, quads: 0.4 },
-    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 30, kcalPerSet: 7,
+    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 30, unit: "reps", met: 8,
     instructions: L(
       "Jump feet out while raising arms overhead, then back. Keep a steady rhythm.",
       "اقفز بالقدمين للخارج مع رفع الذراعين، ثم عُد. حافظ على إيقاع ثابت.",
@@ -262,7 +274,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Glute bridge", "جسر المؤخرة", "臀桥", "Puente de glúteos", "ग्लूट ब्रिज", "Pont fessier"),
     regions: ["glutes", "hamstrings", "core"],
     heat: { glutes: 0.9, hamstrings: 0.6, core: 0.4 },
-    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 15, kcalPerSet: 6,
+    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 15, unit: "reps", met: 3.5,
     instructions: L(
       "Lie on your back, knees bent. Drive hips up, squeeze glutes, lower slowly.",
       "استلقِ على ظهرك والركبتان مثنيتان. ادفع الوركين للأعلى واعصر المؤخرة ثم انزل ببطء.",
@@ -278,7 +290,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Band row", "سحب بالحزام", "弹力带划船", "Remo con banda", "बैंड रो", "Rowing élastique"),
     regions: ["back", "arms", "neck_shoulders"],
     heat: { back: 0.85, arms: 0.6, neck_shoulders: 0.45 },
-    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 14, kcalPerSet: 7,
+    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 14, unit: "reps", met: 4,
     instructions: L(
       "Anchor the band, pull elbows back squeezing shoulder blades, then return slowly.",
       "ثبّت الحزام واسحب المرفقين للخلف مع عصر لوحي الكتف ثم عُد ببطء.",
@@ -295,7 +307,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Bench press", "ضغط الصدر", "卧推", "Press de banca", "बेंच प्रेस", "Développé couché"),
     regions: ["chest", "arms", "neck_shoulders"],
     heat: { chest: 0.95, arms: 0.6, neck_shoulders: 0.5 },
-    equipment: "gym", difficulty: "intermediate", defaultSets: 4, defaultReps: 8, kcalPerSet: 10,
+    equipment: "gym", difficulty: "intermediate", defaultSets: 4, defaultReps: 8, unit: "reps", met: 5,
     instructions: L(
       "Lie on the bench, lower the bar to mid-chest with control, then press up.",
       "استلقِ على المقعد، أنزل البار لمنتصف الصدر بتحكّم ثم ادفع.",
@@ -311,7 +323,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Leg press", "ضغط الأرجل", "腿举", "Prensa de piernas", "लेग प्रेस", "Presse à cuisses"),
     regions: ["quads", "glutes", "hamstrings"],
     heat: { quads: 0.9, glutes: 0.7, hamstrings: 0.5, calves: 0.3 },
-    equipment: "gym", difficulty: "intermediate", defaultSets: 4, defaultReps: 10, kcalPerSet: 11,
+    equipment: "gym", difficulty: "intermediate", defaultSets: 4, defaultReps: 10, unit: "reps", met: 5,
     instructions: L(
       "Feet on the platform, lower until knees near 90°, then press without locking out hard.",
       "القدمان على المنصة، أنزل حتى تقترب الركبتان من 90° ثم ادفع دون قفل حاد.",
@@ -328,7 +340,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Leg extension", "تمديد الساق", "腿屈伸", "Extensión de piernas", "लेग एक्सटेंशन", "Extension des jambes"),
     regions: ["quads"],
     heat: { quads: 0.85 },
-    equipment: "gym", difficulty: "beginner", defaultSets: 3, defaultReps: 12, kcalPerSet: 7,
+    equipment: "gym", difficulty: "beginner", defaultSets: 3, defaultReps: 12, unit: "reps", met: 4,
     instructions: L(
       "Sit with pad on shins. Extend knees smoothly, pause, then lower with control.",
       "اجلس مع الوسادة على الساقين. مدّ الركبتين بسلاسة ثم انزل بتحكّم.",
@@ -344,7 +356,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Lat pulldown", "سحب علوي", "高位下拉", "Jalón al pecho", "लैट पुलडाउन", "Tirage vertical"),
     regions: ["back", "arms", "neck_shoulders"],
     heat: { back: 0.9, arms: 0.6, neck_shoulders: 0.45 },
-    equipment: "gym", difficulty: "beginner", defaultSets: 4, defaultReps: 10, kcalPerSet: 9,
+    equipment: "gym", difficulty: "beginner", defaultSets: 4, defaultReps: 10, unit: "reps", met: 4.5,
     instructions: L(
       "Grip wide, pull the bar to your upper chest leading with the elbows, then release slowly.",
       "امسك واسعًا واسحب البار لأعلى صدرك بقيادة المرفقين ثم أفلت ببطء.",
@@ -360,7 +372,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Shoulder press", "ضغط الكتف", "肩上推举", "Press de hombros", "शोल्डर प्रेस", "Développé épaules"),
     regions: ["neck_shoulders", "arms", "core"],
     heat: { neck_shoulders: 0.9, arms: 0.6, core: 0.35 },
-    equipment: "both", difficulty: "intermediate", defaultSets: 3, defaultReps: 10, kcalPerSet: 8,
+    equipment: "both", difficulty: "intermediate", defaultSets: 3, defaultReps: 10, unit: "reps", met: 4.5,
     instructions: L(
       "Press the weights overhead until arms are nearly straight, then lower to ear level.",
       "ادفع الأوزان فوق الرأس حتى تستقيم الذراعان تقريبًا ثم انزل لمستوى الأذن.",
@@ -377,7 +389,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Calf raise", "رفع السمانة", "提踵", "Elevación de gemelos", "काफ रेज़", "Extension mollets"),
     regions: ["calves"],
     heat: { calves: 0.9 },
-    equipment: "both", difficulty: "beginner", defaultSets: 3, defaultReps: 18, kcalPerSet: 5,
+    equipment: "both", difficulty: "beginner", defaultSets: 3, defaultReps: 18, unit: "reps", met: 3.5,
     instructions: L(
       "Rise onto the balls of your feet as high as possible, pause, then lower slowly.",
       "ارتفع على مشط قدميك لأقصى حد ثم انزل ببطء.",
@@ -393,7 +405,7 @@ export const EXERCISES: Exercise[] = [
     name: L("Dead bug", "الحشرة الميتة", "死虫式", "Dead bug", "डेड बग", "Dead bug"),
     regions: ["core"],
     heat: { core: 0.85 },
-    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 12, kcalPerSet: 5,
+    equipment: "home", difficulty: "beginner", defaultSets: 3, defaultReps: 12, unit: "reps", met: 3,
     instructions: L(
       "On your back, extend opposite arm and leg while keeping your lower back flat.",
       "على ظهرك، مدّ الذراع والساق المتعاكستين مع إبقاء أسفل الظهر مسطحًا.",
@@ -429,51 +441,136 @@ export function exercisesForMode(mode: EquipMode): Exercise[] {
   return EXERCISES.filter((e) => e.equipment === "both" || e.equipment === mode)
 }
 
-// ---------- plan generation (deterministic, injury + equipment aware) ----------
-export function injuredRegions(p: Profile): Set<RegionId> {
-  const s = new Set<RegionId>()
+// ---------- plan generation (deterministic, equipment + injury aware) ----------
+export type SeverityMap = Map<RegionId, Severity>
+
+export function injuryMap(p: Profile): SeverityMap {
+  const m: SeverityMap = new Map()
+  const rank: Record<Severity, number> = { mild: 1, moderate: 2, severe: 3 }
   for (const inj of p.injuries) {
-    if (inj.severity !== "mild") s.add(inj.region)
+    const cur = m.get(inj.region)
+    if (!cur || rank[inj.severity] > rank[cur]) m.set(inj.region, inj.severity)
   }
-  return s
+  return m
 }
 
-// returns true if exercise conflicts with an injured region (moderate/severe) with meaningful load
-export function conflicts(e: Exercise, injured: Set<RegionId>): boolean {
+/** How much load on an injured region counts as a conflict, per severity. */
+const CONFLICT_HEAT: Record<Severity, number | null> = { mild: null, moderate: 0.6, severe: 0.4 }
+
+export function conflicts(e: Exercise, injuries: SeverityMap): boolean {
   for (const r of e.regions) {
-    if (injured.has(r) && (e.heat[r] ?? 0) >= 0.6) return true
+    const sev = injuries.get(r)
+    if (!sev) continue
+    const threshold = CONFLICT_HEAT[sev]
+    if (threshold !== null && (e.heat[r] ?? 0) >= threshold) return true
   }
   return false
 }
 
-// adapt an exercise around injuries: swap if conflicting and a safer swap exists
-export function adaptExercise(e: Exercise, injured: Set<RegionId>): { exercise: Exercise; adapted: boolean } {
-  if (!conflicts(e, injured)) return { exercise: e, adapted: false }
+/** A mild injury keeps the movement and takes one set off it instead. */
+export function mildLoad(e: Exercise, injuries: SeverityMap): boolean {
+  for (const r of e.regions) {
+    if (injuries.get(r) === "mild" && (e.heat[r] ?? 0) >= 0.6) return true
+  }
+  return false
+}
+
+/** Every injured region, whatever the severity. For highlighting the figure. */
+export function injuredRegions(p: Profile): Set<RegionId> {
+  return new Set(p.injuries.map((i) => i.region))
+}
+
+export function primaryRegion(e: Exercise): RegionId {
+  let best: RegionId = e.regions[0] ?? "core"
+  let bestHeat = -1
+  for (const [r, h] of Object.entries(e.heat) as Array<[RegionId, number]>) {
+    if (h > bestHeat) { bestHeat = h; best = r }
+  }
+  return best
+}
+
+const BACK_VIEW = new Set<RegionId>(["back", "glutes", "hamstrings", "calves"])
+
+/** The side of the figure that actually shows the muscle this exercise works. */
+export function bodyViewFor(e: Exercise): "front" | "back" {
+  return BACK_VIEW.has(primaryRegion(e)) ? "back" : "front"
+}
+
+export function adaptExercise(
+  e: Exercise,
+  p: Profile,
+  pool: Exercise[] = exercisesForMode(p.equipment),
+): { exercise: Exercise; adapted: boolean } {
+  const injuries = injuryMap(p)
+  if (!conflicts(e, injuries)) return { exercise: e, adapted: false }
   if (e.swapFor) {
     const alt = getExercise(e.swapFor)
-    if (alt && !conflicts(alt, injured)) return { exercise: alt, adapted: true }
+    const usable = alt && (alt.equipment === "both" || alt.equipment === p.equipment)
+    if (alt && usable && !conflicts(alt, injuries)) return { exercise: alt, adapted: true }
   }
-  // find any non-conflicting exercise sharing a region and same-ish equipment
-  const alt = EXERCISES.find(
-    (x) => x.id !== e.id && !conflicts(x, injured) && x.regions.some((r) => e.regions.includes(r)),
+  const alt = pool.find(
+    (x) => x.id !== e.id && !conflicts(x, injuries) && x.regions.some((r) => e.regions.includes(r)),
   )
   if (alt) return { exercise: alt, adapted: true }
   return { exercise: e, adapted: false }
 }
 
+/** Sets for this exercise after the plan adjustment and any mild injury. */
+export function planSets(e: Exercise, p: Profile, injuries: SeverityMap = injuryMap(p)): number {
+  const base = e.defaultSets + (p.plan?.setDelta ?? 0) - (mildLoad(e, injuries) ? 1 : 0)
+  return clampNum(base, 1, 6, e.defaultSets)
+}
+
+/** Reps (or hold seconds) for this exercise after the plan adjustment. */
+export function planReps(e: Exercise, p: Profile): number {
+  if (e.unit === "seconds") return e.defaultReps
+  const mult = (p.plan?.setDelta ?? 0) < 0 ? 0.8 : 1
+  return clampNum(Math.round(e.defaultReps * mult), 3, 500, e.defaultReps)
+}
+
 export type DayPlan = { rest: boolean; exerciseIds: string[] }
 
-// build a 7-day plan seeded on profile; index 0 = today's focus start
-export function buildWeekPlan(p: Profile): DayPlan[] {
-  const pool = exercisesForMode(p.equipment)
-  const injured = injuredRegions(p)
-  const safePool = pool.map((e) => adaptExercise(e, injured).exercise)
-  // dedupe by id preserving order
+/** 0 = Sunday … 6 = Saturday, in the device's own time zone. */
+export function weekdayIndex(d = new Date()): number {
+  return d.getDay()
+}
+
+const LEVEL_CEILING: Record<Level, Difficulty[]> = {
+  beginner: ["beginner"],
+  intermediate: ["beginner", "intermediate"],
+  advanced: ["beginner", "intermediate", "advanced"],
+}
+
+/**
+ * The only exercises the plan may use. Every entry is available with the user's equipment,
+ * inside their level, and free of every injury conflict. A conflicting exercise is replaced
+ * by its declared swap only when that swap is itself available and safe; otherwise it is
+ * dropped. Nothing downstream has to re-adapt, which is what produced equipment-violating,
+ * still-conflicting and duplicated exercises before.
+ */
+export function safePool(p: Profile): Exercise[] {
+  const injuries = injuryMap(p)
+  const allowed = new Set<Difficulty>(LEVEL_CEILING[p.level] ?? LEVEL_CEILING.beginner)
+  const out: Exercise[] = []
   const seen = new Set<string>()
-  const uniq: Exercise[] = []
-  for (const e of safePool) {
-    if (!seen.has(e.id)) { seen.add(e.id); uniq.push(e) }
+  const push = (e: Exercise) => {
+    if (seen.has(e.id)) return
+    seen.add(e.id)
+    out.push(e)
   }
+  for (const e of exercisesForMode(p.equipment)) {
+    if (!allowed.has(e.difficulty)) continue
+    if (!conflicts(e, injuries)) { push(e); continue }
+    const alt = e.swapFor ? getExercise(e.swapFor) : undefined
+    if (!alt) continue
+    const altUsable = alt.equipment === "both" || alt.equipment === p.equipment
+    if (altUsable && allowed.has(alt.difficulty) && !conflicts(alt, injuries)) push(alt)
+  }
+  return out
+}
+
+export function buildWeekPlan(p: Profile): DayPlan[] {
+  const pool = safePool(p)
   const goalRest: Record<Goal, number[]> = {
     strength: [3, 6],
     fat_loss: [6],
@@ -481,39 +578,92 @@ export function buildWeekPlan(p: Profile): DayPlan[] {
     general: [3, 6],
   }
   const restDays = new Set(goalRest[p.goal] ?? [3, 6])
-  const perDay = p.level === "beginner" ? 3 : p.level === "intermediate" ? 4 : 5
+  const perDay = Math.min(
+    p.level === "beginner" ? 3 : p.level === "intermediate" ? 4 : 5,
+    Math.max(pool.length, 1),
+  )
+  const cardioId = p.equipment === "gym" ? "burpee" : "jumpingjack"
+  const cardio = p.plan?.cardio ? getExercise(cardioId) : undefined
+  const cardioUsable = cardio && (cardio.equipment === "both" || cardio.equipment === p.equipment)
+
   const days: DayPlan[] = []
   let cursor = 0
   for (let d = 0; d < 7; d++) {
-    if (restDays.has(d)) { days.push({ rest: true, exerciseIds: [] }); continue }
+    if (restDays.has(d) || pool.length === 0) { days.push({ rest: true, exerciseIds: [] }); continue }
     const ids: string[] = []
-    for (let k = 0; k < perDay && uniq.length > 0; k++) {
-      ids.push(uniq[cursor % uniq.length].id)
+    // walk the pool once per day: never repeats an exercise inside the same day
+    for (let k = 0; k < perDay; k++) {
+      const next = pool[cursor % pool.length]
       cursor++
+      if (!ids.includes(next.id)) ids.push(next.id)
     }
+    if (cardioUsable && !ids.includes(cardio.id)) ids.push(cardio.id)
     days.push({ rest: false, exerciseIds: ids })
   }
   return days
 }
 
-// today's plan = first non-rest day of the week plan
-export function todayExercises(p: Profile): Exercise[] {
+/** Today's day of the plan, by the device's weekday. The ids are already safe. */
+export function todayPlan(p: Profile): { rest: boolean; exercises: Exercise[] } {
   const week = buildWeekPlan(p)
-  const first = week.find((d) => !d.rest)
-  const injured = injuredRegions(p)
-  const ids = first ? first.exerciseIds : []
-  return ids.map((id) => {
-    const e = getExercise(id)
-    if (!e) return null
-    return adaptExercise(e, injured).exercise
-  }).filter(Boolean) as Exercise[]
+  const day = week[weekdayIndex()] ?? week[0]
+  if (!day || day.rest) return { rest: true, exercises: [] }
+  const exercises = day.exerciseIds
+    .map((id) => getExercise(id))
+    .filter((e): e is Exercise => Boolean(e))
+  return { rest: false, exercises }
+}
+
+/**
+ * Streak = consecutive days the user followed the plan: trained on a training day, or rested
+ * on a rest day. Counting rest days is deliberate — the plan prescribes them, so a streak that
+ * broke on every rest day punished the user for doing what the app asked.
+ */
+export function computeStreak(p: Profile, logs: WorkoutLogEntry[], now = new Date()): number {
+  const trained = new Set(logs.map((l) => todayKey(new Date(l.at))))
+  const week = buildWeekPlan(p)
+  const d = new Date(now)
+  let streak = 0
+  let first = true
+  for (let i = 0; i < 400; i++) {
+    const key = todayKey(d)
+    const rest = week[d.getDay()]?.rest ?? false
+    if (trained.has(key) || rest) streak++
+    else if (first) { /* today is not over yet */ }
+    else break
+    first = false
+    d.setDate(d.getDate() - 1)
+  }
+  return streak
+}
+
+export function todayExercises(p: Profile): Exercise[] {
+  return todayPlan(p).exercises
+}
+
+/** Parse YYYY-MM-DD strictly. Returns null for "", "2026-99-99" and other impossible dates
+ * instead of the NaN that `new Date(...)` would happily produce. */
+export function parseDayKey(value: unknown): number | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const [y, m, d] = value.split("-").map(Number)
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null
+  const dt = new Date(y, m - 1, d)
+  const t = dt.getTime()
+  if (!Number.isFinite(t)) return null
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null
+  return t
+}
+
+export function isValidDayKey(value: unknown): boolean {
+  return parseDayKey(value) !== null
 }
 
 // forecast milestone timeline from now → target date
 export interface Milestone { pct: number; label: string; date: string }
 export function forecastMilestones(targetDate: string, goal: Goal, dict: Dict): Milestone[] {
+  const target = parseDayKey(targetDate)
+  if (target === null) return []
   const now = Date.now()
-  const target = new Date(targetDate + "T00:00:00").getTime()
   const span = Math.max(target - now, 7 * 86400000)
   const points = [0.25, 0.5, 0.75, 1]
   const goalWord: Record<Goal, string> = {
@@ -524,9 +674,25 @@ export function forecastMilestones(targetDate: string, goal: Goal, dict: Dict): 
     return {
       pct: Math.round(pct * 100),
       label: goalWord[goal],
-      date: dt.toISOString().slice(0, 10),
+      date: todayKey(dt),
     }
   })
+}
+
+// ---------- energy (estimate, labelled as one everywhere it appears) ----------
+/**
+ * Standard MET formula: kcal = MET × 3.5 × kg / 200 × minutes.
+ * Minutes come from the work time plus a 45 s rest between sets, which is why a
+ * heavier user and a longer hold produce a bigger number instead of a flat constant.
+ */
+export function estimateEnergyKcal(e: Exercise, sets: number, reps: number, weightKg: number): number {
+  const s = clampNum(sets, 0, 50, 0)
+  const r = clampNum(reps, 0, 5000, 0)
+  const kg = clampNum(weightKg, 25, 350, 70)
+  const minutes = e.unit === "seconds"
+    ? (s * (r + 45)) / 60
+    : (s * (r * 3 + 45)) / 60
+  return Math.round((e.met * 3.5 * kg) / 200 * minutes)
 }
 
 // ---------- 1RM (Epley) ----------
@@ -537,34 +703,49 @@ export function estimate1rm(weight: number, reps: number): number {
   return Math.round(w * (1 + r / 30))
 }
 
-// ---------- challenge templates ----------
+// ---------- solo challenges ----------
+/** What counts toward a challenge. Solo only: nobody else is credited. */
+export type CreditType = "push" | "squat" | "core" | "any"
+
+const CREDIT_IDS: Record<CreditType, string[]> = {
+  push: ["pushup", "benchpress", "shoulderpress"],
+  squat: ["squat", "lunge", "legpress", "legextension", "glutebridge"],
+  core: ["plank", "deadbug"],
+  any: [],
+}
+
+export function creditMatches(credit: CreditType, e: Exercise): boolean {
+  if (credit === "any") return true
+  return CREDIT_IDS[credit].includes(e.id)
+}
+
 export interface ChallengeTemplate {
   id: string
   name: Record<Lang, string>
   durationDays: 7 | 14 | 30
   goalReps: number
-  baseParticipants: number
+  credit: CreditType
 }
 export const CHALLENGE_TEMPLATES: ChallengeTemplate[] = [
   {
     id: "pushup30",
     name: L("30-day push-up", "تحدي الضغط 30 يومًا", "30天俯卧撑", "Flexiones 30 días", "30-दिन पुश-अप", "Pompes 30 jours"),
-    durationDays: 30, goalReps: 1500, baseParticipants: 842,
+    durationDays: 30, goalReps: 1500, credit: "push",
   },
   {
     id: "squat14",
     name: L("14-day squat surge", "اندفاع القرفصاء 14 يومًا", "14天深蹲冲刺", "Sentadillas 14 días", "14-दिन स्क्वैट", "Squats 14 jours"),
-    durationDays: 14, goalReps: 700, baseParticipants: 521,
+    durationDays: 14, goalReps: 700, credit: "squat",
   },
   {
     id: "core7",
     name: L("7-day core blast", "انفجار الجذع 7 أيام", "7天核心挑战", "Core 7 días", "7-दिन कोर", "Core 7 jours"),
-    durationDays: 7, goalReps: 350, baseParticipants: 1203,
+    durationDays: 7, goalReps: 350, credit: "core",
   },
   {
     id: "fullbody30",
     name: L("30-day full-body", "الجسم كامل 30 يومًا", "30天全身", "Cuerpo completo 30 días", "30-दिन फुल-बॉडी", "Full-body 30 jours"),
-    durationDays: 30, goalReps: 2000, baseParticipants: 668,
+    durationDays: 30, goalReps: 2000, credit: "any",
   },
 ]
 export const CHALLENGE_TPL_MAP: Record<string, ChallengeTemplate> = CHALLENGE_TEMPLATES.reduce(
@@ -572,17 +753,34 @@ export const CHALLENGE_TPL_MAP: Record<string, ChallengeTemplate> = CHALLENGE_TE
   {} as Record<string, ChallengeTemplate>,
 )
 
-// fake leaderboard rivals (deterministic)
-export const RIVALS = [
-  { name: "Nadia", base: 0.92 },
-  { name: "Marcus", base: 0.81 },
-  { name: "Wei", base: 0.74 },
-  { name: "Sofia", base: 0.63 },
-  { name: "Amir", base: 0.55 },
-  { name: "Léa", base: 0.44 },
-]
+export function challengeCredit(state: ChallengeState): CreditType {
+  if (state.custom) return state.credit ?? "any"
+  return CHALLENGE_TPL_MAP[state.id]?.credit ?? "any"
+}
 
-// ---------- NFT badges ----------
+export function challengeGoal(state: ChallengeState): number {
+  if (state.custom) return state.goalReps ?? 1000
+  return CHALLENGE_TPL_MAP[state.id]?.goalReps ?? 1000
+}
+
+export function challengeDays(state: ChallengeState): number {
+  if (state.custom) return state.durationDays ?? 30
+  return CHALLENGE_TPL_MAP[state.id]?.durationDays ?? 30
+}
+
+export function challengeEndsAt(state: ChallengeState): number {
+  return state.joinedAt + challengeDays(state) * 86400000
+}
+
+export function challengeDaysLeft(state: ChallengeState, now = Date.now()): number {
+  return Math.max(0, Math.ceil((challengeEndsAt(state) - now) / 86400000))
+}
+
+export function challengeActive(state: ChallengeState, now = Date.now()): boolean {
+  return challengeEndsAt(state) > now
+}
+
+// ---------- achievements (earned in the app, nothing minted, nothing on a chain) ----------
 export interface BadgeDef {
   id: BadgeId
   name: Record<Lang, string>
@@ -623,7 +821,7 @@ export const BADGES: BadgeDef[] = [
   {
     id: "challenger",
     name: L("Challenger", "المتحدّي", "挑战者", "Retador", "चैलेंजर", "Challenger"),
-    criteria: L("Join a community challenge", "انضم لتحدٍّ مجتمعي", "加入社区挑战", "Únete a un reto", "समुदाय चुनौती में शामिल हों", "Rejoignez un défi"),
+    criteria: L("Join a solo challenge", "انضم لتحدٍّ فردي", "加入个人挑战", "Únete a un reto", "सोलो चुनौती में शामिल हों", "Rejoignez un défi"),
     hue: 260,
   },
 ]
@@ -659,7 +857,7 @@ export function cleanStr(v: unknown, max: number): string {
   return v.replace(/[\u0000-\u001f\u007f<>]/g, "").slice(0, max)
 }
 /** Day key in the user's own time zone. A UTC key rolls the day over mid-evening for some
- * users and mid-morning for others, which breaks streaks, daily calories and "done today". */
+ * users and mid-morning for others, which breaks streaks, daily energy and "done today". */
 export function todayKey(d = new Date()): string {
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, "0")
@@ -692,27 +890,20 @@ export function daysBetween(aIso: string, bIso: string): number {
 }
 
 // ---------- defaults ----------
-export function calorieGoalFor(p: Profile): number {
-  const base: Record<Goal, number> = { strength: 400, fat_loss: 550, endurance: 500, general: 450 }
-  const levelMul: Record<Level, number> = { beginner: 0.85, intermediate: 1, advanced: 1.15 }
-  return Math.round((base[p.goal] ?? 450) * (levelMul[p.level] ?? 1))
-}
-
 export const DEFAULT_PROFILE: Profile = {
   onboarded: false,
   injuries: [],
   equipment: "home",
-  age: 28,
   weight: 70,
-  height: 172,
   level: "beginner",
   goal: "general",
   targetDate: dayOffsetKey(60),
+  plan: { setDelta: 0, cardio: false },
   createdAt: 0,
 }
 
 export function defaultSettings(lang: Lang): Settings {
-  return { lang, web3Enabled: false, walletAddress: "", walletKind: "" }
+  return { lang }
 }
 
 export function defaultProgress(): Progress {
@@ -720,113 +911,13 @@ export function defaultProgress(): Progress {
     streak: 0,
     lastWorkoutDate: "",
     totalReps: 0,
+    totalHoldSeconds: 0,
     totalWorkouts: 0,
-    calorieGoal: 450,
-    caloriesDate: todayKey(),
-    caloriesToday: 0,
+    energyDate: todayKey(),
+    energyToday: 0,
     completedToday: [],
     completedDate: todayKey(),
     logs: [],
-  }
-}
-
-// ---------- coach (deterministic rule engine) ----------
-export interface CoachReply {
-  text: string
-  swapRegion?: RegionId
-  adjust?: "easier" | "cardio" | null
-}
-
-const REGION_HINTS: Record<RegionId, string[]> = {
-  neck_shoulders: ["neck", "shoulder", "رقبة", "كتف", "肩", "颈", "hombro", "cuello", "गर्दन", "कंधा", "épaule", "cou"],
-  arms: ["arm", "elbow", "bicep", "ذراع", "مرفق", "手臂", "肘", "brazo", "codo", "बाँह", "कोहनी", "bras", "coude"],
-  chest: ["chest", "pec", "صدر", "胸", "pecho", "छाती", "poitrine"],
-  back: ["back", "lower back", "ظهر", "背", "espalda", "पीठ", "dos"],
-  core: ["core", "ab", "stomach", "جذع", "بطن", "核心", "腹", "abdomen", "núcleo", "कोर", "पेट", "abdo", "ventre"],
-  glutes: ["glute", "butt", "مؤخرة", "臀", "glúteo", "ग्लूट", "fessier"],
-  quads: ["quad", "thigh", "فخذ", "大腿", "cuádriceps", "muslo", "क्वाड", "जांघ", "quadriceps", "cuisse"],
-  hamstrings: ["hamstring", "أوتار", "腘绳", "isquio", "हैमस्ट्रिंग", "ischio"],
-  calves: ["calf", "calves", "سمانة", "小腿", "gemelo", "पिंडली", "mollet"],
-  feet: ["foot", "feet", "ankle", "قدم", "كاحل", "脚", "踝", "pie", "tobillo", "पैर", "टखना", "pied", "cheville"],
-}
-const KNEE_HINTS = ["knee", "ركبة", "膝", "rodilla", "घुटना", "genou"]
-
-export function coachRespond(input: string, dict: Dict): CoachReply {
-  const t = input.toLowerCase()
-  // knee -> map to quads/hamstrings protection
-  if (KNEE_HINTS.some((h) => t.includes(h))) {
-    return { text: coachSwapText("quads", dict), swapRegion: "quads" }
-  }
-  for (const r of Object.keys(REGION_HINTS) as RegionId[]) {
-    if (REGION_HINTS[r].some((h) => t.includes(h))) {
-      return { text: coachSwapText(r, dict), swapRegion: r }
-    }
-  }
-  const easier = ["easier", "easy", "tired", "hard", "أسهل", "تعب", "صعب", "简单", "累", "太难", "fácil", "cansado", "difícil", "आसान", "थका", "कठिन", "facile", "fatigué", "dur"]
-  if (easier.some((h) => t.includes(h))) {
-    return { text: coachEasierText(dict), adjust: "easier" }
-  }
-  const cardio = ["cardio", "fat", "weight loss", "كارديو", "دهون", "有氧", "减脂", "cardio", "grasa", "कार्डियो", "फैट", "cardio", "gras"]
-  if (cardio.some((h) => t.includes(h))) {
-    return { text: coachCardioText(dict), adjust: "cardio" }
-  }
-  return { text: coachGenericText(dict), adjust: null }
-}
-
-function coachSwapText(r: RegionId, dict: Dict): string {
-  const region = regionLabel(r, dict)
-  const templates: Record<Lang, string> = {
-    en: `Got it — I'll protect your ${region.toLowerCase()}. I've swapped risky moves for safer variations in your plan.`,
-    ar: `تمام — سأحمي ${region}. استبدلت الحركات الخطرة ببدائل أكثر أمانًا في خطتك.`,
-    zh: `明白了 — 我会保护你的${region}。已把高风险动作换成更安全的替代动作。`,
-    es: `Entendido — protegeré tu ${region.toLowerCase()}. Cambié los movimientos de riesgo por variantes más seguras.`,
-    hi: `समझ गया — मैं आपकी ${region} की रक्षा करूँगा। जोखिम भरे मूव्स को सुरक्षित विकल्पों से बदल दिया।`,
-    fr: `Compris — je protège vos ${region.toLowerCase()}. J'ai remplacé les mouvements risqués par des variantes plus sûres.`,
-  }
-  return templates[dict === undefined ? "en" : (findLang(dict))]
-}
-function coachEasierText(dict: Dict): string {
-  const templates: Record<Lang, string> = {
-    en: "No problem — I've dialed down the intensity: fewer sets and lighter progressions this week.",
-    ar: "لا مشكلة — خفّفت الشدة: مجموعات أقل وتدرّج أخف هذا الأسبوع.",
-    zh: "没问题 — 我降低了强度：本周减少组数、进阶更温和。",
-    es: "Sin problema — bajé la intensidad: menos series y progresiones más suaves esta semana.",
-    hi: "कोई बात नहीं — मैंने तीव्रता घटा दी: इस सप्ताह कम सेट और हल्की प्रगति।",
-    fr: "Pas de souci — j'ai réduit l'intensité : moins de séries et progressions plus douces cette semaine.",
-  }
-  return templates[findLang(dict)]
-}
-function coachCardioText(dict: Dict): string {
-  const templates: Record<Lang, string> = {
-    en: "Great focus — I've added more conditioning and shorter rests to raise your calorie burn.",
-    ar: "تركيز رائع — أضفت المزيد من التكييف وراحات أقصر لزيادة حرق السعرات.",
-    zh: "很好的重点 — 我增加了体能训练并缩短休息以提高热量消耗。",
-    es: "Buen enfoque — añadí más acondicionamiento y descansos cortos para quemar más calorías.",
-    hi: "अच्छा फोकस — मैंने अधिक कंडीशनिंग और छोटे विश्राम जोड़े ताकि कैलोरी बर्न बढ़े।",
-    fr: "Bon choix — j'ai ajouté plus de conditionnement et des repos courts pour brûler plus de calories.",
-  }
-  return templates[findLang(dict)]
-}
-function coachGenericText(dict: Dict): string {
-  const templates: Record<Lang, string> = {
-    en: "Thanks for the feedback. I'll keep tuning your plan around how you feel. Anything specific to adjust?",
-    ar: "شكرًا على ملاحظتك. سأواصل ضبط خطتك حسب شعورك. هل من شيء محدد لتعديله؟",
-    zh: "感谢反馈。我会根据你的感受继续调整计划。有什么具体想调整的吗？",
-    es: "Gracias por el comentario. Seguiré ajustando tu plan según cómo te sientas. ¿Algo específico?",
-    hi: "प्रतिक्रिया के लिए धन्यवाद। मैं आपकी भावना के अनुसार योजना समायोजित करता रहूँगा। कुछ खास बदलना है?",
-    fr: "Merci pour le retour. Je continuerai d'ajuster votre plan selon votre ressenti. Quelque chose de précis ?",
-  }
-  return templates[findLang(dict)]
-}
-// find which lang a dict is by matching appName-ish unique field
-function findLang(dict: Dict): Lang {
-  switch (dict.navHome) {
-    case "الرئيسية": return "ar"
-    case "首页": return "zh"
-    case "Inicio": return "es"
-    case "होम": return "hi"
-    case "Accueil": return "fr"
-    default: return "en"
   }
 }
 
@@ -848,37 +939,38 @@ export function sanitizeProfile(blob: unknown): Profile {
   const equipment: EquipMode = b.equipment === "gym" ? "gym" : "home"
   const level: Level = b.level === "intermediate" || b.level === "advanced" ? (b.level as Level) : "beginner"
   const goal: Goal = b.goal === "strength" || b.goal === "fat_loss" || b.goal === "endurance" ? (b.goal as Goal) : "general"
-  let targetDate = typeof b.targetDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.targetDate) ? b.targetDate : DEFAULT_PROFILE.targetDate
+  const targetDate = isValidDayKey(b.targetDate) ? (b.targetDate as string) : DEFAULT_PROFILE.targetDate
+  const planRaw = (b.plan && typeof b.plan === "object") ? (b.plan as Record<string, unknown>) : {}
   return {
     onboarded: b.onboarded === true,
     injuries,
     equipment,
-    age: clampNum(b.age, 12, 100, 28),
     weight: clampNum(b.weight, 25, 350, 70),
-    height: clampNum(b.height, 90, 250, 172),
     level,
     goal,
     targetDate,
+    plan: {
+      setDelta: clampNum(planRaw.setDelta, -1, 1, 0),
+      cardio: planRaw.cardio === true,
+    },
     createdAt: clampNum(b.createdAt, 0, 1e15, 0),
   }
 }
 export function profileToBlob(p: Profile): Record<string, unknown> {
-  return { ...p, injuries: p.injuries.map((i) => ({ region: i.region, severity: i.severity, note: i.note ?? "" })) }
+  return {
+    ...p,
+    injuries: p.injuries.map((i) => ({ region: i.region, severity: i.severity, note: i.note ?? "" })),
+    plan: { setDelta: p.plan.setDelta, cardio: p.plan.cardio },
+  }
 }
 
 export function sanitizeSettings(blob: unknown, fallbackLang: Lang): Settings {
   const b = (blob && typeof blob === "object") ? (blob as Record<string, unknown>) : {}
   const lang = (typeof b.lang === "string" && ["en", "ar", "zh", "es", "hi", "fr"].includes(b.lang)) ? (b.lang as Lang) : fallbackLang
-  const walletKind = b.walletKind === "metamask" || b.walletKind === "walletconnect" ? b.walletKind : ""
-  return {
-    lang,
-    web3Enabled: b.web3Enabled === true,
-    walletAddress: cleanStr(b.walletAddress, 64),
-    walletKind: walletKind as Settings["walletKind"],
-  }
+  return { lang }
 }
 export function settingsToBlob(s: Settings): Record<string, unknown> {
-  return { lang: s.lang, web3Enabled: s.web3Enabled, walletAddress: s.walletAddress, walletKind: s.walletKind }
+  return { lang: s.lang }
 }
 
 export function sanitizeProgress(blob: unknown): Progress {
@@ -900,7 +992,8 @@ export function sanitizeProgress(blob: unknown): Progress {
       exerciseId,
       sets: clampNum(o.sets, 0, 50, 1),
       reps: clampNum(o.reps, 0, 5000, 0),
-      kcal: clampNum(o.kcal, 0, 5000, 0),
+      unit: o.unit === "seconds" ? "seconds" : "reps",
+      energy: clampNum(o.energy, 0, 5000, 0),
     })
   }
   logs.sort((a, b2) => a.at - b2.at)
@@ -908,23 +1001,25 @@ export function sanitizeProgress(blob: unknown): Progress {
   const completedToday = completedRaw
     .filter((x): x is string => typeof x === "string" && EXERCISE_ID_SET.has(x))
     .slice(0, 30)
+  const dateOr = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : todayKey())
   return {
     streak: clampNum(b.streak, 0, 100000, 0),
     lastWorkoutDate: typeof b.lastWorkoutDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.lastWorkoutDate) ? b.lastWorkoutDate : "",
     totalReps: clampNum(b.totalReps, 0, 1e9, 0),
+    totalHoldSeconds: clampNum(b.totalHoldSeconds, 0, 1e9, 0),
     totalWorkouts: clampNum(b.totalWorkouts, 0, 1e7, 0),
-    calorieGoal: clampNum(b.calorieGoal, 100, 3000, 450),
-    caloriesDate: typeof b.caloriesDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.caloriesDate) ? b.caloriesDate : todayKey(),
-    caloriesToday: clampNum(b.caloriesToday, 0, 20000, 0),
+    energyDate: dateOr(b.energyDate),
+    energyToday: clampNum(b.energyToday, 0, 20000, 0),
     completedToday,
-    completedDate: typeof b.completedDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.completedDate) ? b.completedDate : todayKey(),
+    completedDate: dateOr(b.completedDate),
     logs,
   }
 }
 export function progressToBlob(p: Progress): Record<string, unknown> {
   return {
-    streak: p.streak, lastWorkoutDate: p.lastWorkoutDate, totalReps: p.totalReps, totalWorkouts: p.totalWorkouts,
-    calorieGoal: p.calorieGoal, caloriesDate: p.caloriesDate, caloriesToday: p.caloriesToday,
+    streak: p.streak, lastWorkoutDate: p.lastWorkoutDate, totalReps: p.totalReps,
+    totalHoldSeconds: p.totalHoldSeconds, totalWorkouts: p.totalWorkouts,
+    energyDate: p.energyDate, energyToday: p.energyToday,
     completedToday: p.completedToday, completedDate: p.completedDate,
     logs: p.logs.map((l) => ({ ...l })),
   }
@@ -966,12 +1061,14 @@ export function sanitizeChallenges(blob: unknown): ChallengeState[] {
     const custom = o.custom === true
     if (!custom && !CHALLENGE_TPL_MAP[id]) continue
     seen.add(id)
+    const credit = o.credit === "push" || o.credit === "squat" || o.credit === "core" || o.credit === "any" ? o.credit : undefined
     out.push({
       id,
       custom,
       name: custom ? cleanStr(o.name, NAME_MAX) : undefined,
       durationDays: custom ? clampNum(o.durationDays, 1, 365, 30) : undefined,
       goalReps: custom ? clampNum(o.goalReps, 1, 1e7, 500) : undefined,
+      credit: custom ? (credit ?? "any") : undefined,
       joinedAt: clampNum(o.joinedAt, 0, 1e15, Date.now()),
       progressReps: clampNum(o.progressReps, 0, 1e9, 0),
     })
@@ -1005,21 +1102,4 @@ export function sanitizeOneRm(blob: unknown): OneRmRecord[] {
 }
 export function oneRmToBlob(items: OneRmRecord[]): Record<string, unknown> {
   return { items: items.slice(-ONERM_CAP).map((r) => ({ ...r })) }
-}
-
-export function sanitizeBadges(blob: unknown): BadgeId[] {
-  const b = (blob && typeof blob === "object") ? (blob as Record<string, unknown>) : {}
-  const raw = Array.isArray(b.items) ? b.items : []
-  const out: BadgeId[] = []
-  const seen = new Set<string>()
-  for (const x of raw) {
-    if (typeof x === "string" && BADGE_ID_SET.has(x) && !seen.has(x)) {
-      seen.add(x)
-      out.push(x as BadgeId)
-    }
-  }
-  return out
-}
-export function badgesToBlob(items: BadgeId[]): Record<string, unknown> {
-  return { items: [...new Set(items)] }
 }

@@ -1,18 +1,19 @@
 "use client"
 
-import React, { useMemo, useState } from "react"
+import React, { useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  CHALLENGE_TEMPLATES, CHALLENGE_TPL_MAP, RIVALS, type ChallengeState,
+  CHALLENGE_TEMPLATES, CHALLENGE_TPL_MAP, challengeCredit, challengeDays, challengeGoal,
+  challengeDaysLeft, challengeActive, challengeEndsAt, formatDate, type ChallengeState, type CreditType,
 } from "@/lib/taz/data"
+import { uiFor } from "@/lib/taz/strings"
 import { Button, Card, Pill, SectionTitle, TextInput, Field, cx, Stepper, EmptyState } from "@/components/taz/ui"
 import { Sheet } from "@/components/taz/feedback"
-import {
-  IconTrophy, IconPlus, IconUsers, IconMedal, IconCheck, IconBolt, IconChevronRight, IconClose,
-} from "@/components/taz/icons"
+import { IconTrophy, IconPlus, IconCheck, IconClose, IconFlame } from "@/components/taz/icons"
 
 export function CommunityScreen() {
   const { dict, lang, challenges, joinTemplate, leaveChallenge, createChallenge, pushToast } = useTaz()
+  const ui = uiFor(lang)
   const [createOpen, setCreateOpen] = useState(false)
   const [name, setName] = useState("")
   const [duration, setDuration] = useState(30)
@@ -29,7 +30,7 @@ export function CommunityScreen() {
 
   return (
     <div className="px-4 pb-28 pt-3">
-      <header className="mb-4 flex items-center justify-between">
+      <header className="mb-3 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-black tracking-tight">{dict.cmTitle}</h1>
           <p className="text-sm text-muted-foreground">{dict.cmSubtitle}</p>
@@ -40,10 +41,12 @@ export function CommunityScreen() {
         </button>
       </header>
 
+      <p className="mb-4 text-[11px] text-muted-foreground text-pretty">{ui.soloOnly}</p>
+
       <SectionTitle>{dict.cmActive}</SectionTitle>
       {challenges.length === 0 ? (
         <Card className="mb-6">
-          <EmptyState icon={<IconTrophy width={40} height={40} />} title={dict.cmActive} text={dict.cmSubtitle}
+          <EmptyState icon={<IconTrophy width={40} height={40} />} title={dict.cmActive} text={ui.soloOnly}
             action={<Button onClick={() => setCreateOpen(true)}><IconPlus width={16} height={16} /> {dict.cmCreate}</Button>} />
         </Card>
       ) : (
@@ -66,12 +69,12 @@ export function CommunityScreen() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-sm tz-clamp-1">{t.name[lang]}</p>
-                    <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
                       <span>{t.durationDays} {dict.hDays}</span>
                       <span>·</span>
-                      <span className="inline-flex items-center gap-1"><IconUsers width={11} height={11} /> {t.baseParticipants}</span>
-                      <span>·</span>
                       <span>{t.goalReps} {dict.wReps}</span>
+                      <span>·</span>
+                      <span className="text-accent">{creditLabel(t.credit, ui)}</span>
                     </div>
                   </div>
                   <Button variant="soft" onClick={() => joinTemplate(t.id)}>{dict.cmJoin}</Button>
@@ -109,24 +112,23 @@ export function CommunityScreen() {
   )
 }
 
-function ChallengeCard({ state, onLeave }: { state: ChallengeState; onLeave: () => void }) {
-  const { dict, lang, logChallengeProgress, pushToast } = useTaz()
-  const [open, setOpen] = useState(false)
+function creditLabel(credit: CreditType, ui: ReturnType<typeof uiFor>): string {
+  return credit === "push" ? ui.creditPush
+    : credit === "squat" ? ui.creditSquat
+    : credit === "core" ? ui.creditCore
+    : ui.creditAny
+}
 
+function ChallengeCard({ state, onLeave }: { state: ChallengeState; onLeave: () => void }) {
+  const { dict, lang } = useTaz()
+  const ui = uiFor(lang)
   const tpl = state.custom ? null : CHALLENGE_TPL_MAP[state.id]
   const name = state.custom ? (state.name ?? dict.cmChallengeName) : tpl?.name[lang] ?? state.id
-  const goal = state.custom ? (state.goalReps ?? 1000) : tpl?.goalReps ?? 1000
-  const days = state.custom ? (state.durationDays ?? 30) : tpl?.durationDays ?? 30
-  const base = state.custom ? 120 : tpl?.baseParticipants ?? 200
-  const pct = Math.min(1, state.progressReps / goal)
-
-  const board = useMemo(() => {
-    const rivals = RIVALS.map((r) => ({ name: r.name, reps: Math.round(goal * r.base), me: false }))
-    const me = { name: dict.cmYou, reps: state.progressReps, me: true }
-    return [...rivals, me].sort((a, b) => b.reps - a.reps)
-  }, [goal, state.progressReps, dict.cmYou])
-
-  const myRank = board.findIndex((b) => b.me) + 1
+  const goal = challengeGoal(state)
+  const days = challengeDays(state)
+  const pct = goal > 0 ? Math.min(1, state.progressReps / goal) : 0
+  const active = challengeActive(state)
+  const left = challengeDaysLeft(state)
 
   return (
     <Card gold className="p-4">
@@ -136,11 +138,14 @@ function ChallengeCard({ state, onLeave }: { state: ChallengeState; onLeave: () 
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-bold text-sm tz-clamp-1">{name}</p>
-          <div className="mt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
-            <span>{days} {dict.hDays}</span><span>·</span>
-            <span className="inline-flex items-center gap-1"><IconUsers width={11} height={11} /> {base}</span>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+            <span>{days} {dict.hDays}</span>
             <span>·</span>
-            <span className="inline-flex items-center gap-1"><IconMedal width={11} height={11} /> #{myRank}</span>
+            <span>{creditLabel(challengeCredit(state), ui)}</span>
+            <span>·</span>
+            <span className={cx(!active && "text-warning")}>
+              {active ? `${left} ${ui.daysLeft}` : ui.ended}
+            </span>
           </div>
         </div>
         <button onClick={onLeave} aria-label={dict.cmLeave} className="tz-press h-8 w-8 rounded-full bg-secondary/70 grid place-items-center text-muted-foreground">
@@ -156,29 +161,11 @@ function ChallengeCard({ state, onLeave }: { state: ChallengeState; onLeave: () 
         <div className="h-2.5 rounded-full bg-secondary overflow-hidden">
           <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${pct * 100}%` }} />
         </div>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          <IconFlame width={11} height={11} className="inline me-1 text-primary" />
+          {formatDate(new Date(challengeEndsAt(state)).toISOString().slice(0, 10), lang)}
+        </p>
       </div>
-
-      <button onClick={() => setOpen((o) => !o)} className="tz-press mt-3 w-full flex items-center justify-between text-xs font-semibold text-accent">
-        <span>{dict.cmLeaderboard}</span>
-        <IconChevronRight width={16} height={16} className={cx("transition-transform", open && "rotate-90")} />
-      </button>
-
-      {open && (
-        <div className="mt-2 space-y-1.5 tz-fade-in">
-          {board.slice(0, 6).map((row, i) => (
-            <div key={row.name + i} className={cx("flex items-center gap-2.5 rounded-lg px-2.5 py-2",
-              row.me ? "bg-primary-soft/30 border border-border-gold/40" : "bg-secondary/40")}>
-              <span className={cx("w-5 text-center text-xs font-black tz-nums", i === 0 ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>
-              <span className={cx("flex-1 text-sm truncate", row.me && "font-bold text-primary")}>{row.name}</span>
-              <span className="text-xs font-semibold tz-nums text-muted-foreground">{row.reps}</span>
-            </div>
-          ))}
-          <button onClick={() => { logChallengeProgress(state.id, 25); pushToast(dict.cmProgress, "success") }}
-            className="tz-press mt-1 w-full rounded-xl bg-accent-soft/40 text-accent py-2.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
-            <IconBolt width={14} height={14} /> {dict.cmLogProgress}
-          </button>
-        </div>
-      )}
     </Card>
   )
 }

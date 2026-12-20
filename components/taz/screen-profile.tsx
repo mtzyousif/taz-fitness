@@ -1,17 +1,21 @@
 "use client"
 
 import React, { useMemo, useState } from "react"
-import { useTaz } from "@/contexts/taz-context"
-import { BADGES, BADGE_MAP, type BadgeId } from "@/lib/taz/data"
-import { LANGUAGES, langDir, extrasFor, type Lang } from "@/lib/taz/i18n"
-import { Button, Card, Pill, SectionTitle, cx } from "@/components/taz/ui"
 import Link from "next/link"
+import { useTaz } from "@/contexts/taz-context"
+import {
+  BADGES, BADGE_MAP, REGIONS, regionLabel, type BadgeId, type RegionId, type Severity,
+} from "@/lib/taz/data"
+import { LANGUAGES, langDir, extrasFor, type Lang } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
+import { Button, Card, Pill, SectionTitle, cx } from "@/components/taz/ui"
 import { Sheet } from "@/components/taz/feedback"
 import {
-  IconUser, IconGlobe, IconWallet, IconMedal, IconLock, IconCheck, IconCheckCircle,
-  IconShield, IconFlame, IconBolt, IconTrophy, IconChevronRight, IconSparkle,
+  IconUser, IconGlobe, IconMedal, IconLock, IconCheck, IconCheckCircle,
+  IconShield, IconFlame, IconBolt, IconTrophy, IconChevronRight, IconHeart, IconClose, IconPlus,
 } from "@/components/taz/icons"
+
+const SEVERITIES: Severity[] = ["mild", "moderate", "severe"]
 
 function detectUsername(): string | null {
   if (typeof window === "undefined") return null
@@ -24,17 +28,27 @@ function detectUsername(): string | null {
 
 export function ProfileScreen() {
   const {
-    dict, lang, setLang, progress, settings, mode,
-    toggleWeb3, connectWallet, disconnectWallet, earnedBadges, mintedBadges, mintBadge, resetOnboarding,
+    dict, lang, setLang, progress, streak, profile, mode,
+    addInjury, setInjurySeverity, removeInjury, earnedBadges, resetOnboarding,
   } = useTaz()
   const ui = uiFor(lang)
   const extras = extrasFor(lang)
   const [langOpen, setLangOpen] = useState(false)
-  const [walletOpen, setWalletOpen] = useState(false)
+  const [injuryOpen, setInjuryOpen] = useState(false)
+  const [newRegion, setNewRegion] = useState<RegionId | null>(null)
+  const [newSeverity, setNewSeverity] = useState<Severity>("moderate")
   const username = useMemo(() => detectUsername(), [])
   const isPreview = mode === "preview"
   const displayName = isPreview ? ui.previewIdentity : (username ?? dict.pMember)
   const activeLang = LANGUAGES.find((l) => l.id === lang)
+
+  const saveInjury = () => {
+    if (!newRegion) return
+    addInjury(newRegion, newSeverity)
+    setInjuryOpen(false)
+    setNewRegion(null)
+    setNewSeverity("moderate")
+  }
 
   return (
     <div className="px-4 pb-28 pt-3">
@@ -50,78 +64,73 @@ export function ProfileScreen() {
           </div>
           <div className="min-w-0">
             <p className="text-lg font-black truncate">{displayName}</p>
-            <p className="text-xs text-muted-foreground flex items-center gap-1.5"><IconShield width={12} height={12} /> {isPreview ? ui.previewBadge : extras.signedInPi}</p>
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+              <IconShield width={12} height={12} /> {isPreview ? ui.previewBadge : extras.signedInPi}
+            </p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3">
-          <MiniStat icon={<IconFlame width={15} height={15} />} label={dict.hStreak} value={progress.streak} />
+          <MiniStat icon={<IconFlame width={15} height={15} />} label={dict.hStreak} value={streak} />
           <MiniStat icon={<IconBolt width={15} height={15} />} label={dict.hTotalReps} value={progress.totalReps} />
           <MiniStat icon={<IconTrophy width={15} height={15} />} label={dict.hWorkouts} value={progress.totalWorkouts} />
         </div>
       </Card>
 
-      {/* NFT badges */}
+      {/* injuries */}
+      <SectionTitle action={
+        <button onClick={() => setInjuryOpen(true)} className="tz-press text-xs font-semibold text-accent inline-flex items-center gap-1">
+          <IconPlus width={14} height={14} /> {ui.addInjury}
+        </button>
+      }>{ui.injuriesTitle}</SectionTitle>
+      <p className="mb-3 text-[11px] text-muted-foreground text-pretty">{ui.injuriesBody}</p>
+      {profile.injuries.length === 0 ? (
+        <Card className="p-4 mb-5"><p className="text-sm text-muted-foreground">{ui.noInjuries}</p></Card>
+      ) : (
+        <div className="space-y-2 mb-5">
+          {profile.injuries.map((inj) => (
+            <Card key={inj.region} className="p-3">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-sm inline-flex items-center gap-1.5">
+                  <IconHeart width={14} height={14} className="text-destructive" />
+                  {regionLabel(inj.region, dict)}
+                </span>
+                <button onClick={() => removeInjury(inj.region)} aria-label={extras.remove}
+                  className="tz-press h-7 w-7 rounded-full bg-secondary/70 grid place-items-center text-muted-foreground">
+                  <IconClose width={14} height={14} />
+                </button>
+              </div>
+              <div className="mt-2 flex gap-1.5">
+                {SEVERITIES.map((s) => (
+                  <button key={s} onClick={() => setInjurySeverity(inj.region, s)}
+                    className={cx("flex-1 rounded-lg py-1.5 text-[11px] font-semibold",
+                      inj.severity === s ? "bg-primary text-primary-foreground" : "bg-secondary/70 text-muted-foreground")}>
+                    {s === "mild" ? dict.obMild : s === "moderate" ? dict.obModerate : dict.obSevere}
+                  </button>
+                ))}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* achievements */}
       <section className="mb-5">
-        <SectionTitle action={<Pill tone={settings.web3Enabled ? "success" : "neutral"}>{settings.web3Enabled ? dict.pWeb3On : dict.pWeb3Off}</Pill>}>
-          {dict.pBadges}
+        <SectionTitle action={<Pill tone="neutral">{earnedBadges.size}/{BADGES.length}</Pill>}>
+          {ui.achievements}
         </SectionTitle>
-        {!settings.web3Enabled && (
-          <p className="mb-3 text-xs text-muted-foreground text-pretty">{dict.pWeb3Desc}</p>
-        )}
         <div className="grid grid-cols-3 gap-3">
-          {BADGES.map((b) => {
-            const earned = earnedBadges.has(b.id)
-            const minted = mintedBadges.includes(b.id)
-            const canMint = settings.web3Enabled && earned && !minted
-            return (
-              <BadgeTile key={b.id} id={b.id} earned={earned} minted={minted} canMint={canMint}
-                onMint={() => mintBadge(b.id)} web3={settings.web3Enabled} />
-            )
-          })}
+          {BADGES.map((b) => (
+            <AchievementTile key={b.id} id={b.id} earned={earnedBadges.has(b.id)} />
+          ))}
         </div>
       </section>
 
-      {/* settings list */}
+      {/* settings */}
       <SectionTitle>{dict.pSettings}</SectionTitle>
       <Card className="mb-4 divide-y divide-border/60">
         <Row icon={<IconGlobe width={18} height={18} />} label={dict.pLanguage} value={activeLang ? activeLang.native : lang} onClick={() => setLangOpen(true)} />
-        <Row icon={<IconWallet width={18} height={18} />} label={dict.pWeb3} value={settings.web3Enabled ? dict.pWeb3On : dict.pWeb3Off} onClick={() => setWalletOpen(true)} />
       </Card>
 
-      {/* web3 card */}
-      <Card gold className="p-4 mb-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-xl bg-accent-soft/50 text-accent grid place-items-center"><IconWallet width={20} height={20} /></div>
-            <div>
-              <p className="font-bold text-sm">{dict.pWeb3}</p>
-              <p className="text-[11px] text-muted-foreground">{dict.pTestnet}</p>
-            </div>
-          </div>
-          <Toggle on={settings.web3Enabled} onChange={(v) => toggleWeb3(v)} />
-        </div>
-        {settings.web3Enabled && (
-          <div className="mt-3 tz-fade-in">
-            {settings.walletAddress ? (
-              <div className="flex items-center justify-between rounded-xl bg-secondary/60 px-3 py-2.5">
-                <div className="min-w-0">
-                  <p className="text-[10px] text-muted-foreground uppercase">{settings.walletKind}</p>
-                  <p className="text-xs font-mono truncate">{shortAddr(settings.walletAddress)}</p>
-                </div>
-                <button onClick={disconnectWallet} className="text-xs font-semibold text-destructive shrink-0 ms-2">{dict.pDisconnect}</button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Button variant="soft" onClick={() => connectWallet("metamask")}>{dict.pConnectMeta}</Button>
-                <Button variant="soft" onClick={() => connectWallet("walletconnect")}>{dict.pConnectWc}</Button>
-              </div>
-            )}
-            <p className="mt-2 text-[11px] text-muted-foreground text-pretty">{dict.pWeb3Desc}</p>
-          </div>
-        )}
-      </Card>
-
-      {/* reset */}
       <Button full variant="ghost" onClick={resetOnboarding}>{dict.pResetOnboarding}</Button>
 
       {/* legal + safety */}
@@ -150,27 +159,35 @@ export function ProfileScreen() {
         </div>
       </Sheet>
 
-      {/* wallet sheet */}
-      <Sheet open={walletOpen} onClose={() => setWalletOpen(false)} title={dict.pWeb3}>
+      {/* add injury sheet */}
+      <Sheet open={injuryOpen} onClose={() => setInjuryOpen(false)} title={ui.addInjury}>
         <div className="pt-2 space-y-4">
-          <div className="flex items-center justify-between rounded-xl bg-secondary/50 px-4 py-3.5">
-            <span className="font-semibold text-sm">{dict.pWeb3}</span>
-            <Toggle on={settings.web3Enabled} onChange={(v) => toggleWeb3(v)} />
+          <div className="grid grid-cols-2 gap-2">
+            {REGIONS.map((r) => (
+              <button key={r.id} onClick={() => setNewRegion(r.id)}
+                className={cx("tz-press rounded-xl px-3 py-2.5 text-xs font-semibold",
+                  newRegion === r.id ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-muted-foreground")}>
+                {regionLabel(r.id, dict)}
+              </button>
+            ))}
           </div>
-          <p className="text-xs text-muted-foreground text-pretty">{dict.pWeb3Desc}</p>
-          {settings.web3Enabled && !settings.walletAddress && (
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="soft" onClick={() => { connectWallet("metamask"); setWalletOpen(false) }}>{dict.pConnectMeta}</Button>
-              <Button variant="soft" onClick={() => { connectWallet("walletconnect"); setWalletOpen(false) }}>{dict.pConnectWc}</Button>
-            </div>
-          )}
+          <div className="flex gap-2">
+            {SEVERITIES.map((s) => (
+              <button key={s} onClick={() => setNewSeverity(s)}
+                className={cx("tz-press flex-1 rounded-xl py-2.5 text-xs font-semibold",
+                  newSeverity === s ? "bg-accent text-accent-foreground" : "bg-secondary/60 text-muted-foreground")}>
+                {s === "mild" ? dict.obMild : s === "moderate" ? dict.obModerate : dict.obSevere}
+              </button>
+            ))}
+          </div>
+          <Button full onClick={saveInjury} disabled={!newRegion}>
+            <IconCheck width={18} height={18} /> {dict.save}
+          </Button>
         </div>
       </Sheet>
     </div>
   )
 }
-
-function shortAddr(a: string) { return a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a }
 
 function MiniStat({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
   return (
@@ -193,68 +210,24 @@ function Row({ icon, label, value, onClick }: { icon: React.ReactNode; label: st
   )
 }
 
-function BadgeTile({ id, earned, minted, canMint, onMint, web3 }: {
-  id: BadgeId; earned: boolean; minted: boolean; canMint: boolean; onMint: () => void; web3: boolean
-}) {
+function AchievementTile({ id, earned }: { id: BadgeId; earned: boolean }) {
   const { dict, lang } = useTaz()
+  const ui = uiFor(lang)
   const b = BADGE_MAP[id]
-  const [open, setOpen] = useState(false)
   const hue = b.hue
   return (
-    <>
-      <button onClick={() => setOpen(true)} className="tz-press">
-        <div className={cx("relative rounded-2xl border p-3 aspect-square grid place-items-center overflow-hidden",
-          earned ? "border-border-gold/50" : "border-border/60")}
-          style={earned ? { background: `radial-gradient(120% 120% at 30% 0%, hsl(${hue} 60% 30% / 0.55), var(--card))` } : undefined}>
-          <div className={cx("h-11 w-11 rounded-full grid place-items-center",
-            earned ? "text-primary-foreground" : "text-muted-foreground bg-secondary/60")}
-            style={earned ? { background: `hsl(${hue} 70% 45%)` } : undefined}>
-            {earned ? <IconMedal width={24} height={24} /> : <IconLock width={20} height={20} />}
-          </div>
-          {minted && <div className="absolute top-1.5 end-1.5 text-success"><IconCheckCircle width={16} height={16} /></div>}
-          <p className="mt-2 text-[10px] font-semibold text-center tz-clamp-2 leading-tight">{b.name[lang]}</p>
-        </div>
-      </button>
-
-      <Sheet open={open} onClose={() => setOpen(false)}>
-        <div className="pt-1 flex flex-col items-center text-center">
-          <div className={cx("h-20 w-20 rounded-2xl grid place-items-center mb-3", earned ? "text-primary-foreground tz-pop" : "text-muted-foreground bg-secondary/60")}
-            style={earned ? { background: `hsl(${hue} 70% 45%)` } : undefined}>
-            {earned ? <IconMedal width={40} height={40} /> : <IconLock width={34} height={34} />}
-          </div>
-          <p className="font-black text-lg">{b.name[lang]}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{b.criteria[lang]}</p>
-          <div className="mt-3">
-            {minted ? (
-              <Pill tone="success"><IconCheckCircle width={13} height={13} /> {dict.pMinted}</Pill>
-            ) : earned ? (
-              <Pill tone="primary"><IconSparkle width={13} height={13} /> {dict.pBadgesEarned}</Pill>
-            ) : (
-              <Pill tone="neutral"><IconLock width={12} height={12} /> {dict.pLocked}</Pill>
-            )}
-          </div>
-          <div className="mt-5 w-full">
-            {canMint ? (
-              <Button full onClick={() => { onMint(); setOpen(false) }}><IconSparkle width={18} height={18} /> {dict.pMint}</Button>
-            ) : minted ? (
-              <Button full variant="ghost" disabled>{dict.pMinted}</Button>
-            ) : !web3 ? (
-              <p className="text-xs text-muted-foreground text-pretty">{dict.pMintDisabled}</p>
-            ) : (
-              <p className="text-xs text-muted-foreground text-pretty">{dict.pLocked}</p>
-            )}
-          </div>
-        </div>
-      </Sheet>
-    </>
-  )
-}
-
-function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button onClick={() => onChange(!on)} role="switch" aria-checked={on}
-      className={cx("relative h-7 w-12 rounded-full transition-colors tz-press", on ? "bg-success" : "bg-secondary")}>
-      <span className={cx("absolute top-1 h-5 w-5 rounded-full bg-white transition-all", on ? "start-6" : "start-1")} />
-    </button>
+    <div className={cx("relative rounded-2xl border p-3 aspect-square grid place-items-center overflow-hidden",
+      earned ? "border-border-gold/50" : "border-border/60")}
+      style={earned ? { background: `radial-gradient(120% 120% at 30% 0%, hsl(${hue} 60% 30% / 0.55), var(--card))` } : undefined}>
+      <div className={cx("h-11 w-11 rounded-full grid place-items-center",
+        earned ? "text-primary-foreground" : "text-muted-foreground bg-secondary/60")}
+        style={earned ? { background: `hsl(${hue} 70% 45%)` } : undefined}>
+        {earned ? <IconMedal width={24} height={24} /> : <IconLock width={20} height={20} />}
+      </div>
+      <p className="mt-2 text-[10px] font-semibold text-center tz-clamp-2 leading-tight">{b.name[lang]}</p>
+      <p className="mt-0.5 text-[9px] text-center text-muted-foreground tz-clamp-2 leading-tight">
+        {earned ? ui.earned : b.criteria[lang]}
+      </p>
+    </div>
   )
 }

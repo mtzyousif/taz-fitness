@@ -18,16 +18,16 @@ import {
   sanitizeCoach, coachToBlob,
   sanitizeChallenges, challengesToBlob,
   sanitizeOneRm, oneRmToBlob,
-  sanitizeBadges, badgesToBlob,
-  KEY_PROFILE, KEY_SETTINGS, KEY_PROGRESS, KEY_COACH, KEY_CHALLENGES, KEY_ONERM, KEY_BADGES,
-  calorieGoalFor, todayKey, daysBetween, estimate1rm, uid, cleanStr, clampNum,
-  coachRespond, earnedBadgeIds,
+  KEY_PROFILE, KEY_SETTINGS, KEY_PROGRESS, KEY_COACH, KEY_CHALLENGES, KEY_ONERM,
+  todayKey, todayPlan, planSets, planReps, estimateEnergyKcal, estimate1rm, computeStreak,
+  uid, cleanStr, clampNum, regionLabel, creditMatches, challengeCredit, challengeActive,
+  challengeGoal, challengeDays,
+  earnedBadgeIds,
   type Profile, type Settings, type Progress, type CoachMsg, type ChallengeState,
-  type OneRmRecord, type BadgeId, type Injury, type Exercise,
+  type OneRmRecord, type BadgeId, type Injury, type Exercise, type Severity, type RegionId,
 } from "@/lib/taz/data"
-import {
-  dictFor, detectLang, langDir, type Dict, type Lang,
-} from "@/lib/taz/i18n"
+import { dictFor, detectLang, langDir, type Dict, type Lang } from "@/lib/taz/i18n"
+import { uiFor } from "@/lib/taz/strings"
 import { LANG_KEY, type StorageAdapter } from "@/lib/taz/storage"
 
 /**
@@ -78,7 +78,6 @@ class KeyWriter {
   private async flush(key: string) {
     const blob = this.pending.get(key)
     if (!blob) return
-    // global rate limit spacing
     const gGap = Date.now() - this.globalLast
     if (gGap < 400) {
       const t = setTimeout(() => this.flush(key), 400 - gGap)
@@ -94,7 +93,6 @@ class KeyWriter {
       this.backoff.set(key, 0)
       this.onTrouble(false)
     } catch {
-      // keep the last good state and retry with backoff
       const prev = this.backoff.get(key) ?? 0
       const next = prev === 0 ? 3000 : Math.min(prev * 1.8, 30000)
       this.backoff.set(key, next)
@@ -122,10 +120,10 @@ class KeyWriter {
   }
 }
 
-// ---------- toast ----------
 export interface Toast { id: string; text: string; kind: "info" | "success" | "warn" }
 
-// ---------- context shape ----------
+export type PlanAction = "easier" | "harder" | "cardio" | "reset"
+
 interface TazContextValue {
   mode: AppMode
   ready: boolean
@@ -140,33 +138,34 @@ interface TazContextValue {
   profile: Profile
   completeOnboarding: (p: Omit<Profile, "onboarded" | "createdAt">) => void
   resetOnboarding: () => void
-  setInjuries: (inj: Injury[]) => void
   hasPlan: boolean
+  // plan
+  planToday: { rest: boolean; exercises: Exercise[] }
+  setsFor: (e: Exercise) => number
+  repsFor: (e: Exercise) => number
   // progress
   progress: Progress
-  logExercise: (ex: Exercise, sets: number, reps: number) => void
+  /** consecutive days followed (trained, or rested as prescribed) */
+  streak: number
+  logExercise: (ex: Exercise, sets: number, reps: number) => boolean
   isCompletedToday: (id: string) => boolean
-  todayCaloriePct: number
+  doneToday: number
   // 1RM
   oneRm: OneRmRecord[]
   addOneRm: (exerciseId: string, weight: number, reps: number) => number
-  // coach
-  coach: CoachMsg[]
-  sendCoach: (text: string) => void
+  // plan assistant + injuries
+  assistant: CoachMsg[]
+  adjustPlan: (action: PlanAction) => void
+  addInjury: (region: RegionId, severity: Severity) => void
+  setInjurySeverity: (region: RegionId, severity: Severity) => void
+  removeInjury: (region: RegionId) => void
   // challenges
   challenges: ChallengeState[]
   joinTemplate: (id: string) => void
   leaveChallenge: (id: string) => void
   createChallenge: (name: string, durationDays: number, goalReps: number) => void
-  logChallengeProgress: (id: string, reps: number) => void
-  // badges & web3
-  settings: Settings
-  toggleWeb3: (on: boolean) => void
-  connectWallet: (kind: "metamask" | "walletconnect") => void
-  disconnectWallet: () => void
-  mintedBadges: BadgeId[]
+  // achievements
   earnedBadges: Set<BadgeId>
-  mintBadge: (id: BadgeId) => void
   // toasts
   toasts: Toast[]
   pushToast: (text: string, kind?: Toast["kind"]) => void
@@ -189,29 +188,25 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE)
   const [settings, setSettings] = useState<Settings>(() => defaultSettings("en"))
   const [progress, setProgress] = useState<Progress>(() => defaultProgress())
-  const [coach, setCoach] = useState<CoachMsg[]>([])
+  const [assistant, setAssistant] = useState<CoachMsg[]>([])
   const [challenges, setChallenges] = useState<ChallengeState[]>([])
   const [oneRm, setOneRm] = useState<OneRmRecord[]>([])
-  const [mintedBadges, setMintedBadges] = useState<BadgeId[]>([])
   const [toasts, setToasts] = useState<Toast[]>([])
 
-  // authoritative refs
   const profileRef = useRef(profile)
   const settingsRef = useRef(settings)
   const progressRef = useRef(progress)
-  const coachRef = useRef(coach)
+  const assistantRef = useRef(assistant)
   const challengesRef = useRef(challenges)
   const oneRmRef = useRef(oneRm)
-  const badgesRef = useRef(mintedBadges)
   const writerRef = useRef<KeyWriter | null>(null)
 
   useEffect(() => { profileRef.current = profile }, [profile])
   useEffect(() => { settingsRef.current = settings }, [settings])
   useEffect(() => { progressRef.current = progress }, [progress])
-  useEffect(() => { coachRef.current = coach }, [coach])
+  useEffect(() => { assistantRef.current = assistant }, [assistant])
   useEffect(() => { challengesRef.current = challenges }, [challenges])
   useEffect(() => { oneRmRef.current = oneRm }, [oneRm])
-  useEffect(() => { badgesRef.current = mintedBadges }, [mintedBadges])
 
   const pushToast = (text: string, kind: Toast["kind"] = "info") => {
     const id = uid()
@@ -230,7 +225,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
 
     const boot = async () => {
       const device = detectLang()
-      const keys = [KEY_PROFILE, KEY_SETTINGS, KEY_PROGRESS, KEY_COACH, KEY_CHALLENGES, KEY_ONERM, KEY_BADGES]
+      const keys = [KEY_PROFILE, KEY_SETTINGS, KEY_PROGRESS, KEY_COACH, KEY_CHALLENGES, KEY_ONERM]
       const results = await Promise.allSettled(keys.map((k) => store.get(k)))
       if (cancelled) return
 
@@ -240,11 +235,9 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
         setBootError(true)
         return
       }
-      const rec = (i: number) => {
-        const r = results[i]
-        return r.status === "fulfilled" ? r.value : null
-      }
-      const [pRec, sRec, prRec, cRec, chRec, orRec, bRec] = keys.map((_, i) => rec(i))
+      const [pRec, sRec, prRec, cRec, chRec, orRec] = results.map(
+        (r) => (r.status === "fulfilled" ? r.value : null),
+      )
 
       try {
         const loadedSettings = sRec ? sanitizeSettings(sRec.blob, device) : defaultSettings(device)
@@ -252,32 +245,26 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
         let loadedProgress = prRec
           ? sanitizeProgress(prRec.blob)
           : sanitizeProgress({ ...defaultProgress(), ...(seed?.progress ?? {}) })
-        const loadedCoach = cRec ? sanitizeCoach(cRec.blob) : []
+        const loadedAssistant = cRec ? sanitizeCoach(cRec.blob) : []
         const loadedChallenges = chRec ? sanitizeChallenges(chRec.blob) : []
         const loadedOneRm = orRec ? sanitizeOneRm(orRec.blob) : []
-        const loadedBadges = bRec ? sanitizeBadges(bRec.blob) : []
 
-        // reset daily calories/completed if a new local day started
+        // reset the daily counters if a new local day started
         const tk = todayKey()
-        if (loadedProgress.caloriesDate !== tk) {
-          loadedProgress = { ...loadedProgress, caloriesDate: tk, caloriesToday: 0 }
+        if (loadedProgress.energyDate !== tk) {
+          loadedProgress = { ...loadedProgress, energyDate: tk, energyToday: 0 }
         }
         if (loadedProgress.completedDate !== tk) {
           loadedProgress = { ...loadedProgress, completedDate: tk, completedToday: [] }
         }
-        // break the streak if more than one day was missed
-        if (loadedProgress.lastWorkoutDate) {
-          const gap = daysBetween(loadedProgress.lastWorkoutDate, tk)
-          if (gap > 1) loadedProgress = { ...loadedProgress, streak: 0 }
-        }
+        loadedProgress = { ...loadedProgress, streak: computeStreak(loadedProfile, loadedProgress.logs) }
 
         setSettings(loadedSettings)
         setProfile(loadedProfile)
         setProgress(loadedProgress)
-        setCoach(loadedCoach)
+        setAssistant(loadedAssistant)
         setChallenges(loadedChallenges)
         setOneRm(loadedOneRm)
-        setMintedBadges(loadedBadges)
         setReady(true)
       } catch {
         if (!cancelled) setBootError(true)
@@ -310,6 +297,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }, [settings.lang, dir])
 
   const dict = useMemo(() => dictFor(settings.lang), [settings.lang])
+  const ui = useMemo(() => uiFor(settings.lang), [settings.lang])
 
   // ---------- persistence helpers ----------
   const saveProfile = (p: Profile, immediate = false) => {
@@ -327,14 +315,13 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     if (immediate) writerRef.current?.now(KEY_PROGRESS, blob)
     else writerRef.current?.schedule(KEY_PROGRESS, blob, 1000)
   }
-  const saveCoach = (items: CoachMsg[]) => writerRef.current?.schedule(KEY_COACH, coachToBlob(items), 1000)
+  const saveAssistant = (items: CoachMsg[]) => writerRef.current?.schedule(KEY_COACH, coachToBlob(items), 1000)
   const saveChallenges = (items: ChallengeState[], immediate = false) => {
     const blob = challengesToBlob(items)
     if (immediate) writerRef.current?.now(KEY_CHALLENGES, blob)
     else writerRef.current?.schedule(KEY_CHALLENGES, blob, 1000)
   }
   const saveOneRm = (items: OneRmRecord[]) => writerRef.current?.now(KEY_ONERM, oneRmToBlob(items))
-  const saveBadges = (items: BadgeId[]) => writerRef.current?.now(KEY_BADGES, badgesToBlob(items))
 
   // ---------- actions ----------
   const setLang = (l: Lang) => {
@@ -349,11 +336,6 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     const p: Profile = { ...input, onboarded: true, createdAt: Date.now() }
     setProfile(p)
     saveProfile(p, true)
-    setProgress((pr) => {
-      const next = { ...pr, calorieGoal: calorieGoalFor(p) }
-      saveProgress(next, true)
-      return next
-    })
   }
 
   const resetOnboarding = () => {
@@ -373,48 +355,120 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }
 
   const hasPlan = profile.onboarded
+  const planToday = useMemo(
+    () => (profile.onboarded ? todayPlan(profile) : { rest: false, exercises: [] }),
+    [profile],
+  )
+  const setsFor = useCallback((e: Exercise) => planSets(e, profile), [profile])
+  const repsFor = useCallback((e: Exercise) => planReps(e, profile), [profile])
 
-  const logExercise = (ex: Exercise, sets: number, reps: number) => {
-    const tk = todayKey()
-    const kcal = Math.round(ex.kcalPerSet * clampNum(sets, 0, 50, 1))
-    setProgress((pr) => {
-      const next: Progress = { ...pr }
-      if (next.caloriesDate !== tk) { next.caloriesDate = tk; next.caloriesToday = 0 }
-      if (next.completedDate !== tk) { next.completedDate = tk; next.completedToday = [] }
-      next.caloriesToday = clampNum(next.caloriesToday + kcal, 0, 20000, 0)
-      next.totalReps = next.totalReps + clampNum(sets, 0, 50, 1) * clampNum(reps, 0, 5000, 0)
-      if (!next.completedToday.includes(ex.id)) {
-        next.completedToday = [...next.completedToday, ex.id]
-      }
-      if (next.lastWorkoutDate !== tk) {
-        const gap = next.lastWorkoutDate ? daysBetween(next.lastWorkoutDate, tk) : 999
-        next.streak = gap === 1 ? next.streak + 1 : 1
-        next.lastWorkoutDate = tk
-        next.totalWorkouts = next.totalWorkouts + 1
-      }
-      const entry = { id: uid(), at: Date.now(), exerciseId: ex.id, sets: clampNum(sets, 0, 50, 1), reps: clampNum(reps, 0, 5000, 0), kcal }
-      next.logs = [...next.logs, entry].slice(-60)
-      saveProgress(next, true)
+  const say = (text: string) => {
+    const msg: CoachMsg = { id: uid(), role: "coach", text, at: Date.now() }
+    const next = [...assistantRef.current, msg].slice(-60)
+    setAssistant(next)
+    saveAssistant(next)
+  }
+
+  const adjustPlan = (action: PlanAction) => {
+    const text =
+      action === "easier" ? ui.changedEasier
+      : action === "harder" ? ui.changedHarder
+      : action === "cardio" ? ui.changedCardio
+      : ui.changedReset
+    setProfile((p) => {
+      const plan = { ...p.plan }
+      if (action === "easier") plan.setDelta = Math.max(-1, plan.setDelta - 1)
+      else if (action === "harder") plan.setDelta = Math.min(1, plan.setDelta + 1)
+      else if (action === "cardio") plan.cardio = true
+      else { plan.setDelta = 0; plan.cardio = false }
+      const next = { ...p, plan }
+      saveProfile(next, true)
       return next
     })
-    const addReps = clampNum(sets, 0, 50, 1) * clampNum(reps, 0, 5000, 0)
-    if (addReps > 0 && challengesRef.current.length > 0) {
-      const updated = challengesRef.current.map((c) => ({ ...c, progressReps: c.progressReps + addReps }))
-      setChallenges(updated)
-      saveChallenges(updated)
-    }
+    say(text)
   }
+
+  const upsertInjury = (region: RegionId, severity: Severity) => {
+    setProfile((p) => {
+      const others = p.injuries.filter((i) => i.region !== region)
+      const next = { ...p, injuries: [...others, { region, severity }].slice(0, 12) }
+      saveProfile(next, true)
+      return next
+    })
+    say(`${ui.changedInjury} — ${regionLabel(region, dict)}`)
+  }
+
+  const addInjury = (region: RegionId, severity: Severity) => upsertInjury(region, severity)
+  const setInjurySeverity = (region: RegionId, severity: Severity) => upsertInjury(region, severity)
+  const removeInjury = (region: RegionId) => {
+    setProfile((p) => {
+      const next = { ...p, injuries: p.injuries.filter((i) => i.region !== region) }
+      saveProfile(next, true)
+      return next
+    })
+    say(`${ui.changedInjury} — ${regionLabel(region, dict)}`)
+  }
+
+  /**
+   * Log a completed exercise. Idempotent: the same exercise cannot be logged twice in the
+   * same local day, so taps and reloads cannot inflate reps or energy.
+   */
+  const logExercise = (ex: Exercise, sets: number, reps: number): boolean => {
+    const tk = todayKey()
+    const pr = progressRef.current
+    const alreadyToday = pr.completedDate === tk && pr.completedToday.includes(ex.id)
+    if (alreadyToday) return false
+
+    const s = clampNum(sets, 1, 50, 1)
+    const r = clampNum(reps, 1, 5000, ex.defaultReps)
+    const energy = estimateEnergyKcal(ex, s, r, profileRef.current.weight)
+
+    let next: Progress = { ...pr }
+    if (next.energyDate !== tk) { next.energyDate = tk; next.energyToday = 0 }
+    if (next.completedDate !== tk) { next.completedDate = tk; next.completedToday = [] }
+    next.energyToday = clampNum(next.energyToday + energy, 0, 20000, 0)
+    if (ex.unit === "seconds") {
+      next.totalHoldSeconds = next.totalHoldSeconds + s * r
+    } else {
+      next.totalReps = next.totalReps + s * r
+    }
+    if (!next.completedToday.includes(ex.id)) next.completedToday = [...next.completedToday, ex.id]
+    if (next.lastWorkoutDate !== tk) {
+      next.lastWorkoutDate = tk
+      next.totalWorkouts = next.totalWorkouts + 1
+    }
+    const entry = { id: uid(), at: Date.now(), exerciseId: ex.id, sets: s, reps: r, unit: ex.unit, energy }
+    next.logs = [...next.logs, entry].slice(-60)
+    next.streak = computeStreak(profileRef.current, next.logs)
+    setProgress(next)
+    saveProgress(next, true)
+
+    // Solo challenges are credited only by the exercise types they name, and only while
+    // the challenge is still running. Holds are not counted as reps.
+    if (ex.unit === "reps" && challengesRef.current.length > 0) {
+      let touched = false
+      const updated = challengesRef.current.map((c) => {
+        if (!challengeActive(c)) return c
+        if (!creditMatches(challengeCredit(c), ex)) return c
+        touched = true
+        return { ...c, progressReps: Math.min(challengeGoal(c), c.progressReps + s * r) }
+      })
+      if (touched) {
+        setChallenges(updated)
+        saveChallenges(updated)
+      }
+    }
+    return true
+  }
+
+  // The streak is derived from the log and the plan's rest days, never a counter that can drift.
+  const streak = useMemo(() => computeStreak(profile, progress.logs), [profile, progress.logs])
 
   const isCompletedToday = (id: string) => {
     if (progress.completedDate !== todayKey()) return false
     return progress.completedToday.includes(id)
   }
-
-  const todayCaloriePct = useMemo(() => {
-    const goal = progress.calorieGoal || 1
-    const val = progress.caloriesDate === todayKey() ? progress.caloriesToday : 0
-    return Math.min(1, val / goal)
-  }, [progress.calorieGoal, progress.caloriesToday, progress.caloriesDate])
+  const doneToday = progress.completedDate === todayKey() ? progress.completedToday.length : 0
 
   const addOneRm = (exerciseId: string, weight: number, reps: number): number => {
     const value = estimate1rm(weight, reps)
@@ -423,32 +477,6 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     setOneRm(next)
     saveOneRm(next)
     return value
-  }
-
-  const sendCoach = (text: string) => {
-    const clean = cleanStr(text, 400).trim()
-    if (!clean) return
-    const userMsg: CoachMsg = { id: uid(), role: "user", text: clean, at: Date.now() }
-    const reply = coachRespond(clean, dict)
-    const coachMsg: CoachMsg = { id: uid(), role: "coach", text: reply.text, at: Date.now() + 1 }
-    const next = [...coachRef.current, userMsg, coachMsg].slice(-60)
-    setCoach(next)
-    saveCoach(next)
-    if (reply.swapRegion) {
-      const existing = profileRef.current.injuries
-      if (!existing.some((i) => i.region === reply.swapRegion)) {
-        const inj: Injury = { region: reply.swapRegion, severity: "moderate" }
-        const nextInj = [...existing, inj].slice(0, 12)
-        setProfile((p) => {
-          const np = { ...p, injuries: nextInj }
-          saveProfile(np, true)
-          return np
-        })
-      }
-      pushToast(dict.cAdjusted, "success")
-    } else if (reply.adjust) {
-      pushToast(dict.cAdjusted, "success")
-    }
   }
 
   const joinTemplate = (id: string) => {
@@ -470,6 +498,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
       name: cleanStr(name, 48) || "Challenge",
       durationDays: clampNum(durationDays, 1, 365, 30),
       goalReps: clampNum(goalReps, 1, 1e7, 500),
+      credit: "any",
       joinedAt: Date.now(),
       progressReps: 0,
     }
@@ -477,59 +506,21 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     setChallenges(next)
     saveChallenges(next, true)
   }
-  const logChallengeProgress = (id: string, reps: number) => {
-    const add = clampNum(reps, 0, 1e6, 0)
-    const next = challengesRef.current.map((c) => c.id === id ? { ...c, progressReps: c.progressReps + add } : c)
-    setChallenges(next)
-    saveChallenges(next, true)
-  }
-
-  const toggleWeb3 = (on: boolean) => {
-    setSettings((s) => {
-      const next: Settings = on ? { ...s, web3Enabled: true } : { ...s, web3Enabled: false, walletAddress: "", walletKind: "" }
-      saveSettings(next, true)
-      return next
-    })
-  }
-  const connectWallet = (kind: "metamask" | "walletconnect") => {
-    const hex = "0x" + Array.from({ length: 40 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("")
-    setSettings((s) => {
-      const next: Settings = { ...s, web3Enabled: true, walletAddress: hex, walletKind: kind }
-      saveSettings(next, true)
-      return next
-    })
-  }
-  const disconnectWallet = () => {
-    setSettings((s) => {
-      const next: Settings = { ...s, walletAddress: "", walletKind: "" }
-      saveSettings(next, true)
-      return next
-    })
-  }
 
   const earnedBadges = useMemo(
-    () => earnedBadgeIds(progress, challenges, hasPlan),
-    [progress, challenges, hasPlan],
+    () => earnedBadgeIds({ ...progress, streak }, challenges, hasPlan),
+    [progress, streak, challenges, hasPlan],
   )
-  const mintBadge = (id: BadgeId) => {
-    if (!settingsRef.current.web3Enabled) return
-    if (!earnedBadges.has(id)) return
-    if (badgesRef.current.includes(id)) return
-    const next = [...badgesRef.current, id]
-    setMintedBadges(next)
-    saveBadges(next)
-    pushToast(dict.badgeReady, "success")
-  }
 
   const value: TazContextValue = {
     mode, ready, bootError, retryBoot, storageTrouble, dict, lang: settings.lang, dir, setLang,
-    profile, completeOnboarding, resetOnboarding, setInjuries, hasPlan,
-    progress, logExercise, isCompletedToday, todayCaloriePct,
+    profile, completeOnboarding, resetOnboarding, hasPlan,
+    planToday, setsFor, repsFor,
+    progress, streak, logExercise, isCompletedToday, doneToday,
     oneRm, addOneRm,
-    coach, sendCoach,
-    challenges, joinTemplate, leaveChallenge, createChallenge, logChallengeProgress,
-    settings, toggleWeb3, connectWallet, disconnectWallet,
-    mintedBadges, earnedBadges, mintBadge,
+    assistant, adjustPlan, addInjury, setInjurySeverity, removeInjury,
+    challenges, joinTemplate, leaveChallenge, createChallenge,
+    earnedBadges,
     toasts, pushToast, dismissToast,
   }
 

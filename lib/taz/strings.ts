@@ -25,6 +25,49 @@ export interface UiStrings {
   medical: string
   privacy: string
   terms: string
+  // plan assistant (rule based, no model)
+  assistantTitle: string
+  assistantIntro: string
+  easier: string
+  harder: string
+  moreCardio: string
+  painIn: string
+  resetPlan: string
+  changedEasier: string
+  changedHarder: string
+  changedCardio: string
+  changedInjury: string
+  changedReset: string
+  noChanges: string
+  // achievements
+  achievements: string
+  earned: string
+  locked: string
+  // injuries
+  injuriesTitle: string
+  injuriesBody: string
+  addInjury: string
+  noInjuries: string
+  // challenges
+  soloOnly: string
+  creditLabel: string
+  creditPush: string
+  creditSquat: string
+  creditCore: string
+  creditAny: string
+  daysLeft: string
+  ended: string
+  // metrics
+  energyEstimate: string
+  doneToday: string
+  setsShort: string
+  holdLabel: string
+  // failure states + validation
+  crashTitle: string
+  crashBody: string
+  reload: string
+  invalidDate: string
+  milestoneNote: string
 }
 
 const EN: UiStrings = {
@@ -47,6 +90,44 @@ const EN: UiStrings = {
     "Taz Fitness offers general training guidance, not medical advice. Talk to a doctor before you start a new programme, and stop if something hurts.",
   privacy: "Privacy",
   terms: "Terms",
+  assistantTitle: "Plan assistant",
+  assistantIntro:
+    "This is a rule-based plan assistant, not an AI model. It changes your plan in four ways and always says what changed.",
+  easier: "Make it easier",
+  harder: "Make it harder",
+  moreCardio: "Add cardio",
+  painIn: "Pain in…",
+  resetPlan: "Reset plan changes",
+  changedEasier: "Done: one set off every exercise, and 20% fewer reps.",
+  changedHarder: "Done: one extra set on every exercise.",
+  changedCardio: "Done: a conditioning exercise added to every training day.",
+  changedInjury: "Done: that region is now protected. Mild takes a set off, moderate swaps the exercise, severe removes it.",
+  changedReset: "Done: back to the plan's default sets and reps.",
+  noChanges: "No plan changes applied yet. Use the buttons above.",
+  achievements: "Achievements",
+  earned: "Earned",
+  locked: "Locked",
+  injuriesTitle: "Injuries",
+  injuriesBody: "Mark a region and how bad it is. Your plan adapts: mild takes a set off, moderate swaps the exercise, severe removes it.",
+  addInjury: "Add an injury",
+  noInjuries: "No injuries marked.",
+  soloOnly: "Solo challenges: your own progress, no leaderboard and no other participants.",
+  creditLabel: "Counts",
+  creditPush: "Push exercises",
+  creditSquat: "Squat and legs",
+  creditCore: "Core and holds",
+  creditAny: "Any exercise",
+  daysLeft: "days left",
+  ended: "Ended",
+  energyEstimate: "Est. energy today",
+  doneToday: "done today",
+  setsShort: "sets",
+  holdLabel: "hold",
+  crashTitle: "Something broke on this screen",
+  crashBody: "Nothing was changed and your saved data is untouched. Reload to continue.",
+  reload: "Reload",
+  invalidDate: "Enter a valid date.",
+  milestoneNote: "Dates where the time to your target is 25, 50, 75 and 100% done.",
 }
 
 const AR: UiStrings = {
@@ -69,6 +150,44 @@ const AR: UiStrings = {
     "تاز فيتنس بيقدّم إرشاد تدريبي عام، مش نصيحة طبية. استشير دكتور قبل ما تبدأ برنامج جديد، ووقّف لو حسّيت بألم.",
   privacy: "الخصوصية",
   terms: "الشروط",
+  assistantTitle: "مساعد الخطة",
+  assistantIntro:
+    "ده مساعد خطة بالقواعد، مش موديل ذكاء اصطناعي. بيغيّر خطتك بأربع طرق وبيقولك إيه اللي اتغيّر.",
+  easier: "سهّلها",
+  harder: "صعّبها",
+  moreCardio: "ضيف كارديو",
+  painIn: "ألم في…",
+  resetPlan: "إرجاع الخطة للأصل",
+  changedEasier: "تم: مجموعة أقل من كل تمرين، وتكرارات أقل ٢٠٪.",
+  changedHarder: "تم: مجموعة زيادة في كل تمرين.",
+  changedCardio: "تم: تمرين لياقة مضاف لكل يوم تدريب.",
+  changedInjury: "تم: المنطقة دي بقت محمية. البسيط بيشيل مجموعة، والمتوسط بيستبدل التمرين، والشديد بيشيله.",
+  changedReset: "تم: رجعنا للمجموعات والتكرارات الأصلية.",
+  noChanges: "مفيش تغييرات في الخطة لحد دلوقتي. استخدم الأزرار فوق.",
+  achievements: "الإنجازات",
+  earned: "مكتسب",
+  locked: "مقفول",
+  injuriesTitle: "الإصابات",
+  injuriesBody: "حدد المنطقة وشدة الإصابة. خطتك بتتظبط: البسيط بيشيل مجموعة، والمتوسط بيستبدل التمرين، والشديد بيشيله.",
+  addInjury: "أضف إصابة",
+  noInjuries: "مفيش إصابات مسجلة.",
+  soloOnly: "تحديات فردية: تقدمك انت بس، مفيش لوحة ترتيب ولا مشاركين تانيين.",
+  creditLabel: "بيتحسب",
+  creditPush: "تمارين الدفع",
+  creditSquat: "القرفصاء والأرجل",
+  creditCore: "الجذع والثبات",
+  creditAny: "أي تمرين",
+  daysLeft: "يوم باقي",
+  ended: "انتهى",
+  energyEstimate: "طاقة تقديرية النهاردة",
+  doneToday: "خلصت النهاردة",
+  setsShort: "مجموعات",
+  holdLabel: "ثبات",
+  crashTitle: "حصل خطأ في الشاشة دي",
+  crashBody: "مفيش حاجة اتغيّرت وبياناتك المحفوظة زي ما هي. اعمل تحديث للصفحة.",
+  reload: "تحديث",
+  invalidDate: "اكتب تاريخ صحيح.",
+  milestoneNote: "تواريخ بيكمل فيها ٢٥٪ و٥٠٪ و٧٥٪ و١٠٠٪ من المدة لهدفك.",
 }
 
 const ZH: UiStrings = {
@@ -89,6 +208,43 @@ const ZH: UiStrings = {
     "Taz Fitness 提供一般训练指导，不是医疗建议。开始新计划前请咨询医生，如有疼痛请停止。",
   privacy: "隐私",
   terms: "条款",
+  assistantTitle: "计划助手",
+  assistantIntro: "这是基于规则的计划助手，不是 AI 模型。它通过四种方式调整计划，并说明改了什么。",
+  easier: "降低强度",
+  harder: "提高强度",
+  moreCardio: "增加有氧",
+  painIn: "疼痛部位…",
+  resetPlan: "恢复默认计划",
+  changedEasier: "已完成：每个动作减少一组，次数减少 20%。",
+  changedHarder: "已完成：每个动作增加一组。",
+  changedCardio: "已完成：每个训练日增加一个体能动作。",
+  changedInjury: "已完成：该部位已受保护。轻微减一组，中等替换动作，严重则移除。",
+  changedReset: "已完成：恢复默认组数与次数。",
+  noChanges: "还没有调整计划。请使用上方按钮。",
+  achievements: "成就",
+  earned: "已获得",
+  locked: "未解锁",
+  injuriesTitle: "伤病",
+  injuriesBody: "标记部位和严重程度。计划会调整：轻微减一组，中等替换动作，严重移除动作。",
+  addInjury: "添加伤病",
+  noInjuries: "没有标记伤病。",
+  soloOnly: "个人挑战：只记录你自己的进度，没有排行榜，也没有其他参与者。",
+  creditLabel: "计入",
+  creditPush: "推类动作",
+  creditSquat: "深蹲与腿部",
+  creditCore: "核心与静力",
+  creditAny: "任何动作",
+  daysLeft: "天剩余",
+  ended: "已结束",
+  energyEstimate: "今日预估能量",
+  doneToday: "今日已完成",
+  setsShort: "组",
+  holdLabel: "静力",
+  crashTitle: "此页面出错了",
+  crashBody: "没有改动任何内容，已保存的数据不受影响。请刷新页面。",
+  reload: "刷新",
+  invalidDate: "请输入有效日期。",
+  milestoneNote: "距离目标 25%、50%、75% 和 100% 时间完成的日期。",
 }
 
 const ES: UiStrings = {
@@ -111,6 +267,44 @@ const ES: UiStrings = {
     "Taz Fitness ofrece orientación general de entrenamiento, no consejo médico. Consulta a un médico antes de empezar un programa nuevo y detente si algo duele.",
   privacy: "Privacidad",
   terms: "Términos",
+  assistantTitle: "Asistente de plan",
+  assistantIntro:
+    "Es un asistente de plan basado en reglas, no un modelo de IA. Cambia tu plan de cuatro formas y siempre dice qué cambió.",
+  easier: "Hazlo más fácil",
+  harder: "Hazlo más difícil",
+  moreCardio: "Añadir cardio",
+  painIn: "Dolor en…",
+  resetPlan: "Restablecer el plan",
+  changedEasier: "Hecho: una serie menos en cada ejercicio y 20% menos repeticiones.",
+  changedHarder: "Hecho: una serie más en cada ejercicio.",
+  changedCardio: "Hecho: un ejercicio de acondicionamiento en cada día de entrenamiento.",
+  changedInjury: "Hecho: esa zona queda protegida. Leve quita una serie, moderada cambia el ejercicio, grave lo elimina.",
+  changedReset: "Hecho: vuelta a las series y repeticiones por defecto.",
+  noChanges: "Aún no hay cambios en el plan. Usa los botones de arriba.",
+  achievements: "Logros",
+  earned: "Conseguido",
+  locked: "Bloqueado",
+  injuriesTitle: "Lesiones",
+  injuriesBody: "Marca una zona y su gravedad. El plan se adapta: leve quita una serie, moderada cambia el ejercicio, grave lo elimina.",
+  addInjury: "Añadir lesión",
+  noInjuries: "Sin lesiones marcadas.",
+  soloOnly: "Retos individuales: solo tu progreso, sin clasificación ni otros participantes.",
+  creditLabel: "Cuenta",
+  creditPush: "Ejercicios de empuje",
+  creditSquat: "Sentadilla y piernas",
+  creditCore: "Core y estáticos",
+  creditAny: "Cualquier ejercicio",
+  daysLeft: "días restantes",
+  ended: "Terminado",
+  energyEstimate: "Energía estimada hoy",
+  doneToday: "hecho hoy",
+  setsShort: "series",
+  holdLabel: "isométrico",
+  crashTitle: "Algo falló en esta pantalla",
+  crashBody: "No se cambió nada y tus datos guardados siguen intactos. Recarga para continuar.",
+  reload: "Recargar",
+  invalidDate: "Introduce una fecha válida.",
+  milestoneNote: "Fechas en las que se cumple el 25, 50, 75 y 100% del tiempo hasta tu meta.",
 }
 
 const HI: UiStrings = {
@@ -132,6 +326,44 @@ const HI: UiStrings = {
     "Taz Fitness सामान्य ट्रेनिंग मार्गदर्शन देता है, चिकित्सकीय सलाह नहीं। नया प्रोग्राम शुरू करने से पहले डॉक्टर से बात करें, और दर्द हो तो रुक जाएँ।",
   privacy: "गोपनीयता",
   terms: "शर्तें",
+  assistantTitle: "प्लान सहायक",
+  assistantIntro:
+    "यह नियम-आधारित प्लान सहायक है, AI मॉडल नहीं। यह चार तरीकों से प्लान बदलता है और बताता है क्या बदला।",
+  easier: "आसान करें",
+  harder: "कठिन करें",
+  moreCardio: "कार्डियो जोड़ें",
+  painIn: "दर्द कहाँ…",
+  resetPlan: "प्लान रीसेट करें",
+  changedEasier: "हो गया: हर व्यायाम से एक सेट कम, और 20% कम रेप्स।",
+  changedHarder: "हो गया: हर व्यायाम में एक सेट ज़्यादा।",
+  changedCardio: "हो गया: हर ट्रेनिंग दिन में एक कंडीशनिंग व्यायाम जोड़ा।",
+  changedInjury: "हो गया: वह हिस्सा सुरक्षित है। हल्का एक सेट कम करता है, मध्यम व्यायाम बदलता है, गंभीर हटा देता है।",
+  changedReset: "हो गया: डिफ़ॉल्ट सेट और रेप्स पर वापस।",
+  noChanges: "अभी कोई बदलाव नहीं। ऊपर के बटन इस्तेमाल करें।",
+  achievements: "उपलब्धियाँ",
+  earned: "अर्जित",
+  locked: "लॉक",
+  injuriesTitle: "चोटें",
+  injuriesBody: "हिस्सा और गंभीरता चुनें। प्लान बदलता है: हल्का एक सेट कम, मध्यम व्यायाम बदल, गंभीर हटा देता है।",
+  addInjury: "चोट जोड़ें",
+  noInjuries: "कोई चोट दर्ज नहीं।",
+  soloOnly: "सोलो चुनौतियाँ: सिर्फ आपकी प्रगति, कोई लीडरबोर्ड या अन्य प्रतिभागी नहीं।",
+  creditLabel: "गिना जाता है",
+  creditPush: "पुश व्यायाम",
+  creditSquat: "स्क्वैट और पैर",
+  creditCore: "कोर और होल्ड",
+  creditAny: "कोई भी व्यायाम",
+  daysLeft: "दिन बाकी",
+  ended: "समाप्त",
+  energyEstimate: "आज अनुमानित ऊर्जा",
+  doneToday: "आज पूरा",
+  setsShort: "सेट",
+  holdLabel: "होल्ड",
+  crashTitle: "इस स्क्रीन में कुछ गड़बड़ हुई",
+  crashBody: "कुछ नहीं बदला और आपका सेव डेटा सुरक्षित है। जारी रखने के लिए रीलोड करें।",
+  reload: "रीलोड",
+  invalidDate: "मान्य तिथि दर्ज करें।",
+  milestoneNote: "वे तारीखें जब लक्ष्य तक का 25, 50, 75 और 100% समय पूरा होता है।",
 }
 
 const FR: UiStrings = {
@@ -154,6 +386,44 @@ const FR: UiStrings = {
     "Taz Fitness propose des conseils d'entraînement généraux, pas un avis médical. Consultez un médecin avant de commencer un nouveau programme et arrêtez en cas de douleur.",
   privacy: "Confidentialité",
   terms: "Conditions",
+  assistantTitle: "Assistant de plan",
+  assistantIntro:
+    "C'est un assistant de plan à règles, pas un modèle d'IA. Il modifie votre plan de quatre façons et dit toujours ce qui a changé.",
+  easier: "Faciliter",
+  harder: "Durcir",
+  moreCardio: "Ajouter du cardio",
+  painIn: "Douleur à…",
+  resetPlan: "Réinitialiser le plan",
+  changedEasier: "Fait : une série de moins par exercice et 20 % de répétitions en moins.",
+  changedHarder: "Fait : une série de plus par exercice.",
+  changedCardio: "Fait : un exercice de conditionnement ajouté chaque jour d'entraînement.",
+  changedInjury: "Fait : cette zone est protégée. Léger retire une série, modéré remplace l'exercice, sévère le supprime.",
+  changedReset: "Fait : retour aux séries et répétitions par défaut.",
+  noChanges: "Aucun changement de plan pour l'instant. Utilisez les boutons ci-dessus.",
+  achievements: "Succès",
+  earned: "Obtenu",
+  locked: "Verrouillé",
+  injuriesTitle: "Blessures",
+  injuriesBody: "Marquez une zone et sa gravité. Le plan s'adapte : léger retire une série, modéré remplace l'exercice, sévère le supprime.",
+  addInjury: "Ajouter une blessure",
+  noInjuries: "Aucune blessure indiquée.",
+  soloOnly: "Défis solo : votre progression seule, sans classement ni autres participants.",
+  creditLabel: "Compte",
+  creditPush: "Exercices de poussée",
+  creditSquat: "Squat et jambes",
+  creditCore: "Gainage et statiques",
+  creditAny: "Tout exercice",
+  daysLeft: "jours restants",
+  ended: "Terminé",
+  energyEstimate: "Énergie estimée aujourd'hui",
+  doneToday: "fait aujourd'hui",
+  setsShort: "séries",
+  holdLabel: "statique",
+  crashTitle: "Un problème est survenu sur cet écran",
+  crashBody: "Rien n'a été modifié et vos données enregistrées sont intactes. Rechargez pour continuer.",
+  reload: "Recharger",
+  invalidDate: "Saisissez une date valide.",
+  milestoneNote: "Dates auxquelles 25, 50, 75 et 100 % du temps jusqu'à votre objectif sont écoulés.",
 }
 
 const UI: Record<Lang, UiStrings> = { en: EN, ar: AR, zh: ZH, es: ES, hi: HI, fr: FR }

@@ -11,7 +11,7 @@ Next 15 (static export) · React 19 · Tailwind 4 · TypeScript strict.
 | Route | What it is |
 | --- | --- |
 | `/` | The Pi app. Requires a completed Pi sign-in; nothing renders before it. |
-| `/preview` | The whole app with demo data, no Pi provider and no persistence. For reviewers, judges and the owner. `noindex`. |
+| `/preview` | The whole app with demo data, no Pi provider and no persistence. This is the PiNet surface, not a convenience for judges: Pi's own guidance says an app that authenticates on first visit must let visitors browse before auth. `noindex`. |
 | `/privacy`, `/terms` | Static legal pages, linked from Profile. |
 
 ## Commands
@@ -46,6 +46,27 @@ Day keys (`todayKey`, `dayOffsetKey`) use the device's local date, not UTC.
 GitHub Pages via `.github/workflows/deploy.yml`. The build runs with
 `NEXT_PUBLIC_BASE_PATH=/taz-fitness` because the site is served from a project sub-path.
 `NEXT_PUBLIC_SITE_URL` sets the canonical/OG base URL.
+
+## Behaviour that is deliberately honest
+
+- **Browse-first.** PiNet expects a visitor to see the app before any Pi call. `/preview` is that
+  route: no Pi provider, demo data held in memory, a permanent "preview — demo data" label, and it
+  never claims to be signed in. `/` stays gated.
+- **Streak = days you followed the plan** (trained on a training day, or rested on a rest day).
+  A counter that broke on every prescribed rest day punished the user for doing what the app asked.
+- **The plan's pool is pre-validated.** `safePool()` only admits exercises that exist for the
+  user's equipment, sit inside their level, and are free of every injury conflict; a conflicting
+  exercise is replaced only by a swap that is itself safe, otherwise dropped. The plan is not
+  re-adapted downstream, so it cannot contain an equipment violation, a still-conflicting
+  exercise or a duplicate. Verified by an exhaustive sweep: 49,152 profiles (2 equipment × 3
+  levels × 4 goals × 2 severities × every injury subset), zero violations.
+- **Nothing crashes into a blank screen.** Invalid dates are rejected by `parseDayKey`, a corrupt
+  stored date falls back instead of throwing, and a root error boundary plus a route error page
+  catch anything else.
+- **Milestones are dates, not fake progress bars.** They show when 25/50/75/100% of the time to
+  the target has passed.
+- **Energy is an estimate with a stated method** (MET × 3.5 × kg / 200 × minutes), never a goal
+  the user is told they failed. Weight is the only body measurement collected, and it is used.
 
 ## Status
 

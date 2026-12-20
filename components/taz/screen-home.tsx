@@ -3,9 +3,10 @@
 import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  todayExercises, exName, formatDate, forecastMilestones, type Exercise,
+  exName, formatDate, forecastMilestones, bodyViewFor, type Exercise,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
+import { uiFor } from "@/lib/taz/strings"
 import { Ring } from "@/components/taz/ring"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { ExerciseViewer } from "@/components/taz/exercise-viewer"
@@ -15,13 +16,15 @@ import {
 } from "@/components/taz/icons"
 
 export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
-  const { dict, lang, profile, progress, todayCaloriePct, isCompletedToday } = useTaz()
+  const { dict, lang, profile, progress, streak, planToday, isCompletedToday, setsFor, repsFor } = useTaz()
   const ex = extrasFor(lang)
+  const ui = uiFor(lang)
   const [selected, setSelected] = useState<Exercise | null>(null)
   const [open, setOpen] = useState(false)
 
-  const today = useMemo(() => todayExercises(profile), [profile])
+  const today = planToday.exercises
   const completedCount = today.filter((e) => isCompletedToday(e.id)).length
+  const pct = today.length > 0 ? completedCount / today.length : 0
   const milestones = useMemo(
     () => forecastMilestones(profile.targetDate, profile.goal, dict),
     [profile.targetDate, profile.goal, dict],
@@ -36,21 +39,21 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
           <p className="text-sm text-muted-foreground">{dict.hiGreeting}</p>
           <h1 className="text-2xl font-black tracking-tight tz-gold-text">{dict.appName}</h1>
         </div>
-        <Pill tone="warning"><IconFlame width={13} height={13} /> {progress.streak} {dict.hDays}</Pill>
+        <Pill tone="warning"><IconFlame width={13} height={13} /> {streak} {dict.hDays}</Pill>
       </header>
 
       <Card gold className="tz-hero-grad p-5 mb-4">
         <div className="flex items-center gap-5">
-          <Ring pct={todayCaloriePct} size={132} stroke={13}>
+          <Ring pct={pct} size={132} stroke={13}>
             <div className="text-center">
-              <p className="text-2xl font-black tz-nums leading-none">{progress.caloriesToday}</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">/ {progress.calorieGoal} {dict.hKcal}</p>
+              <p className="text-2xl font-black tz-nums leading-none">{completedCount}/{today.length}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{ui.doneToday}</p>
             </div>
           </Ring>
           <div className="flex-1 space-y-3">
-            <StatMini icon={<IconFlame width={16} height={16} />} label={dict.hStreak} value={`${progress.streak}`} tone="warning" />
-            <StatMini icon={<IconCheckCircle width={16} height={16} />} label={dict.done} value={`${completedCount}/${today.length}`} tone="success" />
-            <StatMini icon={<IconBolt width={16} height={16} />} label={dict.hTotalReps} value={`${progress.totalReps}`} tone="accent" />
+            <StatMini icon={<IconFlame width={16} height={16} />} label={dict.hStreak} value={`${streak}`} tone="warning" />
+            <StatMini icon={<IconBolt width={16} height={16} />} label={ui.energyEstimate} value={`≈${progress.energyToday}`} tone="accent" />
+            <StatMini icon={<IconCheckCircle width={16} height={16} />} label={dict.hTotalReps} value={`${progress.totalReps}`} tone="success" />
           </div>
         </div>
       </Card>
@@ -74,11 +77,13 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
                 <button key={e.id} onClick={() => openEx(e)} className="tz-press w-full text-left">
                   <Card className={cx("p-3 flex items-center gap-3", isDone && "opacity-70")}>
                     <div className="h-14 w-14 shrink-0 rounded-xl tz-hero-grad grid place-items-center overflow-hidden">
-                      <div className="h-full max-w-9 py-1"><BodyFigure view="front" heat={e.heat} /></div>
+                      <div className="h-full max-w-9 py-1"><BodyFigure view={bodyViewFor(e)} heat={e.heat} /></div>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm tz-clamp-1">{exName(e, lang)}</p>
-                      <p className="text-xs text-muted-foreground">{e.defaultSets} {dict.wSets} · {e.defaultReps} {dict.wReps}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {setsFor(e)} {dict.wSets} · {repsFor(e)} {e.unit === "seconds" ? "s" : dict.wReps}
+                      </p>
                     </div>
                     {isDone
                       ? <IconCheckCircle width={22} height={22} className="text-success shrink-0" />
@@ -93,7 +98,7 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
 
       <div className="grid grid-cols-2 gap-3 mb-5">
         <QuickLink icon={<IconTrophy width={20} height={20} />} label={dict.cmTitle} onClick={() => onTab("community")} />
-        <QuickLink icon={<IconCoach width={20} height={20} />} label={dict.cTitle} onClick={() => onTab("coach")} />
+        <QuickLink icon={<IconCoach width={20} height={20} />} label={ui.assistantTitle} onClick={() => onTab("coach")} />
       </div>
 
       <section className="mb-2">
@@ -105,15 +110,13 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
           </div>
           <div className="space-y-2.5">
             {milestones.map((m) => (
-              <div key={m.pct} className="flex items-center gap-3">
-                <span className="w-10 text-xs font-bold tz-nums text-accent">{m.pct}%</span>
-                <div className="h-2 flex-1 rounded-full bg-secondary overflow-hidden">
-                  <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${m.pct}%` }} />
-                </div>
+              <div key={m.pct} className="flex items-center justify-between">
+                <span className="text-xs font-bold tz-nums text-accent">{m.pct}%</span>
                 <span className="text-[11px] text-muted-foreground tz-nums">{formatDate(m.date, lang)}</span>
               </div>
             ))}
           </div>
+          <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground text-pretty">{ui.milestoneNote}</p>
         </Card>
       </section>
 
@@ -129,7 +132,7 @@ function StatMini({ icon, label, value, tone }: { icon: React.ReactNode; label: 
       <div className={cx("h-8 w-8 rounded-lg bg-secondary/70 grid place-items-center", toneClass)}>{icon}</div>
       <div className="min-w-0">
         <p className="text-lg font-black leading-none tz-nums">{value}</p>
-        <p className="text-[10px] text-muted-foreground">{label}</p>
+        <p className="text-[10px] text-muted-foreground tz-clamp-1">{label}</p>
       </div>
     </div>
   )

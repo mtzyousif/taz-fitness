@@ -3,8 +3,8 @@
 import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, exercisesForMode, injuredRegions, adaptExercise,
-  todayExercises, type Exercise, type EquipMode, type RegionId,
+  exName, regionLabel, difficultyLabel, exercisesForMode, adaptExercise, bodyViewFor,
+  type Exercise, type EquipMode, type RegionId,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
 import { BodyFigure } from "@/components/taz/body-figure"
@@ -15,15 +15,14 @@ import { IconChevronRight, IconCheckCircle, IconBolt, IconFlame } from "@/compon
 const REGION_FILTERS: Array<RegionId | "all"> = ["all", "chest", "back", "arms", "core", "quads", "hamstrings", "glutes"]
 
 export function WorkoutsScreen() {
-  const { dict, lang, profile, isCompletedToday } = useTaz()
+  const { dict, lang, profile, isCompletedToday, planToday, setsFor, repsFor } = useTaz()
   const ex = extrasFor(lang)
   const [mode, setMode] = useState<EquipMode>(profile.equipment)
   const [region, setRegion] = useState<RegionId | "all">("all")
   const [selected, setSelected] = useState<Exercise | null>(null)
   const [open, setOpen] = useState(false)
 
-  const injured = injuredRegions(profile)
-  const today = useMemo(() => todayExercises(profile), [profile])
+  const today = planToday.exercises
 
   const list = useMemo(() => {
     const pool = exercisesForMode(mode)
@@ -55,12 +54,14 @@ export function WorkoutsScreen() {
                 <button key={e.id} onClick={() => openEx(e)} className="tz-press shrink-0 w-36 text-left">
                   <Card gold className="overflow-hidden">
                     <div className="h-28 tz-hero-grad grid place-items-center relative">
-                      <div className="h-full max-w-[76px] py-2"><BodyFigure view="front" heat={e.heat} /></div>
+                      <div className="h-full max-w-[76px] py-2"><BodyFigure view={bodyViewFor(e)} heat={e.heat} /></div>
                       {done && <div className="absolute top-1.5 right-1.5 text-success"><IconCheckCircle width={18} height={18} /></div>}
                     </div>
                     <div className="p-2.5">
                       <p className="font-semibold text-sm tz-clamp-1">{exName(e, lang)}</p>
-                      <p className="text-[11px] text-muted-foreground">{e.defaultSets}×{e.defaultReps}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {setsFor(e)}×{repsFor(e)}{e.unit === "seconds" ? "s" : ""}
+                      </p>
                     </div>
                   </Card>
                 </button>
@@ -83,7 +84,7 @@ export function WorkoutsScreen() {
       <SectionTitle>{ex.library} <span className="text-muted-foreground font-medium">({list.length})</span></SectionTitle>
       <div className="grid grid-cols-2 gap-3">
         {list.map((e) => (
-          <ExerciseCard key={e.id} exercise={e} injured={injured} onClick={() => openEx(e)} done={isCompletedToday(e.id)} />
+          <ExerciseCard key={e.id} exercise={e} onClick={() => openEx(e)} done={isCompletedToday(e.id)} />
         ))}
       </div>
 
@@ -92,16 +93,16 @@ export function WorkoutsScreen() {
   )
 }
 
-function ExerciseCard({ exercise, onClick, done, injured }: {
-  exercise: Exercise; onClick: () => void; done: boolean; injured: Set<RegionId>
+function ExerciseCard({ exercise, onClick, done }: {
+  exercise: Exercise; onClick: () => void; done: boolean
 }) {
-  const { dict, lang } = useTaz()
-  const adapted = adaptExercise(exercise, injured).adapted
+  const { dict, lang, profile } = useTaz()
+  const adapted = adaptExercise(exercise, profile).adapted
   return (
     <button onClick={onClick} className="tz-press text-left">
       <Card className="overflow-hidden h-full">
         <div className="h-32 tz-hero-grad grid place-items-center relative">
-          <div className="h-full max-w-[84px] py-2"><BodyFigure view="front" heat={exercise.heat} /></div>
+          <div className="h-full max-w-[84px] py-2"><BodyFigure view={bodyViewFor(exercise)} heat={exercise.heat} /></div>
           {done && <div className="absolute top-2 right-2 text-success"><IconCheckCircle width={18} height={18} /></div>}
           {adapted && <div className="absolute top-2 left-2"><Pill tone="warning"><IconBolt width={10} height={10} /></Pill></div>}
         </div>

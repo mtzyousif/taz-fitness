@@ -3,33 +3,35 @@
 import React, { useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  REGIONS, regionLabel, clampNum, cleanStr, dayOffsetKey, forecastMilestones, formatDate,
+  REGIONS, regionLabel, clampNum, cleanStr, dayOffsetKey, forecastMilestones, formatDate, isValidDayKey,
   type Injury, type RegionId, type Severity, type EquipMode, type Goal, type Level, type Profile,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
+import { uiFor } from "@/lib/taz/strings"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { Button, Card, Pill, Field, TextInput, cx, Segmented } from "@/components/taz/ui"
 import {
   IconLogo, IconChevronRight, IconChevronLeft, IconHome, IconDumbbell, IconTarget,
-  IconMic, IconCheck, IconClose, IconCalendar, IconSparkle, IconHeart, IconCoach, IconTrophy,
+  IconCheck, IconClose, IconCalendar, IconSparkle, IconHeart, IconCoach, IconTrophy,
 } from "@/components/taz/icons"
 
 const SEVERITIES: Severity[] = ["mild", "moderate", "severe"]
 
 export function Onboarding() {
-  const { dict, lang, completeOnboarding } = useTaz()
+  const { dict, lang, profile, completeOnboarding } = useTaz()
+  const ui = uiFor(lang)
   const ex = extrasFor(lang)
   const [step, setStep] = useState(0)
 
-  const [injuries, setInjuries] = useState<Injury[]>([])
+  const [injuries, setInjuries] = useState<Injury[]>(profile.injuries ?? [])
   const [view, setView] = useState<"front" | "back">("front")
-  const [equipment, setEquipment] = useState<EquipMode>("home")
-  const [age, setAge] = useState("28")
-  const [weight, setWeight] = useState("70")
-  const [height, setHeight] = useState("172")
-  const [level, setLevel] = useState<Level>("beginner")
-  const [goal, setGoal] = useState<Goal>("general")
-  const [targetDate, setTargetDate] = useState(dayOffsetKey(60))
+  const [equipment, setEquipment] = useState<EquipMode>(profile.equipment)
+  const [weight, setWeight] = useState(String(profile.weight || 70))
+  const [level, setLevel] = useState<Level>(profile.level)
+  const [goal, setGoal] = useState<Goal>(profile.goal)
+  const [targetDate, setTargetDate] = useState(
+    isValidDayKey(profile.targetDate) ? profile.targetDate : dayOffsetKey(60),
+  )
   const [injuryNote, setInjuryNote] = useState("")
   const [activeRegion, setActiveRegion] = useState<RegionId | null>(null)
 
@@ -51,22 +53,13 @@ export function Onboarding() {
     setInjuries((list) => list.map((i) => (i.region === r ? { ...i, note } : i)))
     setInjuryNote("")
   }
-  const voiceInjury = () => {
-    const remaining = REGIONS.find((r) => !injuredSet.has(r.id))
-    if (remaining) {
-      setInjuries((list) => [...list, { region: remaining.id, severity: "mild" }])
-      setActiveRegion(remaining.id)
-    }
-  }
-
   const finish = () => {
     const p: Omit<Profile, "onboarded" | "createdAt"> = {
       injuries: injuries.slice(0, 12),
       equipment,
-      age: clampNum(parseInt(age, 10) || 0, 12, 100, 28),
       weight: clampNum(parseFloat(weight) || 0, 25, 350, 70),
-      height: clampNum(parseFloat(height) || 0, 90, 250, 172),
       level, goal, targetDate,
+      plan: profile.plan ?? { setDelta: 0, cardio: false },
     }
     completeOnboarding(p)
   }
@@ -120,11 +113,8 @@ export function Onboarding() {
               <p className="text-center text-[11px] text-muted-foreground">{dict.obTapBody}</p>
             </Card>
 
-            <div className="flex items-center justify-between mb-2">
+            <div className="mb-2">
               <span className="text-xs font-semibold text-muted-foreground">{dict.pInjuries} ({injuries.length})</span>
-              <button onClick={voiceInjury} className="tz-press inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
-                <IconMic width={15} height={15} /> {dict.obVoiceAdd}
-              </button>
             </div>
 
             {injuries.length === 0 ? (
@@ -182,11 +172,9 @@ export function Onboarding() {
         {step === 3 && (
           <div className="tz-fade-up space-y-4">
             <StepHead title={dict.obBioTitle} text={dict.obBioBody} />
-            <div className="grid grid-cols-3 gap-3">
-              <Field label={dict.obAge}><TextInput inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/[^0-9]/g, ""))} maxLength={3} /></Field>
-              <Field label={dict.obWeight}><TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} /></Field>
-              <Field label={dict.obHeight}><TextInput inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} /></Field>
-            </div>
+            <Field label={dict.obWeight}>
+              <TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} />
+            </Field>
             <Field label={dict.obLevel}>
               <Segmented value={level} onChange={(v) => setLevel(v as Level)} options={[
                 { id: "beginner", label: dict.obBeginner },
@@ -221,19 +209,20 @@ export function Onboarding() {
                 <IconCalendar width={16} height={16} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               </div>
             </Field>
+            {!isValidDayKey(targetDate) ? (
+              <p className="text-xs font-semibold text-destructive">{ui.invalidDate}</p>
+            ) : null}
             <Card gold className="p-4">
               <p className="text-xs font-semibold text-primary mb-2 flex items-center gap-1.5"><IconTarget width={14} height={14} /> {dict.obForecast}</p>
               <div className="space-y-2">
                 {forecastMilestones(targetDate, goal, dict).map((m) => (
-                  <div key={m.pct} className="flex items-center gap-3">
-                    <span className="w-9 text-xs font-bold tz-nums text-accent">{m.pct}%</span>
-                    <div className="h-1.5 flex-1 rounded-full bg-secondary overflow-hidden">
-                      <div className="h-full rounded-full bg-primary" style={{ width: `${m.pct}%` }} />
-                    </div>
+                  <div key={m.pct} className="flex items-center justify-between">
+                    <span className="text-xs font-bold tz-nums text-accent">{m.pct}%</span>
                     <span className="text-[11px] text-muted-foreground tz-nums">{formatDate(m.date, lang)}</span>
                   </div>
                 ))}
               </div>
+              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground text-pretty">{ui.milestoneNote}</p>
             </Card>
           </div>
         )}
@@ -250,7 +239,7 @@ export function Onboarding() {
             {step === 0 ? dict.obGetStarted : dict.next} <IconChevronRight width={18} height={18} />
           </Button>
         ) : (
-          <Button full onClick={finish}>
+          <Button full onClick={finish} disabled={!isValidDayKey(targetDate)}>
             <IconSparkle width={18} height={18} /> {dict.obGenerate}
           </Button>
         )}

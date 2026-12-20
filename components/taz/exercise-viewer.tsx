@@ -3,13 +3,13 @@
 import React, { useEffect, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, injuredRegions, adaptExercise, type Exercise,
+  exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
 } from "@/lib/taz/data"
 import { BodyFigure, HeatLegend } from "@/components/taz/body-figure"
 import { Button, Card, Pill, Stepper, cx } from "@/components/taz/ui"
 import { Overlay } from "@/components/taz/feedback"
 import {
-  IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt, IconMic,
+  IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt,
 } from "@/components/taz/icons"
 
 export function ExerciseViewer({ exercise, open, onClose }: {
@@ -17,7 +17,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   open: boolean
   onClose: () => void
 }) {
-  const { dict, lang, profile, logExercise, isCompletedToday, pushToast } = useTaz()
+  const { dict, lang, profile, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
   const [view, setView] = useState<"front" | "back">("front")
   const [playing, setPlaying] = useState(true)
   const [slow, setSlow] = useState(false)
@@ -27,20 +27,23 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [reps, setReps] = useState(10)
   const dragRef = useRef<{ x: number; a: number } | null>(null)
 
-  const injured = injuredRegions(profile)
-  const shown = exercise ? adaptExercise(exercise, injured) : null
+  const injuries = injuredRegions(profile)
+  const shown = exercise ? adaptExercise(exercise, profile) : null
   const ex = shown?.exercise ?? exercise
 
   useEffect(() => {
     if (exercise) {
-      setSets(exercise.defaultSets)
-      setReps(exercise.defaultReps)
-      setView("front"); setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
+      setSets(setsFor(exercise))
+      setReps(repsFor(exercise))
+      // open on the side that shows the muscle this exercise actually works
+      setView(bodyViewFor(exercise))
+      setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise])
 
   useEffect(() => {
-    if (!playing) return
+    if (!playing || !open) return
     let raf = 0
     let last = performance.now()
     const speed = slow ? 8 : 22
@@ -52,7 +55,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [playing, slow])
+  }, [playing, slow, open])
 
   if (!ex) return null
 
@@ -70,7 +73,10 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const onPointerUp = () => { dragRef.current = null }
   const flipView = () => setView((v) => (v === "front" ? "back" : "front"))
 
-  const complete = () => { logExercise(ex, sets, reps); pushToast(dict.wSetLogged, "success") }
+  const complete = () => {
+    const logged = logExercise(ex, sets, reps)
+    if (logged) pushToast(dict.wSetLogged, "success")
+  }
 
   return (
     <Overlay open={open} onClose={onClose} title={exName(ex, lang)}>
@@ -84,7 +90,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             onPointerLeave={onPointerUp}
           >
             <div className="h-full max-w-[210px] w-full py-4" style={{ transform: `perspective(700px) rotateY(${sway}deg)` }}>
-              <BodyFigure view={view} heat={ex.heat} injured={injured} zoom={zoom} />
+              <BodyFigure view={view} heat={ex.heat} injured={injuries} zoom={zoom} />
             </div>
             {shown?.adapted && (
               <div className="absolute top-2 left-2">
@@ -109,7 +115,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             <CtrlBtn label={view === "front" ? dict.wBack : dict.wFront} onClick={flipView}>
               <IconCamera width={18} height={18} />
             </CtrlBtn>
-            <CtrlBtn label={dict.wRotate} onClick={() => { setAngle(0); setView("front") }}>
+            <CtrlBtn label={dict.wRotate} onClick={() => { setAngle(0); setView(bodyViewFor(ex)) }}>
               <IconRotate width={18} height={18} />
             </CtrlBtn>
             <div className="mx-1 h-6 w-px bg-border" />
@@ -139,7 +145,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
           <p className="text-xs font-bold text-primary mb-1.5">{dict.wInstructions}</p>
           <p className="text-sm leading-relaxed text-pretty">{ex.instructions[lang]}</p>
           <div className="mt-3 flex items-start gap-2 rounded-xl bg-accent-soft/30 p-3">
-            <IconMic width={16} height={16} className="mt-0.5 shrink-0 text-accent" />
+            <IconBolt width={16} height={16} className="mt-0.5 shrink-0 text-accent" />
             <p className="text-xs text-accent leading-relaxed">{ex.voiceCue[lang]}</p>
           </div>
         </Card>
@@ -151,16 +157,21 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             <Stepper value={sets} onChange={setSets} min={1} max={20} />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">{dict.wReps}</span>
-            <Stepper value={reps} onChange={setReps} min={1} max={100} />
+            <span className="text-sm text-muted-foreground">
+              {ex.unit === "seconds" ? `${dict.wReps} (s)` : dict.wReps}
+            </span>
+            <Stepper value={reps} onChange={setReps} min={1} max={ex.unit === "seconds" ? 300 : 100} />
           </div>
+          {done && <p className="mt-3 text-[11px] text-muted-foreground">{dict.wExerciseDone} · {dict.hTodayPlan}</p>}
         </Card>
       </div>
 
       <div className="fixed bottom-0 inset-x-0 z-[62] border-t border-border/60 bg-background/95 backdrop-blur px-4 py-3 tz-safe-bottom">
         <div className="mx-auto max-w-md">
-          <Button full variant={done ? "success" : "primary"} onClick={complete}>
-            {done ? <><IconCheckCircle width={18} height={18} /> {dict.wLogSet}</> : <><IconCheck width={18} height={18} /> {dict.wCompleteExercise}</>}
+          <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done}>
+            {done
+              ? <><IconCheckCircle width={18} height={18} /> {dict.wExerciseDone}</>
+              : <><IconCheck width={18} height={18} /> {dict.wCompleteExercise}</>}
           </Button>
         </div>
       </div>

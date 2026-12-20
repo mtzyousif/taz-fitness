@@ -2,83 +2,83 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
-import { exName, exercisesForMode, estimate1rm } from "@/lib/taz/data"
+import {
+  exName, exercisesForMode, estimate1rm, regionLabel, REGIONS,
+  type RegionId, type Severity,
+} from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
+import { uiFor } from "@/lib/taz/strings"
 import { MiniTrend } from "@/components/taz/ring"
 import { Button, Card, Pill, Segmented, SectionTitle, TextInput, Select, cx } from "@/components/taz/ui"
-import { IconSend, IconMic, IconCoach, IconTrend, IconSparkle, IconBolt, IconTarget } from "@/components/taz/icons"
+import { Sheet } from "@/components/taz/feedback"
+import {
+  IconCoach, IconTrend, IconBolt, IconTarget, IconHeart, IconClose, IconCheck, IconSparkle,
+} from "@/components/taz/icons"
 
-type Tab = "chat" | "tools"
+type Tab = "assistant" | "tools"
+const SEVERITIES: Severity[] = ["mild", "moderate", "severe"]
 
 export function CoachScreen() {
   const { dict, lang } = useTaz()
   const ex = extrasFor(lang)
-  const [tab, setTab] = useState<Tab>("chat")
+  const ui = uiFor(lang)
+  const [tab, setTab] = useState<Tab>("assistant")
   return (
     <div className="flex flex-col h-full">
       <header className="px-4 pt-3 pb-2">
-        <h1 className="text-2xl font-black tracking-tight">{dict.cTitle}</h1>
-        <p className="text-sm text-muted-foreground">{dict.cSubtitle}</p>
+        <h1 className="text-2xl font-black tracking-tight">{ui.assistantTitle}</h1>
+        <p className="text-sm text-muted-foreground text-pretty">{ui.assistantIntro}</p>
       </header>
       <div className="px-4 pb-3">
         <Segmented value={tab} onChange={(v) => setTab(v as Tab)}
-          options={[{ id: "chat", label: dict.navCoach }, { id: "tools", label: ex.tools }]} />
+          options={[{ id: "assistant", label: ui.assistantTitle }, { id: "tools", label: ex.tools }]} />
       </div>
-      {tab === "chat" ? <CoachChat /> : <OneRmTools />}
+      {tab === "assistant" ? <Assistant /> : <OneRmTools />}
     </div>
   )
 }
 
-const SUGGESTIONS = ["cQuick1", "cQuick2", "cQuick3"] as const
-
-function CoachChat() {
-  const { dict, coach, sendCoach } = useTaz()
-  const [text, setText] = useState("")
+/**
+ * The assistant is a set of buttons, not a text box: every button maps to a real change in
+ * the plan, and each reply says exactly what changed. There is no language model here, and
+ * the screen says so.
+ */
+function Assistant() {
+  const { dict, lang, assistant, adjustPlan, addInjury } = useTaz()
+  const ui = uiFor(lang)
+  const [painOpen, setPainOpen] = useState(false)
+  const [region, setRegion] = useState<RegionId | null>(null)
+  const [severity, setSeverity] = useState<Severity>("moderate")
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" })
-  }, [coach.length])
+  }, [assistant.length])
 
-  const submit = () => {
-    const t = text.trim()
-    if (!t) return
-    sendCoach(t)
-    setText("")
+  const apply = (action: "easier" | "harder" | "cardio" | "reset") => adjustPlan(action)
+  const confirmPain = () => {
+    if (!region) return
+    addInjury(region, severity)
+    setPainOpen(false)
+    setRegion(null)
+    setSeverity("moderate")
   }
-  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
-      e.preventDefault()
-      submit()
-    }
-  }
-  const voice = () => sendCoach(dict.cQuick1)
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
       <div ref={scrollRef} className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-3 space-y-3">
-        <div className="tz-msg-in flex gap-2.5">
-          <CoachAvatar />
-          <div className="rounded-2xl rounded-tl-sm bg-card border border-border/70 p-3 max-w-[80%]">
-            <p className="text-sm leading-relaxed">{dict.cGreeting}</p>
-          </div>
-        </div>
-
-        {coach.length === 0 && (
-          <div className="grid grid-cols-1 gap-2 pt-1">
-            {SUGGESTIONS.map((k) => (
-              <button key={k} onClick={() => sendCoach(dict[k])}
-                className="tz-press text-left rounded-xl border border-border-gold/40 bg-primary-soft/15 px-3.5 py-2.5 text-sm">
-                <IconSparkle width={14} height={14} className="inline text-primary mr-1.5" />
-                {dict[k]}
-              </button>
-            ))}
+        {assistant.length === 0 && (
+          <div className="tz-msg-in flex gap-2.5">
+            <Avatar />
+            <div className="rounded-2xl rounded-tl-sm bg-card border border-border/70 p-3 max-w-[80%]">
+              <p className="text-sm leading-relaxed">{ui.noChanges}</p>
+            </div>
           </div>
         )}
 
-        {coach.map((m) => (
+        {assistant.map((m) => (
           <div key={m.id} className={cx("tz-msg-in flex gap-2.5", m.role === "user" && "flex-row-reverse")}>
-            {m.role === "coach" ? <CoachAvatar /> : null}
+            {m.role === "coach" ? <Avatar /> : null}
             <div className={cx(
               "rounded-2xl p-3 max-w-[80%] text-sm leading-relaxed",
               m.role === "user" ? "rounded-tr-sm bg-accent text-accent-foreground" : "rounded-tl-sm bg-card border border-border/70",
@@ -90,30 +90,58 @@ function CoachChat() {
       </div>
 
       <div className="border-t border-border/60 bg-background px-4 py-3 tz-safe-bottom">
-        <div className="flex items-center gap-2">
-          <button onClick={voice} aria-label={dict.cVoice}
-            className="tz-press h-11 w-11 shrink-0 rounded-full bg-accent-soft/50 text-accent grid place-items-center">
-            <IconMic width={20} height={20} />
-          </button>
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={onKey}
-            placeholder={dict.cPlaceholder}
-            maxLength={400}
-            className="flex-1 rounded-full bg-input border border-border/70 px-4 py-3 text-sm focus:outline-none focus:border-accent/70"
-          />
-          <button onClick={submit} disabled={!text.trim()} aria-label={dict.cSend}
-            className="tz-press h-11 w-11 shrink-0 rounded-full bg-primary text-primary-foreground grid place-items-center disabled:opacity-40">
-            <IconSend width={20} height={20} />
-          </button>
+        <div className="grid grid-cols-2 gap-2">
+          <ActionBtn icon={<IconSparkle width={15} height={15} />} label={ui.easier} onClick={() => apply("easier")} />
+          <ActionBtn icon={<IconBolt width={15} height={15} />} label={ui.harder} onClick={() => apply("harder")} />
+          <ActionBtn icon={<IconTrend width={15} height={15} />} label={ui.moreCardio} onClick={() => apply("cardio")} />
+          <ActionBtn icon={<IconHeart width={15} height={15} />} label={ui.painIn} onClick={() => setPainOpen(true)} />
         </div>
+        <button onClick={() => apply("reset")}
+          className="tz-press mt-2 w-full rounded-full bg-secondary/60 py-2.5 text-xs font-semibold text-muted-foreground">
+          {ui.resetPlan}
+        </button>
       </div>
+
+      <Sheet open={painOpen} onClose={() => setPainOpen(false)} title={ui.painIn}>
+        <div className="pt-2 space-y-4">
+          <div className="grid grid-cols-2 gap-2">
+            {REGIONS.map((r) => (
+              <button key={r.id} onClick={() => setRegion(r.id)}
+                className={cx("tz-press rounded-xl px-3 py-2.5 text-xs font-semibold",
+                  region === r.id ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-muted-foreground")}>
+                {regionLabel(r.id, dict)}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            {SEVERITIES.map((s) => (
+              <button key={s} onClick={() => setSeverity(s)}
+                className={cx("tz-press flex-1 rounded-xl py-2.5 text-xs font-semibold",
+                  severity === s ? "bg-accent text-accent-foreground" : "bg-secondary/60 text-muted-foreground")}>
+                {s === "mild" ? dict.obMild : s === "moderate" ? dict.obModerate : dict.obSevere}
+              </button>
+            ))}
+          </div>
+          <Button full onClick={confirmPain} disabled={!region}>
+            <IconCheck width={18} height={18} /> {dict.save}
+          </Button>
+        </div>
+      </Sheet>
     </div>
   )
 }
 
-function CoachAvatar() {
+function ActionBtn({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick}
+      className="tz-press rounded-xl border border-border-gold/40 bg-primary-soft/15 px-3 py-3 text-xs font-semibold inline-flex items-center gap-2 text-start">
+      <span className="text-primary">{icon}</span>
+      <span className="tz-clamp-1">{label}</span>
+    </button>
+  )
+}
+
+function Avatar() {
   return (
     <div className="h-9 w-9 shrink-0 rounded-full tz-hero-grad border border-border-gold/40 grid place-items-center text-primary">
       <IconCoach width={18} height={18} />
