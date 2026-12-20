@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, exercisesForMode, estimate1rm, regionLabel, REGIONS,
+  exName, exercisesForMode, estimate1rm, regionLabel, REGIONS, getExercise,
   type PlanAnswers, type RegionId, type Severity, type Goal, type Level,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
@@ -194,10 +194,10 @@ function PlanCoach() {
                 </div>
                 <div className="mt-2 space-y-1">
                   {d.exercises.map((e) => {
-                    const ex = knowledge.exercises.find((k) => k.id === e.id)
+                    const ex = getExercise(e.id)
                     return (
                       <div key={e.id} className="flex items-center justify-between text-[11px] text-muted-foreground">
-                        <span>{ex ? regionLabel(ex.primary, dict) : e.id}</span>
+                        <span>{ex ? exName(ex, lang) : e.id}</span>
                         <span className="tz-nums">{e.sets} × {e.reps}{e.unit === "seconds" ? "s" : ""} · RPE {e.rpe}</span>
                       </div>
                     )

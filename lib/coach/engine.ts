@@ -161,8 +161,9 @@ function pickForDay(
     if (out.length >= count) break
     out.push(e)
   }
-  // Never leave a session empty: fall back to the whole pool, still without in-day duplicates.
-  if (out.length < count) {
+  // A day is allowed to be short when the focus genuinely has little left. Only an empty
+  // session falls back to the whole pool.
+  if (out.length === 0) {
     for (const e of pool) {
       if (out.length >= count) break
       if (!out.some((x) => x.id === e.id)) out.push(e)
