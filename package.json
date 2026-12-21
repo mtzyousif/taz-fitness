@@ -15,7 +15,8 @@
     "plan:emit": "python3 tools/plan-tables.py --rewrite",
     "plan:check": "python3 tools/plan-tables.py",
     "check:goals": "node tools/goals-check.mjs",
-    "check:entitlements": "node tools/entitlements-check.mjs"
+    "check:entitlements": "node tools/entitlements-check.mjs",
+    "check:muscles": "node tools/muscle-map-check.mjs"
   },
   "dependencies": {
     "@swetate/auth": "0.1.0",

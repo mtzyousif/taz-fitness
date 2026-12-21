@@ -99,15 +99,21 @@ Done and in this repository, in the order it was built:
   moves the plan asks first.
 - **Body shape** as a three-band input, read by the plan and the figure and deliberately not by
   the load (see `docs/decisions/2026-12-20-shape-band-jobs.md`).
+- **The muscle map, corrected and guarded** (`npm run check:muscles`). Five maps contradicted their
+  own cues - three rows with no lats, a deadlift with no quads, a side bend led by the rectus, a
+  floor back extension carrying a bench's hip extension, a hammer curl mapped as a curl - and a
+  record may now state its own map instead of inheriting the dataset's
+  (`docs/decisions/2026-12-21-muscle-map-corrections.md`). The check fails on an undeclared
+  duplicate map, and it reported 21 of 29 assertions failing before the corrections.
 
 In flight on `anatomy-tokens`, not on `main` and not in the published image: the load calculator,
 the weight log, the body-shape input and the viewer frame. The deployed image is 1.0.2 and does
 not include them.
 
-Next: the plan module (movement patterns, per-session caps, effort by role and position, a
-finisher pool without warm-ups), then the goals rollup, the entitlement layer with its two
-partial gates, and the statistics calendar. The plan's current defects are written down as
-failing assertions in `npm run check:plan`.
+Next: the segmental calculator (per-region readings on the muscle map, each printing what it was
+computed from and how sure it is, and nothing at all where the model cannot support a number),
+then the two declared premium surfaces that still have no implementation behind them, then the
+statistics calendar, which is blocked on the per-day rollup and the 60-entry log cap.
 
 ## Container build (SoloHost / Pi Next)
 

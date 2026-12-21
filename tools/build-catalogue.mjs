@@ -71,9 +71,16 @@ const rows = source.map((x) => {
   // canonical muscle layers: the target's own layers first, then each synergist at its lower
   // intensity. A target with no layer at all (cardio) colours nothing, not even its synergists:
   // lighting up the legs for a run would be a plausible, wrong answer.
-  const muscles = { ...(x.layers ?? layer.layers) }
+  //
+  // A record may state its own `muscles` map instead, and then nothing is derived or merged on
+  // top of it. The dataset's target and its synergist list cannot express what some cues
+  // describe - a barbell row that pulls with the lats, a deadlift off the floor that is leg
+  // drive, a floor back extension whose legs never leave the ground - and a half-merged map is
+  // how the row family came to disagree with itself. The authored map is the record's answer;
+  // see docs/decisions/2026-12-21-muscle-map-corrections.md.
+  const muscles = x.muscles ? { ...x.muscles } : { ...(x.layers ?? layer.layers) }
   const secondary = []
-  for (const m of d.secondary_muscles) {
+  if (!x.muscles) for (const m of d.secondary_muscles) {
     if (!(m in map.secondary)) { problems.push(`${where}: secondary muscle "${m}" is not in the map`); continue }
     const hit = map.secondary[m]
     if (!hit) continue // deliberately dropped: no honest layer
@@ -84,7 +91,10 @@ const rows = source.map((x) => {
   }
   for (const lid of Object.keys(muscles)) {
     if (!LAYERS.includes(lid)) problems.push(`${where}: "${lid}" is not a canonical muscle layer`)
+    const v = muscles[lid]
+    if (!(typeof v === "number" && v > 0 && v <= 1)) problems.push(`${where}: "${lid}" intensity ${v} is not in (0, 1]`)
   }
+  if (x.muscles && Object.keys(x.muscles).length === 0) problems.push(`${where}: muscles is empty`)
   // the drawing on screen today is coarser: collapse, and keep the regions the coach plans with
   const heat = {}
   const regions = [...layer.regions]
