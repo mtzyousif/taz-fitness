@@ -85,19 +85,29 @@ try {
       jsx: "react-jsx", incremental: false, plugins: [], baseUrl: process.cwd(),
     },
     include: [],
-    files: [join(process.cwd(), "lib/coach/plan.ts"), join(process.cwd(), "lib/coach/engine.ts")],
+    files: [
+      join(process.cwd(), "lib/coach/plan.ts"),
+      join(process.cwd(), "lib/coach/engine.ts"),
+      join(process.cwd(), "lib/taz/segmental.ts"),
+    ],
   }))
   execFileSync("npx", ["tsc", "-p", join(out, "tsconfig.json")], { stdio: "pipe" })
   const Module = require("node:module")
   const origResolve = Module._resolveFilename
   Module._resolveFilename = function (request, ...rest) {
     if (typeof request === "string" && request.startsWith("@/")) {
-      return origResolve.call(this, join(engineOut, request.slice(2)) + ".js", ...rest)
+      const base = join(engineOut, request.slice(2))
+      return origResolve.call(this, request.endsWith(".json") ? base : base + ".js", ...rest)
     }
     return origResolve.call(this, request, ...rest)
   }
   const { programFor } = require(join(engineOut, "lib/coach/plan.js"))
+  const seg = require(join(engineOut, "lib/taz/segmental.js"))
+  const KNOWLEDGE = require(join(engineOut, "lib/coach/knowledge.js")).DEFAULT_KNOWLEDGE
 
+  function warn(msg) { warnings.push(msg) }
+
+  const warnings = []
   const pressSessions = []
   const unbalanced = []
   const overCount = []
@@ -218,6 +228,76 @@ try {
   eq("effort varies within a session", flatRpe.slice(0, 6), [])
   // 5. a finisher is a finisher
   eq("no warm-up move is prescribed as a finisher", badFinishers.slice(0, 6), [])
+
+  // 6-9. weekly volume per muscle: TRAINING-LOAD-SPEC §6.6, the four checks in its own order.
+  // The band and the coverage come from the knowledge base, the direct and indirect sets from the
+  // segmental module's own functions, so the plan suite and the card cannot disagree about what the
+  // plan asked for. Asserted on the case §6.6 names - a three-day beginner plan - and printed for
+  // every other profile, because the intermediate and advanced plans do not meet it yet.
+  const LAYER_REGION = {
+    lats: "back", rhomboids: "back", "lower-back": "back",
+    traps: "neck_shoulders", neck: "neck_shoulders", "anterior-deltoid": "neck_shoulders",
+    "lateral-deltoid": "neck_shoulders", "posterior-deltoid": "neck_shoulders",
+  }
+  const MAJORS = ["quads", "glutes", "back", "chest"]
+  const coverageFails = []
+  const bandFails = []
+  const distributionFails = []
+  const weeklyLines = []
+  for (const profile of PROFILES) {
+    const prog = programFor(profile)
+    const direct = seg.plannedLayerSets(prog)
+    const assist = seg.plannedAssistSets(prog)
+    const lm = KNOWLEDGE.volume.find((v) => v.level === profile.level)
+    const days = prog.answers?.daysPerWeek ?? 3
+    const byRegion = {}
+    for (const [layer, n] of direct) {
+      const r = LAYER_REGION[layer] ?? layer
+      byRegion[r] = (byRegion[r] ?? 0) + n
+    }
+    const trained = [...direct.values()].sort((a, b) => a - b)
+    const median = trained.length === 0 ? 0
+      : trained.length % 2 ? trained[(trained.length - 1) / 2]
+      : (trained[trained.length / 2 - 1] + trained[trained.length / 2]) / 2
+    const max = trained.length ? trained[trained.length - 1] : 0
+    const tag = `${profile.level}/${profile.goal}`
+    const indirect = [...assist.values()].reduce((n, x) => n + x, 0)
+    weeklyLines.push(
+      `${tag}: ${direct.size} layers direct, ${MAJORS.map((m) => `${m} ${byRegion[m] ?? 0}`).join(", ")}, ` +
+      `max ${max} vs median ${median}, ${indirect} indirect sets not counted`,
+    )
+    const specCase = days === 3 && profile.level === "beginner"
+    if (specCase) {
+      if (direct.size < lm.coverageLayers) coverageFails.push(`${tag}: ${direct.size} layers, band wants ${lm.coverageLayers}`)
+      for (const m of MAJORS) {
+        const n = byRegion[m] ?? 0
+        if (n < lm.setsPerWeek[0]) bandFails.push(`${tag}: ${m} at ${n} direct sets, band starts at ${lm.setsPerWeek[0]}`)
+        else if (n < lm.majorGroupSets[0]) warn(`${tag}: ${m} at ${n} direct sets, below the major-group minimum ${lm.majorGroupSets[0]}`)
+        else if (n > lm.majorGroupSets[1]) warn(`${tag}: ${m} at ${n} direct sets, above the band top ${lm.majorGroupSets[1]}`)
+      }
+      if (max > 2 * median) distributionFails.push(`${tag}: ${max} sets against a median of ${median}`)
+    } else {
+      warn(`${tag}: ${days}-day plan, ${direct.size} layers (band wants ${lm.coverageLayers}), max ${max} vs median ${median} - printed, not asserted`)
+    }
+  }
+  // 1. coverage
+  eq("coverage: a three-day beginner plan gives direct work to at least 8 muscle layers", coverageFails, [])
+  // 2. the band, with 4 as the hard minimum for the four major groups
+  eq("band: every major group reaches the bottom of the level band in direct sets", bandFails, [])
+  // 3. distribution
+  eq("distribution: no trained muscle carries more than twice the median", distributionFails, [])
+  // 4. indirect volume is a separate number, at no credit
+  const pushOnly = { days: [{ exercises: [{ id: "pushup", sets: 3 }] }] }
+  eq("indirect work is counted apart and never added to the direct number",
+     [seg.plannedLayerSets(pushOnly).get("chest"), seg.plannedLayerSets(pushOnly).get("triceps") ?? 0, seg.plannedAssistSets(pushOnly).get("triceps")],
+     [3, 0, 3])
+
+  console.log("\nWeekly volume per muscle (spec §6.6), printed for every profile:")
+  for (const line of weeklyLines) console.log(`  ${line}`)
+  if (warnings.length) {
+    console.log("\nWarnings (printed, not failing):")
+    for (const w of warnings) console.log(`  ${w}`)
+  }
 
   console.log(`\nPLAN: ${failures === 0 ? "OK" : "FAIL"} (${checks} constraints, ${failures} failing, ${PROFILES.length} profiles)`)
   if (failures > 0) {

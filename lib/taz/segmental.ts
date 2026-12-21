@@ -126,6 +126,48 @@ export function leadingLayers(e: Exercise): MuscleLayer[] {
     .map(([layer]) => layer)
 }
 
+/**
+ * The plan's direct sets per muscle layer, for one week. One owner: the segmental reading and the
+ * plan's own constraints both read this, so the card and the check cannot disagree about what the
+ * plan asked for.
+ */
+export function plannedLayerSets(program: SegmentalInput["program"]): Map<MuscleLayer, number> {
+  const planned = new Map<MuscleLayer, number>()
+  for (const day of program.days ?? []) {
+    for (const rx of day.exercises ?? []) {
+      const ex = getExercise(rx.id)
+      if (!ex) continue
+      const sets = Math.max(0, Math.floor(Number(rx.sets) || 0))
+      if (sets === 0) continue
+      for (const layer of leadingLayers(ex)) planned.set(layer, (planned.get(layer) ?? 0) + sets)
+    }
+  }
+  return planned
+}
+
+/**
+ * The plan's INDIRECT sets per layer: work a movement does on a layer it does not lead with.
+ * Counted separately and never added to the direct number - the convention is no credit, chosen
+ * once here and shared with the plan's own constraints (see docs/decisions/2026-12-21-level-band-ruling.md).
+ */
+export function plannedAssistSets(program: SegmentalInput["program"]): Map<MuscleLayer, number> {
+  const assist = new Map<MuscleLayer, number>()
+  for (const day of program.days ?? []) {
+    for (const rx of day.exercises ?? []) {
+      const ex = getExercise(rx.id)
+      if (!ex) continue
+      const sets = Math.max(0, Math.floor(Number(rx.sets) || 0))
+      if (sets === 0) continue
+      const lead = new Set(leadingLayers(ex))
+      for (const layer of workedLayers(ex)) {
+        if (lead.has(layer)) continue
+        assist.set(layer, (assist.get(layer) ?? 0) + sets)
+      }
+    }
+  }
+  return assist
+}
+
 /** Every layer a movement works at all, for the assist column. */
 function workedLayers(e: Exercise): MuscleLayer[] {
   return Object.entries(e.muscles ?? {})
@@ -145,16 +187,7 @@ export function segmentalReport(input: SegmentalInput): SegmentalReport {
   const from = now - days * DAY_MS
 
   // ---- the plan's ask, per layer -------------------------------------------------------
-  const planned = new Map<MuscleLayer, number>()
-  for (const day of input.program.days ?? []) {
-    for (const rx of day.exercises ?? []) {
-      const ex = getExercise(rx.id)
-      if (!ex) continue
-      const sets = Math.max(0, Math.floor(Number(rx.sets) || 0))
-      if (sets === 0) continue
-      for (const layer of leadingLayers(ex)) planned.set(layer, (planned.get(layer) ?? 0) + sets)
-    }
-  }
+  const planned = plannedLayerSets(input.program)
 
   // ---- what the library can lead with, for this profile --------------------------------
   const ledByPool = new Set<MuscleLayer>()

@@ -52,3 +52,26 @@ three-day beginner plan.
 - Biceps, triceps, calves, rear delts, forearms and the core may legitimately sit at 3-4 direct sets
   at this level, because they collect indirect volume from the compounds. One minimum applied to all
   22 layers would be a spreadsheet, not a prescription.
+
+## Update, 2026-12-21: the plan fix landed, and what it did not fix
+
+The session ladder was 2 to 5 movements; it is now 6 to 8 (30 and 45 minutes give 6, 60 gives 7,
+above 60 gives 8). On the spec's own case - a three-day beginner plan - the result, measured by
+`npm run check:plan`:
+
+- **coverage 9 of the 22 layers** with direct work, against the 8 §6.6 asks for (it was 5);
+- **the four major groups inside the band**: quads 11, glutes 9, back 15, chest 8, against the
+  beginner band 4-9 and the major-group band 6-9. Quads and back are above the top of the band and
+  are warned about, not failed, because §6.6 only makes the bottom a failure;
+- **distribution**: the largest trained layer is 12 sets against a median of 8, inside the 2x rule
+  (it was 12 against 4).
+
+The three new assertions were proved by reverting the session ladder: with the old 2-to-5 ladder
+they fail (coverage, band and distribution), and with the new one they pass.
+
+**Still open, printed by the suite rather than asserted.** The intermediate and advanced three-day
+plans do not meet §6.6 yet: 8 and 9 layers against 10 and 12, quads and back at 20 direct sets
+against bands that start at 8 and 10, glutes at 4. The four-day intermediate plan covers 13 layers
+but carries lats at 24 sets against a median of 4. Fixing that is a selection change - the greedy
+pass has no notion of the weekly band, so the same compound keeps winning - and it needs its own
+run with the suite to iterate against.

@@ -225,11 +225,18 @@ function sessionsFor(answers: PlanAnswers): number {
   return answers.sleepHours < 7 ? Math.max(2, base - 1) : base
 }
 
+/**
+ * Movements per session. The old ladder was 2 to 5, which on a three-day beginner plan gave direct
+ * work to five of the 22 layers and left the major groups below the level band: the volume was
+ * spread over too few muscles rather than being too small. The target is one movement per major
+ * pattern, 2 to 3 sets each, which is 6 to 8 movements and 18 to 24 sets a session - inside the
+ * per-exercise cap the plan already enforces.
+ */
 function exercisesPerSession(minutes: number): number {
-  if (minutes <= 30) return 2
-  if (minutes <= 45) return 3
-  if (minutes <= 60) return 4
-  return 5
+  if (minutes <= 30) return 6
+  if (minutes <= 45) return 6
+  if (minutes <= 60) return 7
+  return 8
 }
 
 function pickForDay(

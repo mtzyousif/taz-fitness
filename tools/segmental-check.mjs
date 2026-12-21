@@ -207,9 +207,13 @@ try {
   // targetBand floor. That is a fact about the plan and is reported as one.
   const thinPlan = report([entry("squat", 3, 1)])
   eq("the targetBand range is carried in the report", thinPlan.targetBand, targetBand)
-  eq("a layer the plan asks for below the bottom of the band is named", thinPlan.planBelowBand.includes("glutes"), true)
-  eq("a layer the plan brings to the band's minimum is not named", thinPlan.planBelowBand.includes("chest"), false)
-  eq("a layer the plan does not ask for is not called thin", thinPlan.planBelowBand.includes("calves"), false)
+  const asks = thinPlan.regions.filter((r) => r.refusal === null && r.plannedSets > 0)
+  eq("every layer the plan asks for below the bottom of the band is named",
+     thinPlan.planBelowBand.slice().sort(),
+     asks.filter((r) => r.plannedSets < targetBand[0]).map((r) => r.layer).sort())
+  eq("and nothing else is", thinPlan.planBelowBand.filter((l) => (region(thinPlan, l)?.plannedSets ?? 0) === 0), [])
+  eq("a layer the plan does not ask for is never called thin",
+     thinPlan.planBelowBand.filter((l) => (region(thinPlan, l)?.refusal ?? null) !== null), [])
   eq("and no layer with a full plan is called thin",
      thinPlan.planBelowBand.filter((l) => (region(thinPlan, l)?.plannedSets ?? 0) >= targetBand[0]), [])
 
