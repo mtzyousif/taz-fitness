@@ -124,3 +124,50 @@ uncovered minor is worth more - which is exactly the allocation the ruling descr
 structured allocation (six majors at two slots, six minors at one), not a penalty added to a greedy
 score, and it needs its own run with the suite to iterate against. The code lane reverted rather than
 ship a plan that met coverage while leaving chest and hamstrings at 3.
+
+## The allocation, first attempt: what it got right and what it broke
+
+Recorded so the next attempt starts from measurements rather than from the idea.
+
+Built as ruled: `pickForDay` replaced by an allocation - the day's major groups get their slots in
+rotation (four of six slots, each major capped at two slots a week, rotation starting at the
+least-served major), then the minors fill the remaining slots from the day's focus, then the balance
+pass - with a per-layer band gate on every pick and every swap.
+
+- **Right, on the first run:** the four majors came out at exactly 6 direct sets each (quads 6,
+  glutes 6, back 6, chest 6). That is the ruling's arithmetic and a majors ratio of 1.0, and it is
+  the thing the greedy could not do.
+- **Coverage fell to 9 layers, not 12.** The major budget spends four of six slots and the minors
+  then fill from a scored list where the same few keep winning. The minors need the same allocation
+  as the majors: one slot each, in rotation, over distinct layers.
+- **The balance rule broke.** With the majors holding their slots, no press could be moved, so a
+  session with two presses and one pull stayed that way. Letting the pass move a major's press put
+  chest back to 3. The two rules need a joint answer: the pull has to come from a minor slot, which
+  means the minors' allocation must know the balance requirement up front instead of a pass
+  afterwards trying to repair it.
+- **Two unrelated constraints fell over:** sets per exercise out of range on one profile, and a
+  session with every movement at the same effort - both because the day's shape changed and the
+  per-role prescription was still derived for the old shape.
+
+Reverted. The structure is right; it is half a system.
+
+## The scope of the next attempt, stated as three dependencies
+
+Parked by the main agent on 2026-12-21: this is a piece of work with its own scope, not the next
+patch in a queue. What the first attempt proved and what it exposed:
+
+1. **Proven:** the allocation's first phase produces the majors the ruling asks for - 6 direct sets
+   each for quads, glutes, back and chest on the beginner three-day plan, a ratio of 1.0 - which the
+   greedy score could not do at any penalty.
+2. **Minors must be allocated, not scored.** Coverage fell to 9 layers because the minor slots were
+   still filled by a score, and the same few minors kept winning. They need the same rotation as the
+   majors: one slot each, over distinct layers.
+3. **Balance must be an input to both phases, not a pass afterwards.** With the majors holding their
+   slots no press could be moved, so a two-press one-pull session stayed that way; letting the pass
+   move a major's press put chest back to 3. The pull has to come from a minor slot chosen with the
+   balance requirement known up front.
+4. **Prescription must be re-derived against a day of a different shape.** Two unrelated constraints
+   fell over - sets per exercise out of range on one profile, and a session with every movement at
+   the same effort - because the per-role prescription still assumed the old day shape.
+
+Three changes to the same function, each of which moves the others. Nothing of it is in the tree.
