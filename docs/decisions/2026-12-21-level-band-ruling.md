@@ -95,3 +95,32 @@ It is the same class of defect as the rest of the day: a number whose owner is t
 penalty was owned by the day when it needed to be owned by the pick. The rebalance therefore belongs
 inside the pick loop, with the per-session set ceiling passed in so the accounting can add the sets a
 movement will actually be prescribed before the next pick is scored.
+
+## The 2026-12-21 second ruling: the distribution rule was measuring the wrong population
+
+Ruled by the prescription lane after the code lane reported that no greedy selection could satisfy
+both the coverage target and the distribution rule at beginner level. §6.6 of the spec is rewritten
+and this section records what changes.
+
+- **Distribution is a rule about the six major groups**, not about every trained layer: quads,
+  hamstrings, glutes, back, chest, shoulders. Fail when the highest major is more than twice the
+  lowest. The fault the rule was written for was lats 12 against chest 4, which is a fault between
+  majors; comparing every trained layer to the median of all of them let the minors at 3-4 drag the
+  median down and failed any major at 8-12.
+- **Three sets per movement at beginner**, not four: ACSM's novice recommendation is one to three
+  sets per exercise, so four was above the guideline and the shortfall in slots was downstream of it.
+- **The arithmetic that closes it**: six majors at two slots each, three sets a slot, is 6 direct
+  sets per major; six minors at one slot each is 3 per minor. Eighteen slots, 54 sets, 12 layers,
+  18 sets a session. Every major at 6 gives a ratio of 1.0, and chest gets its two presses inside
+  its two slots.
+- Sets per movement changes by level, not the structure: beginner 3, intermediate 4 with 6-8
+  movements, advanced 4-5 with 7-8.
+
+**What this means for the code, and why it is not built yet.** The greedy selection with a band
+penalty per pick gets close: with the per-pick accounting and three sets at beginner it reaches 12
+layers of coverage, caps the lats at 9, and brings the intermediate three-day plan to its 10 layers.
+What it cannot do is hand a major group a *second* slot when that group is already at 3 sets and an
+uncovered minor is worth more - which is exactly the allocation the ruling describes. That is a
+structured allocation (six majors at two slots, six minors at one), not a penalty added to a greedy
+score, and it needs its own run with the suite to iterate against. The code lane reverted rather than
+ship a plan that met coverage while leaving chest and hamstrings at 3.
