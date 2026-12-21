@@ -18,6 +18,11 @@ quads at 11 sit above the top of it. Nothing was under-dosed.
   10-20 direct sets per muscle per week. Knowledge version 5. This is the single owner of the band;
   the plan's own explanation to the user reads from it, so the sentence and the prescription can no
   longer disagree.
+- **What this table does not yet carry, and the plan fix must.** §6.6 of the training-load spec adds
+  two refinements a single band per level cannot express: the beginner band is 4-9 generally but
+  **6-9 for the major groups** (quads, glutes, back, chest), and coverage by level is **8 layers at
+  beginner, 10 at intermediate, 12 at advanced**. Both belong in the knowledge base next to the band,
+  not in the check, so the plan and the assertion read one number.
 - The band has a **minimum, not a floor**. The evidence is a graded dose-response, so no layer falls
   off a cliff at the bottom of the band, and the word "floor" is gone from the code and the docs.
 - `lib/taz/segmental.ts` carries the band as `targetBand` and reports `planBelowBand` against its
@@ -31,12 +36,15 @@ three-day beginner plan.
 
 - **Coverage target:** 6-8 exercises per session, one per major pattern, 2-3 sets each. That lands
   at 6-9 direct sets per muscle per week and 18-24 sets per session inside the existing per-exercise
-  cap. No fourth day, no longer sessions.
+  cap. No fourth day, no longer sessions. Note the attribution: the session size is the ruling
+  lane's derivation, not §6.6's text. §6.6 fixes the bands, the coverage per level and the
+  distribution rule; the session size follows from those, and the plan fix is judged by them.
 - **Four new constraints in the plan suite** (`tools/plan-check.mjs`), where this should have been
   caught:
   1. weekly direct sets per muscle inside the level band, failing below 4 for quads, glutes, back
      and chest, warning below 6;
-  2. coverage: at least 8 muscle layers with direct work on a three-day beginner plan;
+  2. coverage: at least 8 muscle layers with direct work on a three-day beginner plan, 10 at
+     intermediate and 12 at advanced (§6.6);
   3. distribution: no trained muscle above twice the median of the trained muscles - the assertion
      that catches lats 12 against chest 4;
   4. indirect volume counted separately, at no credit or half credit, chosen once and applied
