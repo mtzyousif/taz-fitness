@@ -764,23 +764,61 @@ export function bodyViewFor(e: Exercise): "front" | "back" {
   return BACK_VIEW.has(primaryRegion(e)) ? "back" : "front"
 }
 
+/**
+ * What the app should show for a movement the user picked, given their injuries.
+ *
+ * The rule that fixed a shipped defect: a substitute must LEAD with the same region as the movement
+ * it replaces. The old fallback took the first movement in the pool that shared ANY region, and a row
+ * shares `arms` with a push-up, so for a profile with a back injury every pull in the library opened
+ * as a push-up - fourteen of the eighty-seven, all of them training a different region than the card
+ * said. `tools/substitution-check.mjs` keeps the rule.
+ *
+ * When there is no honest substitute the movement is shown as it is and `conflicted` is set, so the
+ * screen can say "this loads the region you marked" instead of quietly swapping in something else.
+ * A silent swap to the wrong movement is worse than an honest warning.
+ */
+export interface Adaptation {
+  /** the movement the user picked; never replaced, so a screen can always name it */
+  clicked: Exercise
+  /** what to show and log: the same movement, or a substitute that leads with the same region */
+  shown: Exercise
+  adapted: boolean
+  /** true when the picked movement conflicts with an injury, whether or not it was substituted */
+  conflicted: boolean
+  /** the injured regions the picked movement works */
+  regions: RegionId[]
+}
+
+export function adaptationFor(
+  e: Exercise,
+  p: Profile,
+  pool: Exercise[] = exercisesForMode(p.equipment),
+): Adaptation {
+  const injuries = injuryMap(p)
+  const regions = e.regions.filter((r) => injuries.has(r))
+  if (!conflicts(e, injuries)) return { clicked: e, shown: e, adapted: false, conflicted: false, regions: [] }
+  const usable = (x: Exercise | undefined): x is Exercise =>
+    Boolean(x) && x!.id !== e.id && (x!.equipment === "both" || x!.equipment === p.equipment) && !conflicts(x!, injuries)
+  // 1. the movement's own declared swap, when it is usable and stays in the same region
+  const declared = e.swapFor ? getExercise(e.swapFor) : undefined
+  if (declared && usable(declared) && primaryRegion(declared) === primaryRegion(e)) {
+    return { clicked: e, shown: declared, adapted: true, conflicted: true, regions }
+  }
+  // 2. another movement that leads with the same region - a row may become another row, never a press
+  const alt = pool.find((x) => usable(x) && primaryRegion(x) === primaryRegion(e))
+  if (alt) return { clicked: e, shown: alt, adapted: true, conflicted: true, regions }
+  // 3. nothing honest to swap to: show it, and say it conflicts
+  return { clicked: e, shown: e, adapted: false, conflicted: true, regions }
+}
+
+/** The older entry point, kept for callers that only need the movement to show. */
 export function adaptExercise(
   e: Exercise,
   p: Profile,
   pool: Exercise[] = exercisesForMode(p.equipment),
 ): { exercise: Exercise; adapted: boolean } {
-  const injuries = injuryMap(p)
-  if (!conflicts(e, injuries)) return { exercise: e, adapted: false }
-  if (e.swapFor) {
-    const alt = getExercise(e.swapFor)
-    const usable = alt && (alt.equipment === "both" || alt.equipment === p.equipment)
-    if (alt && usable && !conflicts(alt, injuries)) return { exercise: alt, adapted: true }
-  }
-  const alt = pool.find(
-    (x) => x.id !== e.id && !conflicts(x, injuries) && x.regions.some((r) => e.regions.includes(r)),
-  )
-  if (alt) return { exercise: alt, adapted: true }
-  return { exercise: e, adapted: false }
+  const a = adaptationFor(e, p, pool)
+  return { exercise: a.shown, adapted: a.adapted }
 }
 
 /** Sets for this exercise after the plan adjustment and any mild injury. */

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
+  exName, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions, type Exercise,
 } from "@/lib/taz/data"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
@@ -40,7 +40,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const dragRef = useRef<{ x: number; a: number } | null>(null)
 
   const injuries = injuredRegions(profile)
-  const shown = exercise ? adaptExercise(exercise, profile) : null
+  // The movement the user clicked, and the one this screen shows for it. When an injury takes the
+  // clicked movement out and a substitute leads with the same region, the header names both, so the
+  // screen never looks like it opened the wrong exercise - which is exactly how it was reported.
+  const adaptation = exercise ? adaptationFor(exercise, profile) : null
+  const shown = adaptation ? { exercise: adaptation.shown, adapted: adaptation.adapted } : null
   const ex = shown?.exercise ?? exercise
 
   useEffect(() => {
@@ -114,6 +118,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
       <div className="px-4 pb-44 pt-3">
         {/* ---- header: what this is ---- */}
         <header className="mb-3">
+          {adaptation?.adapted && (
+            <p className="text-xs font-semibold text-muted-foreground line-through">
+              {exName(adaptation.clicked, lang)}
+            </p>
+          )}
           {/* the sticky bar carries the name in the app's language; this line carries the other
               one, so the screen is bilingual without saying the same thing twice */}
           <p className="text-sm font-semibold text-muted-foreground" dir={lang === "ar" ? "ltr" : "rtl"}>
@@ -147,7 +156,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 bodyShape={profile.bodyShape}
               />
             </div>
-            {shown?.adapted && (
+            {(shown?.adapted || adaptation?.conflicted) && (
               <div className="absolute top-2 start-2 end-2 flex flex-wrap gap-1.5">
                 <Pill tone="warning"><IconBolt width={11} height={11} /> {dict.wAdaptedNote}</Pill>
                 {[...injuries].slice(0, 2).map((r) => (
