@@ -75,3 +75,23 @@ against bands that start at 8 and 10, glutes at 4. The four-day intermediate pla
 but carries lats at 24 sets against a median of 4. Fixing that is a selection change - the greedy
 pass has no notion of the weekly band, so the same compound keeps winning - and it needs its own
 run with the suite to iterate against.
+
+## Why the greedy selection cannot see the week, and why the first fix failed
+
+Recorded because the next person will otherwise repeat it.
+
+The selection scores one movement at a time against the day's focus regions and against how often
+the movement has been used this week. It has no notion of the week's volume per muscle: a layer can
+reach twice its band and nothing in the score knows. That is why a plan can pass the per-exercise
+set check and still spread its volume over five muscles.
+
+The first attempt at a fix applied the band penalty between days: the week's running sets per layer
+were updated after a day's picks were final. A day could therefore push a layer from 8 direct sets to
+12 in one pass, because every pick inside that day saw the pre-day number. Coverage improved exactly
+as intended - intermediate from 8 layers to 10 - and the distribution rule broke for beginners, 12
+sets against a median of 3.5.
+
+It is the same class of defect as the rest of the day: a number whose owner is too coarse. The
+penalty was owned by the day when it needed to be owned by the pick. The rebalance therefore belongs
+inside the pick loop, with the per-session set ceiling passed in so the accounting can add the sets a
+movement will actually be prescribed before the next pick is scored.
