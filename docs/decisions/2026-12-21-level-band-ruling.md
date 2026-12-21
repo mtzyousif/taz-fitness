@@ -1,0 +1,46 @@
+# Ruling: the level band, not the plan's volume, and what follows for coverage
+
+Date: 2026-12-21. Ruled by the prescription lane (§6.6 of the training-load spec), relayed by the
+main agent. This file exists so the ruling is in the repository, not only in a conversation.
+
+## The ruling
+
+The knowledge base was the wrong side of the contradiction the segmental module reported. The
+8-12 sets per muscle per week it carried for a beginner is a trained-lifter hypertrophy target, not
+a beginner minimum. ACSM's novice recommendation is one to three sets per exercise at two to three
+sessions a week, which with one exercise per muscle per session is 2-9 sets per muscle per week. On
+the tested profile the plan's chest at 4 and glutes at 3 sit inside that band, and lats at 12 and
+quads at 11 sit above the top of it. Nothing was under-dosed.
+
+## What changed here
+
+- `knowledge.volume.setsPerWeek` is now the level band: beginner 4-9, intermediate 8-15, advanced
+  10-20 direct sets per muscle per week. Knowledge version 5. This is the single owner of the band;
+  the plan's own explanation to the user reads from it, so the sentence and the prescription can no
+  longer disagree.
+- The band has a **minimum, not a floor**. The evidence is a graded dose-response, so no layer falls
+  off a cliff at the bottom of the band, and the word "floor" is gone from the code and the docs.
+- `lib/taz/segmental.ts` carries the band as `targetBand` and reports `planBelowBand` against its
+  bottom. On the tested profile that turns four "below range" layers into two above the band and
+  three inside it.
+
+## What is authorised and not yet built
+
+The real defect is coverage, not volume: five of the 22 layers with direct work is too few for a
+three-day beginner plan.
+
+- **Coverage target:** 6-8 exercises per session, one per major pattern, 2-3 sets each. That lands
+  at 6-9 direct sets per muscle per week and 18-24 sets per session inside the existing per-exercise
+  cap. No fourth day, no longer sessions.
+- **Four new constraints in the plan suite** (`tools/plan-check.mjs`), where this should have been
+  caught:
+  1. weekly direct sets per muscle inside the level band, failing below 4 for quads, glutes, back
+     and chest, warning below 6;
+  2. coverage: at least 8 muscle layers with direct work on a three-day beginner plan;
+  3. distribution: no trained muscle above twice the median of the trained muscles - the assertion
+     that catches lats 12 against chest 4;
+  4. indirect volume counted separately, at no credit or half credit, chosen once and applied
+     consistently.
+- Biceps, triceps, calves, rear delts, forearms and the core may legitimately sit at 3-4 direct sets
+  at this level, because they collect indirect volume from the compounds. One minimum applied to all
+  22 layers would be a spreadsheet, not a prescription.

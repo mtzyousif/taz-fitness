@@ -17,7 +17,9 @@
     "check:goals": "node tools/goals-check.mjs",
     "check:entitlements": "node tools/entitlements-check.mjs",
     "check:muscles": "node tools/muscle-map-check.mjs",
-    "check:segmental": "node tools/segmental-check.mjs"
+    "check:segmental": "node tools/segmental-check.mjs",
+    "check:premium": "node tools/premium-check.mjs",
+    "check:knowledge": "node tools/knowledge-file-check.mjs"
   },
   "dependencies": {
     "@swetate/auth": "0.1.0",

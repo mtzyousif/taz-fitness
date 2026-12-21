@@ -36,7 +36,9 @@ A band is printed only when all three are absent: `none` (planned, nothing logge
   owner of "leads".
 - "What the plan asked for" is summed from the program the app built. The plan owns its
   prescription; this file only adds it up per layer instead of per session.
-- "The level's productive range" is the knowledge base's landmark, passed in, never re-derived.
+- "The level's target band" is the knowledge base's landmark, passed in, never re-derived. A band
+  with a minimum, not a floor: the evidence is a graded dose-response, so nothing falls off a cliff
+  at the bottom of it.
 - The window is seven days because every number it compares against is weekly.
 
 ## Confidence, and why nothing is ever "high"

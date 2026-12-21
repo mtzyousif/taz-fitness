@@ -121,8 +121,8 @@ const L = (en: string, ar: string, zh: string, es: string, hi: string, fr: strin
   ({ en, ar, zh, es, hi, fr })
 
 export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
-  version: 4,
-  updated: "2026-12-20",
+  version: 5,
+  updated: "2026-12-21",
 
   exercises: [
     { id: "pushup", primary: "chest", secondary: ["arms", "core", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: true, met: 8, alternatives: ["inclinpushup", "benchpress"] },
@@ -157,10 +157,15 @@ export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
     ...CATALOGUE_KNOWLEDGE,
   ],
 
+  // The level band: direct sets per muscle per week, with a minimum rather than a floor - the
+  // evidence is a graded dose-response, so nothing falls off a cliff below the bottom of the band.
+  // These are the prescription lane's ruling of 2026-12-21 (§6.6 of the training-load spec): the
+  // 8-12 band this table used to carry for a beginner was a trained-lifter hypertrophy target
+  // wearing a beginner label, and it made a correctly dosed beginner plan read as under-dosed.
   volume: [
-    { level: "beginner", setsPerWeek: [8, 12], maxSetsPerSession: 4, startSessions: 3 },
-    { level: "intermediate", setsPerWeek: [12, 18], maxSetsPerSession: 5, startSessions: 4 },
-    { level: "advanced", setsPerWeek: [16, 22], maxSetsPerSession: 6, startSessions: 4 },
+    { level: "beginner", setsPerWeek: [4, 9], maxSetsPerSession: 4, startSessions: 3 },
+    { level: "intermediate", setsPerWeek: [8, 15], maxSetsPerSession: 5, startSessions: 4 },
+    { level: "advanced", setsPerWeek: [10, 20], maxSetsPerSession: 6, startSessions: 4 },
   ],
 
   templates: [

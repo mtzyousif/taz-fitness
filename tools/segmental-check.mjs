@@ -9,7 +9,7 @@
  * body-fat percentage or muscle-mass figure anywhere in the output, ever.
  *
  * After the refusals, the arithmetic: a band compares what was logged against what the plan asked
- * for and against the level's productive range, the confidence follows the evidence, and a
+ * for and against the level's targetBand range, the confidence follows the evidence, and a
  * movement that only assists a layer never adds to that layer's sets.
  *
  * Usage: node tools/segmental-check.mjs
@@ -86,14 +86,14 @@ try {
   const program = eng.buildProgram(answers, profile, know.DEFAULT_KNOWLEDGE)
   const pool = eng.exercisesForProfile(profile, know.DEFAULT_KNOWLEDGE)
   const landmark = know.DEFAULT_KNOWLEDGE.volume.find((v) => v.level === profile.level)
-  const productive = landmark.setsPerWeek
+  const targetBand = landmark.setsPerWeek
 
   const report = (logs, opts = {}) =>
     seg.segmentalReport({
       program: opts.program ?? program,
       pool,
       logs,
-      productive,
+      targetBand,
       now,
       ...opts.extra,
     })
@@ -144,8 +144,8 @@ try {
   eq("a logged three sets meets a plan of three", region(oneMove, "quads").band, "met")
   const short = report([entry("squat", 2, 1)])
   eq("two sets against a plan of three is short", region(short, "quads").band, "short")
-  const over = report([entry("squat", productive[1] + 1, 1)])
-  eq("more sets than the level's productive ceiling is over", region(over, "quads").band, "over")
+  const over = report([entry("squat", targetBand[1] + 1, 1)], { program: squatOnly })
+  eq("more sets than the level's targetBand ceiling is over", region(over, "quads").band, "over")
   const none = report([entry("squat", 3, 1)])
   eq("a layer with no logged work while other work was logged is none, not a refusal",
      region(none, "lats").band, "none")
@@ -204,13 +204,14 @@ try {
 
   // ===== the plan's own gap =============================================================
   // The plan is the target, but it is not the evidence: a plan can ask for less than the level's
-  // productive floor. That is a fact about the plan and is reported as one.
+  // targetBand floor. That is a fact about the plan and is reported as one.
   const thinPlan = report([entry("squat", 3, 1)])
-  eq("the productive range is carried in the report", thinPlan.productive, productive)
-  eq("a layer the plan asks for below the productive floor is named", thinPlan.planBelowRange.includes("chest"), true)
-  eq("a layer the plan does not ask for is not called thin", thinPlan.planBelowRange.includes("calves"), false)
+  eq("the targetBand range is carried in the report", thinPlan.targetBand, targetBand)
+  eq("a layer the plan asks for below the bottom of the band is named", thinPlan.planBelowBand.includes("glutes"), true)
+  eq("a layer the plan brings to the band's minimum is not named", thinPlan.planBelowBand.includes("chest"), false)
+  eq("a layer the plan does not ask for is not called thin", thinPlan.planBelowBand.includes("calves"), false)
   eq("and no layer with a full plan is called thin",
-     thinPlan.planBelowRange.filter((l) => (region(thinPlan, l)?.plannedSets ?? 0) >= productive[0]), [])
+     thinPlan.planBelowBand.filter((l) => (region(thinPlan, l)?.plannedSets ?? 0) >= targetBand[0]), [])
 
   // ===== the gate =======================================================================
   eq("the surface is gated to the premium tier", [ent.can({ entitlement: "premium" }, "segmental_map"), ent.can({ entitlement: "free" }, "segmental_map")], [true, false])

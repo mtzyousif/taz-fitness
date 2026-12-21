@@ -9,7 +9,7 @@
  * so a "your left arm is behind" sentence would be a guess wearing a measurement's clothes.
  *
  * What it does instead is the thing the data can support: for each layer, how much direct work the
- * record holds this week, against what the plan asked for and against the level's productive range.
+ * record holds this week, against what the plan asked for and against the level's target band.
  * That answers "which region am I behind on" in the only sense the app can defend - behind on work
  * done - and it is the question a user acts on anyway.
  *
@@ -29,7 +29,7 @@
  *    added, so a push-up cannot make the triceps look trained to the plan's standard.
  *  - "what the plan asked for" is counted from the program the app built, per layer. The plan owns
  *    its prescription; this file only adds it up per layer instead of per session.
- *  - "the level's productive range" is the knowledge base's landmark, passed in. Not a second copy.
+ *  - "the level's target band" is the knowledge base's landmark, passed in. Not a second copy.
  */
 import { getExercise, type Exercise, type WorkoutLogEntry } from "./data"
 import { MUSCLE_LAYERS, type MuscleLayer } from "./muscles"
@@ -80,15 +80,17 @@ export interface SegmentalReport {
   regions: SegmentalRegion[]
   /** the layers the plan asked for and the record did not deliver, most behind first */
   behind: MuscleLayer[]
-  /** the level's productive sets per muscle per week, carried so the card can print the comparison */
-  productive: [number, number]
   /**
-   * Layers the plan does ask for, but asks less of than the level's productive floor. This is a
-   * statement about the plan, not about the person: following it exactly would still leave these
-   * layers under the range the app's own knowledge base calls productive. Reported, never used to
-   * turn a met week into a short one - the plan is the commitment the user was given.
+   * The level's target band for direct sets per muscle per week: a band with a minimum, not a
+   * floor. Carried so the card can print the comparison; owned by the knowledge base.
    */
-  planBelowRange: MuscleLayer[]
+  targetBand: [number, number]
+  /**
+   * Layers the plan asks for, but asks less of than the bottom of the level's target band. A
+   * statement about the plan, never about the person: following the plan exactly still leaves these
+   * layers under the band. Reported, and never used to turn a met week into a short one.
+   */
+  planBelowBand: MuscleLayer[]
   /** what the numbers are about. Never a body segment, never a side. */
   unit: "muscle_layer"
   laterality: false
@@ -107,8 +109,8 @@ export interface SegmentalInput {
   pool: Exercise[]
   /** the log the app holds, oldest first or not */
   logs: WorkoutLogEntry[]
-  /** the level's productive sets per muscle per week, from the knowledge base */
-  productive: [number, number]
+  /** the level's target band for direct sets per muscle per week, from the knowledge base */
+  targetBand: [number, number]
   now?: number
   windowDays?: number
 }
@@ -208,7 +210,7 @@ export function segmentalReport(input: SegmentalInput): SegmentalReport {
     let band: CoverageBand
     if (got.sets === 0) band = "none"
     else if (got.sets < plan) band = "short"
-    else if (got.sets > input.productive[1]) band = "over"
+    else if (got.sets > input.targetBand[1]) band = "over"
     else band = "met"
 
     // CONVENTION: three logged sessions across the whole window is the least that can be called a
@@ -226,16 +228,16 @@ export function segmentalReport(input: SegmentalInput): SegmentalReport {
     .sort((a, b) => (b.plannedSets - b.sets) - (a.plannedSets - a.sets))
     .map((r) => r.layer)
 
-  const planBelowRange = regions
-    .filter((r) => r.refusal === null && r.plannedSets > 0 && r.plannedSets < input.productive[0])
+  const planBelowBand = regions
+    .filter((r) => r.refusal === null && r.plannedSets > 0 && r.plannedSets < input.targetBand[0])
     .map((r) => r.layer)
 
   return {
     window: { days, from, to: now, entries, unknownEntries, ignoredEntries, coveredDays },
     regions,
     behind,
-    productive: input.productive,
-    planBelowRange,
+    targetBand: input.targetBand,
+    planBelowBand,
     unit: "muscle_layer",
     laterality: false,
     composition: { supported: false, needs: "measurement", reason: "no_measurement" },
