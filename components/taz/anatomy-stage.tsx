@@ -35,13 +35,15 @@ export type AnatomyStageProps = {
   slow?: boolean
   zoom?: number
   startAt?: number
+  /** the skin shell's alpha; 0.55 is the model's own default */
+  skinOpacity?: number
   className?: string
   onMode?: (mode: StageMode, reason?: string) => void
   onClip?: (info: { slug: string; approximate: boolean; duration: number } | null) => void
 }
 
 export function AnatomyStage({
-  exerciseId, view, primary, secondary, heat, injured, playing, slow, zoom = 1, startAt, className, onMode, onClip,
+  exerciseId, view, primary, secondary, heat, injured, playing, slow, zoom = 1, startAt, skinOpacity = 0.55, className, onMode, onClip,
 }: AnatomyStageProps) {
   const [mode, setMode] = React.useState<StageMode>("svg")
   const [reason, setReason] = React.useState<string | null>(null)
@@ -93,6 +95,7 @@ export function AnatomyStage({
         slow={slow}
         zoom={zoom}
         startAt={startAt}
+        skinOpacity={skinOpacity}
         onError={fallBack}
         onClip={onClip}
         className="h-full w-full"

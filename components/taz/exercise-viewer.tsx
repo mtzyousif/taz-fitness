@@ -165,7 +165,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
 
         <p className="mt-1.5 px-1 text-[10px] leading-snug text-muted-foreground/80">
           3D anatomy: muscle.fyi (CC BY-SA 4.0), derived from Z-Anatomy and BodyParts3D.
-          Shorts garment added by us.{" "}
+          Shorts and skin layer added by us.{" "}
           <a className="underline" href="/anatomy/">Credits</a>
         </p>
 

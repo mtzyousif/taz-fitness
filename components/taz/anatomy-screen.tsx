@@ -198,9 +198,10 @@ export function AnatomyScreen() {
         </p>
         <p className="mt-1.5">
           <span className="font-semibold">What we changed.</span> The manifest and the clips are
-          unmodified as published by muscle.fyi. The model file has one addition of ours: a shorts
-          garment (<code>shorts</code>), its own material, skinned to the same 250-joint skin and
-          never highlighted. The rest of our changes are in how the app uses the model: we map its
+          unmodified as published by muscle.fyi. The model file has two additions of ours: a shorts
+          garment (<code>shorts</code>) and a translucent skin shell (<code>skin</code>) over it,
+          each with its own material, both skinned to the same 250-joint skin and never
+          highlighted. The rest of our changes are in how the app uses the model: we map its
           named meshes onto this app&apos;s {RIG_STATS.layers} muscle layers, highlight by swapping
           materials on those meshes, draw the equipment as simple primitives from each clip&apos;s
           prop spec, and ship only the clips the app&apos;s movements use. Those changes are released

@@ -16,7 +16,7 @@
   "unlayered": 98,
   "layers": 22,
   "clips": 173,
-  "garments": 1
+  "garments": 2
  },
  "nodes": {
   "frontalis_R": null,
@@ -965,6 +965,12 @@
    "kind": "garment",
    "id": "shorts",
    "material": "shorts"
+  },
+  {
+   "node": "skin",
+   "kind": "skin",
+   "id": "skin",
+   "material": "skin"
   }
  ],
  "unlayered": [

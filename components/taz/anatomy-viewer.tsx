@@ -5,8 +5,10 @@
  *
  * Loads muscle.fyi's body.rig.glb (CC BY-SA 4.0, see public/anatomy/LICENSE-model.md) with the
  * meshopt decoder it needs, plays one exercise clip per movement with an AnimationMixer, and
- * highlights the working muscles by swapping the material of the named nodes. The node-to-layer
- * table is built once at build time (tools/build-anatomy-rig.mjs) so this file never guesses.
+ * highlights the working muscles by swapping the material of the named nodes. Two meshes in that
+ * file are ours, not muscle.fyi's: the shorts garment and the translucent skin shell over it.
+ * The node-to-layer table is built once at build time (tools/build-anatomy-rig.mjs) so this file
+ * never guesses.
  *
  * Nothing here decides whether 3D is available: AnatomyStage owns that, and keeps the SVG figure
  * as the fallback.
@@ -70,9 +72,23 @@ function loadRig(): Promise<LoadedRig> {
           // the shorts: in the scene, not in the manifest's muscle list. Never a muscle, so it is
           // marked as a garment and keeps the material the file gives it.
           object.userData.anatomy = "garment"
+        } else if (labels.kind === "skin") {
+          // the skin shell: a translucent film over the whole figure. Its own material, its own
+          // alpha, and never a muscle, so a highlight running over the figure cannot tint it.
+          object.userData.anatomy = "skin"
         }
         const mesh = object as THREE.Mesh
         if (!mesh.isMesh) return
+        if (object.userData.anatomy === "skin") {
+          // A blended shell must not write depth: it is drawn after the opaque muscles and the
+          // shorts (three renders transparent materials last), so with depthWrite off it tints
+          // what is behind it instead of hiding it.
+          const material = mesh.material as THREE.MeshStandardMaterial
+          material.transparent = true
+          material.depthWrite = false
+          material.alphaTest = 0
+          mesh.renderOrder = 2
+        }
         // a skinned mesh bound to 250 joints is never safely frustum-culled
         mesh.frustumCulled = false
         mesh.castShadow = false
@@ -153,6 +169,12 @@ function applyHighlight(
       // The shorts are in the scene but not in the manifest's muscle list. They are never
       // highlighted and never tinted: the material stays the one the file carries, so a highlight
       // running over the figure cannot turn the garment red or amber.
+      mesh.visible = true
+      return
+    }
+    if (kind === "skin") {
+      // The skin shell is the same kind of thing: drawn with the material the file carries, never
+      // highlighted, and never hidden with the skeleton, because it is the body surface.
       mesh.visible = true
       return
     }
@@ -420,6 +442,7 @@ type RigSceneProps = {
   primary: MuscleLayer[]
   secondary: MuscleLayer[]
   showSkeleton: boolean
+  skinOpacity: number
   onClip?: (spec: ClipSpec | null) => void
   onClipError?: (message: string) => void
   onFraming?: (framing: Framing) => void
@@ -427,7 +450,7 @@ type RigSceneProps = {
 }
 
 function RigScene({
-  scene, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, onClip, onClipError, onFraming, progressRef,
+  scene, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, skinOpacity, onClip, onClipError, onFraming, progressRef,
 }: RigSceneProps) {
   const mixer = React.useMemo(() => new THREE.AnimationMixer(scene), [scene])
   const action = React.useRef<THREE.AnimationAction | null>(null)
@@ -441,6 +464,18 @@ function RigScene({
   React.useEffect(() => {
     applyHighlight(scene, new Set(primary), new Set(secondary), showSkeleton)
   }, [scene, primaryKey, secondaryKey, showSkeleton]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the shell's opacity is the one thing about it the app varies: the file carries the three
+  // settings it offers (0.15 / 0.30 / 0.55) and this is the one in use
+  React.useEffect(() => {
+    scene.traverse((object) => {
+      const mesh = object as THREE.Mesh
+      if (!mesh.isMesh || mesh.userData.anatomy !== "skin") return
+      const material = mesh.material as THREE.MeshStandardMaterial
+      material.opacity = skinOpacity
+      material.needsUpdate = true
+    })
+  }, [scene, skinOpacity]) // eslint-disable-line react-hooks/exhaustive-deps
 
   React.useEffect(() => {
     let cancelled = false
@@ -544,6 +579,8 @@ export type AnatomyViewerProps = {
   /** seconds into the clip to start, so a test can land on a known pose */
   startAt?: number
   showSkeleton?: boolean
+  /** the skin shell's alpha; the file's own default is 0.55 */
+  skinOpacity?: number
   onError?: (message: string) => void
   onClip?: (info: { slug: string; approximate: boolean; duration: number } | null) => void
   className?: string
@@ -551,7 +588,7 @@ export type AnatomyViewerProps = {
 
 export function AnatomyViewer({
   exerciseId, primary, secondary, view, playing, slow = false, zoom = 1, startAt, showSkeleton = false,
-  onError, onClip, className,
+  skinOpacity = 0.55, onError, onClip, className,
 }: AnatomyViewerProps) {
   const [scene, setScene] = React.useState<THREE.Object3D | null>(null)
   const [failure, setFailure] = React.useState<string | null>(null)
@@ -632,6 +669,7 @@ export function AnatomyViewer({
             primary={primary}
             secondary={secondary}
             showSkeleton={showSkeleton}
+            skinOpacity={skinOpacity}
             onClip={handleClip}
             onClipError={setClipError}
             onFraming={setFraming}
