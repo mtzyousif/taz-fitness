@@ -5,7 +5,6 @@ import { PiAuthProvider, usePiAuth } from "@/contexts/pi-auth-context"
 import { AuthLoadingScreen } from "@/components/auth-loading-screen"
 import { TazApp } from "@/components/taz/taz-app"
 import { LocalStore, SyncedStore, type StorageAdapter, type RemoteStateApi } from "@/lib/taz/storage"
-import { PreviewApp } from "@/components/preview-app"
 
 /**
  * The Pi route: sign-in first, then the app with storage that writes to this device and to
@@ -41,9 +40,12 @@ export function PiApp() {
   const [localInstall, setLocalInstall] = useState(false)
   useEffect(() => setLocalInstall(isLocalInstallHost()), [])
 
-  // A SoloHost judge gets the preview surface, banner and all: demo data, nothing saved,
-  // no account invented for them. It must never look like a signed-in user.
-  if (localInstall) return <PreviewApp />
+  // Created before the early return so the hook order is stable on every render. A SoloHost
+  // install is the real app on this device: onboarding, the real plan, real logs, stored in
+  // this browser's localStorage and nowhere else. No Pi provider, no account invented.
+  const localStore = useMemo<StorageAdapter>(() => new LocalStore(), [])
+
+  if (localInstall) return <TazApp store={localStore} mode="local" />
 
   return (
     <PiAuthProvider>

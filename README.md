@@ -42,7 +42,8 @@ Every read and write goes through a `StorageAdapter` (`lib/taz/storage.ts`):
 - **SyncedStore** (`/` when signed in): writes to this browser's `localStorage` first, then to Pi
   user state, and merges by save time on read. A Pi backend that is slow or offline cannot take
   the user's data with it.
-- **LocalStore** (`/` when a Pi session has no user-state API): device only.
+- **LocalStore** (`/` when a Pi session has no user-state API, and on a SoloHost install at
+  `127.0.0.1`/`localhost`): device only.
 - **MemoryStore** (`/preview`): nothing is saved anywhere.
 
 A failed read at boot never falls through to "new user". The app shows a load error with a retry
@@ -122,6 +123,8 @@ with the whole-body note instead of lighting everything faintly.
 
 Pi sign-in cannot work from `http://127.0.0.1:<port>`, the origin Pi Desktop serves a
 SoloHost app from, so on exactly those two hostnames (`127.0.0.1`, `localhost`) the app
-renders the preview surface instead of the gate: same demo data, same "nothing is saved"
-banner, no account invented. Every other host - the Pages build, Pi Browser, any real
-domain - keeps the gate. See `isLocalInstallHost` in `components/pi-app.tsx`.
+skips the gate and runs the real app on this device's `localStorage` (`LocalStore`):
+first-run onboarding, the real plan, real logging, saved on that machine and nowhere else.
+No account is invented and nothing claims to be signed in. Every other host - the Pages
+build, Pi Browser, any real domain - keeps the gate. `/preview` is unchanged: demo data,
+in memory, with its banner. See `isLocalInstallHost` in `components/pi-app.tsx`.
