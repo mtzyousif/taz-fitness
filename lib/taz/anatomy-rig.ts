@@ -62,7 +62,7 @@ export type RigSource = {
 
 export type RigIndex = {
   source: RigSource
-  stats: { muscles: number; muscleNodes: number; layered: number; unlayered: number; layers: number; clips: number }
+  stats: { muscles: number; muscleNodes: number; layered: number; unlayered: number; layers: number; clips: number; garments: number }
   /** node name -> layer, or null when the figure has no shape for that muscle */
   nodes: Record<string, MuscleLayer | null>
   /** the same join by the model's own labels, which glTF extras carry and three never rewrites */
@@ -70,6 +70,8 @@ export type RigIndex = {
   byPart: Record<string, MuscleLayer>
   /** node name -> the non-muscle meshes, which the viewer shows or hides by kind */
   kinds: Record<string, "bone" | "head">
+  /** meshes in the model the manifest does not describe: drawn with their own material, never highlighted */
+  garments: { node: string; kind: string; id: string; material: string | null }[]
   unlayered: string[]
   clips: Record<string, ClipSpec>
 }
@@ -80,6 +82,7 @@ export const NODE_KIND = RIG.kinds
 export const MUSCLE_LAYER = RIG.byMuscle
 export const PART_LAYER = RIG.byPart
 export const CLIPS = RIG.clips
+export const GARMENTS = RIG.garments
 export const RIG_STATS = RIG.stats
 export const RIG_SOURCE = RIG.source
 

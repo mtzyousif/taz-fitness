@@ -17,7 +17,8 @@ The upstream notice is copied verbatim to `public/anatomy/LICENSE-model.md`, and
 all three on `/anatomy/`, in the exercise viewer, and in `NOTICE` section 3. Those places also
 state what we changed, which the licence requires:
 
-- The model files are unmodified.
+- The manifest and the clip files are unmodified. The model file is not: we added a shorts
+  garment to it, and the next section says exactly what that added and what it left alone.
 - We map the model's named meshes onto the app's 22 layers, highlight by swapping materials,
   draw the equipment as primitives from the manifest's prop spec, and ship 55 of the 173 clips.
 - Those changes are released under CC BY-SA 4.0.
@@ -26,13 +27,36 @@ state what we changed, which the licence requires:
 
 | Path | What it is |
 | --- | --- |
-| `public/anatomy/body.rig.glb` | the rigged model: 739 meshes, 990 nodes, one skin of 250 joints, ~2.57 M triangles, meshopt-compressed |
+| `public/anatomy/body.rig.glb` | the rigged model: 740 meshes, 991 nodes, one skin of 250 joints, ~2.6 M triangles, meshopt-compressed. muscle.fyi's file, plus our shorts garment |
 | `public/anatomy/manifest.json` | muscle.fyi's manifest, verbatim: every node's muscle id, side and tissue layer, every clip's duration, phases and props |
 | `public/anatomy/clips/*.glb` | one animation per movement, ~40-80 KB each, tracks named for the rig's bones |
 | `public/anatomy/LICENSE-model.md` | the upstream licence and provenance notice |
 
-The model is 6.2 MB and the clips are about 3 MB in total. Both are static files under `public/`,
+The model is 7.2 MB and the clips are about 3 MB in total. Both are static files under `public/`,
 so they are served as they are and never enter the JS bundle.
+
+## The shorts garment
+
+The model file is muscle.fyi's with one addition of ours: a shorts garment, so the figure on
+screen is clothed rather than a bare anatomical body. It is one extra mesh node, `shorts`, with
+its own material (`shorts`), skinned to the model's existing 250-joint skin. Everything else in
+the file is byte-identical to what muscle.fyi published - all 739 original meshes, the skin, the
+materials and the compressed binary payload - and the new node was appended to the end.
+
+muscle.fyi's manifest is untouched, so the garment is not in the muscle list. Two places keep it
+that way:
+
+- `tools/build-anatomy-rig.mjs` reads the model's own glTF JSON chunk, lists every mesh the
+  manifest does not describe under `garments` in the index, and fails the build if such a node
+  is also in the muscle list. The garment cannot reach the muscle index, so no layer lookup can
+  ever return it.
+- `components/taz/anatomy-viewer.tsx` treats a node whose glTF extras say `kind: "garment"` as
+  scenery: it stays visible and keeps the material the file gives it, so a highlight running
+  over the figure cannot turn it red or amber, and the skeleton toggle cannot hide it.
+
+Known defect in the asset, not in the app: the garment is a single mesh whose hem is not held
+clear of the body, and at the bottom of the squat it shows through the glute and hamstring
+meshes. Fixing that means fixing the asset.
 
 ## The index
 

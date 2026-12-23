@@ -15,7 +15,8 @@
   "layered": 344,
   "unlayered": 98,
   "layers": 22,
-  "clips": 173
+  "clips": 173,
+  "garments": 1
  },
  "nodes": {
   "frontalis_R": null,
@@ -958,6 +959,14 @@
   "meniscopatellar-ligament_L": "bone",
   "head": "head"
  },
+ "garments": [
+  {
+   "node": "shorts",
+   "kind": "garment",
+   "id": "shorts",
+   "material": "shorts"
+  }
+ ],
  "unlayered": [
   "frontalis_R",
   "occipitalis_R",

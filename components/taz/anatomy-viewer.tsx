@@ -66,6 +66,10 @@ function loadRig(): Promise<LoadedRig> {
           object.userData.layer = layerForMuscle(labels.id, labels.part)
         } else if (labels.kind === "bone" || labels.kind === "head") {
           object.userData.anatomy = labels.kind
+        } else if (labels.kind === "garment") {
+          // the shorts: in the scene, not in the manifest's muscle list. Never a muscle, so it is
+          // marked as a garment and keeps the material the file gives it.
+          object.userData.anatomy = "garment"
         }
         const mesh = object as THREE.Mesh
         if (!mesh.isMesh) return
@@ -145,8 +149,15 @@ function applyHighlight(
       mesh.visible = true
       return
     }
+    if (kind === "garment") {
+      // The shorts are in the scene but not in the manifest's muscle list. They are never
+      // highlighted and never tinted: the material stays the one the file carries, so a highlight
+      // running over the figure cannot turn the garment red or amber.
+      mesh.visible = true
+      return
+    }
     if (kind !== "muscle") {
-      // not part of the figure the app highlights: a stray mesh the manifest does not name
+      // no label of its own and no labelled ancestor: geometry the figure does not account for
       mesh.visible = false
       return
     }

@@ -197,8 +197,10 @@ export function AnatomyScreen() {
           Terminologia Anatomica 2, as distributed with Z-Anatomy.
         </p>
         <p className="mt-1.5">
-          <span className="font-semibold">What we changed.</span> The model files are unmodified as
-          published by muscle.fyi. Our changes are in how the app uses them: we map the model&apos;s
+          <span className="font-semibold">What we changed.</span> The manifest and the clips are
+          unmodified as published by muscle.fyi. The model file has one addition of ours: a shorts
+          garment (<code>shorts</code>), its own material, skinned to the same 250-joint skin and
+          never highlighted. The rest of our changes are in how the app uses the model: we map its
           named meshes onto this app&apos;s {RIG_STATS.layers} muscle layers, highlight by swapping
           materials on those meshes, draw the equipment as simple primitives from each clip&apos;s
           prop spec, and ship only the clips the app&apos;s movements use. Those changes are released

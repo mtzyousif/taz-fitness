@@ -25,8 +25,26 @@ import path from "node:path"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const read = async (p) => JSON.parse(await readFile(path.join(root, p), "utf8"))
 
+/**
+ * The model itself, as it ships. The manifest describes the muscles, the bones and the head; it
+ * does not describe everything the file contains. This reads the glTF JSON chunk so the index can
+ * name the meshes the manifest leaves out, instead of letting them reach the viewer unlabelled.
+ */
+async function readModel(file) {
+  const glb = await readFile(path.join(root, file))
+  if (glb.length < 12 || glb.readUInt32LE(0) !== 0x46546c67) throw new Error(`${file} is not a GLB`)
+  for (let offset = 12; offset + 8 <= glb.length;) {
+    const length = glb.readUInt32LE(offset)
+    const type = glb.readUInt32LE(offset + 4)
+    if (type === 0x4e4f534a) return JSON.parse(glb.subarray(offset + 8, offset + 8 + length).toString("utf8"))
+    offset += 8 + length
+  }
+  throw new Error(`${file} carries no glTF JSON chunk`)
+}
+
 const manifest = await read("public/anatomy/manifest.json")
 const map = await read("lib/taz/anatomy-layer-map.json")
+const model = await readModel("public/anatomy/body.rig.glb")
 
 const LAYERS = [
   "neck", "traps", "chest",
@@ -67,6 +85,29 @@ for (const record of manifest.nodes) {
   else unlayered.push(record.node)
 }
 
+/**
+ * Everything in the model that is neither a muscle, a bone nor the head. Today that is one node:
+ * the shorts garment this project added to muscle.fyi's file. It is listed so the app can draw it
+ * and never highlight it, and the check below makes a garment that could reach the muscle index a
+ * build error rather than a red garment in the browser.
+ */
+const manifestNodes = new Set(manifest.nodes.map((record) => record.node))
+const garments = []
+for (const node of model.nodes ?? []) {
+  const kind = node.extras?.kind
+  if (typeof node.mesh !== "number" || !kind) continue
+  if (kind === "muscle" || kind === "bone" || kind === "head") continue
+  const primitives = model.meshes?.[node.mesh]?.primitives ?? []
+  const material = primitives.map((p) => model.materials?.[p.material]?.name).find(Boolean) ?? null
+  garments.push({ node: node.name, kind, id: node.extras?.id ?? node.name, material })
+  if (manifestNodes.has(node.name) || node.name in nodes) {
+    throw new Error(
+      `the model's ${kind} node "${node.name}" is also in the manifest's muscle list. ` +
+      `A garment must never reach the muscle index: rename the node or fix the manifest.`,
+    )
+  }
+}
+
 if (unknown.size) {
   throw new Error(
     `anatomy-layer-map.json has no entry for ${unknown.size} muscle id(s): ${[...unknown].join(", ")}. ` +
@@ -101,6 +142,7 @@ const index = {
     unlayered: unlayered.length,
     layers: Object.keys(counts).length,
     clips: Object.keys(clips).length,
+    garments: garments.length,
   },
   /** node name -> app muscle layer, or null when the figure has no shape for it */
   nodes,
@@ -113,6 +155,8 @@ const index = {
   byPart: Object.fromEntries(Object.entries(map.parts)),
   /** node name -> "bone" | "head", for the nodes that are not muscles */
   kinds,
+  /** meshes in the model the manifest does not describe: drawn as they are, never highlighted */
+  garments,
   /** muscle ids with no layer, kept so the app can say so instead of guessing */
   unlayered,
   /** clip slug -> duration, phases and equipment props */
@@ -124,5 +168,6 @@ await writeFile(path.join(root, "lib/taz/anatomy-rig-index.json"), `${JSON.strin
 const s = index.stats
 console.log(
   `anatomy rig index: ${s.muscleNodes} muscle nodes over ${s.muscles} muscles -> ` +
-  `${s.layered} mapped to ${s.layers} layers, ${s.unlayered} left neutral; ${s.clips} clips.`,
+  `${s.layered} mapped to ${s.layers} layers, ${s.unlayered} left neutral; ${s.clips} clips; ` +
+  `${s.garments} garment mesh(es) outside the manifest.`,
 )

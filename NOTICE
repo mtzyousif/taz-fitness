@@ -84,9 +84,20 @@ lists the source files, their SHA-256 sums, and what muscle.fyi changed.
 
 WHAT THIS PROJECT CHANGED
 
-The model, manifest and clip files are byte-for-byte as muscle.fyi published
-them. This project's changes are in how the app uses them, and are released
-under CC BY-SA 4.0 as the licence requires for adaptations:
+The manifest and the clip files are byte-for-byte as muscle.fyi published
+them. The model file is not, and the licence requires us to say so:
+
+- public/anatomy/body.rig.glb is muscle.fyi's body.rig.glb with a shorts
+  garment added, so the figure on screen is clothed. The garment is one extra
+  mesh node named "shorts", with its own material ("shorts"), skinned to the
+  model's existing 250-joint skin. Nothing else in the file changed: all 739
+  of the original meshes, the skin, the materials and the compressed binary
+  payload are byte-identical to the published file, and the new node was
+  appended at the end. muscle.fyi's manifest is untouched, so the garment is
+  not in the muscle list and the app never highlights it.
+
+The rest of this project's changes are in how the app uses the model, and all
+of them are released under CC BY-SA 4.0 as the licence requires:
 
 - tools/build-anatomy-rig.mjs joins the manifest's 442 muscle meshes (191
   muscles) to this app's 22 muscle layers, using the authored table in
@@ -96,7 +107,9 @@ under CC BY-SA 4.0 as the licence requires for adaptations:
 - components/taz/anatomy-viewer.tsx renders the model with three.js, plays one
   exercise clip per movement, highlights by swapping the material of the named
   meshes (red for the working muscle, amber for the assisting ones), and draws
-  each clip's equipment as simple primitives from the manifest's prop spec.
+  each clip's equipment as simple primitives from the manifest's prop spec. A
+  mesh the manifest does not name (the shorts) is drawn with its own material
+  and is never highlighted.
 - Only the clips the app's movements use are shipped: 55 of the 173 published
   clips. The rest stay on muscle.fyi and can be copied in as needed.
 
