@@ -1,0 +1,8792 @@
+{
+ "source": {
+  "model": "body.rig.glb",
+  "manifest": "manifest.json",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "notice": "LICENSE-model.md",
+  "upstream": "https://github.com/Z-Anatomy/Models-of-human-anatomy",
+  "upstreamCommit": "4b9e36c710196c7f4f93f8ce9384bd72491494da",
+  "adaptation": "https://muscle.fyi"
+ },
+ "stats": {
+  "muscles": 191,
+  "muscleNodes": 442,
+  "layered": 344,
+  "unlayered": 98,
+  "layers": 22,
+  "clips": 173
+ },
+ "nodes": {
+  "frontalis_R": null,
+  "occipitalis_R": null,
+  "epicranial-aponeurosis_R": null,
+  "frontalis_L": null,
+  "occipitalis_L": null,
+  "epicranial-aponeurosis_L": null,
+  "temporoparietalis_R": null,
+  "temporoparietalis_L": null,
+  "nasalis_R": null,
+  "nasalis_L": null,
+  "orbicularis-oculi--orbital-part_R": null,
+  "orbicularis-oculi--palpebral-part_R": null,
+  "orbicularis-oculi--orbital-part_L": null,
+  "orbicularis-oculi--palpebral-part_L": null,
+  "orbicularis-oris_R": null,
+  "orbicularis-oris_L": null,
+  "zygomaticus-major_R": null,
+  "corrugator-supercilii_R": null,
+  "depressor-anguli-oris_R": null,
+  "depressor-labii-inferioris_R": null,
+  "levator-anguli-oris_R": null,
+  "procerus_R": null,
+  "risorius_R": null,
+  "zygomaticus-minor_R": null,
+  "levator-labii-superioris_R": null,
+  "depressor-septi-nasi_R": null,
+  "mentalis_R": null,
+  "levator-nasolabialis_R": null,
+  "bucinator_R": null,
+  "zygomaticus-major_L": null,
+  "corrugator-supercilii_L": null,
+  "depressor-anguli-oris_L": null,
+  "depressor-labii-inferioris_L": null,
+  "levator-anguli-oris_L": null,
+  "procerus_L": null,
+  "risorius_L": null,
+  "zygomaticus-minor_L": null,
+  "levator-labii-superioris_L": null,
+  "depressor-septi-nasi_L": null,
+  "mentalis_L": null,
+  "levator-nasolabialis_L": null,
+  "bucinator_L": null,
+  "masseter--superficial-part_R": null,
+  "masseter--deep-part_R": null,
+  "masseter--superficial-part_L": null,
+  "masseter--deep-part_L": null,
+  "medial-pterygoid_R": null,
+  "medial-pterygoid_L": null,
+  "lateral-pterygoid--inferior-head_R": null,
+  "lateral-pterygoid--superior-head_R": null,
+  "lateral-pterygoid--inferior-head_L": null,
+  "lateral-pterygoid--superior-head_L": null,
+  "temporalis_R": null,
+  "temporalis_L": null,
+  "sternocleidomastoid_R": "neck",
+  "sternocleidomastoid_L": "neck",
+  "digastric--intermediate-tendon_R": "neck",
+  "digastric--anterior-belly_R": "neck",
+  "digastric--posterior-belly_R": "neck",
+  "digastric--intermediate-tendon_L": "neck",
+  "digastric--anterior-belly_L": "neck",
+  "digastric--posterior-belly_L": "neck",
+  "mylohyoid_R": "neck",
+  "stylohyoid_R": "neck",
+  "geniohyoid_R": "neck",
+  "mylohyoid_L": "neck",
+  "stylohyoid_L": "neck",
+  "geniohyoid_L": "neck",
+  "omohyoid_R": "neck",
+  "omohyoid_L": "neck",
+  "sternohyoid_R": "neck",
+  "sternothyroid_R": "neck",
+  "thyrohyoid_R": "neck",
+  "sternohyoid_L": "neck",
+  "sternothyroid_L": "neck",
+  "thyrohyoid_L": "neck",
+  "platysma_R": "neck",
+  "scalenus-medius_R": "neck",
+  "scalenus-posterior_R": "neck",
+  "scalenus-anterior_R": "neck",
+  "longus-capitis_R": "neck",
+  "longus-colli_R": "neck",
+  "rectus-anterior-capitis_R": "neck",
+  "rectus-lateralis-capitis_R": "neck",
+  "platysma_L": "neck",
+  "scalenus-medius_L": "neck",
+  "scalenus-posterior_L": "neck",
+  "scalenus-anterior_L": "neck",
+  "longus-capitis_L": "neck",
+  "longus-colli_L": "neck",
+  "rectus-anterior-capitis_L": "neck",
+  "rectus-lateralis-capitis_L": "neck",
+  "obliquus-inferior-capitis_R": "neck",
+  "obliquus-superior-capitis_R": "neck",
+  "rectus-posterior-major-capitis_R": "neck",
+  "rectus-posterior-minor-capitis_R": "neck",
+  "obliquus-inferior-capitis_L": "neck",
+  "obliquus-superior-capitis_L": "neck",
+  "rectus-posterior-major-capitis_L": "neck",
+  "rectus-posterior-minor-capitis_L": "neck",
+  "iliocostalis-lumborum_R": "lower-back",
+  "iliocostalis-thoracis_R": "lower-back",
+  "iliocostalis-colli_R": "neck",
+  "iliocostalis-lumborum_L": "lower-back",
+  "iliocostalis-thoracis_L": "lower-back",
+  "iliocostalis-colli": "neck",
+  "longissimus-thoracis_R": "lower-back",
+  "longissimus-thoracis_L": "lower-back",
+  "longissimus-capitis_R": "neck",
+  "longissimus-colli_R": "neck",
+  "longissimus-capitis_L": "neck",
+  "longissimus-colli_L": "neck",
+  "spinalis-capitis_R": "neck",
+  "spinalis-colli_R": "neck",
+  "spinalis-thoracis_R": "lower-back",
+  "spinalis-capitis_L": "neck",
+  "spinalis-colli_L": "neck",
+  "spinalis-thoracis_L": "lower-back",
+  "splenius-capitis_R": "neck",
+  "splenius-colli_R": "neck",
+  "splenius-capitis_L": "neck",
+  "splenius-colli_L": "neck",
+  "multifidus-colli_R": "neck",
+  "multifidus-thoracis_R": "lower-back",
+  "multifidus-lumborum_R": "lower-back",
+  "multifidus-colli_L": "neck",
+  "multifidus-thoracis_L": "lower-back",
+  "multifidus-lumborum_L": "lower-back",
+  "semispinalis-thoracis_R": "lower-back",
+  "semispinalis-colli_R": "neck",
+  "semispinalis-thoracis_L": "lower-back",
+  "semispinalis-colli_L": "neck",
+  "rotatores_L": "lower-back",
+  "rotatores_R": "lower-back",
+  "interspinales-colli_R": "neck",
+  "interspinales-thoracis_R": "lower-back",
+  "interspinales-lumborum_R": "lower-back",
+  "interspinales-colli_L": "neck",
+  "interspinales-thoracis_L": "lower-back",
+  "interspinales-lumborum_L": "lower-back",
+  "trapezius--descending-part_R": "traps",
+  "trapezius--ascending-part_R": "traps",
+  "trapezius--transverse-part_R": "traps",
+  "trapezius--descending-part_L": "traps",
+  "trapezius--ascending-part_L": "traps",
+  "trapezius--transverse-part_L": "traps",
+  "lateral-intertransversarii-lumborum--dorsal-parts_R": "lower-back",
+  "lateral-intertransversarii-lumborum--ventral-parts_R": "lower-back",
+  "lateral-intertransversarii-lumborum--dorsal-parts_L": "lower-back",
+  "lateral-intertransversarii-lumborum--ventral-parts_L": "lower-back",
+  "levator-scapulae_R": "traps",
+  "rhomboid-major_R": "rhomboids",
+  "rhomboid-minor_R": "rhomboids",
+  "latissimus-dorsi--lower-part_R": "lats",
+  "latissimus-dorsi--upper-part_R": "lats",
+  "serratus-posterior-inferior_R": null,
+  "serratus-posterior-superior_R": null,
+  "levator-scapulae_L": "traps",
+  "rhomboid-major_L": "rhomboids",
+  "rhomboid-minor_L": "rhomboids",
+  "latissimus-dorsi--lower-part_L": "lats",
+  "latissimus-dorsi--upper-part_L": "lats",
+  "serratus-posterior-inferior_L": null,
+  "serratus-posterior-superior_L": null,
+  "pectoralis-major--clavicular-head_R": "chest",
+  "pectoralis-major--sternocostal-head_R": "chest",
+  "pectoralis-major--abdominal-part_R": "chest",
+  "pectoralis-major--clavicular-head_L": "chest",
+  "pectoralis-major--sternocostal-head_L": "chest",
+  "pectoralis-major--abdominal-part_L": "chest",
+  "levatores-longi-costarum_R": "chest",
+  "levatores-breves-costarum_R": "chest",
+  "levatores-longi-costarum_L": "chest",
+  "levatores-breves-costarum_L": "chest",
+  "pectoralis-minor_R": "chest",
+  "external-intercostal_R": "chest",
+  "internal-intercostal_R": "chest",
+  "serratus-anterior--lower-part_R": "serratus",
+  "serratus-anterior--upper-part_R": "serratus",
+  "innermost-intercostal_R": "chest",
+  "subclavius_R": "chest",
+  "transversus-thoracis_R": "chest",
+  "pectoralis-minor_L": "chest",
+  "external-intercostal_L": "chest",
+  "internal-intercostal_L": "chest",
+  "serratus-anterior--lower-part_L": "serratus",
+  "serratus-anterior--upper-part_L": "serratus",
+  "innermost-intercostal_L": "chest",
+  "subclavius_L": "chest",
+  "transversus-thoracis_L": "chest",
+  "diaphragm": "abs",
+  "rectus-abdominis--lower-part_R": "abs",
+  "rectus-abdominis--upper-part_R": "abs",
+  "rectus-abdominis--lower-part_L": "abs",
+  "rectus-abdominis--upper-part_L": "abs",
+  "inguinal-ligament_L": "abs",
+  "inguinal-ligament_R": "abs",
+  "external-abdominal-oblique_R": "obliques",
+  "external-abdominal-oblique_L": "obliques",
+  "internal-abdominal-oblique_R": "obliques",
+  "internal-abdominal-oblique_L": "obliques",
+  "transversus-abdominis_R": "abs",
+  "transversus-abdominis_L": "abs",
+  "linea-alba": "abs",
+  "pyramidalis_R": "abs",
+  "quadratus-lumborum_R": "lower-back",
+  "pyramidalis_L": "abs",
+  "quadratus-lumborum_L": "lower-back",
+  "coccygeus_R": null,
+  "iliococcygeus_R": null,
+  "pubo-analis_R": null,
+  "pubococcygeus_R": null,
+  "coccygeus_L": null,
+  "iliococcygeus_L": null,
+  "pubo-analis_L": null,
+  "pubococcygeus_L": null,
+  "deltoid--acromial-part_R": "lateral-deltoid",
+  "deltoid--clavicular-part_R": "anterior-deltoid",
+  "deltoid--scapular-spinal-part_R": "posterior-deltoid",
+  "deltoid--acromial-part_L": "lateral-deltoid",
+  "deltoid--clavicular-part_L": "anterior-deltoid",
+  "deltoid--scapular-spinal-part_L": "posterior-deltoid",
+  "subscapularis_R": "posterior-deltoid",
+  "supraspinatus_R": "posterior-deltoid",
+  "teres-minor_R": "posterior-deltoid",
+  "infraspinatus_R": "posterior-deltoid",
+  "subscapularis_L": "posterior-deltoid",
+  "supraspinatus_L": "posterior-deltoid",
+  "teres-minor_L": "posterior-deltoid",
+  "infraspinatus_L": "posterior-deltoid",
+  "teres-major_R": "lats",
+  "teres-major_L": "lats",
+  "biceps-brachii--long-head_R": "biceps",
+  "biceps-brachii--short-head_R": "biceps",
+  "biceps-brachii--long-head_L": "biceps",
+  "biceps-brachii--short-head_L": "biceps",
+  "brachialis_R": "biceps",
+  "coracobrachialis_R": "biceps",
+  "brachialis_L": "biceps",
+  "coracobrachialis_L": "biceps",
+  "triceps-brachii--medial-head_R": "triceps",
+  "triceps-brachii--lateral-head_R": "triceps",
+  "triceps-brachii--long-head_R": "triceps",
+  "triceps-brachii--medial-head_L": "triceps",
+  "triceps-brachii--lateral-head_L": "triceps",
+  "triceps-brachii--long-head_L": "triceps",
+  "pronator-teres--superficial-head_R": "forearms",
+  "pronator-teres--deep-head_R": "forearms",
+  "pronator-teres--superficial-head_L": "forearms",
+  "pronator-teres--deep-head_L": "forearms",
+  "flexor-carpi-ulnaris--humeral-head_R": "forearms",
+  "flexor-carpi-ulnaris--ulnar-head_R": "forearms",
+  "flexor-carpi-ulnaris--humeral-head_L": "forearms",
+  "flexor-carpi-ulnaris--ulnar-head_L": "forearms",
+  "flexor-digitorum-superficialis--humero-ulnar-head_R": "forearms",
+  "flexor-digitorum-superficialis--humero-ulnar-head_L": "forearms",
+  "flexor-carpi-radialis_R": "forearms",
+  "palmaris-longus_R": "forearms",
+  "flexor-carpi-radialis_L": "forearms",
+  "palmaris-longus_L": "forearms",
+  "flexor-digitorum-superficialis--radial-head_R": "forearms",
+  "flexor-digitorum-profundus_R": "forearms",
+  "flexor-pollicis-longus_R": "forearms",
+  "pronator-quadratus_R": "forearms",
+  "flexor-digitorum-superficialis--radial-head_L": "forearms",
+  "flexor-digitorum-profundus_L": "forearms",
+  "flexor-pollicis-longus_L": "forearms",
+  "pronator-quadratus_L": "forearms",
+  "extensor-digitorum_R": "forearms",
+  "extensor-digitorum_L": "forearms",
+  "extensor-carpi-ulnaris--ulnar-head_R": "forearms",
+  "extensor-carpi-ulnaris--humeral-head_R": "forearms",
+  "extensor-carpi-ulnaris--ulnar-head_L": "forearms",
+  "extensor-carpi-ulnaris--humeral-head_L": "forearms",
+  "brachioradialis_R": "forearms",
+  "extensor-carpi-radialis-longus_R": "forearms",
+  "extensor-carpi-radialis-brevis_R": "forearms",
+  "anconeus_R": "triceps",
+  "extensor-digiti-minimi_R": "forearms",
+  "brachioradialis_L": "forearms",
+  "extensor-carpi-radialis-longus_L": "forearms",
+  "extensor-carpi-radialis-brevis_L": "forearms",
+  "anconeus_L": "triceps",
+  "extensor-digiti-minimi_L": "forearms",
+  "supinator_R": "forearms",
+  "supinator_L": "forearms",
+  "abductor-pollicis-longus_R": "forearms",
+  "extensor-indicis_R": "forearms",
+  "extensor-pollicis-brevis_R": "forearms",
+  "extensor-pollicis-longus_R": "forearms",
+  "abductor-pollicis-longus_L": "forearms",
+  "extensor-indicis_L": "forearms",
+  "extensor-pollicis-brevis_L": "forearms",
+  "extensor-pollicis-longus_L": "forearms",
+  "flexor-pollicis-brevis--superficial-head_R": "forearms",
+  "flexor-pollicis-brevis--deep-head_R": "forearms",
+  "flexor-pollicis-brevis--superficial-head_L": "forearms",
+  "flexor-pollicis-brevis--deep-head_L": "forearms",
+  "adductor-pollicis--oblique-head_R": "forearms",
+  "adductor-pollicis--transverse-head_R": "forearms",
+  "adductor-pollicis--oblique-head_L": "forearms",
+  "adductor-pollicis--transverse-head_L": "forearms",
+  "abductor-pollicis-brevis_R": "forearms",
+  "opponens-pollicis_R": "forearms",
+  "abductor-digiti-minimi-of-hand_R": "forearms",
+  "flexor-digiti-minimi-of-hand_R": "forearms",
+  "opponens-digiti-minimi-of-hand_R": "forearms",
+  "lumbrical-of-hand_R": "forearms",
+  "dorsal-interossei-of-hand_R": "forearms",
+  "palmar-interossei_R": "forearms",
+  "abductor-pollicis-brevis_L": "forearms",
+  "opponens-pollicis_L": "forearms",
+  "abductor-digiti-minimi-of-hand_L": "forearms",
+  "flexor-digiti-minimi-of-hand_L": "forearms",
+  "opponens-digiti-minimi-of-hand_L": "forearms",
+  "lumbrical-of-hand_L": "forearms",
+  "dorsal-interossei-of-hand_L": "forearms",
+  "palmar-interossei_L": "forearms",
+  "iliacus_R": "hip-flexors",
+  "psoas-major_R": "hip-flexors",
+  "iliacus_L": "hip-flexors",
+  "psoas-major_L": "hip-flexors",
+  "gluteus-medius--posterior-part_R": "glutes",
+  "gluteus-medius--anterior-part_R": "glutes",
+  "gluteus-maximus--lower-part_R": "glutes",
+  "gluteus-maximus--upper-part_R": "glutes",
+  "gluteus-minimus_R": "glutes",
+  "tensor-fasciae-latae_R": "glutes",
+  "gluteus-medius--posterior-part_L": "glutes",
+  "gluteus-medius--anterior-part_L": "glutes",
+  "gluteus-maximus--lower-part_L": "glutes",
+  "gluteus-maximus--upper-part_L": "glutes",
+  "gluteus-minimus_L": "glutes",
+  "tensor-fasciae-latae_L": "glutes",
+  "piriformis_R": "glutes",
+  "quadratus-femoris_R": "glutes",
+  "inferior-gemellus_R": "glutes",
+  "obturator-internus_R": "glutes",
+  "superior-gemellus_R": "glutes",
+  "piriformis_L": "glutes",
+  "quadratus-femoris_L": "glutes",
+  "inferior-gemellus_L": "glutes",
+  "obturator-internus_L": "glutes",
+  "superior-gemellus_L": "glutes",
+  "rectus-femoris_R": "quads",
+  "vastus-lateralis_R": "quads",
+  "vastus-medialis_R": "quads",
+  "vastus-intermedius_R": "quads",
+  "rectus-femoris_L": "quads",
+  "vastus-lateralis_L": "quads",
+  "vastus-medialis_L": "quads",
+  "vastus-intermedius_L": "quads",
+  "sartorius_R": "hip-flexors",
+  "sartorius_L": "hip-flexors",
+  "adductor-magnus_R": "adductors",
+  "adductor-longus_R": "adductors",
+  "pectineus_R": "adductors",
+  "adductor-brevis_R": "adductors",
+  "adductor-minimus_R": "adductors",
+  "gracilis_R": "adductors",
+  "obturator-externus_R": "adductors",
+  "adductor-magnus_L": "adductors",
+  "adductor-longus_L": "adductors",
+  "pectineus_L": "adductors",
+  "adductor-brevis_L": "adductors",
+  "adductor-minimus_L": "adductors",
+  "gracilis_L": "adductors",
+  "obturator-externus_L": "adductors",
+  "biceps-femoris--long-head_R": "hamstrings",
+  "biceps-femoris--short-head_R": "hamstrings",
+  "biceps-femoris--long-head_L": "hamstrings",
+  "biceps-femoris--short-head_L": "hamstrings",
+  "semimembranosus_R": "hamstrings",
+  "semitendinosus_R": "hamstrings",
+  "semimembranosus_L": "hamstrings",
+  "semitendinosus_L": "hamstrings",
+  "extensor-digitorum-longus_R": "shins",
+  "extensor-digitorum-longus--tendon_R": "shins",
+  "extensor-digitorum-longus_L": "shins",
+  "extensor-digitorum-longus--tendon_L": "shins",
+  "tibialis-anterior_R": "shins",
+  "fibularis-tertius_R": "shins",
+  "extensor-hallucis-longus_R": "shins",
+  "tibialis-anterior_L": "shins",
+  "fibularis-tertius_L": "shins",
+  "extensor-hallucis-longus_L": "shins",
+  "fibularis-longus_R": "calves",
+  "fibularis-brevis_R": "calves",
+  "fibularis-longus_L": "calves",
+  "fibularis-brevis_L": "calves",
+  "gastrocnemius--lateral-head_R": "calves",
+  "gastrocnemius--medial-head_R": "calves",
+  "calcaneal-tendon_R": "calves",
+  "gastrocnemius--lateral-head_L": "calves",
+  "gastrocnemius--medial-head_L": "calves",
+  "calcaneal-tendon_L": "calves",
+  "soleus_R": "calves",
+  "soleus_L": "calves",
+  "plantaris_R": "calves",
+  "plantaris_L": "calves",
+  "flexor-digitorum-longus_R": "calves",
+  "popliteus_R": "calves",
+  "tibialis-posterior_R": "calves",
+  "flexor-hallucis-longus_R": "calves",
+  "flexor-digitorum-longus_L": "calves",
+  "popliteus_L": "calves",
+  "tibialis-posterior_L": "calves",
+  "flexor-hallucis-longus_L": "calves",
+  "flexor-hallucis-brevis--medial-head_R": null,
+  "flexor-hallucis-brevis--lateral-head_R": null,
+  "flexor-hallucis-brevis--medial-head_L": null,
+  "flexor-hallucis-brevis--lateral-head_L": null,
+  "adductor-hallucis--oblique-head_R": null,
+  "adductor-hallucis--transverse-head_R": null,
+  "adductor-hallucis--oblique-head_L": null,
+  "adductor-hallucis--transverse-head_L": null,
+  "abductor-digiti-minimi-of-foot_R": null,
+  "abductor-digiti-minimi-of-foot_L": null,
+  "abductor-hallucis_R": null,
+  "extensor-digitorum-brevis_R": null,
+  "extensor-hallucis-brevis_R": null,
+  "dorsal-interossei-of-foot_R": null,
+  "flexor-digitorum-brevis_R": null,
+  "flexor-digiti-minimi-of-foot_R": null,
+  "lumbrical-of-foot_R": null,
+  "opponens-digiti-minimi-of-foot_R": null,
+  "plantar-interossei_R": null,
+  "quadratus-plantae_R": null,
+  "abductor-hallucis_L": null,
+  "extensor-digitorum-brevis_L": null,
+  "extensor-hallucis-brevis_L": null,
+  "dorsal-interossei-of-foot_L": null,
+  "flexor-digitorum-brevis_L": null,
+  "flexor-digiti-minimi-of-foot_L": null,
+  "lumbrical-of-foot_L": null,
+  "opponens-digiti-minimi-of-foot_L": null,
+  "plantar-interossei_L": null,
+  "quadratus-plantae_L": null,
+  "iliotibial-tract_R": "glutes",
+  "iliotibial-tract_L": "glutes",
+  "tendinous-arch-of-levator-ani_R": null,
+  "tendinous-arch-of-levator-ani_L": null
+ },
+ "byMuscle": {
+  "abductor-digiti-minimi-of-foot": null,
+  "abductor-digiti-minimi-of-hand": "forearms",
+  "abductor-hallucis": null,
+  "abductor-pollicis-brevis": "forearms",
+  "abductor-pollicis-longus": "forearms",
+  "adductor-brevis": "adductors",
+  "adductor-hallucis": null,
+  "adductor-longus": "adductors",
+  "adductor-magnus": "adductors",
+  "adductor-minimus": "adductors",
+  "adductor-pollicis": "forearms",
+  "anconeus": "triceps",
+  "biceps-brachii": "biceps",
+  "biceps-femoris": "hamstrings",
+  "brachialis": "biceps",
+  "brachioradialis": "forearms",
+  "bucinator": null,
+  "calcaneal-tendon": "calves",
+  "coccygeus": null,
+  "coracobrachialis": "biceps",
+  "corrugator-supercilii": null,
+  "deltoid": "lateral-deltoid",
+  "depressor-anguli-oris": null,
+  "depressor-labii-inferioris": null,
+  "depressor-septi-nasi": null,
+  "diaphragm": "abs",
+  "digastric": "neck",
+  "dorsal-interossei-of-foot": null,
+  "dorsal-interossei-of-hand": "forearms",
+  "epicranial-aponeurosis": null,
+  "extensor-carpi-radialis-brevis": "forearms",
+  "extensor-carpi-radialis-longus": "forearms",
+  "extensor-carpi-ulnaris": "forearms",
+  "extensor-digiti-minimi": "forearms",
+  "extensor-digitorum": "forearms",
+  "extensor-digitorum-brevis": null,
+  "extensor-digitorum-longus": "shins",
+  "extensor-hallucis-brevis": null,
+  "extensor-hallucis-longus": "shins",
+  "extensor-indicis": "forearms",
+  "extensor-pollicis-brevis": "forearms",
+  "extensor-pollicis-longus": "forearms",
+  "external-abdominal-oblique": "obliques",
+  "external-intercostal": "chest",
+  "fibularis-brevis": "calves",
+  "fibularis-longus": "calves",
+  "fibularis-tertius": "shins",
+  "flexor-carpi-radialis": "forearms",
+  "flexor-carpi-ulnaris": "forearms",
+  "flexor-digiti-minimi-of-foot": null,
+  "flexor-digiti-minimi-of-hand": "forearms",
+  "flexor-digitorum-brevis": null,
+  "flexor-digitorum-longus": "calves",
+  "flexor-digitorum-profundus": "forearms",
+  "flexor-digitorum-superficialis": "forearms",
+  "flexor-hallucis-brevis": null,
+  "flexor-hallucis-longus": "calves",
+  "flexor-pollicis-brevis": "forearms",
+  "flexor-pollicis-longus": "forearms",
+  "frontalis": null,
+  "gastrocnemius": "calves",
+  "geniohyoid": "neck",
+  "gluteus-maximus": "glutes",
+  "gluteus-medius": "glutes",
+  "gluteus-minimus": "glutes",
+  "gracilis": "adductors",
+  "iliacus": "hip-flexors",
+  "iliococcygeus": null,
+  "iliocostalis-colli": "neck",
+  "iliocostalis-lumborum": "lower-back",
+  "iliocostalis-thoracis": "lower-back",
+  "iliotibial-tract": "glutes",
+  "inferior-gemellus": "glutes",
+  "infraspinatus": "posterior-deltoid",
+  "inguinal-ligament": "abs",
+  "innermost-intercostal": "chest",
+  "internal-abdominal-oblique": "obliques",
+  "internal-intercostal": "chest",
+  "interspinales-colli": "neck",
+  "interspinales-lumborum": "lower-back",
+  "interspinales-thoracis": "lower-back",
+  "lateral-intertransversarii-lumborum": "lower-back",
+  "lateral-pterygoid": null,
+  "latissimus-dorsi": "lats",
+  "levator-anguli-oris": null,
+  "levator-labii-superioris": null,
+  "levator-nasolabialis": null,
+  "levator-scapulae": "traps",
+  "levatores-breves-costarum": "chest",
+  "levatores-longi-costarum": "chest",
+  "linea-alba": "abs",
+  "longissimus-capitis": "neck",
+  "longissimus-colli": "neck",
+  "longissimus-thoracis": "lower-back",
+  "longus-capitis": "neck",
+  "longus-colli": "neck",
+  "lumbrical-of-foot": null,
+  "lumbrical-of-hand": "forearms",
+  "masseter": null,
+  "medial-pterygoid": null,
+  "mentalis": null,
+  "multifidus-colli": "neck",
+  "multifidus-lumborum": "lower-back",
+  "multifidus-thoracis": "lower-back",
+  "mylohyoid": "neck",
+  "nasalis": null,
+  "obliquus-inferior-capitis": "neck",
+  "obliquus-superior-capitis": "neck",
+  "obturator-externus": "adductors",
+  "obturator-internus": "glutes",
+  "occipitalis": null,
+  "omohyoid": "neck",
+  "opponens-digiti-minimi-of-foot": null,
+  "opponens-digiti-minimi-of-hand": "forearms",
+  "opponens-pollicis": "forearms",
+  "orbicularis-oculi": null,
+  "orbicularis-oris": null,
+  "palmar-interossei": "forearms",
+  "palmaris-longus": "forearms",
+  "pectineus": "adductors",
+  "pectoralis-major": "chest",
+  "pectoralis-minor": "chest",
+  "piriformis": "glutes",
+  "plantar-interossei": null,
+  "plantaris": "calves",
+  "platysma": "neck",
+  "popliteus": "calves",
+  "procerus": null,
+  "pronator-quadratus": "forearms",
+  "pronator-teres": "forearms",
+  "psoas-major": "hip-flexors",
+  "pubo-analis": null,
+  "pubococcygeus": null,
+  "pyramidalis": "abs",
+  "quadratus-femoris": "glutes",
+  "quadratus-lumborum": "lower-back",
+  "quadratus-plantae": null,
+  "rectus-abdominis": "abs",
+  "rectus-anterior-capitis": "neck",
+  "rectus-femoris": "quads",
+  "rectus-lateralis-capitis": "neck",
+  "rectus-posterior-major-capitis": "neck",
+  "rectus-posterior-minor-capitis": "neck",
+  "rhomboid-major": "rhomboids",
+  "rhomboid-minor": "rhomboids",
+  "risorius": null,
+  "rotatores": "lower-back",
+  "sartorius": "hip-flexors",
+  "scalenus-anterior": "neck",
+  "scalenus-medius": "neck",
+  "scalenus-posterior": "neck",
+  "semimembranosus": "hamstrings",
+  "semispinalis-colli": "neck",
+  "semispinalis-thoracis": "lower-back",
+  "semitendinosus": "hamstrings",
+  "serratus-anterior": "serratus",
+  "serratus-posterior-inferior": null,
+  "serratus-posterior-superior": null,
+  "soleus": "calves",
+  "spinalis-capitis": "neck",
+  "spinalis-colli": "neck",
+  "spinalis-thoracis": "lower-back",
+  "splenius-capitis": "neck",
+  "splenius-colli": "neck",
+  "sternocleidomastoid": "neck",
+  "sternohyoid": "neck",
+  "sternothyroid": "neck",
+  "stylohyoid": "neck",
+  "subclavius": "chest",
+  "subscapularis": "posterior-deltoid",
+  "superior-gemellus": "glutes",
+  "supinator": "forearms",
+  "supraspinatus": "posterior-deltoid",
+  "temporalis": null,
+  "temporoparietalis": null,
+  "tendinous-arch-of-levator-ani": null,
+  "tensor-fasciae-latae": "glutes",
+  "teres-major": "lats",
+  "teres-minor": "posterior-deltoid",
+  "thyrohyoid": "neck",
+  "tibialis-anterior": "shins",
+  "tibialis-posterior": "calves",
+  "transversus-abdominis": "abs",
+  "transversus-thoracis": "chest",
+  "trapezius": "traps",
+  "triceps-brachii": "triceps",
+  "vastus-intermedius": "quads",
+  "vastus-lateralis": "quads",
+  "vastus-medialis": "quads",
+  "zygomaticus-major": null,
+  "zygomaticus-minor": null
+ },
+ "byPart": {
+  "deltoid--clavicular-part": "anterior-deltoid",
+  "deltoid--acromial-part": "lateral-deltoid",
+  "deltoid--scapular-spinal-part": "posterior-deltoid"
+ },
+ "kinds": {
+  "parietal-bone_R": "bone",
+  "parietal-bone_L": "bone",
+  "frontal-bone": "bone",
+  "occipital-bone": "bone",
+  "sphenoid-bone": "bone",
+  "temporal-bone_R": "bone",
+  "ethmoid-bone": "bone",
+  "inferior-nasal-concha-bone_R": "bone",
+  "lacrimal-bone_R": "bone",
+  "nasal-bone_R": "bone",
+  "maxilla_R": "bone",
+  "palatine-bone_R": "bone",
+  "zygomatic-bone_R": "bone",
+  "mandible": "bone",
+  "hyoid-bone": "bone",
+  "upper-medial-incisor_R": "bone",
+  "upper-lateral-incisor_R": "bone",
+  "upper-canine_R": "bone",
+  "lower-medial-incisor_R": "bone",
+  "lower-lateral-incisor_R": "bone",
+  "lower-canine_R": "bone",
+  "upper-first-premolar_R": "bone",
+  "upper-second-premolar_R": "bone",
+  "upper-first-molar-tooth_R": "bone",
+  "upper-second-molar-tooth_R": "bone",
+  "lower-first-premolar_R": "bone",
+  "lower-second-premolar_R": "bone",
+  "lower-first-molar-tooth_R": "bone",
+  "lower-second-molar-tooth_R": "bone",
+  "atlas-c1": "bone",
+  "vertebra-c6": "bone",
+  "vertebra-c3": "bone",
+  "vertebra-c5": "bone",
+  "vertebra-c7": "bone",
+  "vertebra-c4": "bone",
+  "vertebra-t2": "bone",
+  "vertebra-t3": "bone",
+  "vertebra-t4": "bone",
+  "vertebra-t5": "bone",
+  "vertebra-t6": "bone",
+  "vertebra-t7": "bone",
+  "vertebra-t9": "bone",
+  "vertebra-t10": "bone",
+  "vertebra-t11": "bone",
+  "vertebra-t12": "bone",
+  "vertebra-t8": "bone",
+  "vertebra-t1": "bone",
+  "vertebra-l1": "bone",
+  "vertebra-l2": "bone",
+  "vertebra-l4": "bone",
+  "vertebra-l5": "bone",
+  "vertebra-l3": "bone",
+  "coccyx": "bone",
+  "fifth-rib_R": "bone",
+  "first-rib_R": "bone",
+  "fourth-rib_R": "bone",
+  "second-rib_R": "bone",
+  "seventh-rib_R": "bone",
+  "sixth-rib_R": "bone",
+  "third-rib_R": "bone",
+  "eleventh-rib_R": "bone",
+  "twelfth-rib_R": "bone",
+  "eighth-rib_R": "bone",
+  "ninth-rib_R": "bone",
+  "tenth-rib_R": "bone",
+  "manubrium-of-sternum": "bone",
+  "xiphoid-process": "bone",
+  "body-of-sternum": "bone",
+  "costal-cartilage-of-first-rib_R": "bone",
+  "costal-cartilage-of-second-rib_R": "bone",
+  "costal-cartilage-of-third-rib_R": "bone",
+  "costal-cartilage-of-fourth-rib_R": "bone",
+  "costal-cartilage-of-fifth-rib_R": "bone",
+  "costal-cartilage-of-sixth-rib_R": "bone",
+  "costal-cartilage-of-seventh-rib_R": "bone",
+  "costal-cartilage-of-eighth-rib_R": "bone",
+  "costal-cartilage-of-tenth-rib_R": "bone",
+  "costal-cartilage-of-ninth-rib_R": "bone",
+  "clavicle_R": "bone",
+  "humerus_R": "bone",
+  "patella_R": "bone",
+  "talus_R": "bone",
+  "calcaneus_R": "bone",
+  "navicular-bone_R": "bone",
+  "cuboid-bone_R": "bone",
+  "intermediate-cuneiform-bone_R": "bone",
+  "lateral-cuneiform-bone_R": "bone",
+  "medial-cuneiform-bone_R": "bone",
+  "first-metatarsal-bone_R": "bone",
+  "fifth-metatarsal-bone_R": "bone",
+  "second-metatarsal-bone_R": "bone",
+  "third-metatarsal-bone_R": "bone",
+  "fourth-metatarsal-bone_R": "bone",
+  "distal-phalanx-of-fifth-finger-of-foot_R": "bone",
+  "distal-phalanx-of-first-finger-of-foot_R": "bone",
+  "distal-phalanx-of-fourth-finger-of-foot_R": "bone",
+  "distal-phalanx-of-second-finger-of-foot_R": "bone",
+  "distal-phalanx-of-third-finger-of-foot_R": "bone",
+  "middle-phalanx-of-second-finger-of-foot_R": "bone",
+  "middle-phalanx-of-third-finger-of-foot_R": "bone",
+  "middle-phalanx-of-fourth-finger-of-foot_R": "bone",
+  "middle-phalanx-of-fifth-finger-of-foot_R": "bone",
+  "proximal-phalanx-of-first-finger-of-foot_R": "bone",
+  "proximal-phalanx-of-second-finger-of-foot_R": "bone",
+  "proximal-phalanx-of-third-finger-of-foot_R": "bone",
+  "proximal-phalanx-of-fourth-finger-of-foot_R": "bone",
+  "proximal-phalanx-of-fifth-finger-of-foot_R": "bone",
+  "sesamoid-bones-of-foot_R": "bone",
+  "distal-phalanx-of-first-finger-of-hand_R": "bone",
+  "distal-phalanx-of-second-finger-of-hand_R": "bone",
+  "distal-phalanx-of-third-finger-of-hand_R": "bone",
+  "distal-phalanx-of-fourth-finger-of-hand_R": "bone",
+  "distal-phalanx-of-fifth-finger-of-hand_R": "bone",
+  "middle-phalanx-of-second-finger-of-hand_R": "bone",
+  "middle-phalanx-of-third-finger-of-hand_R": "bone",
+  "middle-phalanx-of-fourth-finger-of-hand_R": "bone",
+  "middle-phalanx-of-fifth-finger-of-hand_R": "bone",
+  "proximal-phalanx-of-first-finger-of-hand_R": "bone",
+  "proximal-phalanx-of-second-finger-of-hand_R": "bone",
+  "proximal-phalanx-of-third-finger-of-hand_R": "bone",
+  "proximal-phalanx-of-fourth-finger-of-hand_R": "bone",
+  "proximal-phalanx-of-fifth-finger-of-hand_R": "bone",
+  "first-metacarpal-bone_R": "bone",
+  "second-metacarpal-bone_R": "bone",
+  "third-metacarpal-bone_R": "bone",
+  "fourth-metacarpal-bone_R": "bone",
+  "fifth-metacarpal-bone_R": "bone",
+  "capitate-bone_R": "bone",
+  "hamate-bone_R": "bone",
+  "lunate-bone_R": "bone",
+  "pisiform-bone_R": "bone",
+  "scaphoid-bone_R": "bone",
+  "trapezium-bone_R": "bone",
+  "trapezoid-bone_R": "bone",
+  "triquetrum-bone_R": "bone",
+  "axis-c2": "bone",
+  "scapula_R": "bone",
+  "radius_R": "bone",
+  "ulna_R": "bone",
+  "femur_R": "bone",
+  "hip-bone_R": "bone",
+  "tibia_R": "bone",
+  "fibula_R": "bone",
+  "sacrum": "bone",
+  "temporal-bone_L": "bone",
+  "inferior-nasal-concha-bone_L": "bone",
+  "lacrimal-bone_L": "bone",
+  "nasal-bone_L": "bone",
+  "vomer": "bone",
+  "maxilla_L": "bone",
+  "palatine-bone_L": "bone",
+  "zygomatic-bone_L": "bone",
+  "upper-medial-incisor_L": "bone",
+  "upper-lateral-incisor_L": "bone",
+  "upper-canine_L": "bone",
+  "lower-medial-incisor_L": "bone",
+  "lower-lateral-incisor_L": "bone",
+  "lower-canine_L": "bone",
+  "upper-first-premolar_L": "bone",
+  "upper-second-premolar_L": "bone",
+  "upper-first-molar-tooth_L": "bone",
+  "upper-second-molar-tooth_L": "bone",
+  "lower-first-premolar_L": "bone",
+  "lower-second-premolar_L": "bone",
+  "lower-first-molar-tooth_L": "bone",
+  "lower-second-molar-tooth_L": "bone",
+  "fifth-rib_L": "bone",
+  "first-rib_L": "bone",
+  "fourth-rib_L": "bone",
+  "second-rib_L": "bone",
+  "seventh-rib_L": "bone",
+  "sixth-rib_L": "bone",
+  "third-rib_L": "bone",
+  "eleventh-rib_L": "bone",
+  "twelfth-rib_L": "bone",
+  "ninth-rib_L": "bone",
+  "tenth-rib_L": "bone",
+  "costal-cartilage-of-first-rib_L": "bone",
+  "costal-cartilage-of-second-rib_L": "bone",
+  "costal-cartilage-of-third-rib_L": "bone",
+  "costal-cartilage-of-fourth-rib_L": "bone",
+  "costal-cartilage-of-fifth-rib_L": "bone",
+  "costal-cartilage-of-sixth-rib_L": "bone",
+  "costal-cartilage-of-seventh-rib_L": "bone",
+  "costal-cartilage-of-eighth-rib_L": "bone",
+  "costal-cartilage-of-tenth-rib_L": "bone",
+  "costal-cartilage-of-ninth-rib_L": "bone",
+  "clavicle_L": "bone",
+  "humerus_L": "bone",
+  "patella_L": "bone",
+  "talus_L": "bone",
+  "calcaneus_L": "bone",
+  "navicular-bone_L": "bone",
+  "cuboid-bone_L": "bone",
+  "intermediate-cuneiform-bone_L": "bone",
+  "lateral-cuneiform-bone_L": "bone",
+  "medial-cuneiform-bone_L": "bone",
+  "first-metatarsal-bone_L": "bone",
+  "fifth-metatarsal-bone_L": "bone",
+  "second-metatarsal-bone_L": "bone",
+  "third-metatarsal-bone_L": "bone",
+  "fourth-metatarsal-bone_L": "bone",
+  "distal-phalanx-of-fifth-finger-of-foot_L": "bone",
+  "distal-phalanx-of-first-finger-of-foot_L": "bone",
+  "distal-phalanx-of-fourth-finger-of-foot_L": "bone",
+  "distal-phalanx-of-second-finger-of-foot_L": "bone",
+  "distal-phalanx-of-third-finger-of-foot_L": "bone",
+  "middle-phalanx-of-second-finger-of-foot_L": "bone",
+  "middle-phalanx-of-third-finger-of-foot_L": "bone",
+  "middle-phalanx-of-fourth-finger-of-foot_L": "bone",
+  "middle-phalanx-of-fifth-finger-of-foot_L": "bone",
+  "proximal-phalanx-of-first-finger-of-foot_L": "bone",
+  "proximal-phalanx-of-second-finger-of-foot_L": "bone",
+  "proximal-phalanx-of-third-finger-of-foot_L": "bone",
+  "proximal-phalanx-of-fourth-finger-of-foot_L": "bone",
+  "proximal-phalanx-of-fifth-finger-of-foot_L": "bone",
+  "sesamoid-bones-of-foot_L": "bone",
+  "distal-phalanx-of-first-finger-of-hand_L": "bone",
+  "distal-phalanx-of-second-finger-of-hand_L": "bone",
+  "distal-phalanx-of-third-finger-of-hand_L": "bone",
+  "distal-phalanx-of-fourth-finger-of-hand_L": "bone",
+  "distal-phalanx-of-fifth-finger-of-hand_L": "bone",
+  "middle-phalanx-of-second-finger-of-hand_L": "bone",
+  "middle-phalanx-of-third-finger-of-hand_L": "bone",
+  "middle-phalanx-of-fourth-finger-of-hand_L": "bone",
+  "middle-phalanx-of-fifth-finger-of-hand_L": "bone",
+  "proximal-phalanx-of-first-finger-of-hand_L": "bone",
+  "proximal-phalanx-of-second-finger-of-hand_L": "bone",
+  "proximal-phalanx-of-third-finger-of-hand_L": "bone",
+  "proximal-phalanx-of-fourth-finger-of-hand_L": "bone",
+  "proximal-phalanx-of-fifth-finger-of-hand_L": "bone",
+  "first-metacarpal-bone_L": "bone",
+  "second-metacarpal-bone_L": "bone",
+  "third-metacarpal-bone_L": "bone",
+  "fourth-metacarpal-bone_L": "bone",
+  "fifth-metacarpal-bone_L": "bone",
+  "capitate-bone_L": "bone",
+  "hamate-bone_L": "bone",
+  "lunate-bone_L": "bone",
+  "pisiform-bone_L": "bone",
+  "scaphoid-bone_L": "bone",
+  "trapezium-bone_L": "bone",
+  "trapezoid-bone_L": "bone",
+  "triquetrum-bone_L": "bone",
+  "scapula_L": "bone",
+  "radius_L": "bone",
+  "ulna_L": "bone",
+  "femur_L": "bone",
+  "hip-bone_L": "bone",
+  "tibia_L": "bone",
+  "fibula_L": "bone",
+  "posterior-cells-of-ethmoid-bone_L": "bone",
+  "middle-cells-of-ethmoid-bone_L": "bone",
+  "anterior-cells-of-ethmoid-bone_L": "bone",
+  "posterior-cells-of-ethmoid-bone_R": "bone",
+  "middle-cells-of-ethmoid-bone_R": "bone",
+  "anterior-cells-of-ethmoid-bone_R": "bone",
+  "eighth-rib_L": "bone",
+  "intervertebral-disc-c2-c3": "bone",
+  "intervertebral-disc-c3-c4": "bone",
+  "intervertebral-disc-c4-c5": "bone",
+  "intervertebral-disc-c5-c6": "bone",
+  "intervertebral-disc-c6-c7": "bone",
+  "intervertebral-disc-c7-t1": "bone",
+  "intervertebral-disc-l1-l2": "bone",
+  "intervertebral-disc-l2-l3": "bone",
+  "intervertebral-disc-l3-l4": "bone",
+  "intervertebral-disc-l4-l5": "bone",
+  "intervertebral-disc-l5-s1": "bone",
+  "intervertebral-disc-t1-t2": "bone",
+  "intervertebral-disc-t10-t11": "bone",
+  "intervertebral-disc-t11-t12": "bone",
+  "intervertebral-disc-t12-l1": "bone",
+  "intervertebral-disc-t2-t3": "bone",
+  "intervertebral-disc-t3-t4": "bone",
+  "intervertebral-disc-t4-t5": "bone",
+  "intervertebral-disc-t5-t6": "bone",
+  "intervertebral-disc-t6-t7": "bone",
+  "intervertebral-disc-t7-t8": "bone",
+  "intervertebral-disc-t8-t9": "bone",
+  "intervertebral-disc-t9-t10": "bone",
+  "interpubic-disc": "bone",
+  "anterior-meniscotibial-ligament-medial-meniscus_R": "bone",
+  "posterior-meniscotibial-ligament-medial-meniscus_R": "bone",
+  "anterior-meniscotibial-ligament-medial-meniscus_L": "bone",
+  "posterior-meniscotibial-ligament-medial-meniscus_L": "bone",
+  "medial-meniscus_R": "bone",
+  "anterior-meniscotibial-ligament-lateral-meniscus_R": "bone",
+  "posterior-meniscotibial-ligament-lateral-meniscus_R": "bone",
+  "medial-meniscus_L": "bone",
+  "anterior-meniscotibial-ligament-lateral-meniscus_L": "bone",
+  "posterior-meniscotibial-ligament-lateral-meniscus_L": "bone",
+  "lateral-meniscus_R": "bone",
+  "meniscopatellar-ligament_R": "bone",
+  "lateral-meniscus_L": "bone",
+  "meniscopatellar-ligament_L": "bone",
+  "head": "head"
+ },
+ "unlayered": [
+  "frontalis_R",
+  "occipitalis_R",
+  "epicranial-aponeurosis_R",
+  "frontalis_L",
+  "occipitalis_L",
+  "epicranial-aponeurosis_L",
+  "temporoparietalis_R",
+  "temporoparietalis_L",
+  "nasalis_R",
+  "nasalis_L",
+  "orbicularis-oculi--orbital-part_R",
+  "orbicularis-oculi--palpebral-part_R",
+  "orbicularis-oculi--orbital-part_L",
+  "orbicularis-oculi--palpebral-part_L",
+  "orbicularis-oris_R",
+  "orbicularis-oris_L",
+  "zygomaticus-major_R",
+  "corrugator-supercilii_R",
+  "depressor-anguli-oris_R",
+  "depressor-labii-inferioris_R",
+  "levator-anguli-oris_R",
+  "procerus_R",
+  "risorius_R",
+  "zygomaticus-minor_R",
+  "levator-labii-superioris_R",
+  "depressor-septi-nasi_R",
+  "mentalis_R",
+  "levator-nasolabialis_R",
+  "bucinator_R",
+  "zygomaticus-major_L",
+  "corrugator-supercilii_L",
+  "depressor-anguli-oris_L",
+  "depressor-labii-inferioris_L",
+  "levator-anguli-oris_L",
+  "procerus_L",
+  "risorius_L",
+  "zygomaticus-minor_L",
+  "levator-labii-superioris_L",
+  "depressor-septi-nasi_L",
+  "mentalis_L",
+  "levator-nasolabialis_L",
+  "bucinator_L",
+  "masseter--superficial-part_R",
+  "masseter--deep-part_R",
+  "masseter--superficial-part_L",
+  "masseter--deep-part_L",
+  "medial-pterygoid_R",
+  "medial-pterygoid_L",
+  "lateral-pterygoid--inferior-head_R",
+  "lateral-pterygoid--superior-head_R",
+  "lateral-pterygoid--inferior-head_L",
+  "lateral-pterygoid--superior-head_L",
+  "temporalis_R",
+  "temporalis_L",
+  "serratus-posterior-inferior_R",
+  "serratus-posterior-superior_R",
+  "serratus-posterior-inferior_L",
+  "serratus-posterior-superior_L",
+  "coccygeus_R",
+  "iliococcygeus_R",
+  "pubo-analis_R",
+  "pubococcygeus_R",
+  "coccygeus_L",
+  "iliococcygeus_L",
+  "pubo-analis_L",
+  "pubococcygeus_L",
+  "flexor-hallucis-brevis--medial-head_R",
+  "flexor-hallucis-brevis--lateral-head_R",
+  "flexor-hallucis-brevis--medial-head_L",
+  "flexor-hallucis-brevis--lateral-head_L",
+  "adductor-hallucis--oblique-head_R",
+  "adductor-hallucis--transverse-head_R",
+  "adductor-hallucis--oblique-head_L",
+  "adductor-hallucis--transverse-head_L",
+  "abductor-digiti-minimi-of-foot_R",
+  "abductor-digiti-minimi-of-foot_L",
+  "abductor-hallucis_R",
+  "extensor-digitorum-brevis_R",
+  "extensor-hallucis-brevis_R",
+  "dorsal-interossei-of-foot_R",
+  "flexor-digitorum-brevis_R",
+  "flexor-digiti-minimi-of-foot_R",
+  "lumbrical-of-foot_R",
+  "opponens-digiti-minimi-of-foot_R",
+  "plantar-interossei_R",
+  "quadratus-plantae_R",
+  "abductor-hallucis_L",
+  "extensor-digitorum-brevis_L",
+  "extensor-hallucis-brevis_L",
+  "dorsal-interossei-of-foot_L",
+  "flexor-digitorum-brevis_L",
+  "flexor-digiti-minimi-of-foot_L",
+  "lumbrical-of-foot_L",
+  "opponens-digiti-minimi-of-foot_L",
+  "plantar-interossei_L",
+  "quadratus-plantae_L",
+  "tendinous-arch-of-levator-ani_R",
+  "tendinous-arch-of-levator-ani_L"
+ ],
+ "clips": {
+  "adductor-rock-back": {
+   "duration": 6.5,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "ankle-balance": {
+   "duration": 10,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.2
+    },
+    {
+     "id": "hold",
+     "from": 0.2,
+     "to": 0.85
+    },
+    {
+     "id": "lower",
+     "from": 0.85,
+     "to": 1
+    }
+   ]
+  },
+  "back-extension": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lift",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "role": "hip-pad",
+     "a": [
+      0,
+      0.7733,
+      0.0246
+     ],
+     "b": [
+      0,
+      0.5788,
+      -0.1768
+     ],
+     "width": 0.36,
+     "thickness": 0.09
+    },
+    {
+     "type": "slab",
+     "role": "foot-plate",
+     "a": [
+      0,
+      0.3374,
+      -0.7044
+     ],
+     "b": [
+      0,
+      0.2153,
+      -0.4479
+     ],
+     "width": 0.42,
+     "thickness": 0.03
+    },
+    {
+     "type": "line",
+     "role": "ankle-roller",
+     "a": [
+      0.22,
+      0.4595,
+      -0.5907
+     ],
+     "b": [
+      -0.22,
+      0.4595,
+      -0.5907
+     ]
+    }
+   ]
+  },
+  "back-squat": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.52
+    },
+    {
+     "id": "ascent",
+     "from": 0.52,
+     "to": 0.88
+    },
+    {
+     "id": "top",
+     "from": 0.88,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    }
+   ]
+  },
+  "band-ankle-eversion": {
+   "duration": 5,
+   "phases": [
+    {
+     "id": "evert",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "band",
+     "loop": true,
+     "joints": [
+      "LeftFoot",
+      "RightFoot"
+     ],
+     "at": [
+      [
+       0.0035,
+       0.097,
+       0.0378
+      ],
+      [
+       -0.0035,
+       0.097,
+       0.0378
+      ]
+     ],
+     "wrap": [
+      0.0397,
+      0.0397
+     ],
+     "width": 0.04
+    }
+   ]
+  },
+  "band-pull-apart": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "squeeze",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "band",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "width": 0.035,
+     "wrap": 0.028,
+     "rest": 0.31
+    }
+   ]
+  },
+  "banded-side-walk": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "left-step",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "right-follow",
+     "from": 0.25,
+     "to": 0.5
+    },
+    {
+     "id": "right-step",
+     "from": 0.5,
+     "to": 0.75
+    },
+    {
+     "id": "left-follow",
+     "from": 0.75,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "band",
+     "loop": true,
+     "joints": [
+      "LeftUpLeg",
+      "RightUpLeg"
+     ],
+     "at": [
+      [
+       -0.0055,
+       0.2642,
+       0.0049
+      ],
+      [
+       0.0057,
+       0.2642,
+       0.0049
+      ]
+     ],
+     "wrap": [
+      0.0827,
+      0.0827
+     ],
+     "width": 0.05
+    }
+   ]
+  },
+  "barbell-row": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    }
+   ]
+  },
+  "bench-press": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "press",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.4282,
+      0.106
+     ],
+     "b": [
+      0,
+      0.4456,
+      -0.6819
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "biceps-curl": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "curl",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.48
+    },
+    {
+     "id": "lower",
+     "from": 0.48,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "bird-dog": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "reach-a",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "return-a",
+     "from": 0.3,
+     "to": 0.5
+    },
+    {
+     "id": "reach-b",
+     "from": 0.5,
+     "to": 0.8
+    },
+    {
+     "id": "return-b",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "butterfly-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "cable-crossover": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "squeeze",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "stretch",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      1.2,
+      2.25,
+      0.3063
+     ],
+     "joint": "LeftHand"
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      -1.2,
+      2.25,
+      0.3063
+     ],
+     "joint": "RightHand"
+    }
+   ]
+  },
+  "cable-external-rotation": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "rotate",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ],
+     "length": 0.14,
+     "stirrup": true
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      -1.0098,
+      1.1625,
+      0.2702
+     ],
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ]
+    },
+    {
+     "type": "line",
+     "role": "towel-roll",
+     "a": [
+      0.1835,
+      1.1237,
+      -0.0727
+     ],
+     "b": [
+      0.1349,
+      1.1355,
+      0.0687
+     ],
+     "radius": 0.0256,
+     "follow": {
+      "joint": "LeftArm",
+      "rest": [
+       0.1651,
+       1.3928,
+       -0.0218
+      ]
+     }
+    }
+   ]
+  },
+  "cable-internal-rotation": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "rotate",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ],
+     "length": 0.14,
+     "stirrup": true
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      1.3937,
+      1.1263,
+      0.2764
+     ],
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ]
+    },
+    {
+     "type": "line",
+     "role": "towel-roll",
+     "a": [
+      0.1855,
+      1.124,
+      -0.0667
+     ],
+     "b": [
+      0.1329,
+      1.1386,
+      0.073
+     ],
+     "radius": 0.0239,
+     "follow": {
+      "joint": "LeftArm",
+      "rest": [
+       0.1651,
+       1.3928,
+       -0.0218
+      ]
+     }
+    }
+   ]
+  },
+  "calf-raise": {
+   "duration": 2.7917,
+   "phases": [
+    {
+     "id": "rise",
+     "from": 0,
+     "to": 0.35
+    },
+    {
+     "id": "top",
+     "from": 0.35,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "calf-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      0.5246
+     ],
+     "b": [
+      0,
+      2.2,
+      0.5246
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "cat-cow": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "hold",
+     "from": 0.25,
+     "to": 0.55
+    },
+    {
+     "id": "release",
+     "from": 0.55,
+     "to": 1
+    }
+   ]
+  },
+  "chest-press-machine": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "lockout",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "stretch",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.2948,
+      -0.1727
+     ],
+     "max": [
+      0.2,
+      0.3548,
+      0.2673
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.3841,
+      -0.0837
+     ],
+     "b": [
+      0,
+      1.1497,
+      -0.2669
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    },
+    {
+     "type": "cable",
+     "role": "lever",
+     "from": [
+      0.3,
+      1.75,
+      0.455
+     ],
+     "joint": "LeftHand",
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "crank": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.6294,
+       -0.15,
+       0
+      ],
+      [
+       0.8991,
+       0,
+       0
+      ]
+     ],
+     "grip": [
+      [
+       0.8991,
+       0,
+       0
+      ],
+      [
+       0.8991,
+       0,
+       -0.1734
+      ]
+     ]
+    },
+    {
+     "type": "cable",
+     "role": "lever",
+     "from": [
+      -0.3,
+      1.75,
+      0.455
+     ],
+     "joint": "RightHand",
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "crank": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.6294,
+       -0.15,
+       0
+      ],
+      [
+       0.8991,
+       0,
+       0
+      ]
+     ],
+     "grip": [
+      [
+       0.8991,
+       0,
+       0
+      ],
+      [
+       0.8991,
+       0,
+       0.1734
+      ]
+     ]
+    }
+   ]
+  },
+  "childs-pose": {
+   "duration": 12,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "chin-tuck": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "tuck",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "chin-up": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "hang",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "pull-up-bar",
+     "a": [
+      0.5,
+      2.2001,
+      0.0001
+     ],
+     "b": [
+      -0.5,
+      2.2001,
+      0.0001
+     ]
+    }
+   ]
+  },
+  "clamshell": {
+   "duration": 4.5,
+   "phases": [
+    {
+     "id": "open",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "band",
+     "loop": true,
+     "joints": [
+      "LeftUpLeg",
+      "RightUpLeg"
+     ],
+     "at": [
+      [
+       -0.0024,
+       0.2942,
+       0.0104
+      ],
+      [
+       0.0024,
+       0.2942,
+       0.0101
+      ]
+     ],
+     "wrap": [
+      0.0784,
+      0.0785
+     ],
+     "width": 0.05
+    }
+   ]
+  },
+  "cobra-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "copenhagen-plank": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.35
+    },
+    {
+     "id": "top",
+     "from": 0.35,
+     "to": 0.55
+    },
+    {
+     "id": "lower",
+     "from": 0.55,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "bench",
+     "min": [
+      0.3104,
+      0.3388,
+      -0.22
+     ],
+     "max": [
+      0.933,
+      0.3899,
+      0.2004
+     ],
+     "follow": {
+      "joint": "RightForeArm",
+      "rest": [
+       -0.6113,
+       0.0418,
+       0.0078
+      ]
+     }
+    },
+    {
+     "type": "line",
+     "role": "bench-leg",
+     "a": [
+      0.3304,
+      0.3388,
+      0.1804
+     ],
+     "b": [
+      0.3304,
+      0.0099,
+      0.1804
+     ]
+    },
+    {
+     "type": "line",
+     "role": "bench-leg",
+     "a": [
+      0.3304,
+      0.3388,
+      -0.2
+     ],
+     "b": [
+      0.3304,
+      0.0099,
+      -0.2
+     ]
+    },
+    {
+     "type": "line",
+     "role": "bench-leg",
+     "a": [
+      0.913,
+      0.3388,
+      0.1804
+     ],
+     "b": [
+      0.913,
+      0.0099,
+      0.1804
+     ]
+    },
+    {
+     "type": "line",
+     "role": "bench-leg",
+     "a": [
+      0.913,
+      0.3388,
+      -0.2
+     ],
+     "b": [
+      0.913,
+      0.0099,
+      -0.2
+     ]
+    }
+   ]
+  },
+  "couch-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "min": [
+      -0.45,
+      0.0099,
+      -0.7811
+     ],
+     "max": [
+      0.45,
+      0.4023,
+      -0.3311
+     ]
+    },
+    {
+     "type": "box",
+     "role": "kneel-pad",
+     "min": [
+      -0.0052,
+      0.0099,
+      -0.3751
+     ],
+     "max": [
+      0.2548,
+      0.0299,
+      -0.0551
+     ]
+    }
+   ]
+  },
+  "cross-body-shoulder-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "crunch": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "curl",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "rest",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "dead-bug": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "reach-a",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "return-a",
+     "from": 0.25,
+     "to": 0.5
+    },
+    {
+     "id": "reach-b",
+     "from": 0.5,
+     "to": 0.75
+    },
+    {
+     "id": "return-b",
+     "from": 0.75,
+     "to": 1
+    }
+   ]
+  },
+  "dead-hang": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "pull-up-bar",
+     "a": [
+      0.5867,
+      2.1998,
+      0.0471
+     ],
+     "b": [
+      -0.5867,
+      2.1998,
+      0.0471
+     ]
+    }
+   ]
+  },
+  "deadlift": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "floor",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    }
+   ]
+  },
+  "decline-squat": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.45
+    },
+    {
+     "id": "bottom",
+     "from": 0.45,
+     "to": 0.55
+    },
+    {
+     "id": "rise",
+     "from": 0.55,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.2397,
+      -0.1032
+     ],
+     "b": [
+      0,
+      0.0263,
+      0.3508
+     ],
+     "width": 0.5,
+     "thickness": 0.03
+    },
+    {
+     "type": "box",
+     "min": [
+      -0.25,
+      0.0099,
+      -0.0968
+     ],
+     "max": [
+      0.25,
+      0.2147,
+      -0.0568
+     ]
+    }
+   ]
+  },
+  "deep-squat-hold": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "diaphragmatic-breathing": {
+   "duration": 10,
+   "phases": [
+    {
+     "id": "inhale",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "full",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "exhale",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "rest",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "dips": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "press",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "dip-bar",
+     "a": [
+      0.2124,
+      1.3627,
+      0.3533
+     ],
+     "b": [
+      0.2124,
+      1.3627,
+      -0.3467
+     ]
+    },
+    {
+     "type": "line",
+     "role": "dip-bar",
+     "a": [
+      -0.2124,
+      1.3627,
+      0.3533
+     ],
+     "b": [
+      -0.2124,
+      1.3627,
+      -0.3467
+     ]
+    }
+   ]
+  },
+  "doorway-lat-stretch": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "post",
+     "a": [
+      0.1405,
+      0.0099,
+      0.5392
+     ],
+     "b": [
+      0.1405,
+      2.1,
+      0.5392
+     ]
+    }
+   ]
+  },
+  "dumbbell-fly": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "stretch",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "raise",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.4282,
+      0.106
+     ],
+     "b": [
+      0,
+      0.4456,
+      -0.6819
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "eccentric-forearm-twist": {
+   "duration": 10,
+   "phases": [
+    {
+     "id": "twist",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "reach",
+     "from": 0.3,
+     "to": 0.5
+    },
+    {
+     "id": "untwist",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "reset",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 0.3,
+     "radius": 0.02
+    }
+   ]
+  },
+  "eccentric-heel-drop": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "rise",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "shift",
+     "from": 0.25,
+     "to": 0.35
+    },
+    {
+     "id": "lower",
+     "from": 0.35,
+     "to": 0.85
+    },
+    {
+     "id": "bottom",
+     "from": 0.85,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "min": [
+      -0.25,
+      0.0099,
+      0.0412
+     ],
+     "max": [
+      0.25,
+      0.1798,
+      0.4412
+     ]
+    },
+    {
+     "type": "line",
+     "role": "rail",
+     "a": [
+      -0.2938,
+      1.173,
+      0.5972
+     ],
+     "b": [
+      -0.2938,
+      1.173,
+      -0.4028
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      -0.3188,
+      1.138,
+      0.5722
+     ],
+     "max": [
+      -0.2688,
+      1.168,
+      0.6222
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      -0.3188,
+      1.138,
+      -0.4278
+     ],
+     "max": [
+      -0.2688,
+      1.168,
+      -0.3778
+     ]
+    }
+   ]
+  },
+  "face-pull": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      0,
+      1.679,
+      1.4471
+     ],
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "rope": 0.48
+    }
+   ]
+  },
+  "farmers-carry": {
+   "duration": 2.4167,
+   "phases": [
+    {
+     "id": "left-lift",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "left-plant",
+     "from": 0.25,
+     "to": 0.5
+    },
+    {
+     "id": "right-lift",
+     "from": 0.5,
+     "to": 0.75
+    },
+    {
+     "id": "right-plant",
+     "from": 0.75,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "figure-four-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "finger-extension-band": {
+   "duration": 5,
+   "phases": [
+    {
+     "id": "open",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "band",
+     "joints": [
+      "Distal phalanx of hand-1st finger.l",
+      "Distal phalanx of hand-2nd finger.l"
+     ],
+     "width": 0.006,
+     "wrap": 0.006
+    },
+    {
+     "type": "band",
+     "joints": [
+      "Distal phalanx of hand-2nd finger.l",
+      "Distal phalanx of hand-3rd finger.l"
+     ],
+     "width": 0.006,
+     "wrap": 0.006
+    },
+    {
+     "type": "band",
+     "joints": [
+      "Distal phalanx of hand-3rd finger.l",
+      "Distal phalanx of hand-4th finger.l"
+     ],
+     "width": 0.006,
+     "wrap": 0.006
+    },
+    {
+     "type": "band",
+     "joints": [
+      "Distal phalanx of hand-4th finger.l",
+      "Distal phalanx of hand-5th finger.l"
+     ],
+     "width": 0.006,
+     "wrap": 0.006
+    },
+    {
+     "type": "band",
+     "joints": [
+      "Distal phalanx of hand-5th finger.l",
+      "Distal phalanx of hand-1st finger.l"
+     ],
+     "width": 0.006,
+     "wrap": 0.006
+    }
+   ]
+  },
+  "front-squat": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "ascent",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    }
+   ]
+  },
+  "glute-bridge": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "goblet-squat": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "ascent",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "Spine1",
+     "length": 0.28
+    }
+   ]
+  },
+  "good-morning": {
+   "duration": 3.7917,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lift",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    }
+   ]
+  },
+  "hammer-curl": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "curl",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "hamstring-stretch": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "hanging-leg-raise": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "hang",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "pull-up-bar",
+     "a": [
+      0.5656,
+      2.1917,
+      0.0559
+     ],
+     "b": [
+      -0.5656,
+      2.1917,
+      0.0559
+     ]
+    }
+   ]
+  },
+  "hip-90-90-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "hip-abduction": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "open",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.2928,
+      -0.1727
+     ],
+     "max": [
+      0.2,
+      0.3528,
+      0.2307
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.3844,
+      -0.082
+     ],
+     "b": [
+      0,
+      1.152,
+      -0.2586
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    },
+    {
+     "type": "box",
+     "role": "knee-pad",
+     "min": [
+      0.2883,
+      0.3676,
+      0.3311
+     ],
+     "max": [
+      0.3283,
+      0.5276,
+      0.4911
+     ],
+     "from": [
+      0.175,
+      0.4476,
+      0.09
+     ],
+     "reach": 0.3476,
+     "follow": {
+      "joint": "LeftLeg",
+      "rest": [
+       0.2154,
+       0.4553,
+       0.3529
+      ]
+     }
+    },
+    {
+     "type": "box",
+     "role": "knee-pad",
+     "min": [
+      -0.3289,
+      0.3679,
+      0.331
+     ],
+     "max": [
+      -0.2889,
+      0.5279,
+      0.491
+     ],
+     "from": [
+      -0.175,
+      0.4479,
+      0.09
+     ],
+     "reach": 0.3477,
+     "follow": {
+      "joint": "RightLeg",
+      "rest": [
+       -0.2156,
+       0.4553,
+       0.3528
+      ]
+     }
+    },
+    {
+     "type": "line",
+     "role": "rail",
+     "a": [
+      0.2395,
+      0.4439,
+      0.0984
+     ],
+     "b": [
+      0.2395,
+      0.4439,
+      -0.1016
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      0.2145,
+      0.4089,
+      0.0734
+     ],
+     "max": [
+      0.2645,
+      0.4389,
+      0.1234
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      0.2145,
+      0.4089,
+      -0.1266
+     ],
+     "max": [
+      0.2645,
+      0.4389,
+      -0.0766
+     ]
+    },
+    {
+     "type": "line",
+     "role": "rail",
+     "a": [
+      -0.2395,
+      0.4439,
+      0.0984
+     ],
+     "b": [
+      -0.2395,
+      0.4439,
+      -0.1016
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      -0.2645,
+      0.4089,
+      0.0734
+     ],
+     "max": [
+      -0.2145,
+      0.4389,
+      0.1234
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      -0.2645,
+      0.4089,
+      -0.1266
+     ],
+     "max": [
+      -0.2145,
+      0.4389,
+      -0.0766
+     ]
+    }
+   ]
+  },
+  "hip-adduction": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "close",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.2925,
+      -0.1727
+     ],
+     "max": [
+      0.2,
+      0.3525,
+      0.2307
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.3844,
+      -0.082
+     ],
+     "b": [
+      0,
+      1.152,
+      -0.2586
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    },
+    {
+     "type": "box",
+     "role": "knee-pad",
+     "min": [
+      0.0572,
+      0.3736,
+      0.3532
+     ],
+     "max": [
+      0.0872,
+      0.5336,
+      0.5132
+     ],
+     "from": [
+      0.0025,
+      0.4536,
+      0.095
+     ],
+     "reach": 0.3453,
+     "follow": {
+      "joint": "LeftLeg",
+      "rest": [
+       0.1528,
+       0.4612,
+       0.3721
+      ]
+     }
+    },
+    {
+     "type": "box",
+     "role": "knee-pad",
+     "min": [
+      -0.0875,
+      0.3736,
+      0.3531
+     ],
+     "max": [
+      -0.0575,
+      0.5336,
+      0.5131
+     ],
+     "from": [
+      -0.0025,
+      0.4536,
+      0.095
+     ],
+     "reach": 0.3453,
+     "follow": {
+      "joint": "RightLeg",
+      "rest": [
+       -0.153,
+       0.4613,
+       0.372
+      ]
+     }
+    },
+    {
+     "type": "line",
+     "role": "rail",
+     "a": [
+      0.2395,
+      0.4439,
+      0.0984
+     ],
+     "b": [
+      0.2395,
+      0.4439,
+      -0.1016
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      0.2145,
+      0.4089,
+      0.0734
+     ],
+     "max": [
+      0.2645,
+      0.4389,
+      0.1234
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      0.2145,
+      0.4089,
+      -0.1266
+     ],
+     "max": [
+      0.2645,
+      0.4389,
+      -0.0766
+     ]
+    },
+    {
+     "type": "line",
+     "role": "rail",
+     "a": [
+      -0.2395,
+      0.4439,
+      0.0984
+     ],
+     "b": [
+      -0.2395,
+      0.4439,
+      -0.1016
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      -0.2645,
+      0.4089,
+      0.0734
+     ],
+     "max": [
+      -0.2145,
+      0.4389,
+      0.1234
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      -0.2645,
+      0.4089,
+      -0.1266
+     ],
+     "max": [
+      -0.2145,
+      0.4389,
+      -0.0766
+     ]
+    }
+   ]
+  },
+  "hip-flexor-march": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.35
+    },
+    {
+     "id": "hold",
+     "from": 0.35,
+     "to": 0.6
+    },
+    {
+     "id": "lower",
+     "from": 0.6,
+     "to": 0.92
+    },
+    {
+     "id": "start",
+     "from": 0.92,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "post",
+     "a": [
+      -0.2558,
+      0.0099,
+      0.2869
+     ],
+     "b": [
+      -0.2558,
+      1.2242,
+      0.2869
+     ]
+    },
+    {
+     "type": "band",
+     "loop": true,
+     "joints": [
+      "Tibia.l",
+      "Tibia.l"
+     ],
+     "at": [
+      [
+       -0.0028,
+       0.3275,
+       -0.0118
+      ],
+      [
+       0.0006,
+       0.3275,
+       -0.0548
+      ]
+     ],
+     "wrap": [
+      0.0343,
+      0.005
+     ],
+     "width": 0.03
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      0.0739,
+      0.0699,
+      -1.0817
+     ],
+     "joint": "Tibia.l"
+    }
+   ]
+  },
+  "hip-thrust": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "thrust",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    },
+    {
+     "type": "box",
+     "role": "bench",
+     "min": [
+      -0.55,
+      0.0099,
+      -0.66
+     ],
+     "max": [
+      0.55,
+      0.4299,
+      -0.36
+     ]
+    }
+   ]
+  },
+  "incline-bench-press": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "press",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.3838,
+      0.0314
+     ],
+     "b": [
+      0,
+      0.8127,
+      -0.6302
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "isometric-hip-abduction": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "min": [
+      0.2961,
+      0.0099,
+      -0.4479
+     ],
+     "max": [
+      0.3761,
+      2.2,
+      0.8521
+     ]
+    }
+   ]
+  },
+  "isometric-shoulder-holds": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "min": [
+      0.319,
+      0.0099,
+      -0.566
+     ],
+     "max": [
+      0.399,
+      2.2,
+      0.734
+     ]
+    }
+   ]
+  },
+  "isometric-wrist-extension": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.3564,
+      -0.5745
+     ],
+     "max": [
+      0.22,
+      0.4164,
+      -0.2445
+     ]
+    }
+   ]
+  },
+  "jaw-relaxation": {
+   "duration": 10,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "kettlebell-swing": {
+   "duration": 2.6667,
+   "phases": [
+    {
+     "id": "backswing",
+     "from": 0,
+     "to": 0.21875
+    },
+    {
+     "id": "drive",
+     "from": 0.21875,
+     "to": 0.5625
+    },
+    {
+     "id": "float",
+     "from": 0.5625,
+     "to": 0.6875
+    },
+    {
+     "id": "drop",
+     "from": 0.6875,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "kettlebell",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "forearms": [
+      "LeftForeArm",
+      "RightForeArm"
+     ],
+     "radius": 0.1
+    }
+   ]
+  },
+  "kneeling-hip-flexor-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "kneel-pad",
+     "min": [
+      -0.0155,
+      0.0099,
+      -0.794
+     ],
+     "max": [
+      0.2245,
+      0.0299,
+      -0.034
+     ]
+    }
+   ]
+  },
+  "lat-pulldown": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 1.2
+    },
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.2942,
+      -0.175
+     ],
+     "max": [
+      0.2,
+      0.3542,
+      0.265
+     ]
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      0,
+      2.4288,
+      0.0485
+     ],
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ]
+    }
+   ]
+  },
+  "lateral-lunge": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "step",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "lateral-raise": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.48
+    },
+    {
+     "id": "lower",
+     "from": 0.48,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "leg-curl": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "curl",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.4723,
+      -0.1727
+     ],
+     "max": [
+      0.2,
+      0.5323,
+      0.2673
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.5644,
+      -0.0821
+     ],
+     "b": [
+      0,
+      1.332,
+      -0.2587
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    },
+    {
+     "type": "bar",
+     "role": "shin-roller",
+     "joints": [
+      "Tibia.l",
+      "Tibia.r"
+     ],
+     "at": [
+      [
+       0.001,
+       0.2634,
+       -0.0885
+      ],
+      [
+       -0.001,
+       0.2634,
+       -0.0885
+      ]
+     ],
+     "length": 0.5,
+     "radius": 0.035,
+     "from": [
+      0.28,
+      0.6006,
+      0.4419
+     ],
+     "reach": 0.2661
+    },
+    {
+     "type": "box",
+     "min": [
+      -0.3,
+      0.0099,
+      -0.3827
+     ],
+     "max": [
+      0.3,
+      0.0299,
+      0.4173
+     ]
+    },
+    {
+     "type": "line",
+     "role": "rail",
+     "a": [
+      0.2395,
+      0.6239,
+      0.0984
+     ],
+     "b": [
+      0.2395,
+      0.6239,
+      -0.1016
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      0.2145,
+      0.5889,
+      0.0734
+     ],
+     "max": [
+      0.2645,
+      0.6189,
+      0.1234
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      0.2145,
+      0.5889,
+      -0.1266
+     ],
+     "max": [
+      0.2645,
+      0.6189,
+      -0.0766
+     ]
+    },
+    {
+     "type": "line",
+     "role": "rail",
+     "a": [
+      -0.2395,
+      0.6239,
+      0.0984
+     ],
+     "b": [
+      -0.2395,
+      0.6239,
+      -0.1016
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      -0.2645,
+      0.5889,
+      0.0734
+     ],
+     "max": [
+      -0.2145,
+      0.6189,
+      0.1234
+     ]
+    },
+    {
+     "type": "box",
+     "role": "rail-cap",
+     "min": [
+      -0.2645,
+      0.5889,
+      -0.1266
+     ],
+     "max": [
+      -0.2145,
+      0.6189,
+      -0.0766
+     ]
+    },
+    {
+     "type": "box",
+     "role": "thigh-pad",
+     "min": [
+      -0.2,
+      0.681,
+      0.3222
+     ],
+     "max": [
+      0.2,
+      0.741,
+      0.4222
+     ]
+    }
+   ]
+  },
+  "leg-extension": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "extend",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.3898,
+      -0.175
+     ],
+     "max": [
+      0.2,
+      0.4498,
+      0.265
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.4873,
+      -0.0867
+     ],
+     "b": [
+      0,
+      1.2606,
+      -0.2365
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    },
+    {
+     "type": "bar",
+     "role": "shin-roller",
+     "joints": [
+      "LeftFoot",
+      "RightFoot"
+     ],
+     "at": [
+      [
+       -0.023,
+       0.0675,
+       -0.0879
+      ],
+      [
+       0.023,
+       0.0675,
+       -0.0879
+      ]
+     ],
+     "length": 0.5,
+     "radius": 0.035,
+     "from": [
+      0.28,
+      0.4934,
+      0.4336
+     ],
+     "reach": 0.2916
+    }
+   ]
+  },
+  "leg-press": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "press",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.2719,
+      0.0564
+     ],
+     "b": [
+      0,
+      0.6053,
+      -0.6573
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    },
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.25,
+      -0.108
+     ],
+     "max": [
+      0.2,
+      0.31,
+      0.332
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "sled",
+     "a": [
+      0,
+      0.8806,
+      0.8269
+     ],
+     "b": [
+      0,
+      1.2761,
+      0.4304
+     ],
+     "width": 0.7,
+     "thickness": 0.04,
+     "follow": {
+      "joint": "LeftFoot",
+      "rest": [
+       0.1351,
+       0.9778,
+       0.6068
+      ]
+     }
+    }
+   ]
+  },
+  "levator-scapulae-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "lunge": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "step",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "median-nerve-glide": {
+   "duration": 20,
+   "phases": [
+    {
+     "id": "fist",
+     "from": 0,
+     "to": 0.15
+    },
+    {
+     "id": "open",
+     "from": 0.15,
+     "to": 0.3
+    },
+    {
+     "id": "wrist-back",
+     "from": 0.3,
+     "to": 0.47
+    },
+    {
+     "id": "thumb-out",
+     "from": 0.47,
+     "to": 0.64
+    },
+    {
+     "id": "palm-up",
+     "from": 0.64,
+     "to": 0.8
+    },
+    {
+     "id": "thumb-stretch",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "neck-isometrics": {
+   "duration": 14,
+   "phases": [
+    {
+     "id": "front",
+     "from": 0,
+     "to": 0.33
+    },
+    {
+     "id": "side",
+     "from": 0.33,
+     "to": 0.66
+    },
+    {
+     "id": "back",
+     "from": 0.66,
+     "to": 1
+    }
+   ]
+  },
+  "neck-side-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "nordic-hamstring-curl": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.55
+    },
+    {
+     "id": "catch",
+     "from": 0.55,
+     "to": 0.68
+    },
+    {
+     "id": "return",
+     "from": 0.68,
+     "to": 0.92
+    },
+    {
+     "id": "top",
+     "from": 0.92,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "kneel-pad",
+     "min": [
+      -0.25,
+      0.0099,
+      -0.7745
+     ],
+     "max": [
+      0.25,
+      0.0599,
+      -0.04
+     ]
+    },
+    {
+     "type": "line",
+     "role": "ankle-hold",
+     "a": [
+      -0.22,
+      0.1714,
+      -0.5276
+     ],
+     "b": [
+      0.22,
+      0.1714,
+      -0.5276
+     ]
+    },
+    {
+     "type": "line",
+     "role": "ankle-hold-post",
+     "a": [
+      -0.22,
+      0.1714,
+      -0.5276
+     ],
+     "b": [
+      -0.22,
+      0.0599,
+      -0.5276
+     ]
+    },
+    {
+     "type": "line",
+     "role": "ankle-hold-post",
+     "a": [
+      0.22,
+      0.1714,
+      -0.5276
+     ],
+     "b": [
+      0.22,
+      0.0599,
+      -0.5276
+     ]
+    }
+   ]
+  },
+  "overhead-press": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "rack",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    }
+   ]
+  },
+  "overhead-triceps-extension": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "extend",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "Distal carpal bones.l",
+     "length": 0.3,
+     "grip": [
+      -0.0215,
+      0.0676,
+      0.0325
+     ],
+     "axis": [
+      0.9452,
+      -0.1875,
+      -0.2673
+     ]
+    }
+   ]
+  },
+  "overhead-triceps-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "pallof-press": {
+   "duration": 6.5,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.6
+    },
+    {
+     "id": "return",
+     "from": 0.6,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 0.14
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      1,
+      1.2873,
+      0.4122
+     ],
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ]
+    }
+   ]
+  },
+  "pec-deck": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "squeeze",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "stretch",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.2932,
+      -0.1837
+     ],
+     "max": [
+      0.2,
+      0.3532,
+      0.2563
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.4009,
+      -0.1026
+     ],
+     "b": [
+      0,
+      1.1866,
+      -0.1501
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    },
+    {
+     "type": "bar",
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ],
+     "length": 0.21
+    },
+    {
+     "type": "cable",
+     "role": "lever",
+     "from": [
+      0.116,
+      1.55,
+      -0.015
+     ],
+     "joint": "Metacarpal bone-2nd finger.l",
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "crank": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.627,
+       0.2,
+       0
+      ],
+      [
+       0.627,
+       0.2,
+       -0.544
+      ],
+      [
+       0.627,
+       0,
+       -0.544
+      ]
+     ]
+    },
+    {
+     "type": "bar",
+     "joints": [
+      "Metacarpal bone-2nd finger.r",
+      "Metacarpal bone-5th finger.r"
+     ],
+     "length": 0.21
+    },
+    {
+     "type": "cable",
+     "role": "lever",
+     "from": [
+      -0.117,
+      1.55,
+      -0.014
+     ],
+     "joint": "Metacarpal bone-2nd finger.r",
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "crank": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.6332,
+       -0.2,
+       0
+      ],
+      [
+       0.6332,
+       -0.2,
+       -0.547
+      ],
+      [
+       0.6332,
+       0,
+       -0.547
+      ]
+     ]
+    }
+   ]
+  },
+  "pec-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "role": "door-jamb",
+     "a": [
+      0.6076,
+      0.0099,
+      0.2037
+     ],
+     "b": [
+      0.6076,
+      2.1,
+      0.2037
+     ],
+     "width": 0.5,
+     "thickness": 0.08
+    },
+    {
+     "type": "slab",
+     "role": "door-jamb",
+     "a": [
+      -0.6076,
+      0.0099,
+      0.2037
+     ],
+     "b": [
+      -0.6076,
+      2.1,
+      0.2037
+     ],
+     "width": 0.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "pelvic-floor-relaxation": {
+   "duration": 14,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "cushion",
+     "min": [
+      0.1975,
+      0.0099,
+      0.1422
+     ],
+     "max": [
+      0.4775,
+      0.0955,
+      0.3822
+     ]
+    },
+    {
+     "type": "box",
+     "role": "cushion",
+     "min": [
+      -0.4775,
+      0.0099,
+      0.1422
+     ],
+     "max": [
+      -0.1975,
+      0.0955,
+      0.3822
+     ]
+    }
+   ]
+  },
+  "pelvic-floor-training": {
+   "duration": 12,
+   "phases": [
+    {
+     "id": "squeeze",
+     "from": 0,
+     "to": 0.2
+    },
+    {
+     "id": "hold",
+     "from": 0.2,
+     "to": 0.65
+    },
+    {
+     "id": "release",
+     "from": 0.65,
+     "to": 0.85
+    },
+    {
+     "id": "rest",
+     "from": 0.85,
+     "to": 1
+    }
+   ]
+  },
+  "plank": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "hold",
+     "from": 0,
+     "to": 1
+    }
+   ]
+  },
+  "pronation-supination-dumbbell": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "palm-down",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "return-a",
+     "from": 0.25,
+     "to": 0.5
+    },
+    {
+     "id": "palm-up",
+     "from": 0.5,
+     "to": 0.75
+    },
+    {
+     "id": "return-b",
+     "from": 0.75,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.4331,
+      -0.1943
+     ],
+     "max": [
+      0.22,
+      0.4931,
+      0.0857
+     ]
+    },
+    {
+     "type": "dumbbell",
+     "joint": "Proximal carpal bones-abduction.l",
+     "length": 0.32,
+     "grip": [
+      0.0351,
+      0.0461,
+      0.0411
+     ],
+     "axis": [
+      -0.0853,
+      0.1753,
+      0.9808
+     ]
+    }
+   ]
+  },
+  "prone-y-raise": {
+   "duration": 6.5,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.35
+    },
+    {
+     "id": "top",
+     "from": 0.35,
+     "to": 0.55
+    },
+    {
+     "id": "lower",
+     "from": 0.55,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "pull-up": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "hang",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "pull-up-bar",
+     "a": [
+      0.6064,
+      2.1995,
+      0.0002
+     ],
+     "b": [
+      -0.6064,
+      2.1995,
+      0.0002
+     ]
+    }
+   ]
+  },
+  "push-up": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.42
+    },
+    {
+     "id": "bottom",
+     "from": 0.42,
+     "to": 0.52
+    },
+    {
+     "id": "ascent",
+     "from": 0.52,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "push-up-plus": {
+   "duration": 4.5833,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "ascent",
+     "from": 0.3,
+     "to": 0.6
+    },
+    {
+     "id": "plus",
+     "from": 0.6,
+     "to": 0.8
+    },
+    {
+     "id": "return",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "reverse-fly": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "reverse-wrist-curl": {
+   "duration": 5,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "top",
+     "from": 0.3,
+     "to": 0.4
+    },
+    {
+     "id": "lower",
+     "from": 0.4,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.4331,
+      -0.1943
+     ],
+     "max": [
+      0.22,
+      0.4931,
+      0.0857
+     ]
+    },
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.26
+    }
+   ]
+  },
+  "romanian-deadlift": {
+   "duration": 3.7917,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.45
+    },
+    {
+     "id": "bottom",
+     "from": 0.45,
+     "to": 0.55
+    },
+    {
+     "id": "lift",
+     "from": 0.55,
+     "to": 0.92
+    },
+    {
+     "id": "top",
+     "from": 0.92,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    }
+   ]
+  },
+  "scalene-stretch": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "scaption-raise": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.48
+    },
+    {
+     "id": "lower",
+     "from": 0.48,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.24
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.24
+    }
+   ]
+  },
+  "seated-cable-row": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "stretch",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 0.4
+    },
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.2494,
+      -0.1952
+     ],
+     "max": [
+      0.2,
+      0.3094,
+      0.2401
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "foot-plate",
+     "a": [
+      0,
+      0.1141,
+      0.7294
+     ],
+     "b": [
+      0,
+      0.3839,
+      0.8168
+     ],
+     "width": 0.5,
+     "thickness": 0.03
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      0,
+      0.6137,
+      0.9839
+     ],
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ]
+    }
+   ]
+  },
+  "seated-calf-raise": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "rise",
+     "from": 0,
+     "to": 0.35
+    },
+    {
+     "id": "top",
+     "from": 0.35,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.3866,
+      -0.5514
+     ],
+     "max": [
+      0.22,
+      0.4466,
+      -0.2214
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      -0.25,
+      0.0099,
+      0.0417
+     ],
+     "max": [
+      0.25,
+      0.0768,
+      0.2917
+     ]
+    },
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "seated-piriformis-stretch": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.2949,
+      -0.2943
+     ],
+     "max": [
+      0.22,
+      0.3549,
+      0.0657
+     ]
+    }
+   ]
+  },
+  "short-foot-drill": {
+   "duration": 10,
+   "phases": [
+    {
+     "id": "shorten",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.322,
+      -0.5661
+     ],
+     "max": [
+      0.22,
+      0.382,
+      -0.2361
+     ]
+    }
+   ]
+  },
+  "shoulder-press-machine": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.2938,
+      -0.1773
+     ],
+     "max": [
+      0.2,
+      0.3538,
+      0.2627
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.3915,
+      -0.0886
+     ],
+     "b": [
+      0,
+      1.1604,
+      -0.2445
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    },
+    {
+     "type": "cable",
+     "role": "lever",
+     "from": [
+      0.6502,
+      1.2202,
+      -0.5689
+     ],
+     "joints": [
+      "Metacarpal bone-3rd finger.l",
+      "Metacarpal bone-4th finger.l"
+     ],
+     "axis": [
+      0.9618,
+      -0.0001,
+      0.2739
+     ],
+     "crank": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.7396,
+       0,
+       0
+      ]
+     ],
+     "grip": [
+      [
+       0.7396,
+       0,
+       0
+      ],
+      [
+       0.7396,
+       0,
+       -0.19
+      ]
+     ]
+    },
+    {
+     "type": "cable",
+     "role": "lever",
+     "from": [
+      -0.65,
+      1.2202,
+      -0.569
+     ],
+     "joints": [
+      "Metacarpal bone-3rd finger.r",
+      "Metacarpal bone-4th finger.r"
+     ],
+     "axis": [
+      -0.9618,
+      -0.0001,
+      0.2739
+     ],
+     "crank": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.7396,
+       0,
+       0
+      ]
+     ],
+     "grip": [
+      [
+       0.7396,
+       0,
+       0
+      ],
+      [
+       0.7396,
+       0,
+       -0.19
+      ]
+     ]
+    }
+   ]
+  },
+  "shrug": {
+   "duration": 2.5833,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "side-bend-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "side-lying-external-rotation": {
+   "duration": 5.5,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.22
+    },
+    {
+     "type": "line",
+     "role": "towel-roll",
+     "a": [
+      -0.1823,
+      0.3474,
+      -0.0859
+     ],
+     "b": [
+      -0.1748,
+      0.3289,
+      0.0627
+     ],
+     "radius": 0.0334,
+     "follow": {
+      "joint": "LeftArm",
+      "rest": [
+       -0.4429,
+       0.3602,
+       0.0045
+      ]
+     }
+    }
+   ]
+  },
+  "side-plank": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.2
+    },
+    {
+     "id": "hold",
+     "from": 0.2,
+     "to": 0.85
+    },
+    {
+     "id": "lower",
+     "from": 0.85,
+     "to": 1
+    }
+   ]
+  },
+  "single-leg-calf-raise": {
+   "duration": 5,
+   "phases": [
+    {
+     "id": "rise",
+     "from": 0,
+     "to": 0.35
+    },
+    {
+     "id": "top",
+     "from": 0.35,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "min": [
+      -0.25,
+      0.0099,
+      0.0451
+     ],
+     "max": [
+      0.25,
+      0.1791,
+      0.3651
+     ]
+    },
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      0.608
+     ],
+     "b": [
+      0,
+      2.2,
+      0.608
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "single-leg-romanian-deadlift": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.45
+    },
+    {
+     "id": "bottom",
+     "from": 0.45,
+     "to": 0.55
+    },
+    {
+     "id": "lift",
+     "from": 0.55,
+     "to": 0.92
+    },
+    {
+     "id": "top",
+     "from": 0.92,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "skull-crusher": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "extend",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 1.2
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.4282,
+      0.106
+     ],
+     "b": [
+      0,
+      0.4456,
+      -0.6819
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "sleeper-stretch": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "cushion",
+     "min": [
+      0.5532,
+      0.0099,
+      -0.1262
+     ],
+     "max": [
+      0.8932,
+      0.1739,
+      0.1738
+     ]
+    }
+   ]
+  },
+  "soleus-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      0.5418
+     ],
+     "b": [
+      0,
+      2.2,
+      0.5418
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "spanish-squat": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "hold",
+     "from": 0.25,
+     "to": 0.85
+    },
+    {
+     "id": "rise",
+     "from": 0.85,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "strap",
+     "a": [
+      0.167,
+      0.4153,
+      -0.0623
+     ],
+     "b": [
+      -0.167,
+      0.4153,
+      -0.0623
+     ]
+    },
+    {
+     "type": "line",
+     "role": "strap",
+     "a": [
+      0.167,
+      0.4153,
+      -0.0623
+     ],
+     "b": [
+      0,
+      0.4153,
+      0.9935
+     ]
+    },
+    {
+     "type": "line",
+     "role": "strap",
+     "a": [
+      -0.167,
+      0.4153,
+      -0.0623
+     ],
+     "b": [
+      0,
+      0.4153,
+      0.9935
+     ]
+    },
+    {
+     "type": "line",
+     "role": "strap-anchor",
+     "a": [
+      0,
+      0.0099,
+      0.9935
+     ],
+     "b": [
+      0,
+      0.8653,
+      0.9935
+     ]
+    }
+   ]
+  },
+  "split-squat": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "ascent",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "standing-quad-stretch": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "step-down": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.45
+    },
+    {
+     "id": "tap",
+     "from": 0.45,
+     "to": 0.55
+    },
+    {
+     "id": "rise",
+     "from": 0.55,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "min": [
+      -0.1598,
+      0.0099,
+      -0.2277
+     ],
+     "max": [
+      0.3402,
+      0.2098,
+      0.1723
+     ]
+    }
+   ]
+  },
+  "step-up": {
+   "duration": 5,
+   "phases": [
+    {
+     "id": "up",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    },
+    {
+     "type": "box",
+     "min": [
+      -0.25,
+      0.0099,
+      0.3875
+     ],
+     "max": [
+      0.25,
+      0.3091,
+      0.7875
+     ]
+    }
+   ]
+  },
+  "sumo-deadlift": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "floor",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 2
+    }
+   ]
+  },
+  "superman": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "hold",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "rest",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "supine-twist": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "thoracic-extension-roller": {
+   "duration": 6.5,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "a": [
+      -0.3,
+      0.0749,
+      -0.3762
+     ],
+     "b": [
+      0.3,
+      0.0749,
+      -0.3762
+     ],
+     "radius": 0.065
+    }
+   ]
+  },
+  "thread-the-needle": {
+   "duration": 10,
+   "phases": [
+    {
+     "id": "open",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "thread",
+     "from": 0.3,
+     "to": 0.6
+    },
+    {
+     "id": "hold",
+     "from": 0.6,
+     "to": 0.85
+    },
+    {
+     "id": "return",
+     "from": 0.85,
+     "to": 1
+    }
+   ]
+  },
+  "tibialis-posterior-raise": {
+   "duration": 5.5833,
+   "phases": [
+    {
+     "id": "rise",
+     "from": 0,
+     "to": 0.35
+    },
+    {
+     "id": "top",
+     "from": 0.35,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      0.4114
+     ],
+     "b": [
+      0,
+      2.2,
+      0.4114
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    },
+    {
+     "type": "line",
+     "a": [
+      0,
+      0.0463,
+      -0.0803
+     ],
+     "b": [
+      0,
+      0.0463,
+      -0.0209
+     ],
+     "radius": 0.033,
+     "follow": {
+      "joint": "Calcaneus.l",
+      "rest": [
+       0.0566,
+       0.0323,
+       -0.0506
+      ]
+     }
+    }
+   ]
+  },
+  "tibialis-raise": {
+   "duration": 3.7917,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.35
+    },
+    {
+     "id": "top",
+     "from": 0.35,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      -0.1519
+     ],
+     "b": [
+      0,
+      2.2,
+      -0.1519
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "towel-toe-curl": {
+   "duration": 5,
+   "phases": [
+    {
+     "id": "curl",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "open",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "start",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.322,
+      -0.5661
+     ],
+     "max": [
+      0.22,
+      0.382,
+      -0.2361
+     ]
+    },
+    {
+     "type": "towel",
+     "a": [
+      0.0868,
+      0.0099,
+      -0.0968
+     ],
+     "b": [
+      0.0868,
+      0.0099,
+      0.3532
+     ],
+     "width": 0.26,
+     "thickness": 0.006,
+     "joint": "Distal phalanx of foot-2d finger.l",
+     "at": [
+      -0.022,
+      0.0094,
+      0.006
+     ],
+     "rest": [
+      0.1028,
+      0.0116,
+      0.1373
+     ],
+     "reach": 0.0163,
+     "fold": [
+      [
+       -0.13,
+       0.1464,
+       0.1933,
+       0.0084
+      ],
+      [
+       -0.12,
+       0.1464,
+       0.1933,
+       0.0091
+      ],
+      [
+       -0.11,
+       0.1464,
+       0.1933,
+       0.0101
+      ],
+      [
+       -0.1,
+       0.1464,
+       0.1933,
+       0.0111
+      ],
+      [
+       -0.09,
+       0.1464,
+       0.1933,
+       0.012
+      ],
+      [
+       -0.08,
+       0.1464,
+       0.1933,
+       0.008
+      ],
+      [
+       -0.07,
+       0.1464,
+       0.1933,
+       0.004
+      ],
+      [
+       -0.06,
+       0.1464,
+       0.1933,
+       0
+      ],
+      [
+       -0.05,
+       0.1514,
+       0.205,
+       0
+      ],
+      [
+       -0.04,
+       0.1563,
+       0.219,
+       0
+      ],
+      [
+       -0.03,
+       0.1613,
+       0.2282,
+       0
+      ],
+      [
+       -0.02,
+       0.1662,
+       0.2324,
+       0.004
+      ],
+      [
+       -0.01,
+       0.1711,
+       0.2333,
+       0
+      ],
+      [
+       0,
+       0.1722,
+       0.2318,
+       0
+      ],
+      [
+       0.01,
+       0.1722,
+       0.2311,
+       0.004
+      ],
+      [
+       0.02,
+       0.1722,
+       0.2311,
+       0.008
+      ],
+      [
+       0.03,
+       0.1722,
+       0.2311,
+       0.012
+      ],
+      [
+       0.04,
+       0.1722,
+       0.2311,
+       0.0142
+      ],
+      [
+       0.05,
+       0.1722,
+       0.2311,
+       0.013
+      ],
+      [
+       0.06,
+       0.1722,
+       0.2311,
+       0.0118
+      ],
+      [
+       0.07,
+       0.1722,
+       0.2311,
+       0.0107
+      ],
+      [
+       0.08,
+       0.1722,
+       0.2311,
+       0.0098
+      ],
+      [
+       0.09,
+       0.1722,
+       0.2311,
+       0.0093
+      ],
+      [
+       0.1,
+       0.1722,
+       0.2311,
+       0.0092
+      ],
+      [
+       0.11,
+       0.1722,
+       0.2311,
+       0.0092
+      ],
+      [
+       0.12,
+       0.1722,
+       0.2311,
+       0.0092
+      ],
+      [
+       0.13,
+       0.1722,
+       0.2311,
+       0.0092
+      ]
+     ]
+    }
+   ]
+  },
+  "triceps-pushdown": {
+   "duration": 2.7917,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 0.5
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      0,
+      2.1,
+      0.4182
+     ],
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ]
+    }
+   ]
+  },
+  "upright-row": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "length": 1.6
+    }
+   ]
+  },
+  "wall-sit": {
+   "duration": 7,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "hold",
+     "from": 0.25,
+     "to": 0.85
+    },
+    {
+     "id": "rise",
+     "from": 0.85,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      -0.1519
+     ],
+     "b": [
+      0,
+      2.2,
+      -0.1519
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "wrist-curl": {
+   "duration": 4.5,
+   "phases": [
+    {
+     "id": "curl",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.3629,
+      -0.1943
+     ],
+     "max": [
+      0.22,
+      0.4229,
+      0.0857
+     ]
+    },
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.26
+    }
+   ]
+  },
+  "wrist-extensor-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "wrist-flexor-stretch": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "dumbbell-pullover": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "stretch",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "pull",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "Distal carpal bones.r",
+     "length": 0.3,
+     "grip": [
+      -0.0771,
+      0.044,
+      -0.0102
+     ],
+     "axis": [
+      0.9554,
+      -0.0199,
+      0.2947
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.4282,
+      0.106
+     ],
+     "b": [
+      0,
+      0.4456,
+      -0.6819
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "dumbbell-bench-press": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "press",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.4282,
+      0.106
+     ],
+     "b": [
+      0,
+      0.4456,
+      -0.6819
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "dumbbell-shoulder-press": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    },
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.2,
+      0.3612,
+      -0.1773
+     ],
+     "max": [
+      0.2,
+      0.4212,
+      0.2627
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.3884,
+      -0.104
+     ],
+     "b": [
+      0,
+      1.1751,
+      -0.1722
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "front-raise": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.48
+    },
+    {
+     "id": "lower",
+     "from": 0.48,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.26
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.26
+    }
+   ]
+  },
+  "one-arm-dumbbell-row": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "bench",
+     "min": [
+      -0.0022,
+      0.2899,
+      -0.5849
+     ],
+     "max": [
+      0.2978,
+      0.3499,
+      0.793
+     ]
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "downward-dog": {
+   "duration": 9,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "pigeon-stretch": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "bulgarian-split-squat": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "ascent",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "bench",
+     "min": [
+      -0.2601,
+      0.3749,
+      -0.9507
+     ],
+     "max": [
+      0.0599,
+      0.4349,
+      -0.5407
+     ]
+    }
+   ]
+  },
+  "incline-dumbbell-press": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "press",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.3837,
+      0.0306
+     ],
+     "b": [
+      0,
+      0.8159,
+      -0.6288
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "lying-leg-raise": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "russian-twist": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "turn-left",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "back-left",
+     "from": 0.25,
+     "to": 0.5
+    },
+    {
+     "id": "turn-right",
+     "from": 0.5,
+     "to": 0.75
+    },
+    {
+     "id": "back-right",
+     "from": 0.75,
+     "to": 1
+    }
+   ]
+  },
+  "seated-forward-fold": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "into",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "hold",
+     "from": 0.3,
+     "to": 0.8
+    },
+    {
+     "id": "release",
+     "from": 0.8,
+     "to": 1
+    }
+   ]
+  },
+  "leg-swing": {
+   "duration": 2.2083,
+   "phases": [
+    {
+     "id": "forward",
+     "from": 0,
+     "to": 0.5
+    },
+    {
+     "id": "back",
+     "from": 0.5,
+     "to": 1
+    }
+   ]
+  },
+  "lateral-leg-swing": {
+   "duration": 2.2083,
+   "phases": [
+    {
+     "id": "out",
+     "from": 0,
+     "to": 0.5
+    },
+    {
+     "id": "across",
+     "from": 0.5,
+     "to": 1
+    }
+   ]
+  },
+  "lunge-with-rotation": {
+   "duration": 6,
+   "phases": [
+    {
+     "id": "step",
+     "from": 0,
+     "to": 0.3
+    },
+    {
+     "id": "turn",
+     "from": 0.3,
+     "to": 0.46
+    },
+    {
+     "id": "turn-back",
+     "from": 0.46,
+     "to": 0.62
+    },
+    {
+     "id": "return",
+     "from": 0.62,
+     "to": 1
+    }
+   ]
+  },
+  "standing-hip-circle": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "left",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "back",
+     "from": 0.25,
+     "to": 0.5
+    },
+    {
+     "id": "right",
+     "from": 0.5,
+     "to": 0.75
+    },
+    {
+     "id": "forward",
+     "from": 0.75,
+     "to": 1
+    }
+   ]
+  },
+  "deep-squat-arm-reach": {
+   "duration": 10,
+   "phases": [
+    {
+     "id": "reach-left",
+     "from": 0,
+     "to": 0.25
+    },
+    {
+     "id": "back-left",
+     "from": 0.25,
+     "to": 0.5
+    },
+    {
+     "id": "reach-right",
+     "from": 0.5,
+     "to": 0.75
+    },
+    {
+     "id": "back-right",
+     "from": 0.75,
+     "to": 1
+    }
+   ]
+  },
+  "jumping-jack": {
+   "duration": 1.5833,
+   "phases": [
+    {
+     "id": "out",
+     "from": 0,
+     "to": 0.5
+    },
+    {
+     "id": "in",
+     "from": 0.5,
+     "to": 1
+    }
+   ]
+  },
+  "incline-cable-press": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "press",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ],
+     "length": 0.12
+    },
+    {
+     "type": "bar",
+     "joints": [
+      "Metacarpal bone-2nd finger.r",
+      "Metacarpal bone-5th finger.r"
+     ],
+     "length": 0.12
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      1.1,
+      0.1099,
+      -0.2528
+     ],
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ]
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      -1.1,
+      0.1099,
+      -0.2529
+     ],
+     "joints": [
+      "Metacarpal bone-2nd finger.r",
+      "Metacarpal bone-5th finger.r"
+     ]
+    },
+    {
+     "type": "slab",
+     "role": "back-pad",
+     "a": [
+      0,
+      0.3837,
+      0.0306
+     ],
+     "b": [
+      0,
+      0.8159,
+      -0.6288
+     ],
+     "width": 0.3,
+     "thickness": 0.06
+    }
+   ]
+  },
+  "kneeling-cable-crunch": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "crunch",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      0.001,
+      2.0099,
+      0.8124
+     ],
+     "joints": [
+      "LeftHand",
+      "RightHand"
+     ],
+     "rope": 0.3
+    }
+   ]
+  },
+  "cable-lateral-raise": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "raise",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.48
+    },
+    {
+     "id": "lower",
+     "from": 0.48,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "bar",
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ],
+     "length": 0.14
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      -0.5,
+      0.1099,
+      -0.4401
+     ],
+     "joints": [
+      "Metacarpal bone-2nd finger.l",
+      "Metacarpal bone-5th finger.l"
+     ]
+    }
+   ]
+  },
+  "preacher-curl": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "curl",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.48
+    },
+    {
+     "id": "lower",
+     "from": 0.48,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "role": "preacher-pad",
+     "a": [
+      0,
+      0.7988,
+      0.175
+     ],
+     "b": [
+      0,
+      0.7217,
+      0.3105
+     ],
+     "width": 0.52,
+     "thickness": 0.05,
+     "stand": [
+      0,
+      0.0099,
+      0.5785
+     ]
+    },
+    {
+     "type": "box",
+     "role": "seat",
+     "min": [
+      -0.22,
+      0.2938,
+      -0.1675
+     ],
+     "max": [
+      0.22,
+      0.3538,
+      0.1625
+     ]
+    },
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.3
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.3
+    }
+   ]
+  },
+  "bodyweight-squat": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "ascent",
+     "from": 0.5,
+     "to": 0.88
+    },
+    {
+     "id": "top",
+     "from": 0.88,
+     "to": 1
+    }
+   ],
+   "props": []
+  },
+  "dumbbell-romanian-deadlift": {
+   "duration": 3.7917,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.45
+    },
+    {
+     "id": "bottom",
+     "from": 0.45,
+     "to": 0.55
+    },
+    {
+     "id": "lift",
+     "from": 0.55,
+     "to": 0.92
+    },
+    {
+     "id": "top",
+     "from": 0.92,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.26
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.26
+    }
+   ]
+  },
+  "dumbbell-floor-press": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "lower",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "press",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "band-row": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "peak",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "stretch",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "band",
+     "joints": [
+      "LeftHand",
+      "LeftFoot"
+     ],
+     "at": [
+      [
+       -0.0407,
+       0.0552,
+       -0.0003
+      ],
+      [
+       0.03,
+       0.1094,
+       0.0643
+      ]
+     ],
+     "width": 0.035
+    },
+    {
+     "type": "band",
+     "joints": [
+      "LeftFoot",
+      "RightFoot"
+     ],
+     "at": [
+      [
+       0.03,
+       0.1094,
+       0.0643
+      ],
+      [
+       -0.03,
+       0.1094,
+       0.0643
+      ]
+     ],
+     "width": 0.035
+    },
+    {
+     "type": "band",
+     "joints": [
+      "RightFoot",
+      "RightHand"
+     ],
+     "at": [
+      [
+       -0.03,
+       0.1094,
+       0.0643
+      ],
+      [
+       0.0407,
+       0.0552,
+       -0.0003
+      ]
+     ],
+     "width": 0.035
+    }
+   ]
+  },
+  "incline-push-up": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.42
+    },
+    {
+     "id": "bottom",
+     "from": 0.42,
+     "to": 0.52
+    },
+    {
+     "id": "ascent",
+     "from": 0.52,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "bench",
+     "min": [
+      -0.55,
+      0.0099,
+      -0.004
+     ],
+     "max": [
+      0.55,
+      0.4599,
+      0.296
+     ]
+    }
+   ]
+  },
+  "wall-push-up": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.42
+    },
+    {
+     "id": "bottom",
+     "from": 0.42,
+     "to": 0.52
+    },
+    {
+     "id": "ascent",
+     "from": 0.52,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      0.7968
+     ],
+     "b": [
+      0,
+      2.2,
+      0.7968
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "knee-to-wall": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "forward",
+     "from": 0,
+     "to": 0.42
+    },
+    {
+     "id": "touch",
+     "from": 0.42,
+     "to": 0.55
+    },
+    {
+     "id": "back",
+     "from": 0.55,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      0.2733
+     ],
+     "b": [
+      0,
+      2.2,
+      0.2733
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "wall-slide": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "up",
+     "from": 0,
+     "to": 0.45
+    },
+    {
+     "id": "top",
+     "from": 0.45,
+     "to": 0.55
+    },
+    {
+     "id": "down",
+     "from": 0.55,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "slab",
+     "a": [
+      0,
+      0.0099,
+      0.3394
+     ],
+     "b": [
+      0,
+      2.2,
+      0.3394
+     ],
+     "width": 1.5,
+     "thickness": 0.08
+    }
+   ]
+  },
+  "hip-hinge": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "hinge",
+     "from": 0,
+     "to": 0.42
+    },
+    {
+     "id": "bottom",
+     "from": 0.42,
+     "to": 0.52
+    },
+    {
+     "id": "rise",
+     "from": 0.52,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ]
+  },
+  "march-in-place": {
+   "duration": 1.5,
+   "phases": [
+    {
+     "id": "left",
+     "from": 0,
+     "to": 0.5
+    },
+    {
+     "id": "right",
+     "from": 0.5,
+     "to": 1
+    }
+   ]
+  },
+  "reverse-lunge": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "step",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": []
+  },
+  "single-leg-glute-bridge": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": []
+  },
+  "inverted-row": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "pull-up-bar",
+     "a": [
+      0.57,
+      0.9596,
+      -0.0199
+     ],
+     "b": [
+      -0.57,
+      0.9596,
+      -0.0198
+     ]
+    }
+   ]
+  },
+  "arm-circle": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "forward",
+     "from": 0,
+     "to": 0.5
+    },
+    {
+     "id": "backward",
+     "from": 0.5,
+     "to": 1
+    }
+   ],
+   "props": []
+  },
+  "open-book": {
+   "duration": 8,
+   "phases": [
+    {
+     "id": "open",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "hold",
+     "from": 0.4,
+     "to": 0.55
+    },
+    {
+     "id": "close",
+     "from": 0.55,
+     "to": 0.92
+    },
+    {
+     "id": "start",
+     "from": 0.92,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "role": "cushion",
+     "min": [
+      0.5511,
+      0.0099,
+      -0.127
+     ],
+     "max": [
+      0.8911,
+      0.1979,
+      0.173
+     ]
+    }
+   ]
+  },
+  "side-lying-hip-abduction": {
+   "duration": 4.2083,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.36
+    },
+    {
+     "id": "top",
+     "from": 0.36,
+     "to": 0.46
+    },
+    {
+     "id": "lower",
+     "from": 0.46,
+     "to": 0.92
+    },
+    {
+     "id": "bottom",
+     "from": 0.92,
+     "to": 1
+    }
+   ],
+   "props": []
+  },
+  "donkey-kick": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": []
+  },
+  "fire-hydrant": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.38
+    },
+    {
+     "id": "top",
+     "from": 0.38,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": []
+  },
+  "cable-glute-kickback": {
+   "duration": 3.5833,
+   "phases": [
+    {
+     "id": "kick",
+     "from": 0,
+     "to": 0.36
+    },
+    {
+     "id": "top",
+     "from": 0.36,
+     "to": 0.46
+    },
+    {
+     "id": "return",
+     "from": 0.46,
+     "to": 0.92
+    },
+    {
+     "id": "bottom",
+     "from": 0.92,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "line",
+     "role": "post",
+     "a": [
+      0.088,
+      0.0099,
+      0.4706
+     ],
+     "b": [
+      0.088,
+      1.45,
+      0.4706
+     ]
+    },
+    {
+     "type": "line",
+     "role": "post",
+     "a": [
+      -0.2423,
+      0.0099,
+      0.4706
+     ],
+     "b": [
+      -0.2423,
+      1.45,
+      0.4706
+     ]
+    },
+    {
+     "type": "band",
+     "loop": true,
+     "joints": [
+      "Tibia.l",
+      "Tibia.l"
+     ],
+     "at": [
+      [
+       -0.0028,
+       0.3275,
+       -0.0121
+      ],
+      [
+       0.0046,
+       0.3275,
+       0.0274
+      ]
+     ],
+     "wrap": [
+      0.0342,
+      0.005
+     ],
+     "width": 0.03
+    },
+    {
+     "type": "cable",
+     "role": "pulley",
+     "from": [
+      -0.0011,
+      0.0699,
+      0.4761
+     ],
+     "joint": "LeftFoot"
+    }
+   ]
+  },
+  "curtsy-lunge": {
+   "duration": 4,
+   "phases": [
+    {
+     "id": "step",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "return",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": []
+  },
+  "bent-over-dumbbell-row": {
+   "duration": 3,
+   "phases": [
+    {
+     "id": "pull",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.24
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.24
+    }
+   ]
+  },
+  "dumbbell-hip-thrust": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "thrust",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "Distal carpal bones.l",
+     "length": 0.32,
+     "grip": [
+      0.0566,
+      0.0716,
+      0.117
+     ],
+     "axis": [
+      0.0756,
+      -0.1789,
+      -0.981
+     ]
+    },
+    {
+     "type": "box",
+     "role": "bench",
+     "min": [
+      -0.55,
+      0.0099,
+      -0.66
+     ],
+     "max": [
+      0.55,
+      0.4299,
+      -0.36
+     ]
+    }
+   ]
+  },
+  "standing-dumbbell-shoulder-press": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "press",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "LeftHand",
+     "length": 0.32
+    },
+    {
+     "type": "dumbbell",
+     "joint": "RightHand",
+     "length": 0.32
+    }
+   ]
+  },
+  "banded-glute-bridge": {
+   "duration": 3.2083,
+   "phases": [
+    {
+     "id": "lift",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "top",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "lower",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "bottom",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "band",
+     "loop": true,
+     "joints": [
+      "LeftUpLeg",
+      "RightUpLeg"
+     ],
+     "at": [
+      [
+       -0.0028,
+       0.2642,
+       0.0069
+      ],
+      [
+       0.0029,
+       0.2642,
+       0.0069
+      ]
+     ],
+     "wrap": [
+      0.0839,
+      0.084
+     ],
+     "width": 0.05
+    }
+   ]
+  },
+  "sumo-goblet-squat": {
+   "duration": 3.4167,
+   "phases": [
+    {
+     "id": "descent",
+     "from": 0,
+     "to": 0.4
+    },
+    {
+     "id": "bottom",
+     "from": 0.4,
+     "to": 0.5
+    },
+    {
+     "id": "ascent",
+     "from": 0.5,
+     "to": 0.9
+    },
+    {
+     "id": "top",
+     "from": 0.9,
+     "to": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "dumbbell",
+     "joint": "Spine1",
+     "length": 0.28,
+     "grip": [
+      0.0002,
+      0.0553,
+      0.2576
+     ],
+     "axis": [
+      -0.0006,
+      0.9553,
+      -0.2956
+     ]
+    }
+   ]
+  }
+ }
+}

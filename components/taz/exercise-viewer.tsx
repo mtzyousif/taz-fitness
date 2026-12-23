@@ -5,7 +5,8 @@ import { useTaz } from "@/contexts/taz-context"
 import {
   exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
 } from "@/lib/taz/data"
-import { BodyFigure, HeatLegend } from "@/components/taz/body-figure"
+import { HeatLegend } from "@/components/taz/body-figure"
+import { AnatomyStage, type StageMode } from "@/components/taz/anatomy-stage"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
 import { Button, Card, Pill, Stepper, cx } from "@/components/taz/ui"
 import { Overlay } from "@/components/taz/feedback"
@@ -24,6 +25,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [slow, setSlow] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [angle, setAngle] = useState(0)
+  // 3D when the browser can render it, the SVG figure when it cannot. The stage decides and
+  // says which, because drag-to-turn belongs to the SVG and to OrbitControls in 3D.
+  const [stageMode, setStageMode] = useState<StageMode>("svg")
   const [sets, setSets] = useState(3)
   const [reps, setReps] = useState(10)
   const dragRef = useRef<{ x: number; a: number } | null>(null)
@@ -100,19 +104,27 @@ export function ExerciseViewer({ exercise, open, onClose }: {
         <Card gold className="relative overflow-hidden">
           <div
             className="relative h-80 tz-hero-grad grid place-items-center touch-none"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerLeave={onPointerUp}
+            onPointerDown={stageMode === "svg" ? onPointerDown : undefined}
+            onPointerMove={stageMode === "svg" ? onPointerMove : undefined}
+            onPointerUp={stageMode === "svg" ? onPointerUp : undefined}
+            onPointerLeave={stageMode === "svg" ? onPointerUp : undefined}
           >
-            <div className="h-full max-w-[210px] w-full py-4" style={{ transform: `perspective(700px) rotateY(${sway}deg)` }}>
-              <BodyFigure
+            <div
+              className={stageMode === "3d" ? "h-full w-full" : "h-full max-w-[210px] w-full py-4"}
+              style={stageMode === "3d" ? undefined : { transform: `perspective(700px) rotateY(${sway}deg)` }}
+            >
+              <AnatomyStage
+                exerciseId={ex.id}
                 view={view}
                 heat={ex.heat}
                 injured={injuries}
                 zoom={zoom}
                 primary={primaryLayers}
                 secondary={secondaryLayers}
+                playing={playing}
+                slow={slow}
+                className="h-full w-full"
+                onMode={setStageMode}
               />
             </div>
             {shown?.adapted && (
@@ -150,6 +162,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             </CtrlBtn>
           </div>
         </Card>
+
+        <p className="mt-1.5 px-1 text-[10px] leading-snug text-muted-foreground/80">
+          3D anatomy: muscle.fyi (CC BY-SA 4.0), derived from Z-Anatomy and BodyParts3D.{" "}
+          <a className="underline" href="/anatomy/">Credits</a>
+        </p>
 
         <div className="mt-3 px-1">
           <p className="mb-1.5 text-xs font-bold text-primary">{dict.wHeatmap}</p>

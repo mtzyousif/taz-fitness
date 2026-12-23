@@ -43,7 +43,8 @@ NO MEDIA FROM THAT REPOSITORY IS USED IN THIS PROJECT.
   project needs: exercise id, English name, target muscle, synergist muscles,
   equipment and body part. The media columns (image, gif_url, media_id,
   attribution) were dropped when the extract was made.
-- Every movement the app shows is drawn by our own SVG body figure and written
+- Every movement the app shows is drawn by our own figure - the 22-layer SVG, and
+  since the anatomy viewer the rigged 3D model credited in section 3 - and written
   in our own words. The Arabic and the other five languages are our
   translations, not the dataset's.
 
@@ -56,3 +57,49 @@ equipment tiering, alternatives and prescriptions.
 ==============================================================================
 
 Geist, by Vercel, under the SIL Open Font License 1.1 (package: geist).
+
+==============================================================================
+3. 3D anatomy model, clips and manifest: muscle.fyi
+==============================================================================
+
+public/anatomy/body.rig.glb, public/anatomy/manifest.json, public/anatomy/clips/*.glb
+and public/anatomy/LICENSE-model.md are published by muscle.fyi under the
+Creative Commons Attribution-ShareAlike 4.0 International licence
+(CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+
+Attribution, as the licence requires:
+
+- "Z-Anatomy, the libre 3D atlas of anatomy", by Gauthier Kervyn (design, 3D,
+  anatomy) and Marcin Zielinski (Blender add-on), CC BY-SA 4.0.
+  https://github.com/Z-Anatomy/Models-of-human-anatomy
+  commit 4b9e36c710196c7f4f93f8ce9384bd72491494da
+- Z-Anatomy is itself derived from "BodyParts3D", (c) The Database Center for
+  Life Science (DBCLS), CC BY-SA 2.1 Japan.
+  https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+- Anatomical terms: Terminologia Anatomica 2, as distributed with Z-Anatomy.
+- This adaptation: muscle.fyi, CC BY-SA 4.0. https://muscle.fyi
+
+The upstream notice (public/anatomy/LICENSE-model.md) is copied verbatim and
+lists the source files, their SHA-256 sums, and what muscle.fyi changed.
+
+WHAT THIS PROJECT CHANGED
+
+The model, manifest and clip files are byte-for-byte as muscle.fyi published
+them. This project's changes are in how the app uses them, and are released
+under CC BY-SA 4.0 as the licence requires for adaptations:
+
+- tools/build-anatomy-rig.mjs joins the manifest's 442 muscle meshes (191
+  muscles) to this app's 22 muscle layers, using the authored table in
+  lib/taz/anatomy-layer-map.json, and writes lib/taz/anatomy-rig-index.json.
+  Muscles with no layer in this figure (face, foot, pelvic floor, deep
+  posterior thorax) are recorded as null and stay neutral.
+- components/taz/anatomy-viewer.tsx renders the model with three.js, plays one
+  exercise clip per movement, highlights by swapping the material of the named
+  meshes (red for the working muscle, amber for the assisting ones), and draws
+  each clip's equipment as simple primitives from the manifest's prop spec.
+- Only the clips the app's movements use are shipped: 55 of the 173 published
+  clips. The rest stay on muscle.fyi and can be copied in as needed.
+
+Nothing from the model is used outside the app's own figure. The 22-layer SVG
+figure in lib/taz/anatomy-figure.ts is unchanged and remains the fallback when
+WebGL is unavailable or the model fails to load.

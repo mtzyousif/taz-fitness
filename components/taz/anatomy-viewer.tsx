@@ -1,0 +1,653 @@
+"use client"
+
+/**
+ * The rigged anatomy figure, rendered with three.js.
+ *
+ * Loads muscle.fyi's body.rig.glb (CC BY-SA 4.0, see public/anatomy/LICENSE-model.md) with the
+ * meshopt decoder it needs, plays one exercise clip per movement with an AnimationMixer, and
+ * highlights the working muscles by swapping the material of the named nodes. The node-to-layer
+ * table is built once at build time (tools/build-anatomy-rig.mjs) so this file never guesses.
+ *
+ * Nothing here decides whether 3D is available: AnatomyStage owns that, and keeps the SVG figure
+ * as the fallback.
+ */
+
+import * as React from "react"
+import { Canvas, useFrame, useThree } from "@react-three/fiber"
+import { OrbitControls } from "@react-three/drei"
+import * as THREE from "three"
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
+import {
+  CAMERA_PRESETS, CLIPS, MODEL_URL, clipForExercise, clipUrl, layerForMuscle,
+  type CameraPreset, type ClipSpec, type PropSpec,
+} from "@/lib/taz/anatomy-rig"
+import type { MuscleLayer } from "@/lib/taz/muscles"
+
+/* ------------------------------------------------------------------ materials */
+
+const MATERIALS = {
+  /** everything the movement does not work: the app's idle muscle tone, not the model's grey */
+  neutral: new THREE.MeshStandardMaterial({ color: "#6d5942", roughness: 0.78, metalness: 0.02 }),
+  /** the muscle that does the work */
+  primary: new THREE.MeshStandardMaterial({ color: "#d63a2a", roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: 0.5 }),
+  /** the muscles that help */
+  secondary: new THREE.MeshStandardMaterial({ color: "#e0a83a", roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: 0.4 }),
+  steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
+  rubber: new THREE.MeshStandardMaterial({ color: "#2f3438", roughness: 0.92, metalness: 0.02 }),
+  band: new THREE.MeshStandardMaterial({ color: "#3ec6dd", roughness: 0.85, metalness: 0.0 }),
+} as const
+
+/* ------------------------------------------------------------------ loading */
+
+type LoadedRig = { scene: THREE.Group }
+
+let rigPromise: Promise<LoadedRig> | null = null
+
+/** three rewrites node names on load: spaces become _, and [] . : / are dropped. */
+function sanitize(name: string): string {
+  return name.replace(/\s/g, "_").replace(/[\[\]\.:\/]/g, "")
+}
+
+function loadRig(): Promise<LoadedRig> {
+  if (!rigPromise) {
+    rigPromise = (async () => {
+      const loader = new GLTFLoader()
+      loader.setMeshoptDecoder(MeshoptDecoder)
+      const gltf = await loader.loadAsync(MODEL_URL)
+      const scene = gltf.scene
+      scene.traverse((object) => {
+        // The model labels every node in glTF extras (kind, id, part, side, tissue layer), and
+        // three copies those to userData untouched even though it rewrites node names. That is
+        // what we match on: the muscle's own id, not the string three happened to give it.
+        const labels = object.userData as { kind?: string; id?: string; part?: string | null }
+        if (labels.kind === "muscle") {
+          object.userData.anatomy = "muscle"
+          object.userData.layer = layerForMuscle(labels.id, labels.part)
+        } else if (labels.kind === "bone" || labels.kind === "head") {
+          object.userData.anatomy = labels.kind
+        }
+        const mesh = object as THREE.Mesh
+        if (!mesh.isMesh) return
+        // a skinned mesh bound to 250 joints is never safely frustum-culled
+        mesh.frustumCulled = false
+        mesh.castShadow = false
+        mesh.receiveShadow = false
+      })
+      return { scene }
+    })().catch((error) => {
+      rigPromise = null
+      throw error
+    })
+  }
+  return rigPromise
+}
+
+const clipPromises = new Map<string, Promise<THREE.AnimationClip>>()
+
+function loadClip(slug: string): Promise<THREE.AnimationClip> {
+  let promise = clipPromises.get(slug)
+  if (!promise) {
+    promise = (async () => {
+      const loader = new GLTFLoader()
+      loader.setMeshoptDecoder(MeshoptDecoder)
+      const gltf = await loader.loadAsync(clipUrl(slug))
+      const clip = gltf.animations[0]
+      if (!clip) throw new Error(`the clip file for ${slug} carries no animation`)
+      return clip
+    })().catch((error) => {
+      clipPromises.delete(slug)
+      throw error
+    })
+    clipPromises.set(slug, promise)
+  }
+  return promise
+}
+
+/* ------------------------------------------------------------------ highlight */
+
+/**
+ * Red for the working muscle, amber for the helpers, the neutral material for the rest.
+ * This is a material swap on the named nodes, not a shader: a node either belongs to a layer
+ * the movement works or it does not, and nothing is tinted by proximity.
+ *
+ * A muscle node carries its own belly and its tendons as child meshes, and those children
+ * inherit the muscle's layer. Bones inherit their hidden state the same way, which is why the
+ * skeleton can be switched off without walking its hierarchy.
+ */
+function applyHighlight(
+  scene: THREE.Object3D,
+  primary: Set<MuscleLayer>,
+  secondary: Set<MuscleLayer>,
+  showSkeleton: boolean,
+) {
+  const kinds = new Map<THREE.Object3D, string | undefined>()
+  const layers = new Map<THREE.Object3D, MuscleLayer | null>()
+
+  scene.traverse((object) => {
+    const own = object.userData as { anatomy?: string; layer?: MuscleLayer | null }
+    const inheritedKind = object.parent ? kinds.get(object.parent) : undefined
+    const inheritedLayer = object.parent ? layers.get(object.parent) ?? null : null
+    const kind = own.anatomy ?? inheritedKind
+    const layer = own.anatomy === "muscle" ? own.layer ?? null : own.anatomy ? null : inheritedLayer
+    kinds.set(object, kind)
+    layers.set(object, layer)
+
+    const mesh = object as THREE.Mesh
+    if (!mesh.isMesh) return
+
+    if (kind === "bone") {
+      mesh.visible = showSkeleton
+      return
+    }
+    if (kind === "head") {
+      mesh.material = MATERIALS.neutral
+      mesh.visible = true
+      return
+    }
+    if (kind !== "muscle") {
+      // not part of the figure the app highlights: a stray mesh the manifest does not name
+      mesh.visible = false
+      return
+    }
+    mesh.visible = true
+    mesh.material = !layer
+      ? MATERIALS.neutral
+      : primary.has(layer)
+        ? MATERIALS.primary
+        : secondary.has(layer)
+          ? MATERIALS.secondary
+          : MATERIALS.neutral
+  })
+}
+
+/* ------------------------------------------------------------------ equipment */
+
+const UP = new THREE.Vector3(0, 1, 0)
+const v3 = (p: [number, number, number]) => new THREE.Vector3(p[0], p[1], p[2])
+
+type JointLookup = (name: string) => THREE.Vector3 | null
+
+type PropHandle = {
+  key: string
+  object: THREE.Object3D
+  update: (joint: JointLookup) => void
+  dispose: () => void
+}
+
+function cylinder(radius: number, material: THREE.Material, segments = 12) {
+  // unit height: the update step scales it to the distance between its two anchors
+  return new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, segments), material)
+}
+
+/** Lay a unit-height mesh along a to b. */
+function orient(mesh: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
+  const dir = new THREE.Vector3().subVectors(b, a)
+  const length = dir.length()
+  if (length < 1e-5) return
+  mesh.position.copy(a).addScaledVector(dir, 0.5)
+  mesh.quaternion.setFromUnitVectors(UP, dir.multiplyScalar(1 / length))
+  mesh.scale.set(1, length, 1)
+}
+
+/**
+ * One prop, drawn as primitives from the manifest's own spec: a bar is a cylinder 2.0 m long
+ * held between the hands, a dumbbell 0.32 m in each hand, a bench a slab, a cable a line from
+ * its pulley to the hand. Anything anchored to a joint follows the animation.
+ */
+function buildProp(spec: PropSpec, key: string): PropHandle {
+  const a = spec.a ? v3(spec.a) : null
+  const b = spec.b ? v3(spec.b) : null
+  const from = spec.from ? v3(spec.from) : null
+  const at = (spec.at ?? []).map(v3)
+  const joint = spec.joint ? sanitize(spec.joint) : null
+  const joints = (spec.joints ?? []).map(sanitize)
+  const first = (lookup: JointLookup, name: string | null) => (name ? lookup(name) : null)
+
+  switch (spec.type) {
+    case "bar": {
+      const length = spec.length ?? 2
+      const mesh = cylinder(0.015, MATERIALS.steel, 16)
+      const group = new THREE.Group()
+      group.add(mesh)
+      return {
+        key,
+        object: group,
+        update(lookup) {
+          const p1 = first(lookup, joints[0] ?? null) ?? a
+          const p2 = first(lookup, joints[1] ?? null) ?? b
+          if (p1 && p2) orient(mesh, p1, p2)
+          mesh.scale.y = length
+        },
+        dispose() {
+          mesh.geometry.dispose()
+        },
+      }
+    }
+    case "dumbbell": {
+      const length = spec.length ?? 0.32
+      const group = new THREE.Group()
+      const shaft = cylinder(0.017, MATERIALS.steel, 10)
+      shaft.rotation.z = Math.PI / 2
+      shaft.scale.set(1, length * 0.6, 1)
+      const plate = new THREE.CylinderGeometry(0.055, 0.055, 0.05, 16)
+      const plateA = new THREE.Mesh(plate, MATERIALS.rubber)
+      const plateB = new THREE.Mesh(plate, MATERIALS.rubber)
+      plateA.rotation.z = Math.PI / 2
+      plateB.rotation.z = Math.PI / 2
+      plateA.position.x = length / 2 - 0.025
+      plateB.position.x = -(length / 2 - 0.025)
+      group.add(shaft, plateA, plateB)
+      return {
+        key,
+        object: group,
+        update(lookup) {
+          const hand = first(lookup, joint) ?? a
+          if (hand) group.position.copy(hand)
+        },
+        dispose() {
+          shaft.geometry.dispose()
+          plate.dispose()
+        },
+      }
+    }
+    case "kettlebell": {
+      const radius = spec.radius ?? 0.1
+      const group = new THREE.Group()
+      const body = new THREE.Mesh(new THREE.SphereGeometry(radius, 18, 12), MATERIALS.rubber)
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.62, radius * 0.13, 8, 18), MATERIALS.steel)
+      handle.position.y = radius * 0.95
+      group.add(body, handle)
+      return {
+        key,
+        object: group,
+        update(lookup) {
+          const p1 = first(lookup, joints[0] ?? null)
+          const p2 = first(lookup, joints[1] ?? null)
+          const centre = p1 && p2 ? p1.clone().add(p2).multiplyScalar(0.5) : p1 ?? p2
+          if (centre) group.position.copy(centre)
+        },
+        dispose() {
+          body.geometry.dispose()
+          handle.geometry.dispose()
+        },
+      }
+    }
+    case "slab":
+    case "towel": {
+      const width = spec.width ?? 0.3
+      const thickness = spec.thickness ?? 0.06
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 1, thickness), MATERIALS.rubber)
+      return {
+        key,
+        object: mesh,
+        update(lookup) {
+          const p1 = first(lookup, joint) ?? a
+          const p2 = b
+          if (p1 && p2) orient(mesh, p1, p2)
+        },
+        dispose() {
+          mesh.geometry.dispose()
+        },
+      }
+    }
+    case "box": {
+      const min = spec.min ? v3(spec.min) : null
+      const max = spec.max ? v3(spec.max) : null
+      const size = min && max ? max.clone().sub(min) : new THREE.Vector3(0.4, 0.4, 0.4)
+      const centre = min && max ? min.clone().add(max).multiplyScalar(0.5) : new THREE.Vector3()
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.max(size.x, 0.02), Math.max(size.y, 0.02), Math.max(size.z, 0.02)),
+        MATERIALS.rubber,
+      )
+      mesh.position.copy(centre)
+      return { key, object: mesh, update() {}, dispose: () => mesh.geometry.dispose() }
+    }
+    case "cable": {
+      const mesh = cylinder(0.006, MATERIALS.steel, 8)
+      return {
+        key,
+        object: mesh,
+        update(lookup) {
+          const hand = first(lookup, joints[0] ?? joint) ?? a
+          if (from && hand) orient(mesh, from, hand)
+        },
+        dispose() {
+          mesh.geometry.dispose()
+        },
+      }
+    }
+    case "band": {
+      const radius = Math.max((spec.width ?? 0.035) / 2, 0.006)
+      const mesh = cylinder(radius, MATERIALS.band, 8)
+      return {
+        key,
+        object: mesh,
+        update(lookup) {
+          const p1 = first(lookup, joints[0] ?? null) ?? at[0] ?? a
+          const p2 = first(lookup, joints[1] ?? null) ?? at[1] ?? at[0] ?? b
+          if (p1 && p2) orient(mesh, p1, p2)
+        },
+        dispose() {
+          mesh.geometry.dispose()
+        },
+      }
+    }
+    case "line":
+    default: {
+      const radius = spec.radius ?? 0.012
+      const mesh = cylinder(radius, MATERIALS.steel, 10)
+      if (a && !b) mesh.position.copy(a)
+      return {
+        key,
+        object: mesh,
+        update(lookup) {
+          const p1 = first(lookup, joint) ?? a
+          const p2 = b ?? (at[0] ?? null)
+          if (p1 && p2) orient(mesh, p1, p2)
+        },
+        dispose() {
+          mesh.geometry.dispose()
+        },
+      }
+    }
+  }
+}
+
+function jointLookup(scene: THREE.Object3D): JointLookup {
+  const cache = new Map<string, THREE.Object3D | null>()
+  return (name: string) => {
+    let object = cache.get(name)
+    if (object === undefined) {
+      object = scene.getObjectByName(name) ?? null
+      cache.set(name, object)
+    }
+    return object ? object.getWorldPosition(new THREE.Vector3()) : null
+  }
+}
+
+function Equipment({ scene, props }: { scene: THREE.Object3D; props: PropSpec[] | undefined }) {
+  const handles = React.useMemo(() => (props ?? []).map((spec, index) => buildProp(spec, `${spec.type}-${index}`)), [props])
+  const lookup = React.useMemo(() => jointLookup(scene), [scene])
+
+  React.useEffect(() => () => handles.forEach((handle) => handle.dispose()), [handles])
+
+  useFrame(() => {
+    for (const handle of handles) handle.update(lookup)
+  })
+
+  return <>{handles.map((handle) => <primitive key={handle.key} object={handle.object} />)}</>
+}
+
+/* ------------------------------------------------------------------ scene */
+
+export type Framing = { center: [number, number, number]; radius: number }
+
+/**
+ * Where the body actually is in the pose it is in. A push-up is a body lying on the floor and a
+ * squat is a body standing up; one fixed camera target cannot frame both, so the camera is aimed
+ * at the bones' own bounding sphere once the clip's first frame is applied.
+ */
+function measureFraming(scene: THREE.Object3D): Framing | null {
+  scene.updateMatrixWorld(true)
+  const box = new THREE.Box3()
+  const point = new THREE.Vector3()
+  scene.traverse((object) => {
+    if ((object as THREE.Bone).isBone) box.expandByPoint(object.getWorldPosition(point))
+  })
+  if (box.isEmpty()) return null
+  const sphere = box.getBoundingSphere(new THREE.Sphere())
+  return { center: [sphere.center.x, sphere.center.y, sphere.center.z], radius: Math.max(sphere.radius, 0.35) }
+}
+
+type RigSceneProps = {
+  scene: THREE.Object3D
+  clipSlug: string | null
+  startAt?: number
+  playing: boolean
+  slow: boolean
+  primary: MuscleLayer[]
+  secondary: MuscleLayer[]
+  showSkeleton: boolean
+  onClip?: (spec: ClipSpec | null) => void
+  onClipError?: (message: string) => void
+  onFraming?: (framing: Framing) => void
+  progressRef?: React.RefObject<HTMLDivElement | null>
+}
+
+function RigScene({
+  scene, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, onClip, onClipError, onFraming, progressRef,
+}: RigSceneProps) {
+  const mixer = React.useMemo(() => new THREE.AnimationMixer(scene), [scene])
+  const action = React.useRef<THREE.AnimationAction | null>(null)
+  const duration = React.useRef(1)
+  const lastReported = React.useRef(-1)
+  const [props, setProps] = React.useState<PropSpec[] | undefined>(undefined)
+
+  const primaryKey = primary.join(",")
+  const secondaryKey = secondary.join(",")
+
+  React.useEffect(() => {
+    applyHighlight(scene, new Set(primary), new Set(secondary), showSkeleton)
+  }, [scene, primaryKey, secondaryKey, showSkeleton]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  React.useEffect(() => {
+    let cancelled = false
+    mixer.stopAllAction()
+    action.current = null
+    setProps(undefined)
+    onClip?.(null)
+    const rest = measureFraming(scene)
+    if (rest) onFraming?.(rest)
+    if (!clipSlug) return
+
+    loadClip(clipSlug)
+      .then((clip) => {
+        if (cancelled) return
+        const next = mixer.clipAction(clip)
+        next.setLoop(THREE.LoopRepeat, Infinity)
+        next.clampWhenFinished = false
+        next.reset()
+        next.time = startAt ?? 0
+        next.play()
+        action.current = next
+        const clipSpec = CLIPS[clipSlug] ?? { duration: clip.duration }
+        duration.current = Math.max(clipSpec.duration, 0.001)
+        setProps(clipSpec.props)
+        onClip?.(clipSpec)
+        mixer.update(0)
+        const framing = measureFraming(scene)
+        if (framing) onFraming?.(framing)
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return
+        onClipError?.(error instanceof Error ? error.message : String(error))
+      })
+
+    return () => {
+      cancelled = true
+      mixer.stopAllAction()
+    }
+  }, [mixer, clipSlug, startAt]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useFrame((_, delta) => {
+    const current = action.current
+    if (!current) return
+    // software rendering can hand us a very long frame; never let the clip jump
+    const step = Math.min(delta, 0.05) * (playing ? (slow ? 0.5 : 1) : 0)
+    if (step > 0) mixer.update(step)
+    const bar = progressRef?.current
+    if (bar) {
+      const fraction = Math.min(current.time / duration.current, 1)
+      bar.style.transform = `scaleX(${fraction})`
+      // a cheap, readable signal that the clip is actually advancing: a browser test (and the
+      // console) can watch it without reaching into the scene graph
+      if (typeof document !== "undefined" && fraction !== lastReported.current) {
+        lastReported.current = fraction
+        document.body.dataset.anatomyTime = current.time.toFixed(2)
+      }
+    }
+  })
+
+  return <Equipment scene={scene} props={props} />
+}
+
+/* ------------------------------------------------------------------ camera */
+
+function CameraRig({
+  view, zoom, framing, controls,
+}: { view: CameraPreset; zoom: number; framing: Framing | null; controls: React.RefObject<any> }) {
+  const { camera } = useThree()
+
+  React.useEffect(() => {
+    const preset = CAMERA_PRESETS[view] ?? CAMERA_PRESETS.front
+    const presetTarget = new THREE.Vector3(...preset.target)
+    const direction = new THREE.Vector3(...preset.position).sub(presetTarget).normalize()
+    const target = framing ? new THREE.Vector3(...framing.center) : presetTarget
+    const distance = framing
+      ? framing.radius * 3.1
+      : new THREE.Vector3(...preset.position).distanceTo(presetTarget)
+
+    camera.position.copy(target).addScaledVector(direction, distance / Math.max(zoom, 0.2))
+    camera.lookAt(target)
+    const orbit = controls.current
+    if (orbit) {
+      orbit.target.copy(target)
+      orbit.update()
+    }
+  }, [view, zoom, framing, camera, controls])
+
+  return null
+}
+
+/* ------------------------------------------------------------------ viewer */
+
+export type AnatomyViewerProps = {
+  exerciseId: string
+  primary: MuscleLayer[]
+  secondary: MuscleLayer[]
+  view: CameraPreset
+  playing: boolean
+  slow?: boolean
+  zoom?: number
+  /** seconds into the clip to start, so a test can land on a known pose */
+  startAt?: number
+  showSkeleton?: boolean
+  onError?: (message: string) => void
+  onClip?: (info: { slug: string; approximate: boolean; duration: number } | null) => void
+  className?: string
+}
+
+export function AnatomyViewer({
+  exerciseId, primary, secondary, view, playing, slow = false, zoom = 1, startAt, showSkeleton = false,
+  onError, onClip, className,
+}: AnatomyViewerProps) {
+  const [scene, setScene] = React.useState<THREE.Object3D | null>(null)
+  const [failure, setFailure] = React.useState<string | null>(null)
+  const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; duration: number } | null>(null)
+  const [framing, setFraming] = React.useState<Framing | null>(null)
+  const [clipError, setClipError] = React.useState<string | null>(null)
+  const controls = React.useRef<any>(null)
+  const progress = React.useRef<HTMLDivElement | null>(null)
+  const onErrorRef = React.useRef(onError)
+  const onClipRef = React.useRef(onClip)
+  onErrorRef.current = onError
+  onClipRef.current = onClip
+
+  const clip = React.useMemo(() => clipForExercise(exerciseId), [exerciseId])
+
+  React.useEffect(() => {
+    let alive = true
+    loadRig()
+      .then((rig) => {
+        if (alive) setScene(rig.scene)
+      })
+      .catch((error: unknown) => {
+        if (!alive) return
+        const message = error instanceof Error ? error.message : String(error)
+        setFailure(message)
+        onErrorRef.current?.(message)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const handleClip = React.useCallback((spec: ClipSpec | null) => {
+    const info = spec && clip ? { slug: clip.slug, approximate: clip.approximate, duration: spec.duration } : null
+    setClipInfo(info)
+    setClipError(null)
+    onClipRef.current?.(info)
+  }, [clip])
+
+  const message = failure
+    ? `The 3D model could not load: ${failure}`
+    : clipError
+      ? `This movement's clip could not load: ${clipError}`
+      : null
+
+  return (
+    <div className={className}>
+      <Canvas
+        dpr={[1, 1.75]}
+        camera={{ fov: 35, near: 0.05, far: 30, position: CAMERA_PRESETS[view].position }}
+        gl={{ antialias: true, alpha: true, toneMappingExposure: 0.95 }}
+        onCreated={({ gl }) => {
+          gl.setClearAlpha(0)
+        }}
+      >
+        <hemisphereLight args={["#f7f5ef", "#1b1916", 0.55]} />
+        <directionalLight position={[2.4, 3.2, 3]} intensity={1.05} />
+        <directionalLight position={[-2.6, 1.4, -2.4]} intensity={0.35} />
+        <directionalLight position={[0, -1.6, 1.2]} intensity={0.12} />
+        <OrbitControls
+          ref={controls}
+          makeDefault
+          enablePan={false}
+          enableDamping
+          dampingFactor={0.08}
+          minDistance={1.2}
+          maxDistance={6}
+        />
+        <CameraRig view={view} zoom={zoom} framing={framing} controls={controls} />
+        {scene && <primitive object={scene} />}
+        {scene && (
+          <RigScene
+            scene={scene}
+            clipSlug={clip?.slug ?? null}
+            startAt={startAt}
+            playing={playing}
+            slow={slow}
+            primary={primary}
+            secondary={secondary}
+            showSkeleton={showSkeleton}
+            onClip={handleClip}
+            onClipError={setClipError}
+            onFraming={setFraming}
+            progressRef={progress}
+          />
+        )}
+      </Canvas>
+
+      {!scene && !message && (
+        <p className="pointer-events-none absolute inset-x-0 bottom-6 text-center text-[11px] text-muted-foreground">
+          Loading the anatomy model…
+        </p>
+      )}
+      {message && (
+        <p className="pointer-events-none absolute inset-x-3 bottom-6 text-center text-[11px] leading-snug text-destructive">
+          {message}
+        </p>
+      )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-border/40">
+        <div ref={progress} className="h-full origin-left scale-x-0 bg-primary/70" />
+      </div>
+      {clipInfo && (
+        <p className="pointer-events-none absolute left-2 top-2 rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
+          {clipInfo.slug}
+          {clipInfo.approximate ? " (nearest clip)" : ""} · {clipInfo.duration.toFixed(1)}s
+        </p>
+      )}
+    </div>
+  )
+}
