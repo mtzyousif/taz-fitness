@@ -107,7 +107,7 @@ The container serves from the root, and the `Dockerfile` pins the base path empt
   and fails on any 404 in the container log.
 - `docs/demo-video-shot-list.md` - the three-minute demo video script.
 
-The image tag is immutable by design: `1.0.1` is the build submitted to Pi, and the workflow
+The image tag is immutable by design: `1.0.3` is the current build packaged for Pi Next submission, and the workflow
 will not rebuild or republish an existing tag.
 
 ### The figure
