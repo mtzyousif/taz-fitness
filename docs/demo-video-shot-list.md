@@ -80,8 +80,8 @@ coach speaks both languages from the same knowledge file."
 
 ## 2:20 - 2:45  The Pi path, honestly
 
-Screen: the app opened from SoloHost (or the preview route), with the preview banner
-visible if you are in the preview build.
+Screen: the app opened from SoloHost. It is the real app on this machine's storage:
+onboarding, the plan, your own logs. The preview banner only appears on the /preview route.
 
 Say: "Installed through SoloHost, the app runs entirely on your machine. In Pi Browser it
 opens through Pi sign-in. If sign-in is not available, it does not hang: it offers the

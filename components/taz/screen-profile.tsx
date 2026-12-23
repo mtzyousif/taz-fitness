@@ -39,6 +39,9 @@ export function ProfileScreen() {
   const [newSeverity, setNewSeverity] = useState<Severity>("moderate")
   const username = useMemo(() => detectUsername(), [])
   const isPreview = mode === "preview"
+  // A local install is the real app on this device: there is no Pi session to claim, and
+  // no preview label either.
+  const isLocal = mode === "local"
   const displayName = isPreview ? ui.previewIdentity : (username ?? dict.pMember)
   const activeLang = LANGUAGES.find((l) => l.id === lang)
 
@@ -64,9 +67,11 @@ export function ProfileScreen() {
           </div>
           <div className="min-w-0">
             <p className="text-lg font-black truncate">{displayName}</p>
-            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <IconShield width={12} height={12} /> {isPreview ? ui.previewBadge : extras.signedInPi}
-            </p>
+            {!isLocal && (
+              <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                <IconShield width={12} height={12} /> {isPreview ? ui.previewBadge : extras.signedInPi}
+              </p>
+            )}
           </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3">
