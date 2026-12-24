@@ -41,7 +41,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [zoom, setZoom] = useState(1)
   const [angle, setAngle] = useState(0)
   const [sets, setSets] = useState(1)
-  const [reps, setReps] = useState(10)
+  /** reps are an ACTUAL, so 0 means "not entered yet"; the plan's number is only a placeholder. */
+  const [reps, setReps] = useState(0)
   /** the weight actually used, kg. 0 means "not recorded", never "lift nothing". */
   const [load, setLoad] = useState(0)
   const dragRef = useRef<{ x: number; a: number } | null>(null)
@@ -59,7 +60,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
       // The log records what was done, so it opens at one set: the plan's four sets are the
       // target shown on the card, not a claim about the session. One tap can never record four.
       setSets(1)
-      setReps(repsFor(exercise))
+      setReps(0)
       // open on the side that shows the muscle this exercise actually works
       setView(bodyViewFor(exercise))
       setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
@@ -170,6 +171,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const step = progressionExercise ? stepFor(progressionExercise) : 2.5
 
   const complete = () => {
+    // Nothing is recorded until the actual reps are entered: a placeholder is not a claim.
+    if (reps <= 0 || sets <= 0) return
     const logged = logExercise(ex, sets, reps, loaded && load > 0 ? load : undefined)
     if (logged) pushToast(dict.wSetLogged, "success")
   }
@@ -321,18 +324,41 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               </div>
             )}
             <MiniStepper label={dict.wSets} value={sets} onChange={setSets} min={1} max={20} />
-            <MiniStepper
-              label={ex.unit === "seconds" ? `${dict.wReps} (s)` : dict.wReps}
-              value={reps}
-              onChange={setReps}
-              min={1}
-              max={ex.unit === "seconds" ? 300 : 100}
-            />
+            <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
+              <button
+                aria-label={`${dict.wReps} -`}
+                onClick={() => setReps((v) => Math.max(0, v - 1))}
+                className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+              >−</button>
+              <div className="min-w-12 text-center">
+                <p className="text-[9px] uppercase leading-none text-muted-foreground">
+                  {ex.unit === "seconds" ? `${dict.wReps} (s)` : dict.wReps}
+                </p>
+                <input
+                  value={reps > 0 ? String(reps) : ""}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value.replace(/[^0-9]/g, ""), 10)
+                    setReps(Number.isFinite(v) ? Math.min(ex.unit === "seconds" ? 300 : 100, Math.max(0, v)) : 0)
+                  }}
+                  inputMode="numeric"
+                  placeholder={String(repsFor(ex))}
+                  aria-label={dict.wReps}
+                  className="w-12 bg-transparent text-center text-sm font-bold tz-nums outline-none"
+                />
+              </div>
+              <button
+                aria-label={`${dict.wReps} +`}
+                onClick={() => setReps((v) => Math.min(ex.unit === "seconds" ? 300 : 100, v + 1))}
+                className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+              >+</button>
+            </div>
             <div className="flex-1">
-              <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done}>
+              <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done || reps <= 0}>
                 {done
                   ? <><IconCheckCircle width={16} height={16} /> {dict.wExerciseDone}</>
-                  : <><IconCheck width={16} height={16} /> {progressionLabel("logAction", lang).replace("{sets}", String(sets)).replace("{reps}", String(reps))}</>}
+                  : reps > 0
+                    ? <><IconCheck width={16} height={16} /> {progressionLabel("logAction", lang).replace("{sets}", String(sets)).replace("{reps}", String(reps))}</>
+                    : <><IconCheck width={16} height={16} /> {dict.wLogSet}</>}
               </Button>
             </div>
           </div>
