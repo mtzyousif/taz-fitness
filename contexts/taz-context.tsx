@@ -162,7 +162,7 @@ interface TazContextValue {
   progress: Progress
   /** consecutive days followed (trained, or rested as prescribed) */
   streak: number
-  logExercise: (ex: Exercise, sets: number, reps: number) => boolean
+  logExercise: (ex: Exercise, sets: number, reps: number, loadKg?: number) => boolean
   isCompletedToday: (id: string) => boolean
   doneToday: number
   // 1RM
@@ -495,7 +495,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
    * Log a completed exercise. Idempotent: the same exercise cannot be logged twice in the
    * same local day, so taps and reloads cannot inflate reps or energy.
    */
-  const logExercise = (ex: Exercise, sets: number, reps: number): boolean => {
+  const logExercise = (ex: Exercise, sets: number, reps: number, loadKg?: number): boolean => {
     const tk = todayKey()
     const pr = progressRef.current
     const alreadyToday = pr.completedDate === tk && pr.completedToday.includes(ex.id)
@@ -519,7 +519,15 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
       next.lastWorkoutDate = tk
       next.totalWorkouts = next.totalWorkouts + 1
     }
-    const entry = { id: uid(), at: Date.now(), exerciseId: ex.id, sets: s, reps: r, unit: ex.unit, energy }
+    // The weight is part of the record now, because the next session reads it. A value outside
+    // what a person can lift is dropped, not clamped: a corrupt number must not become advice.
+    const load = typeof loadKg === "number" && Number.isFinite(loadKg) && loadKg > 0 && loadKg <= 500
+      ? Math.round(loadKg * 2) / 2
+      : undefined
+    const entry = {
+      id: uid(), at: Date.now(), exerciseId: ex.id, sets: s, reps: r, unit: ex.unit, energy,
+      ...(load === undefined ? {} : { loadKg: load }),
+    }
     next.logs = [...next.logs, entry].slice(-60)
     next.streak = computeStreak(profileRef.current, next.logs)
     setProgress(next)

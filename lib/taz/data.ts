@@ -116,6 +116,12 @@ export interface WorkoutLogEntry {
   unit: "reps" | "seconds"
   /** estimated energy for this entry, kcal */
   energy: number
+  /**
+   * The weight actually used, kg. Optional on purpose: every entry written before the loop
+   * existed has none, and a bodyweight movement never has one. The closed loop
+   * (lib/coach/progression.ts) reads it and says "no weight recorded" rather than guessing.
+   */
+  loadKg?: number
 }
 
 export interface Progress {
@@ -1410,6 +1416,11 @@ export function sanitizeProgress(blob: unknown): Progress {
     seen.add(id)
     const exerciseId = cleanStr(o.exerciseId, 32)
     if (!EXERCISE_ID_SET.has(exerciseId)) continue
+    // A stored weight is kept only when it is a real number inside the range a person can
+    // lift; anything else is dropped rather than clamped, so a corrupt value cannot become a
+    // suggestion the user then tries to lift. Absent stays absent: old entries are valid.
+    const loadRaw = typeof o.loadKg === "number" && Number.isFinite(o.loadKg) ? o.loadKg : 0
+    const loadKg = loadRaw >= 0.5 && loadRaw <= 500 ? Math.round(loadRaw * 2) / 2 : undefined
     logs.push({
       id,
       at: clampNum(o.at, 0, 1e15, Date.now()),
@@ -1418,6 +1429,7 @@ export function sanitizeProgress(blob: unknown): Progress {
       reps: clampNum(o.reps, 0, 5000, 0),
       unit: o.unit === "seconds" ? "seconds" : "reps",
       energy: clampNum(o.energy, 0, 5000, 0),
+      ...(loadKg === undefined ? {} : { loadKg }),
     })
   }
   logs.sort((a, b2) => a.at - b2.at)

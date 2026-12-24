@@ -20,7 +20,8 @@
     "check:segmental": "node tools/segmental-check.mjs",
     "check:premium": "node tools/premium-check.mjs",
     "check:knowledge": "node tools/knowledge-file-check.mjs",
-    "check:substitution": "node tools/substitution-check.mjs"
+    "check:substitution": "node tools/substitution-check.mjs",
+    "check:progression": "node tools/progression-check.mjs"
   },
   "dependencies": {
     "@swetate/auth": "0.1.0",

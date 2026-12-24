@@ -10,6 +10,11 @@ import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE }
 import { equipmentPill } from "@/lib/taz/equipment"
 import { Button, Card, Pill, cx } from "@/components/taz/ui"
 import { uiFor } from "@/lib/taz/strings"
+import {
+  blockedJointsFrom, describeLast, equipmentFor, isLoaded, lastLogFor, nextSession, stepFor,
+  type ProgressionExercise,
+} from "@/lib/coach/progression"
+import { progressionLabel } from "@/lib/coach/progression-strings"
 import type { Lang } from "@/lib/taz/i18n"
 import { Overlay } from "@/components/taz/feedback"
 import {
@@ -28,7 +33,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   open: boolean
   onClose: () => void
 }) {
-  const { dict, lang, profile, knowledge, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
+  const { dict, lang, profile, knowledge, progress, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
   const ui = uiFor(lang)
   const [view, setView] = useState<"front" | "back">("front")
   const [playing, setPlaying] = useState(true)
@@ -37,6 +42,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [angle, setAngle] = useState(0)
   const [sets, setSets] = useState(3)
   const [reps, setReps] = useState(10)
+  /** the weight actually used, kg. 0 means "not recorded", never "lift nothing". */
+  const [load, setLoad] = useState(0)
   const dragRef = useRef<{ x: number; a: number } | null>(null)
 
   const injuries = injuredRegions(profile)
@@ -55,6 +62,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
       setView(bodyViewFor(exercise))
       setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise])
 
@@ -78,6 +86,54 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     () => knowledge.exercises.find((k) => k.id === ex?.id)?.needs,
     [knowledge, ex?.id],
   )
+  const knowledgeRow = useMemo(
+    () => knowledge.exercises.find((k) => k.id === ex?.id),
+    [knowledge, ex?.id],
+  )
+  // The closed loop: the movement's own facts, the person's own limits, the plan's numbers and
+  // the last thing they logged. Everything below is that one pure call, not a second engine.
+  const progressionExercise = useMemo<ProgressionExercise | null>(
+    () => (knowledgeRow && ex ? {
+      id: ex.id, unit: ex.unit, needs: knowledgeRow.needs, jointLoad: knowledgeRow.jointLoad,
+    } : null),
+    [knowledgeRow, ex],
+  )
+  const blockedJoints = useMemo(
+    () => blockedJointsFrom(profile.injuries ?? [], knowledge.contraindications),
+    [profile.injuries, knowledge.contraindications],
+  )
+  const equipment = useMemo(
+    () => equipmentFor(profile.equipment, profile.equipmentItems ?? []),
+    [profile.equipment, profile.equipmentItems],
+  )
+  const lastLog = useMemo(
+    () => (ex ? lastLogFor(progress.logs, ex.id) : undefined),
+    [progress.logs, ex],
+  )
+  const suggestion = useMemo(() => {
+    if (!progressionExercise || !ex) return null
+    return nextSession(
+      progressionExercise,
+      {
+        equipment,
+        blockedJoints,
+        ceilingKg: profile.screening?.restriction === "ceiling" ? profile.screening.ceilingKg : undefined,
+      },
+      { sets: setsFor(ex), reps: repsFor(ex) },
+      lastLog,
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progressionExercise, ex?.id, equipment, blockedJoints, profile.screening, lastLog])
+
+  // Opening a movement starts the weight at the number the loop suggests, or at the weight that
+  // was actually used last time. Never at an invented number. This is a hook, so it sits above
+  // the null return with the others.
+  useEffect(() => {
+    // A suggestion is not a confirmation: the field opens empty, the suggestion shows as a
+    // placeholder, and only what the user enters is stored as the weight that was used.
+    setLoad(0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ex?.id])
 
   if (!ex) return null
 
@@ -108,8 +164,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const onPointerUp = () => { dragRef.current = null }
   const flipView = () => setView((v) => (v === "front" ? "back" : "front"))
 
+  const loaded = progressionExercise ? isLoaded(progressionExercise) : false
+  const step = progressionExercise ? stepFor(progressionExercise) : 2.5
+
   const complete = () => {
-    const logged = logExercise(ex, sets, reps)
+    const logged = logExercise(ex, sets, reps, loaded && load > 0 ? load : undefined)
     if (logged) pushToast(dict.wSetLogged, "success")
   }
 
@@ -134,6 +193,24 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             {done && <Pill tone="success"><IconCheckCircle width={11} height={11} /> {dict.wExerciseDone}</Pill>}
           </div>
         </header>
+
+        {/* ---- the loop: what the log says about the next session ---- */}
+        {suggestion && suggestion.action !== "unavailable" && (
+          <Card className="mb-3 p-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-primary">{progressionLabel("title", lang)}</p>
+              {suggestion.loadKg !== undefined && (
+                <Pill tone="neutral"><span dir="ltr">{suggestion.loadKg} {progressionLabel("kg", lang)}</span></Pill>
+              )}
+            </div>
+            <p className="text-sm leading-relaxed text-pretty">{suggestion.reason[lang]}</p>
+            {lastLog && (
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? "s" : ""), progressionLabel("kg", lang))}</span>
+              </p>
+            )}
+          </Card>
+        )}
 
         {/* ---- the figure ---- */}
         <Card gold className="relative overflow-hidden">
@@ -210,7 +287,37 @@ export function ExerciseViewer({ exercise, open, onClose }: {
       {/* ---- action bar: the set, and the figure's controls, in one place ---- */}
       <div className="fixed bottom-0 inset-x-0 z-[62] border-t border-border/60 bg-background/95 backdrop-blur px-3 py-2 tz-safe-bottom">
         <div className="mx-auto max-w-md space-y-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {loaded && (
+              <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
+                <button
+                  aria-label={`${progressionLabel("weight", lang)} -`}
+                  onClick={() => setLoad((v) => Math.max(0, +(v - step).toFixed(1)))}
+                  className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+                >−</button>
+                <div className="min-w-12 text-center">
+                  <p className="text-[9px] uppercase leading-none text-muted-foreground">
+                    {progressionLabel("weight", lang)} ({progressionLabel("kg", lang)})
+                  </p>
+                  <input
+                    value={load > 0 ? String(load) : ""}
+                    onChange={(e) => {
+                      const v = parseFloat(e.target.value.replace(/[^0-9.]/g, ""))
+                      setLoad(Number.isFinite(v) ? Math.min(400, Math.max(0, v)) : 0)
+                    }}
+                    inputMode="decimal"
+                    placeholder={suggestion?.loadKg !== undefined ? String(suggestion.loadKg) : "-"}
+                    aria-label={progressionLabel("weight", lang)}
+                    className="w-12 bg-transparent text-center text-sm font-bold tz-nums outline-none"
+                  />
+                </div>
+                <button
+                  aria-label={`${progressionLabel("weight", lang)} +`}
+                  onClick={() => setLoad((v) => Math.min(400, +(v + step).toFixed(1)))}
+                  className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+                >+</button>
+              </div>
+            )}
             <MiniStepper label={dict.wSets} value={sets} onChange={setSets} min={1} max={20} />
             <MiniStepper
               label={ex.unit === "seconds" ? `${dict.wReps} (s)` : dict.wReps}
@@ -223,7 +330,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done}>
                 {done
                   ? <><IconCheckCircle width={16} height={16} /> {dict.wExerciseDone}</>
-                  : <><IconCheck width={16} height={16} /> {dict.wLogSet}</>}
+                  : <><IconCheck width={16} height={16} /> {progressionLabel("logAction", lang).replace("{sets}", String(sets)).replace("{reps}", String(reps))}</>}
               </Button>
             </div>
           </div>
