@@ -40,7 +40,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [slow, setSlow] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [angle, setAngle] = useState(0)
-  const [sets, setSets] = useState(3)
+  const [sets, setSets] = useState(1)
   const [reps, setReps] = useState(10)
   /** the weight actually used, kg. 0 means "not recorded", never "lift nothing". */
   const [load, setLoad] = useState(0)
@@ -56,7 +56,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
 
   useEffect(() => {
     if (exercise) {
-      setSets(setsFor(exercise))
+      // The log records what was done, so it opens at one set: the plan's four sets are the
+      // target shown on the card, not a claim about the session. One tap can never record four.
+      setSets(1)
       setReps(repsFor(exercise))
       // open on the side that shows the muscle this exercise actually works
       setView(bodyViewFor(exercise))
