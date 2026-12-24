@@ -41,8 +41,10 @@ import { LANG_KEY, type StorageAdapter } from "@/lib/taz/storage"
  * How this app instance is running.
  *  - "pi"      : inside Pi, signed in, data synced to Pi user state.
  *  - "preview" : /preview, demo data in memory only. Nothing is written anywhere.
+ *  - "local"   : a SoloHost install at 127.0.0.1/localhost: the real app, this device's
+ *                localStorage only. No Pi sign-in, no demo data, no preview banner.
  */
-export type AppMode = "pi" | "preview"
+export type AppMode = "pi" | "preview" | "local"
 
 export interface TazSeed {
   profile?: Profile
