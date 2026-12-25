@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions, type Exercise,
+  exName, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions,
+  loadInputFrom, weeksTraining, type Exercise,
 } from "@/lib/taz/data"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
@@ -15,6 +16,9 @@ import {
   type ProgressionExercise,
 } from "@/lib/coach/progression"
 import { progressionLabel } from "@/lib/coach/progression-strings"
+import { startingLoad } from "@/lib/coach/starting-load"
+import { startingLabel } from "@/lib/coach/starting-load-strings"
+import { sourceLabels } from "@/lib/coach/starting-load-sources"
 import type { Lang } from "@/lib/taz/i18n"
 import { Overlay } from "@/components/taz/feedback"
 import {
@@ -45,6 +49,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [reps, setReps] = useState(0)
   /** the weight actually used, kg. 0 means "not recorded", never "lift nothing". */
   const [load, setLoad] = useState(0)
+  /** what is typed in the field. Kept as text so a half-typed "2." is not rewritten to "2" and
+   *  a decimal weight can actually be entered: 2.5 kg is a real dumbbell. */
+  const [loadText, setLoadText] = useState("")
   const dragRef = useRef<{ x: number; a: number } | null>(null)
 
   const injuries = injuredRegions(profile)
@@ -128,6 +135,26 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progressionExercise, ex?.id, equipment, blockedJoints, profile.screening, lastLog])
 
+  // The first session's weight, before anything is logged: the equipment's own lightest setting
+  // (the bar, the lightest dumbbell, the lowest machine plate) or a calibration when no published
+  // starting load exists. It is a suggestion on the card, never a recorded value.
+  const start = useMemo(() => {
+    if (!progressionExercise || !knowledgeRow || !ex || lastLog) return null
+    return startingLoad(
+      {
+        id: ex.id, unit: ex.unit, needs: knowledgeRow.needs, jointLoad: knowledgeRow.jointLoad,
+        compound: knowledgeRow.compound, primary: knowledgeRow.primary, planReps: repsFor(ex),
+      },
+      {
+        input: loadInputFrom(profile, weeksTraining(profile)),
+        equipment,
+        blockedJoints,
+        ceilingKg: profile.screening?.restriction === "ceiling" ? profile.screening.ceilingKg : undefined,
+      },
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progressionExercise, knowledgeRow, ex?.id, equipment, blockedJoints, profile, lastLog])
+
   // Opening a movement starts the weight at the number the loop suggests, or at the weight that
   // was actually used last time. Never at an invented number. This is a hook, so it sits above
   // the null return with the others.
@@ -135,6 +162,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     // A suggestion is not a confirmation: the field opens empty, the suggestion shows as a
     // placeholder, and only what the user enters is stored as the weight that was used.
     setLoad(0)
+    setLoadText("")
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ex?.id])
 
@@ -209,6 +237,30 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               )}
             </div>
             <p className="text-sm leading-relaxed text-pretty">{suggestion.reason[lang]}</p>
+            {start && (start.kind === "load" || start.kind === "calibration") && (
+              <div className="mt-2 rounded-xl bg-secondary/40 p-2.5">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                    {startingLabel("title", lang)}
+                  </p>
+                  {start.kg !== undefined && (
+                    <Pill tone={start.provisional ? "neutral" : "success"}>
+                      <span dir="ltr">
+                        {start.kg} {progressionLabel("kg", lang)}
+                        {start.perHand ? ` · ${startingLabel("each_hand", lang)}` : ""}
+                      </span>
+                    </Pill>
+                  )}
+                </div>
+                <p className="text-xs leading-relaxed text-pretty">{start.text[lang]}</p>
+                {start.sources.length > 0 && (
+                  <p className="mt-1 text-[10px] text-muted-foreground">
+                    {startingLabel("source_prefix", lang)}{" "}
+                    <span dir="ltr">{sourceLabels(start.sources)}</span>
+                  </p>
+                )}
+              </div>
+            )}
             {lastLog && (
               <p className="mt-2 text-[11px] text-muted-foreground">
                 {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? "s" : ""), progressionLabel("kg", lang))}</span>
@@ -297,7 +349,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
                 <button
                   aria-label={`${progressionLabel("weight", lang)} -`}
-                  onClick={() => setLoad((v) => Math.max(0, +(v - step).toFixed(1)))}
+                  onClick={() => { const v = Math.max(0, +(load - step).toFixed(1)); setLoad(v); setLoadText(v > 0 ? String(v) : "") }}
                   className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
                 >−</button>
                 <div className="min-w-12 text-center">
@@ -305,20 +357,23 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                     {progressionLabel("weight", lang)} ({progressionLabel("kg", lang)})
                   </p>
                   <input
-                    value={load > 0 ? String(load) : ""}
+                    value={loadText}
                     onChange={(e) => {
-                      const v = parseFloat(e.target.value.replace(/[^0-9.]/g, ""))
+                      const raw = e.target.value.replace(/[^0-9.]/g, "")
+                      const oneDot = raw.indexOf(".") === -1 ? raw : raw.slice(0, raw.indexOf(".") + 1) + raw.slice(raw.indexOf(".") + 1).replace(/\./g, "")
+                      const v = parseFloat(oneDot)
+                      setLoadText(oneDot)
                       setLoad(Number.isFinite(v) ? Math.min(400, Math.max(0, v)) : 0)
                     }}
                     inputMode="decimal"
-                    placeholder={suggestion?.loadKg !== undefined ? String(suggestion.loadKg) : "-"}
+                    placeholder={suggestion?.loadKg !== undefined ? String(suggestion.loadKg) : start?.kg !== undefined ? String(start.kg) : "-"}
                     aria-label={progressionLabel("weight", lang)}
                     className="w-12 bg-transparent text-center text-sm font-bold tz-nums outline-none"
                   />
                 </div>
                 <button
                   aria-label={`${progressionLabel("weight", lang)} +`}
-                  onClick={() => setLoad((v) => Math.min(400, +(v + step).toFixed(1)))}
+                  onClick={() => { const v = Math.min(400, +(load + step).toFixed(1)); setLoad(v); setLoadText(String(v)) }}
                   className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
                 >+</button>
               </div>
