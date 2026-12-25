@@ -4,6 +4,8 @@ import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import { exName, loadInputFrom, weeksTraining } from "@/lib/taz/data"
 import { exercisesForProfile } from "@/lib/coach/engine"
+import { equipmentFor } from "@/lib/coach/progression"
+import { personalizedNumberAllowed } from "@/lib/coach/starting-load"
 import { extrasFor } from "@/lib/taz/i18n"
 import { loadStringsFor } from "@/lib/taz/load-strings"
 import { can } from "@/lib/taz/entitlements"
@@ -24,7 +26,7 @@ import { IconBolt, IconTarget, IconTrend, IconShield } from "@/components/taz/ic
  * fact, a movement with no published table, a provisional number, and a calibrated one.
  */
 export function LoadTool() {
-  const { lang, profile, oneRm, knowledge } = useTaz()
+  const { lang, profile, oneRm, knowledge, setsFor, repsFor } = useTaz()
   const ls = loadStringsFor(lang)
   const ex = extrasFor(lang)
   const pool = useMemo(() => exercisesForProfile(profile, knowledge), [profile, knowledge])
@@ -45,6 +47,20 @@ export function LoadTool() {
     () => oneRm.filter((o) => o.exerciseId === exId).map((o) => o.value),
     [oneRm, exId],
   )
+
+  // A number is shown only when it is the person's own measured set AND the movement's equipment
+  // is actually available. Everything else - including the load model's population estimate -
+  // gets the same calibration the exercise screen shows, because a provisional estimate is still
+  // read as "what to lift".
+  const selected = pool.find((e) => e.id === exId)
+  const row = useMemo(() => knowledge.exercises.find((k) => k.id === exId), [knowledge, exId])
+  const equipmentOwned = useMemo(() => {
+    if (!row) return false
+    const kit = equipmentFor(profile.equipment, profile.equipmentItems ?? [])
+    return row.needs.every((n) => n === "bodyweight" || kit.includes(n))
+  }, [row, profile])
+  const planSets = selected ? setsFor(selected) : undefined
+  const planReps = selected ? repsFor(selected) : undefined
 
   // The screen asks the layer one question and does not know what a subscription is. The gates
   // are live while every profile resolves to entitled, so this branch is the seam, not a wall.
@@ -76,7 +92,15 @@ export function LoadTool() {
           </Select>
         </label>
 
-        <LoadBody result={result} onSetup={() => setSetupOpen(true)} exId={exId} unit={pool.find((e) => e.id === exId)?.unit ?? "reps"} />
+        <LoadBody
+          result={result}
+          onSetup={() => setSetupOpen(true)}
+          exId={exId}
+          unit={selected?.unit ?? "reps"}
+          owned={equipmentOwned}
+          planSets={planSets}
+          planReps={planReps}
+        />
       </Card>
 
       {(result.kind === "load" || result.kind === "start_light") && <CalibrateCard exerciseId={exId} />}
@@ -98,8 +122,9 @@ export function LoadTool() {
   )
 }
 
-function LoadBody({ result, onSetup, exId, unit }: {
+function LoadBody({ result, onSetup, exId, unit, owned, planSets, planReps }: {
   result: LoadResult; onSetup: () => void; exId: string; unit: "reps" | "seconds"
+  owned: boolean; planSets?: number; planReps?: number
 }) {
   const { lang } = useTaz()
   const ls = loadStringsFor(lang)
@@ -128,7 +153,19 @@ function LoadBody({ result, onSetup, exId, unit }: {
     return (
       <div className="rounded-xl bg-secondary/50 p-4">
         <p className="font-bold text-sm mb-1">{ls.startLightTitle}</p>
-        <StartingCard exerciseId={exId} unit={unit} />
+        <StartingCard exerciseId={exId} unit={unit} planReps={planReps} />
+      </div>
+    )
+  }
+
+  if (result.kind === "load" && !personalizedNumberAllowed(result.basis, owned)) {
+    // The load model can size a population estimate, and it can size the person's own measured
+    // set. Only the second is theirs. The estimate is not printed as a weight anywhere.
+    return (
+      <div className="rounded-xl bg-secondary/50 p-4">
+        <p className="font-bold text-sm mb-1">{ls.startLightTitle}</p>
+        <p className="text-xs text-muted-foreground text-pretty mb-1">{ls.estimateNotYours}</p>
+        <StartingCard exerciseId={exId} unit={unit} planReps={planReps} />
       </div>
     )
   }
@@ -185,6 +222,11 @@ function LoadBody({ result, onSetup, exId, unit }: {
         <p className="mt-1 text-xs text-muted-foreground">
           <span dir="ltr" className="inline-block tz-nums">{result.reps[0]}–{result.reps[1]}</span> {ls.repsTarget}
         </p>
+        {planSets !== undefined && planReps !== undefined && (
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {ls.planTarget}: <span dir="ltr" className="inline-block tz-nums">{planSets} × {planReps}</span>
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-2 mb-3">

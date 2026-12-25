@@ -69,8 +69,19 @@ The weight field could not accept a decimal: typing `2.5` stored 25 kg, because 
 rewrote "2." to "2" between keystrokes. The field now keeps the typed text and parses it; the browser
 test proves `loadKg: 2.5` in storage.
 
+## The eight-movement loophole, closed
+
+The load tool could still print the load model's population estimate for the eight movements that
+have a published ratio, and a provisional label does not stop a number being read as "what to
+lift". So `personalizedNumberAllowed(basis, equipmentOwned)` now gates every user-facing number:
+a number is shown only when it comes from the person's own measured set AND the movement's
+equipment is actually available. A population estimate, at any level, on any implement, gets the
+same calibration card the exercise screen shows, with a line saying why the estimate is not shown.
+The load model itself is untouched, and its own 120 assertions still pass.
+
+Where a plan exists, the plan's rep target is shown on the number card too ("Today's plan: 4 x 8"),
+so the two surfaces cannot disagree about the target.
+
 ## Not in this slice
 
 - No new model, no new AI claim, no change to the progression loop, no main merge, no publication.
-- The load tool's ratio cards still show the load model's estimate for the eight movements that have
-  a published ratio; they are labelled provisional and are outside this correction.

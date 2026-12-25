@@ -125,6 +125,20 @@ export function stepFor(implement: StartingImplement): number | undefined {
   return undefined
 }
 
+/**
+ * May the app show this person a personalized number?
+ *
+ * Only when the number comes from their own measured set AND the equipment the movement needs is
+ * actually available. A population estimate, however carefully labelled, is still read as "what to
+ * lift", so it is not shown as a number on any surface; those cases get the shared calibration.
+ */
+export function personalizedNumberAllowed(
+  basis: "first_set" | "calibrated" | undefined,
+  equipmentOwned: boolean,
+): boolean {
+  return basis === "calibrated" && equipmentOwned
+}
+
 /** Large muscle group or small one, from the movement's primary region. */
 export function muscleClass(primary: string): "large" | "small" {
   return ["chest", "back", "quads", "glutes", "hamstrings"].includes(primary) ? "large" : "small"

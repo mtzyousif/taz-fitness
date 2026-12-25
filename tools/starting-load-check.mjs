@@ -49,7 +49,7 @@ try {
   ], { stdio: "pipe" })
 
   const SL = require(join(out, "coach/starting-load.js"))
-  const { startingLoad, implementFor, muscleClass, isLoaded, stepFor, FALLBACK_REPS } = SL
+  const { startingLoad, implementFor, muscleClass, isLoaded, stepFor, FALLBACK_REPS, personalizedNumberAllowed } = SL
   const { STARTING_SOURCES, sourceLabels } = require(join(out, "coach/starting-load-sources.js"))
   const { STARTING_KEYS, startingLabel, LANGS: STR_LANGS } = require(join(out, "coach/starting-load-strings.js"))
 
@@ -210,6 +210,14 @@ try {
   const ceilingOnly = startingLoad(BARBELL, person({ person: { ceilingKg: 30 } }))
   eq("a ceiling alone never becomes a start", ceilingOnly.kg, undefined)
   eq("it stays a calibration", ceilingOnly.kind, "calibration")
+
+  /* ------------------------- who may be shown a number at all ------------------------- */
+  section("the number gate")
+  ok("a population estimate is never shown as a personal number", !personalizedNumberAllowed("first_set", true))
+  ok("even when the equipment is available", !personalizedNumberAllowed("first_set", true))
+  ok("a measured set with the equipment available may be shown", personalizedNumberAllowed("calibrated", true))
+  ok("a measured set without the equipment may not", !personalizedNumberAllowed("calibrated", false))
+  ok("no basis means no number", !personalizedNumberAllowed(undefined, true))
 
   /* --------------------------------- the plan's number --------------------------------- */
   section("the plan's number")
