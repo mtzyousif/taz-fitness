@@ -1,37 +1,44 @@
 /**
- * The weight for a first session, and nothing more.
+ * What a first session on a movement should do, when the app has no personal basis for a number.
  *
- * The rule this module exists to enforce is the one the user asked for in their own words: a
- * beginner does not open a dumbbell movement at 10 or 20 kg, and a machine's number is not a
- * barbell's number. But the same message is easy to over-read into a universal kilogram table,
- * and that would be the opposite of what they asked for ("take the standard information from
- * training references, not personal estimates"). So this module never invents a kilogram. It
- * returns one of exactly four things:
+ * This module exists because of a correction. An earlier version read the equipment's standard
+ * weights (a 20 kg bar, the lightest dumbbell on a rack) and printed them as the session's
+ * prescription, then told the user to add a step. That was wrong in two ways: an equipment
+ * standard describes the equipment, not what a beginner can lift, and "add 5 kg" is a
+ * progression handed out before any performance was confirmed.
  *
- *   1. the equipment's own lightest setting, when the equipment has a standard weight
- *      (an Olympic bar is 20 kg, a women's bar 15 kg, the lightest dumbbell on a standard rack
- *      is 2.5 kg, a machine's stack starts at its own lowest plate);
- *   2. the load model's own published estimate, for a trained lifter on a movement the model
- *      has a ratio for - unchanged, still provisional, still explained by the load card;
- *   3. a calibration: a rep target and "go up until this is hard but clean", with no number,
- *      when no published starting load exists for the movement;
- *   4. a refusal: the screening refers, the injury blocks the joint, the equipment is missing.
+ * So this module no longer returns a starting kilogram at all. It returns a calibration:
  *
- * What deliberately does NOT vary the number:
- *   - sex does not multiply anything. The published ratio rows are already per sex, and the
- *     only place sex appears here is which competition bar exists (20 kg men's, 15 kg women's).
- *   - age does not multiply the floor. It changes the rep target (10-15 for a beginner over 60,
- *     from the NSCA position statement) and, on the ratio path, the load model's own age factor.
- *   - the target muscle does not scale a start either. It changes the published ratio family
- *     where one exists (a curl's norm is not a squat's), and it changes the size of the next
- *     step (ACSM: 2-10%, smaller for small muscles), not the first weight.
- *   - equipment DOES change the number, because the equipment is what has a standard weight.
- *     That is the whole point of the split: bar, dumbbell, machine.
+ *   - barbell   : the bar alone, or a lighter bar when the bar is too heavy, rehearsed with no
+ *                 added plates, then the smallest pair of plates at a time until the target reps
+ *                 are clean
+ *   - dumbbell  : the lightest pair the person can control with clean form - not a fixed number,
+ *                 because racks differ
+ *   - machine   : the lowest setting they can control, one increment at a time; one machine's
+ *                 number is not another machine's and is not a bar's or a dumbbell's
+ *   - anything else loaded: the lightest resistance they can control
+ *   - bodyweight / holds: the movement, no load to set
  *
- * Every rule above cites a source in ./starting-load-sources, and
- * `tools/starting-load-check.mjs` proves the four outcomes, the guards, and the six languages.
+ * Every calibration says the same two things: leave two or three reps in reserve, and there is no
+ * need to reach failure. A number appears in exactly one place - when the person has their own
+ * measured set (`calibratedOneRm`), which is confirmed performance rather than a population
+ * estimate - and even then a clinician's ceiling caps it.
+ *
+ * What deliberately does not happen here:
+ *   - sex never selects a bar or a weight
+ *   - age never changes the target: the plan's own rep number does, and the plan already carries
+ *     the age and level rules the rest of the app uses
+ *   - a ratio table is never turned into a first-session load. The app's ratio tables have not
+ *     been validated per population, exercise and implement for this purpose, so they are not
+ *     used here at all; the load tool keeps its own card, where the chain is shown and labelled
+ *     an estimate
+ *   - nothing is prescribed above what the person has confirmed
+ *
+ * Sources for every rule are in ./starting-load-sources, and `tools/starting-load-check.mjs`
+ * fails the build when a calibration gains a number, loses its no-failure line, or cites a
+ * source that is not in the registry.
  */
-import { prescribeLoad, roundToStep, tierFor, type LoadInput, type Sex } from "../taz/load"
+import { prescribeLoad, roundToStep, type LoadInput } from "../taz/load"
 import type { Lang } from "../taz/i18n"
 import { startingTextAll, type StartingKey } from "./starting-load-strings"
 import type { StartingSourceId } from "./starting-load-sources"
@@ -47,9 +54,7 @@ export interface StartingMovement {
   compound: boolean
   /** the primary region, from the knowledge base */
   primary: string
-  /** the plan's own rep prescription for today, when the caller has it. The sentences aim at
-   *  the plan's number, not at the level's range, so the card cannot say 12 while the plan
-   *  above it says 10. */
+  /** the plan's own rep prescription for today. This is the only target the calibration aims at. */
   planReps?: number
 }
 
@@ -61,47 +66,41 @@ export interface StartingPerson {
   equipment: readonly string[]
   /** joint loads an injury has blocked, as the engine computes them */
   blockedJoints: readonly string[]
-  /** a clinician's ceiling, when the screening recorded one */
+  /** a clinician's ceiling, when the screening recorded one. A limit, never a start. */
   ceilingKg?: number
 }
 
-export type StartingBasis = "published_ratio" | "own_set" | "implement_floor" | "no_number"
+export type StartingBasis = "calibration" | "own_set" | "no_number"
 
 export interface StartingLoad {
-  kind: "load" | "calibration" | "bodyweight" | "seconds" | "blocked" | "unavailable" | "refer"
-  /** the number to start at, when the app can defend one. Dumbbell: per hand. Barbell: total. */
+  kind: "calibration" | "own_number" | "bodyweight" | "seconds" | "blocked" | "unavailable" | "refer"
+  implement?: StartingImplement
+  /** the rep target the calibration aims at: the plan's number, never an age band */
+  reps: [number, number]
+  /** a number appears only for the person's own measured set */
   kg?: number
   perHand?: boolean
-  implement?: StartingImplement
-  /** the smallest weight change this implement can express. Undefined when it is machine-specific. */
+  /** the equipment's smallest increment, for the weight stepper. Never a prescription. */
   stepKg?: number
-  barKg?: number
-  /** the plan's own estimate sits under the bar: a lighter bar or dumbbells are the answer */
-  belowBar?: boolean
-  reps: [number, number]
+  /** a clinician's cap, when one applies to the person's own number */
+  ceilingKg?: number
+  /** true when the person has no personal basis and the answer is a calibration */
+  techniqueFirst: boolean
   basis: StartingBasis
-  /** true while the number is a floor or a population estimate, never the user's own set */
   provisional: boolean
   sources: StartingSourceId[]
   sentence: StartingKey
+  /** the no-failure line, always present on a calibration */
+  reserve: Record<Lang, string> | null
   text: Record<Lang, string>
 }
 
-/** IWF: the men's competition bar weighs 20 kg, the women's 15 kg. */
-export const BAR_KG_MEN = 20
-export const BAR_KG_WOMEN = 15
-/** The lightest dumbbell on a standard commercial rack: 5 lb, the industry-standard 5 lb step. */
-export const DUMBBELL_FLOOR_KG = 2.5
-export const DUMBBELL_STEP_KG = 2.5
 /** A barbell moves in 2.5 kg plates a side, so the smallest change in the total is 5 kg. */
 export const PLATE_STEP_KG = 5
-/** Rep targets. ACSM: a novice trains at an 8-12 RM. NSCA: a beginner over 60 at 10-15. */
-export const NOVICE_REPS: [number, number] = [8, 12]
-export const OLDER_NOVICE_REPS: [number, number] = [10, 15]
-export const YOUTH_REPS: [number, number] = [6, 12]
-
-/** The regions whose movements carry the large-muscle ratios and the larger jump allowance. */
-export const LARGE_REGIONS: readonly string[] = ["chest", "back", "quads", "glutes", "hamstrings"]
+/** A dumbbell rack's smallest step is commonly 5 lb (about 2.3 kg); the pair itself is not fixed. */
+export const DUMBBELL_STEP_KG = 2.5
+/** The rep target when the caller has no plan number: the novice range, not a point target. */
+export const FALLBACK_REPS: [number, number] = [8, 12]
 
 /** Which implement a movement actually uses, first match wins, the same order the pill uses. */
 export function implementFor(needs: readonly string[]): StartingImplement {
@@ -114,188 +113,114 @@ export function implementFor(needs: readonly string[]): StartingImplement {
   return "bodyweight"
 }
 
-/**
- * The bar this lifter's floor is. A woman's bar is 15 kg; everyone else, including a lifter who
- * did not answer, gets 15 kg as the floor, because a floor that is too light is a session the
- * user can fix in one set and a floor that is too heavy is not.
- */
-export function barFor(sex: Sex | undefined): number {
-  return sex === "male" ? BAR_KG_MEN : BAR_KG_WOMEN
-}
-
-/** Large muscle group or small one, from the movement's primary region. */
-export function muscleClass(primary: string): "large" | "small" {
-  return LARGE_REGIONS.includes(primary) ? "large" : "small"
-}
-
-/** The rep target the first set is sized for. Age changes this; it does not change a kilogram. */
-export function repTargetFor(input: LoadInput): [number, number] {
-  const tier = tierFor(input)
-  const age = input.body.age
-  if (age !== undefined && age >= 60 && (tier === "untrained" || tier === "beginner")) {
-    return OLDER_NOVICE_REPS
-  }
-  if (age !== undefined && age < 18) return YOUTH_REPS
-  return NOVICE_REPS
-}
-
 /** Does this movement take an external load at all? */
 export function isLoaded(needs: readonly string[]): boolean {
   return needs.some((n) => n === "barbell" || n === "dumbbell" || n === "machine")
 }
 
-/** The smallest change the implement can express, when it has one. Machines differ by machine. */
+/** The equipment's own increment, for the stepper. A machine's increment is its own. */
 export function stepFor(implement: StartingImplement): number | undefined {
   if (implement === "barbell") return PLATE_STEP_KG
   if (implement === "dumbbell") return DUMBBELL_STEP_KG
   return undefined
 }
 
-/** The sources behind each rule, so the card can print them and the test can check them. */
-function sourcesFor(implement: StartingImplement, older: boolean): StartingSourceId[] {
-  const out: StartingSourceId[] = []
-  if (implement === "barbell") out.push("stronglifts_start", "iwf_bar", "acsm_2009")
-  else if (implement === "dumbbell") out.push("dumbbell_rack", "acsm_2009")
-  else if (implement === "machine") out.push("machine_stack", "acsm_2026", "nsca_older_2019")
-  else out.push("acsm_2026")
-  if (older && !out.includes("nsca_older_2019")) out.push("nsca_older_2019")
-  return out
+/** Large muscle group or small one, from the movement's primary region. */
+export function muscleClass(primary: string): "large" | "small" {
+  return ["chest", "back", "quads", "glutes", "hamstrings"].includes(primary) ? "large" : "small"
+}
+
+function sourcesFor(implement: StartingImplement): StartingSourceId[] {
+  if (implement === "barbell") return ["stronglifts_start", "acsm_2009", "acsm_2026", "nsca_older_2019"]
+  if (implement === "dumbbell") return ["dumbbell_rack", "acsm_2009", "acsm_2026", "nsca_older_2019"]
+  if (implement === "machine") return ["machine_stack", "acsm_2009", "acsm_2026", "nsca_older_2019"]
+  return ["acsm_2009", "acsm_2026"]
+}
+
+function calibrationKey(implement: StartingImplement): StartingKey {
+  if (implement === "barbell") return "calibrate_barbell"
+  if (implement === "dumbbell") return "calibrate_dumbbell"
+  if (implement === "machine") return "calibrate_machine"
+  return "calibrate_free"
 }
 
 /**
- * The one call. Returns the weight a first session should open at, with the sentence and the
- * sources, or the reason there is no weight.
+ * The one call: a calibration, a guard, or the person's own confirmed number.
  */
 export function startingLoad(movement: StartingMovement, person: StartingPerson): StartingLoad {
-  const say = (
-    kind: StartingLoad["kind"],
-    sentence: StartingKey,
-    vars: Record<string, string | number> = {},
-  ) => ({ kind, sentence, text: startingTextAll(sentence, vars) })
-
   const implement = implementFor(movement.needs)
-  const reps = repTargetFor(person.input)
-  /** the number the sentence aims at: the plan's own reps when the caller passed them */
-  const target = movement.planReps !== undefined && movement.planReps > 0
+  const planReps = movement.planReps !== undefined && movement.planReps > 0
     ? Math.round(movement.planReps)
-    : reps[1]
-  const older = person.input.body.age !== undefined && person.input.body.age >= 60
+    : undefined
+  const reps: [number, number] = planReps !== undefined ? [planReps, planReps] : FALLBACK_REPS
+  /** the sentence says the plan's number, or the range when the caller has no plan */
+  const repsText = planReps !== undefined ? String(planReps) : `${FALLBACK_REPS[0]}-${FALLBACK_REPS[1]}`
+
+  const reserve = startingTextAll("no_failure")
+  const base = { reps, reserve, techniqueFirst: true, provisional: true, ceilingKg: person.ceilingKg }
 
   // 1. Equipment the user does not own: there is no first session to size.
   const missing = movement.needs.filter((n) => n !== "bodyweight" && !person.equipment.includes(n))
   if (missing.length > 0) {
-    return { ...say("unavailable", "unavailable"), reps, basis: "no_number", provisional: true, sources: [] }
+    return { ...base, kind: "unavailable", sentence: "unavailable", text: startingTextAll("unavailable"), basis: "no_number", sources: [], reserve: null }
   }
 
-  // 2. A marked area the movement loads: the plan has already swapped it, so a number is a lie.
+  // 2. A marked area the movement loads: the plan has already swapped it, so guidance is a lie.
   if (movement.jointLoad.some((l) => person.blockedJoints.includes(l))) {
-    return { ...say("blocked", "blocked"), reps, basis: "no_number", provisional: true, sources: [] }
+    return { ...base, kind: "blocked", sentence: "blocked", text: startingTextAll("blocked"), basis: "no_number", sources: [], reserve: null }
   }
 
   // 3. The screening decides first, exactly as the load model does.
   const estimate = prescribeLoad(movement.id, person.input)
   if (estimate.kind === "refer") {
-    return { ...say("refer", "refer"), reps, basis: "no_number", provisional: true, sources: [] }
+    return { ...base, kind: "refer", sentence: "refer", text: startingTextAll("refer"), basis: "no_number", sources: [], reserve: null }
   }
 
   // 4. Bodyweight and holds have no load to set.
   if (movement.unit === "seconds") {
-    return { ...say("seconds", "hold_seconds", { reps: target }), reps, implement, basis: "no_number", provisional: true, sources: [] }
+    return { ...base, kind: "seconds", implement, sentence: "hold_seconds", text: startingTextAll("hold_seconds", { reps: repsText }), basis: "no_number", sources: [] }
   }
   if (!isLoaded(movement.needs)) {
-    return { ...say("bodyweight", "bodyweight", { reps: target }), reps, implement, basis: "no_number", provisional: true, sources: [] }
+    return { ...base, kind: "bodyweight", implement, sentence: "bodyweight", text: startingTextAll("bodyweight", { reps: repsText }), basis: "no_number", sources: [] }
   }
 
-  // 5. A lifter who has measured their own set: their number, not a floor and not a prior.
+  // 5. The person's own measured set: confirmed performance, so it may carry a number - and a
+  //    clinician's ceiling still caps it. This is the only path in this module with a kilogram.
   if (estimate.kind === "load" && estimate.basis === "calibrated") {
-    const kg = capTo(estimate.kg, person.ceilingKg, estimate.step)
-    const sentence: StartingKey = kg.capped ? "capped" : "own_number"
+    const capped = person.ceilingKg !== undefined && person.ceilingKg > 0 && estimate.kg > person.ceilingKg
+    const kg = capped ? Math.max(estimate.step, roundToStep(person.ceilingKg as number, estimate.step)) : estimate.kg
+    const sentence: StartingKey = capped ? "capped" : "own_number"
     return {
-      ...say("load", sentence, {
-        kg: format(kg.kg), ceiling: person.ceilingKg ?? "", reps: estimate.reps[1],
+      ...base,
+      kind: "own_number",
+      implement: estimate.implement as StartingImplement,
+      kg,
+      perHand: estimate.perHand,
+      stepKg: estimate.step,
+      techniqueFirst: false,
+      provisional: false,
+      basis: "own_set",
+      sentence,
+      sources: ["acsm_2009"],
+      reserve: null,
+      text: startingTextAll(sentence, {
+        kg: format(kg), reps: estimate.reps[1], ceiling: person.ceilingKg ?? "",
       }),
-      kg: kg.kg, perHand: estimate.perHand, implement: estimate.implement as StartingImplement,
-      stepKg: estimate.step, reps: estimate.reps, basis: "own_set", provisional: false,
-      sources: ["acsm_2009"], sentence,
     }
   }
 
-  const tier = tierFor(person.input)
-  const trained = tier === "intermediate" || tier === "advanced"
-
-  // 6. A trained lifter on a movement the load model has a published ratio for: its number.
-  //    This is the only path that returns an estimate rather than an equipment weight, and the
-  //    load card is where its arithmetic is shown.
-  if (trained && estimate.kind === "load") {
-    const kg = capTo(estimate.kg, person.ceilingKg, estimate.step)
-    const sentence: StartingKey = kg.capped ? "capped" : "estimate_number"
-    return {
-      ...say("load", sentence, {
-        kg: format(kg.kg), ceiling: person.ceilingKg ?? "", reps: estimate.reps[1],
-      }),
-      kg: kg.kg, perHand: estimate.perHand, implement: estimate.implement as StartingImplement,
-      stepKg: estimate.step, reps: estimate.reps, basis: "published_ratio", provisional: true,
-      sources: ["acsm_2009"], sentence,
-    }
-  }
-
-  // 7. A machine: its stack is its own. No kilogram from a bar or a dumbbell ratio, ever.
-  if (implement === "machine") {
-    return {
-      ...say("calibration", "calibrate_machine", { reps: target }),
-      implement, reps, basis: "no_number", provisional: true,
-      sources: sourcesFor(implement, older),
-    }
-  }
-
-  // 8. A beginner on a barbell: the empty bar, which is what standard novice programmes use.
-  //    Only a beginner: a trained lifter gets a calibration below, not the empty bar again.
-  if (implement === "barbell" && !trained) {
-    const bar = barFor(person.input.body.sex)
-    const belowBar = estimate.kind === "load" && estimate.belowBar
-    const kg = capTo(bar, person.ceilingKg, PLATE_STEP_KG)
-    const sentence: StartingKey = kg.capped
-      ? "capped"
-      : belowBar ? "start_below_bar" : "start_bar"
-    return {
-      ...say("load", sentence, {
-        bar: format(bar), step: format(PLATE_STEP_KG), reps: target,
-        ceiling: person.ceilingKg ?? "", kg: format(kg.kg),
-      }),
-      kg: kg.kg, implement, stepKg: PLATE_STEP_KG, barKg: bar, belowBar,
-      reps, basis: "implement_floor", provisional: true,
-      sources: sourcesFor(implement, older),
-    }
-  }
-
-  // 9. A beginner on dumbbells: the lightest pair on a standard rack, per hand.
-  if (implement === "dumbbell" && !trained) {
-    const kg = capTo(DUMBBELL_FLOOR_KG, person.ceilingKg, DUMBBELL_STEP_KG)
-    const sentence: StartingKey = kg.capped ? "capped" : "start_dumbbell"
-    return {
-      ...say("load", sentence, {
-        kg: format(kg.kg), reps: target, ceiling: person.ceilingKg ?? "",
-      }),
-      kg: kg.kg, perHand: true, implement, stepKg: DUMBBELL_STEP_KG,
-      reps, basis: "implement_floor", provisional: true,
-      sources: sourcesFor(implement, older),
-    }
-  }
-
-  // 10. Anything else loaded (band-assisted, a machine substitute with no stack standard):
-  //     a calibration, with the rep target and no invented number.
+  // 6. Everything else: a technique-first calibration on the equipment in front of the person.
+  const sentence = calibrationKey(implement)
   return {
-    ...say("calibration", "calibrate_free", { reps: target }),
-    implement, reps, basis: "no_number", provisional: true,
-    sources: sourcesFor(implement, older),
+    ...base,
+    kind: "calibration",
+    implement,
+    stepKg: stepFor(implement),
+    basis: "calibration",
+    sentence,
+    sources: sourcesFor(implement),
+    text: startingTextAll(sentence, { reps: repsText }),
   }
-}
-
-/** A clinician's ceiling caps any number, and a ceiling under the bar means the bar is out. */
-function capTo(kg: number, ceiling: number | undefined, step: number): { kg: number; capped: boolean } {
-  if (ceiling === undefined || !(ceiling > 0)) return { kg, capped: false }
-  if (kg <= ceiling) return { kg, capped: false }
-  return { kg: Math.max(step, roundToStep(ceiling, step)), capped: true }
 }
 
 function format(kg: number): string {

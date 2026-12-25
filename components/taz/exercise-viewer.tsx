@@ -16,9 +16,7 @@ import {
   type ProgressionExercise,
 } from "@/lib/coach/progression"
 import { progressionLabel } from "@/lib/coach/progression-strings"
-import { startingLoad } from "@/lib/coach/starting-load"
-import { startingLabel } from "@/lib/coach/starting-load-strings"
-import { sourceLabels } from "@/lib/coach/starting-load-sources"
+import { StartingCard } from "@/components/taz/starting-card"
 import type { Lang } from "@/lib/taz/i18n"
 import { Overlay } from "@/components/taz/feedback"
 import {
@@ -135,26 +133,6 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progressionExercise, ex?.id, equipment, blockedJoints, profile.screening, lastLog])
 
-  // The first session's weight, before anything is logged: the equipment's own lightest setting
-  // (the bar, the lightest dumbbell, the lowest machine plate) or a calibration when no published
-  // starting load exists. It is a suggestion on the card, never a recorded value.
-  const start = useMemo(() => {
-    if (!progressionExercise || !knowledgeRow || !ex || lastLog) return null
-    return startingLoad(
-      {
-        id: ex.id, unit: ex.unit, needs: knowledgeRow.needs, jointLoad: knowledgeRow.jointLoad,
-        compound: knowledgeRow.compound, primary: knowledgeRow.primary, planReps: repsFor(ex),
-      },
-      {
-        input: loadInputFrom(profile, weeksTraining(profile)),
-        equipment,
-        blockedJoints,
-        ceilingKg: profile.screening?.restriction === "ceiling" ? profile.screening.ceilingKg : undefined,
-      },
-    )
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [progressionExercise, knowledgeRow, ex?.id, equipment, blockedJoints, profile, lastLog])
-
   // Opening a movement starts the weight at the number the loop suggests, or at the weight that
   // was actually used last time. Never at an invented number. This is a hook, so it sits above
   // the null return with the others.
@@ -237,30 +215,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               )}
             </div>
             <p className="text-sm leading-relaxed text-pretty">{suggestion.reason[lang]}</p>
-            {start && (start.kind === "load" || start.kind === "calibration") && (
-              <div className="mt-2 rounded-xl bg-secondary/40 p-2.5">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-                    {startingLabel("title", lang)}
-                  </p>
-                  {start.kg !== undefined && (
-                    <Pill tone={start.provisional ? "neutral" : "success"}>
-                      <span dir="ltr">
-                        {start.kg} {progressionLabel("kg", lang)}
-                        {start.perHand ? ` · ${startingLabel("each_hand", lang)}` : ""}
-                      </span>
-                    </Pill>
-                  )}
-                </div>
-                <p className="text-xs leading-relaxed text-pretty">{start.text[lang]}</p>
-                {start.sources.length > 0 && (
-                  <p className="mt-1 text-[10px] text-muted-foreground">
-                    {startingLabel("source_prefix", lang)}{" "}
-                    <span dir="ltr">{sourceLabels(start.sources)}</span>
-                  </p>
-                )}
-              </div>
-            )}
+            {!lastLog && <StartingCard exerciseId={ex.id} unit={ex.unit} planReps={repsFor(ex)} />}
             {lastLog && (
               <p className="mt-2 text-[11px] text-muted-foreground">
                 {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? "s" : ""), progressionLabel("kg", lang))}</span>
@@ -366,7 +321,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                       setLoad(Number.isFinite(v) ? Math.min(400, Math.max(0, v)) : 0)
                     }}
                     inputMode="decimal"
-                    placeholder={suggestion?.loadKg !== undefined ? String(suggestion.loadKg) : start?.kg !== undefined ? String(start.kg) : "-"}
+                    placeholder={suggestion?.loadKg !== undefined ? String(suggestion.loadKg) : "-"}
                     aria-label={progressionLabel("weight", lang)}
                     className="w-12 bg-transparent text-center text-sm font-bold tz-nums outline-none"
                   />

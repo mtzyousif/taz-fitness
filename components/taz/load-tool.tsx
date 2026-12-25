@@ -8,6 +8,7 @@ import { extrasFor } from "@/lib/taz/i18n"
 import { loadStringsFor } from "@/lib/taz/load-strings"
 import { can } from "@/lib/taz/entitlements"
 import { BmiCard } from "@/components/taz/bmi-card"
+import { StartingCard } from "@/components/taz/starting-card"
 import { formatLoad, prescribeLoad, type LoadResult, type Sex } from "@/lib/taz/load"
 import { MiniTrend } from "@/components/taz/ring"
 import { Button, Card, Field, Pill, Segmented, SectionTitle, Select, TextInput, cx } from "@/components/taz/ui"
@@ -75,7 +76,7 @@ export function LoadTool() {
           </Select>
         </label>
 
-        <LoadBody result={result} onSetup={() => setSetupOpen(true)} />
+        <LoadBody result={result} onSetup={() => setSetupOpen(true)} exId={exId} unit={pool.find((e) => e.id === exId)?.unit ?? "reps"} />
       </Card>
 
       {(result.kind === "load" || result.kind === "start_light") && <CalibrateCard exerciseId={exId} />}
@@ -97,7 +98,9 @@ export function LoadTool() {
   )
 }
 
-function LoadBody({ result, onSetup }: { result: LoadResult; onSetup: () => void }) {
+function LoadBody({ result, onSetup, exId, unit }: {
+  result: LoadResult; onSetup: () => void; exId: string; unit: "reps" | "seconds"
+}) {
   const { lang } = useTaz()
   const ls = loadStringsFor(lang)
 
@@ -120,10 +123,12 @@ function LoadBody({ result, onSetup }: { result: LoadResult; onSetup: () => void
   }
 
   if (result.kind === "start_light") {
+    // The same card the exercise screen shows, from the same module: a calibration on the
+    // equipment in front of the person, not a "start light" line that says nothing.
     return (
       <div className="rounded-xl bg-secondary/50 p-4">
         <p className="font-bold text-sm mb-1">{ls.startLightTitle}</p>
-        <p className="text-xs text-muted-foreground text-pretty">{ls.startLightBody}</p>
+        <StartingCard exerciseId={exId} unit={unit} />
       </div>
     )
   }

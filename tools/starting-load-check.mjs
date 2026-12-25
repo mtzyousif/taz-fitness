@@ -1,11 +1,19 @@
 #!/usr/bin/env node
 /**
- * The starting-load assertions: the rules, the equipment split, the guards, the sources and
- * the six languages.
+ * The first-session assertions: a calibration, never a prescription.
  *
- * Same approach as the other checks in this repo: the real TypeScript is compiled to CommonJS
- * in a temp directory and called, so nothing here re-implements the rules. A disagreement means
- * the module is wrong, not the harness.
+ * The rules this file exists to defend, in the order they were broken and fixed:
+ *   1. no blanket starting kilogram for any implement, at any level;
+ *   2. no bar selected from sex;
+ *   3. no age cutoff deciding a weight or a target;
+ *   4. no unguarded increase ("add 5 kg", "take the next pair") in first-session guidance;
+ *   5. a machine is never given a bar's or a dumbbell's number;
+ *   6. every calibration says "leave two or three in reserve, no failure";
+ *   7. a number appears only from the person's own measured set, and a ceiling still caps it;
+ *   8. every rule cites a source that exists in the registry.
+ *
+ * Same approach as the other checks: the real TypeScript is compiled to CommonJS in a temp
+ * directory and called, so nothing here re-implements the rules.
  *
  * Usage: node tools/starting-load-check.mjs
  */
@@ -41,10 +49,9 @@ try {
   ], { stdio: "pipe" })
 
   const SL = require(join(out, "coach/starting-load.js"))
-  const { startingLoad, implementFor, barFor, muscleClass, repTargetFor, isLoaded, stepFor } = SL
+  const { startingLoad, implementFor, muscleClass, isLoaded, stepFor, FALLBACK_REPS } = SL
   const { STARTING_SOURCES, sourceLabels } = require(join(out, "coach/starting-load-sources.js"))
   const { STARTING_KEYS, startingLabel, LANGS: STR_LANGS } = require(join(out, "coach/starting-load-strings.js"))
-  const { prescribeLoad } = require(join(out, "taz/load.js"))
 
   const ALL_EQUIP = ["bodyweight", "dumbbell", "barbell", "bench", "machine", "pullup_bar", "band"]
 
@@ -71,6 +78,11 @@ try {
     ...over,
   })
 
+  const BARBELL = movement({ planReps: 8 })
+  const DUMBBELL = movement({ id: "dbbenchpress", needs: ["dumbbell", "bench"], planReps: 10 })
+  const MACHINE = movement({ id: "machinechestpress", needs: ["machine"], planReps: 12 })
+  const CURL = movement({ id: "dbcurl", needs: ["dumbbell"], jointLoad: [], compound: false, primary: "arms", planReps: 12 })
+
   /* ---------------------------- the source registry ---------------------------- */
   section("sources")
   const ids = Object.keys(STARTING_SOURCES)
@@ -86,6 +98,8 @@ try {
     ok(`${id}: has a year`, Number.isInteger(s.year) && s.year >= 1990 && s.year <= 2030)
   }
   ok("labels dedupe in the card line", sourceLabels(["acsm_2009", "acsm_2009"]).split(" · ").length === 1)
+  ok("the machine source no longer claims a pulley ratio for all machines",
+    !/pulley/i.test(STARTING_SOURCES.machine_stack.claim))
 
   /* ------------------------------ implement mapping ------------------------------ */
   section("implement")
@@ -97,198 +111,119 @@ try {
   eq("bodyweight alone is bodyweight", implementFor(["bodyweight"]), "bodyweight")
   ok("barbell, dumbbell and machine are the loaded ones", isLoaded(["barbell"]) && isLoaded(["dumbbell"]) && isLoaded(["machine"]))
   ok("bodyweight and band are not", !isLoaded(["bodyweight"]) && !isLoaded(["band"]))
+  eq("the barbell step is the plate step", stepFor("barbell"), 5)
+  eq("the dumbbell step is the rack step", stepFor("dumbbell"), 2.5)
+  eq("a machine's step is its own, so none is invented", stepFor("machine"), undefined)
 
-  /* ------------------------------ equipment floors ------------------------------ */
-  section("equipment floors")
-  const barMan = startingLoad(movement(), person())
-  eq("a male beginner on a barbell opens at the 20 kg bar", barMan.kg, 20)
-  eq("that is a floor, not an estimate", barMan.basis, "implement_floor")
-  eq("the barbell step is 5 kg", barMan.stepKg, 5)
-  eq("it carries the bar weight", barMan.barKg, 20)
-  eq("it is still provisional", barMan.provisional, true)
-
-  const barWoman = startingLoad(movement(), person({ input: { body: { age: 30, sex: "female", heightCm: 165 } } }))
-  eq("a female beginner opens at the 15 kg bar", barWoman.kg, 15)
-  const barUnsaid = startingLoad(movement(), person({ input: { body: { age: 30, heightCm: 170 } } }))
-  eq("an unanswered sex gets the lighter bar, not the heavier one", barUnsaid.kg, 15)
-  eq("barFor(male) is 20", barFor("male"), 20)
-  eq("barFor(female) is 15", barFor("female"), 15)
-  eq("barFor(unspecified) is 15", barFor(undefined), 15)
-
-  const dbBeginner = startingLoad(
-    movement({ id: "dbbenchpress", needs: ["dumbbell", "bench"], primary: "chest" }),
-    person(),
-  )
-  eq("a beginner on dumbbells opens at the lightest pair, per hand", dbBeginner.kg, 2.5)
-  eq("and it is per hand", dbBeginner.perHand, true)
-  eq("the dumbbell step is 2.5 kg", dbBeginner.stepKg, 2.5)
-  eq("no bar weight on a dumbbell", dbBeginner.barKg, undefined)
-
-  const machineBeginner = startingLoad(
-    movement({ id: "machinechestpress", needs: ["machine"], primary: "chest" }),
-    person(),
-  )
-  eq("a machine gives a calibration, not a kilogram", machineBeginner.kind, "calibration")
-  eq("with no number attached", machineBeginner.kg, undefined)
-  eq("and the machine sentence", machineBeginner.sentence, "calibrate_machine")
-  ok("citing the stack survey", machineBeginner.sources.includes("machine_stack"))
-  eq("a machine has no universal step", stepFor("machine"), undefined)
-
-  /* --------------------- the four outcomes, and what they refuse --------------------- */
-  section("outcomes")
-  const refer = startingLoad(movement(), person({ input: { screening: { symptoms: "yes" } } }))
-  eq("a red flag on the screening refers, it does not size", refer.kind, "refer")
-  eq("and cites nothing", refer.sources, [])
-
-  const blocked = startingLoad(
-    movement({ id: "barbellsquat", needs: ["barbell"], jointLoad: ["knee", "low_back"], primary: "quads" }),
-    person({ person: { blockedJoints: ["knee"] } }),
-  )
-  eq("a marked knee blocks the squat", blocked.kind, "blocked")
-
-  const noGear = startingLoad(
-    movement({ needs: ["barbell"] }),
-    person({ person: { equipment: ["bodyweight", "dumbbell"] } }),
-  )
-  eq("a missing barbell is unavailable, not a dumbbell number", noGear.kind, "unavailable")
-
-  const bw = startingLoad(
-    movement({ id: "pushup", needs: ["bodyweight"], jointLoad: ["shoulder", "wrist"], primary: "chest" }),
-    person(),
-  )
-  eq("a push-up has no weight to set", bw.kind, "bodyweight")
-  eq("and no number", bw.kg, undefined)
-
-  const hold = startingLoad(
-    movement({ id: "cycling", unit: "seconds", needs: ["machine"], jointLoad: [], compound: false, primary: "quads" }),
-    person(),
-  )
-  eq("a timed movement is seconds", hold.kind, "seconds")
-
-  /* --------------------------- the level decides the path --------------------------- */
-  section("level")
-  // An 80 kg untrained male's squat estimate is 30 kg; the floor rule must not use it.
-  const squatEstimate = prescribeLoad("barbellsquat", person().input)
-  eq("the load model's own squat estimate is above the bar", squatEstimate.kg, 30)
-  const squatStart = startingLoad(
-    movement({ id: "barbellsquat", needs: ["barbell"], jointLoad: ["knee", "low_back"], primary: "quads" }),
-    person(),
-  )
-  eq("the beginner still opens at the bar, not at the estimate", squatStart.kg, 20)
-  eq("which is exactly the floor rule", squatStart.basis, "implement_floor")
-
-  const trainedPerson = person({ input: { level: "intermediate", trainingWeeks: 60 } })
-  const trainedEstimate = prescribeLoad("benchpress", trainedPerson.input)
-  const trainedStart = startingLoad(movement(), trainedPerson)
-  eq("a trained lifter on a published ratio gets the model's number", trainedStart.kg, trainedEstimate.kg)
-  eq("on the published-ratio path", trainedStart.basis, "published_ratio")
-  eq("and it is still labelled provisional", trainedStart.provisional, true)
-
-  const trainedDbCurl = startingLoad(
-    movement({ id: "dbcurl", needs: ["dumbbell"], jointLoad: [], compound: false, primary: "arms" }),
-    trainedPerson,
-  )
-  eq("a trained lifter with no published ratio is not sent back to 2.5 kg", trainedDbCurl.kind, "calibration")
-  eq("and gets no number", trainedDbCurl.kg, undefined)
-
-  const trainedMachine = startingLoad(
-    movement({ id: "legcurl", needs: ["machine"], jointLoad: [], compound: false, primary: "hamstrings" }),
-    trainedPerson,
-  )
-  eq("a trained lifter on a machine calibrates on the stack too", trainedMachine.kind, "calibration")
-
-  /* ------------------------------ age and the rep target ------------------------------ */
-  section("age")
-  const older = startingLoad(movement(), person({ input: { body: { age: 65, sex: "male", heightCm: 175 } } }))
-  eq("a beginner over 60 gets 10-15 reps", older.reps, [10, 15])
-  ok("and the NSCA older-adult statement is cited", older.sources.includes("nsca_older_2019"))
-  const young = startingLoad(movement(), person({ input: { body: { age: 16, sex: "male", heightCm: 170 } } }))
-  eq("a youth gets 6-12 reps", young.reps, [6, 12])
-  const adult = startingLoad(movement(), person())
-  eq("an adult beginner gets 8-12 reps", adult.reps, [8, 12])
-  eq("repTargetFor does not depend on sex", repTargetFor({ weightKg: 80, body: { age: 30, sex: "female" }, level: "beginner" }), [8, 12])
-
-  /* -------------------------------- the ceiling -------------------------------- */
-  section("ceiling")
-  const capped = startingLoad(movement(), person({ person: { ceilingKg: 10 } }))
-  eq("a clinician ceiling caps the bar", capped.kg, 10)
-  eq("and says so", capped.sentence, "capped")
-  ok("the capped sentence has its numbers", capped.text.ar.includes("10") && !capped.text.ar.includes("{"))
-  const uncapped = startingLoad(movement(), person({ person: { ceilingKg: 100 } }))
-  eq("a ceiling above the start changes nothing", uncapped.kg, 20)
-
-  /* ------------------------- the bar may be the wrong tool ------------------------- */
-  section("below the bar")
-  const lightWoman = startingLoad(
-    movement(),
-    person({ input: { weightKg: 50, body: { age: 25, sex: "female", heightCm: 160 } } }),
-  )
-  eq("a light beginner's estimate sits under the bar", lightWoman.belowBar, true)
-  eq("so the card says so instead of pretending", lightWoman.sentence, "start_below_bar")
-  ok("and it names the alternative", /بار أخف|دمبل/.test(lightWoman.text.ar))
-
-  /* ----------------------------- muscle class, not a multiplier ----------------------------- */
-  section("muscle class")
-  eq("chest is a large group", muscleClass("chest"), "large")
-  eq("quads are large", muscleClass("quads"), "large")
-  eq("arms are small", muscleClass("arms"), "small")
-  eq("calves are small", muscleClass("calves"), "small")
-  const armStart = startingLoad(
-    movement({ id: "dbcurl", needs: ["dumbbell"], jointLoad: [], compound: false, primary: "arms" }),
-    person(),
-  )
-  const chestStart = startingLoad(
-    movement({ id: "dbbenchpress", needs: ["dumbbell", "bench"], jointLoad: ["shoulder"], primary: "chest" }),
-    person(),
-  )
-  eq("the muscle group does not scale the floor", armStart.kg, chestStart.kg)
-
-  /* ------------------------------- what must never happen ------------------------------- */
-  section("no invented kilograms")
-  const dbMovements = ["dbbenchpress", "shoulderpress", "dbcurl", "dbfly", "lateralraise"]
-  for (const id of dbMovements) {
-    const r = startingLoad(
-      movement({ id, needs: id === "dbfly" ? ["dumbbell", "bench"] : ["dumbbell"], jointLoad: [], compound: false, primary: "chest" }),
-      person(),
-    )
-    ok(`${id}: a beginner never opens above 5 kg per hand`, r.kg === undefined || r.kg <= 5)
-  }
-  const machines = ["machinechestpress", "legpress", "machinerow", "cablerow", "machinelateralraise"]
-  for (const id of machines) {
-    const r = startingLoad(
-      movement({ id, needs: ["machine"], jointLoad: [], compound: true, primary: "chest" }),
-      person({ input: { level: "advanced", trainingWeeks: 400 } }),
-    )
-    ok(`${id}: never a kilogram, at any level`, r.kg === undefined)
-    eq(`${id}: always a calibration`, r.kind, "calibration")
+  /* ----------------------- 1. no blanket starting kilogram ----------------------- */
+  section("no blanket kilogram")
+  for (const [name, mv] of [["barbell", BARBELL], ["dumbbell", DUMBBELL], ["machine", MACHINE], ["curl", CURL]]) {
+    const r = startingLoad(mv, person())
+    eq(`${name}: a beginner with no history gets a calibration`, r.kind, "calibration")
+    eq(`${name}: with no number`, r.kg, undefined)
+    eq(`${name}: marked technique-first`, r.techniqueFirst, true)
+    eq(`${name}: and no own-set claim`, r.provisional, true)
   }
   for (const level of ["beginner", "intermediate", "advanced"]) {
     for (const weeks of [0, 4, 8, 60, 400]) {
-      const p = person({ input: { level, trainingWeeks: weeks } })
-      for (const [id, needs, primary] of [
-        ["benchpress", ["barbell", "bench"], "chest"],
-        ["dbbenchpress", ["dumbbell", "bench"], "chest"],
-        ["machinechestpress", ["machine"], "chest"],
-      ]) {
-        const r = startingLoad(movement({ id, needs, primary }), p)
-        ok(`${id}/${level}/${weeks}w: every number is positive and on the step`,
-          r.kg === undefined || (r.kg > 0 && Math.abs(Math.round(r.kg / (r.stepKg ?? 2.5)) * (r.stepKg ?? 2.5) - r.kg) < 1e-9))
-        ok(`${id}/${level}/${weeks}w: a barbell number is never per hand`, !(needs.includes("barbell") && r.perHand))
+      for (const [name, mv] of [["barbell", BARBELL], ["dumbbell", DUMBBELL], ["machine", MACHINE]]) {
+        const r = startingLoad(mv, person({ input: { level, trainingWeeks: weeks } }))
+        eq(`${name}/${level}/${weeks}w: no first-session kilogram`, r.kg, undefined)
+        eq(`${name}/${level}/${weeks}w: a calibration`, r.kind, "calibration")
       }
     }
   }
 
-  /* ---------------------------- the plan's own rep number ---------------------------- */
-  section("the plan's number")
-  const planBar = startingLoad(movement({ planReps: 10 }), person())
-  ok("the bar sentence aims at the plan's 10 reps", planBar.text.ar.includes("من 10"))
-  ok("and not at the range's top", !planBar.text.ar.includes("من 12"))
-  const planDb = startingLoad(movement({ id: "dbbenchpress", needs: ["dumbbell"], planReps: 10 }), person())
-  ok("the dumbbell sentence aims at the plan's 10 reps", planDb.text.ar.includes("10 تكرار"))
-  const noPlan = startingLoad(movement(), person())
-  ok("with no plan number the level's range is the fallback", noPlan.text.en.includes("12 reps"))
+  /* ----------------------------- 2. sex picks nothing ----------------------------- */
+  section("sex")
+  const male = startingLoad(BARBELL, person())
+  const female = startingLoad(BARBELL, person({ input: { body: { age: 30, sex: "female", heightCm: 165 } } }))
+  const unsaid = startingLoad(BARBELL, person({ input: { body: { age: 30, heightCm: 170 } } }))
+  eq("a man and a woman get the same guidance", male.text.en, female.text.en)
+  eq("an unanswered sex gets the same guidance", male.text.en, unsaid.text.en)
+  ok("no bar weight is named anywhere", ![male, female, unsaid].some((r) => /20|15/.test(r.text.en)))
 
-  /* ---------------------------------- the six languages ---------------------------------- */
+  /* --------------------------- 3. no age cutoff in a weight --------------------------- */
+  section("age")
+  const ages = [16, 30, 45, 65, 80]
+  const byAge = ages.map((age) => startingLoad(BARBELL, person({ input: { body: { age, sex: "male", heightCm: 175 } } })))
+  eq("every age gets the same guidance", new Set(byAge.map((r) => r.text.en)).size, 1)
+  eq("and the same target, from the plan", byAge.map((r) => r.reps), ages.map(() => [8, 8]))
+  const noPlan = startingLoad(movement(), person())
+  eq("with no plan number the range is the fallback", noPlan.reps, FALLBACK_REPS)
+  ok("and the sentence says the range", noPlan.text.en.includes("8-12"))
+
+  /* ----------------------- 4. no unguarded increase in guidance ----------------------- */
+  section("no unguarded increase")
+  for (const [name, mv] of [["barbell", BARBELL], ["dumbbell", DUMBBELL], ["machine", MACHINE]]) {
+    const r = startingLoad(mv, person())
+    ok(`${name}: no kilogram figure in the sentence`, !/\d+\s*(kg|كجم)/.test(r.text.en) && !/\d+\s*كجم/.test(r.text.ar))
+    ok(`${name}: no "add 5 kg" instruction`, !/add 5|زوّد 5|زوّد ٢/.test(r.text.en + r.text.ar))
+  }
+  ok("the barbell guidance is a rehearsal with the bar alone", /bar alone/i.test(BARBELL && startingLoad(BARBELL, person()).text.en))
+  ok("and offers a lighter bar", /lighter bar/i.test(startingLoad(BARBELL, person()).text.en))
+  ok("the dumbbell guidance starts from the lightest controllable pair", /lightest pair/i.test(startingLoad(DUMBBELL, person()).text.en))
+  ok("and says a pair is not a fixed number", /not a fixed number/i.test(startingLoad(DUMBBELL, person()).text.en))
+  ok("the machine guidance starts at the lowest setting", /lowest setting/i.test(startingLoad(MACHINE, person()).text.en))
+
+  /* ------------------- 5. a machine is never a bar or a dumbbell ------------------- */
+  section("machine separation")
+  const m = startingLoad(MACHINE, person())
+  ok("the machine sentence says machines differ", /machines differ/i.test(m.text.en))
+  ok("and that its number is not a bar's or a dumbbell's", /not a bar's or a dumbbell's/i.test(m.text.en))
+  ok("no pulley claim in the machine sentence", !/pulley/i.test(m.text.en + m.text.ar))
+  ok("a machine result carries no per-hand flag", m.perHand === undefined)
+
+  /* -------------------------- 6. reserve and no failure -------------------------- */
+  section("reserve")
+  for (const [name, mv] of [["barbell", BARBELL], ["dumbbell", DUMBBELL], ["machine", MACHINE], ["curl", CURL]]) {
+    const r = startingLoad(mv, person())
+    ok(`${name}: carries the reserve line`, r.reserve && r.reserve.en.length > 20)
+    ok(`${name}: says no failure`, /do not push to failure/i.test(r.reserve.en))
+    ok(`${name}: Arabic reserve names failure`, /فشل/.test(r.reserve.ar))
+  }
+  const bw = startingLoad(movement({ id: "pushup", needs: ["bodyweight"], jointLoad: ["shoulder", "wrist"], primary: "chest" }), person())
+  eq("a push-up has no weight to set", bw.kind, "bodyweight")
+  eq("and no number", bw.kg, undefined)
+  const hold = startingLoad(movement({ id: "cycling", unit: "seconds", needs: ["machine"], jointLoad: [], compound: false, primary: "quads" }), person())
+  eq("a timed movement is seconds", hold.kind, "seconds")
+
+  /* ------------------------------ the guards stay ------------------------------ */
+  section("guards")
+  eq("a red flag refers", startingLoad(BARBELL, person({ input: { screening: { symptoms: "yes" } } })).kind, "refer")
+  eq("a marked knee blocks the squat",
+    startingLoad(movement({ id: "barbellsquat", needs: ["barbell"], jointLoad: ["knee", "low_back"], primary: "quads" }),
+      person({ person: { blockedJoints: ["knee"] } })).kind, "blocked")
+  eq("a missing barbell is unavailable, not a dumbbell answer",
+    startingLoad(movement({ needs: ["barbell"] }), person({ person: { equipment: ["bodyweight", "dumbbell"] } })).kind, "unavailable")
+
+  /* ------------------- 7. a number only from the person's own set ------------------- */
+  section("own set")
+  const own = startingLoad(BARBELL, person({ input: { calibratedOneRm: 90 } }))
+  eq("a measured set may carry a number", own.kind, "own_number")
+  ok("and the number is positive", own.kg > 0)
+  eq("labelled as the person's own", own.provisional, false)
+  ok("not technique-first", own.techniqueFirst === false)
+  const ownCapped = startingLoad(BARBELL, person({ input: { calibratedOneRm: 90 }, person: { ceilingKg: 30 } }))
+  eq("a clinician ceiling still caps it", ownCapped.kg, 30)
+  eq("and says so", ownCapped.sentence, "capped")
+  const ceilingOnly = startingLoad(BARBELL, person({ person: { ceilingKg: 30 } }))
+  eq("a ceiling alone never becomes a start", ceilingOnly.kg, undefined)
+  eq("it stays a calibration", ceilingOnly.kind, "calibration")
+
+  /* --------------------------------- the plan's number --------------------------------- */
+  section("the plan's number")
+  eq("the barbell sentence aims at the plan's 8", startingLoad(BARBELL, person()).text.ar.includes("8"), true)
+  eq("the dumbbell sentence aims at the plan's 10", startingLoad(DUMBBELL, person()).text.ar.includes("10"), true)
+  eq("the machine sentence aims at the plan's 12", startingLoad(MACHINE, person()).text.ar.includes("12"), true)
+
+  /* --------------------------------- muscle class --------------------------------- */
+  section("muscle class")
+  eq("chest is a large group", muscleClass("chest"), "large")
+  eq("arms are small", muscleClass("arms"), "small")
+  eq("the muscle group does not produce a number", startingLoad(CURL, person()).kg, undefined)
+
+  /* --------------------------------- the six languages --------------------------------- */
   section("languages")
   eq("the string module ships the same six languages", STR_LANGS, LANGS)
   for (const key of STARTING_KEYS) {
@@ -298,29 +233,24 @@ try {
     }
     ok(`${key}: Arabic is not the English string`, startingLabel(key, "ar") !== startingLabel(key, "en"))
   }
-  const arBar = startingLoad(movement(), person()).text.ar
-  ok("the Arabic bar sentence names the bar and the weight", arBar.includes("البار") && arBar.includes("20"))
-  ok("the Arabic bar sentence uses كجم", arBar.includes("كجم"))
-  ok("no unfilled placeholder survives in any language", LANGS.every((l) => !startingLoad(movement(), person()).text[l].includes("{")))
-  const arDb = startingLoad(movement({ id: "dbbenchpress", needs: ["dumbbell"] }), person()).text.ar
-  ok("the Arabic dumbbell sentence carries its weight", arDb.includes("2.5") && arDb.includes("كجم"))
-  const arMachine = machineBeginner.text.ar
-  ok("the Arabic machine sentence says the stack is not a bar", arMachine.includes("الأجهزة") && arMachine.includes("لوح"))
-  ok("the Arabic each-hand label exists", startingLabel("each_hand", "ar") === "لكل إيد")
+  for (const [name, mv] of [["barbell", BARBELL], ["dumbbell", DUMBBELL], ["machine", MACHINE]]) {
+    const r = startingLoad(mv, person())
+    ok(`${name}: no unfilled placeholder in any language`, LANGS.every((l) => !r.text[l].includes("{")))
+    ok(`${name}: Arabic uses كجم nowhere in a calibration`, !r.text.ar.includes("كجم"))
+  }
+  ok("the Arabic dumbbell sentence says the rack differs", startingLoad(DUMBBELL, person()).text.ar.includes("الرَّف"))
+  ok("the Arabic machine sentence says machines differ", startingLoad(MACHINE, person()).text.ar.includes("الأجهزة بتختلف"))
 
-  /* ---------------------------------- provenance ---------------------------------- */
+  /* --------------------------------- provenance --------------------------------- */
   section("provenance")
-  for (const [name, r] of [
-    ["bar", barMan], ["dumbbell", dbBeginner], ["machine", machineBeginner],
-    ["trained ratio", trainedStart], ["older", older],
-  ]) {
+  for (const [name, r] of [["barbell", startingLoad(BARBELL, person())], ["dumbbell", startingLoad(DUMBBELL, person())], ["machine", m]]) {
     ok(`${name}: cites at least one source`, r.sources.length > 0)
     ok(`${name}: every cited id exists in the registry`, r.sources.every((s) => STARTING_SOURCES[s]))
   }
-  ok("the bar floor cites the programme, the bar spec and the RM range",
-    ["stronglifts_start", "iwf_bar", "acsm_2009"].every((s) => barMan.sources.includes(s)))
-  ok("the dumbbell floor cites the rack standard", dbBeginner.sources.includes("dumbbell_rack"))
-  ok("the calibration cites the current ACSM stand", machineBeginner.sources.includes("acsm_2026"))
+  ok("the barbell calibration cites the programme and the RM range",
+    ["stronglifts_start", "acsm_2009"].every((s) => startingLoad(BARBELL, person()).sources.includes(s)))
+  ok("the machine calibration cites the stack survey", m.sources.includes("machine_stack"))
+  ok("every calibration cites the current ACSM stand", [BARBELL, DUMBBELL, MACHINE].every((mv) => startingLoad(mv, person()).sources.includes("acsm_2026")))
 
   console.log(`\n${checks - failures}/${checks} assertions passed`)
   if (failures > 0) process.exitCode = 1

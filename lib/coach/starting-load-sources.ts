@@ -42,7 +42,7 @@ export const STARTING_SOURCES: Record<StartingSourceId, StartingSource> = {
     year: 2026,
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
     claim:
-      "Updates the 2009 stand. Hypertrophy is not affected by load from 30% to 100% of 1RM, by machine versus free-weight training, or by single- versus multi-joint exercise; strength rises with load in a dose-response way (>=80% 1RM). A light first session therefore costs nothing, which is what makes a calibration start safe.",
+      "Updates the 2009 stand. Hypertrophy is not affected by load from 30% to 100% of 1RM, by machine versus free-weight training, or by single- versus multi-joint exercise, and training to failure does not change the outcome. A light, sub-failure first session therefore costs nothing, which is what makes a calibration start safe.",
   },
   acsm_2009: {
     id: "acsm_2009",
@@ -62,7 +62,7 @@ export const STARTING_SOURCES: Record<StartingSourceId, StartingSource> = {
     year: 2019,
     url: "https://pubmed.ncbi.nlm.nih.gov/31343601/",
     claim:
-      "Beginners should perform 10-15 repetitions at a lower relative resistance, beginning at a resistance that is tolerated and progressing toward 70-85% of 1RM, and should avoid sets taken to failure; beginners, frail older adults and people with functional limitations benefit from machine-based resistance training.",
+      "Beginners should begin at a resistance that is tolerated and avoid sets taken to failure, progressing toward 70-85% of 1RM over time; beginners, frail older adults and people with functional limitations benefit from machine-based resistance training.",
   },
   iwf_bar: {
     id: "iwf_bar",
@@ -71,7 +71,8 @@ export const STARTING_SOURCES: Record<StartingSourceId, StartingSource> = {
     publisher: "International Weightlifting Federation",
     year: 2026,
     url: "https://iwf.sport/weightlifting_/equipment/",
-    claim: "The men's competition bar weighs 20 kg and the women's bar weighs 15 kg.",
+    claim:
+      "The men's competition bar weighs 20 kg and the women's bar weighs 15 kg: a barbell has a standard weight, and gyms also hold lighter bars, so the app names no single bar as a beginner's weight.",
   },
   stronglifts_start: {
     id: "stronglifts_start",
@@ -81,7 +82,7 @@ export const STARTING_SOURCES: Record<StartingSourceId, StartingSource> = {
     year: 2024,
     url: "https://stronglifts.com/stronglifts-5x5/workout-program/",
     claim:
-      "A standard novice barbell programme starts the squat, bench press and overhead press with the empty 20 kg Olympic bar, adds weight once that is easy, and tells the lifter to use a lighter bar or a pair of dumbbells when the empty bar is too heavy.",
+      "A standard novice barbell programme rehearses the squat, bench press and overhead press with the empty bar, adds weight once that is easy, and tells the lifter to use a lighter bar or a pair of dumbbells when the empty bar is too heavy - a ramp, not a prescription of 20 kg as a working weight.",
   },
   dumbbell_rack: {
     id: "dumbbell_rack",
@@ -91,7 +92,7 @@ export const STARTING_SOURCES: Record<StartingSourceId, StartingSource> = {
     year: 2025,
     url: "https://www.skelcore.com/guides/whats-industry-standard-commercial-dumbbell",
     claim:
-      "The industry-standard commercial dumbbell set runs 5 to 100 lb in 5 lb increments (about 2.3 kg), and smaller jumps matter most for upper-body work, new lifters and high-rep accessory work.",
+      "Commercial dumbbell sets run in small fixed increments - the industry standard is 5 lb (about 2.3 kg) - but the lightest pair and the step both depend on the gym's set, so the app does not name a pair as a beginner's weight.",
   },
   machine_stack: {
     id: "machine_stack",
@@ -101,7 +102,7 @@ export const STARTING_SOURCES: Record<StartingSourceId, StartingSource> = {
     year: 2026,
     url: "https://vprava.me/guides/weight-stack-increments",
     claim:
-      "Published weight-stack plate weights range from 5 to 25 lb (about 2.3 to 11 kg) across 110 machines, many machines add a smaller add-on weight, and on cable machines with a pulley ratio the resistance at the handle is a fraction of the number on the stack - so a machine number is not comparable to a bar or a dumbbell.",
+      "Published weight-stack plate weights range from 5 to 25 lb (about 2.3 to 11 kg) across 110 machines and many machines add a smaller add-on weight, so one machine's number is not another machine's, and a machine number is not comparable to a bar or a dumbbell.",
   },
 }
 
