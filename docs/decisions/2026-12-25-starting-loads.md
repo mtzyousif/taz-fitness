@@ -1,74 +1,76 @@
-# 2026-12-25 — Starting loads: what the first session weighs, and where that number comes from
+# 2026-12-25 — The first session is a calibration, not a kilogram
 
 The user's instruction (25 Dec, app chat): the weight must follow the trainee's level, age, sex,
 target muscle and exercise type, and a machine's weight is not a dumbbell's or a bar's. Take the
-standard information from training references, not personal estimates. Their 2.5 kg / 5 kg
-examples are illustrations of a light start, not a universal table.
+standard information from training references, not personal estimates.
+
+A first implementation (commit 0e97da6) read the equipment's standard weights — a 20 kg bar, the
+lightest dumbbell on a rack — and printed them as the session's prescription, then told the user to
+add a step. Review rejected it, correctly: an equipment standard describes the equipment, not what a
+beginner can lift, and "add 5 kg" is a progression handed out before any performance was confirmed.
 
 ## The decision
 
-`lib/coach/starting-load.ts` returns one of four things, and never an invented kilogram:
+`lib/coach/starting-load.ts` returns no starting kilogram. It returns a calibration:
 
-| Case | Answer | Basis |
-| --- | --- | --- |
-| Beginner on a barbell | the empty bar: 20 kg men's, 15 kg women's (15 when unanswered) | implement floor |
-| Beginner on dumbbells | 2.5 kg per hand, the lightest pair on a standard rack | implement floor |
-| Any level on a machine | a calibration on the stack: lightest plate, one plate at a time, log the number | no number |
-| Trained on a movement with a published ratio | the load model's own number, unchanged and still provisional | published ratio |
-| No published ratio at any level | a calibration, with the plan's rep target and no number | no number |
+| Case | Guidance |
+| --- | --- |
+| Barbell | the bar alone (a lighter bar if this one is too heavy), the movement rehearsed with no plates, then the smallest pair of plates at a time until the plan's reps are clean |
+| Dumbbell | the lightest pair the person can control with clean form — not a fixed number, because racks differ — up one pair at a time |
+| Machine | the lowest setting they can control, one increment at a time; its number is not another machine's and not a bar's or a dumbbell's |
+| Band / other | the lightest resistance they can control, one step at a time |
+| Bodyweight / holds | the movement; no load to set |
+| The person's own measured set | that number, because it is confirmed performance — and a clinician's ceiling still caps it |
 
-Guards, in order: missing equipment → unavailable; a marked joint → blocked; a screening red flag
-→ refer; bodyweight or timed movement → no load to set; a clinician ceiling caps any number.
+Every calibration ends with the same line: leave two or three reps in reserve, do not push to
+failure on a first session. Progression stays where it was: after confirmed performance, one
+equipment step, capped at 10% of the weight already handled.
 
-## Why each part is shaped that way
+## What deliberately does not happen
 
-- **The equipment owns the number, not the person.** A bar has a standard weight (IWF: 20 kg men's,
-  15 kg women's). A rack has a standard step (5 lb / 2.5 kg). A stack does not: published plates run
-  5–25 lb across 110 machines, many have add-ons, and a pulley changes what the number means. So a
-  machine gets a procedure, never a converted kilogram.
-- **Sex does not multiply.** The published ratio rows are already per sex; sex only decides which
-  competition bar exists.
-- **Age does not multiply a floor.** It changes the rep target: 10–15 for a beginner over 60 (NSCA
-  2019), 6–12 under 18, otherwise 8–12 (ACSM 2009 novice). On the ratio path the load model's own
-  age factor still applies, unchanged.
-- **The muscle group does not scale a start.** It selects the published ratio family where one
-  exists (a curl's norm is not a squat's) and it sets the size of the next step (ACSM: 2–10%, smaller
-  for small muscles). It does not move the first weight.
-- **A beginner does not open at the ratio estimate.** An 80 kg untrained male's squat estimate is
-  30 kg; the first session opens at the 20 kg bar instead, which is what standard novice programmes
-  do, and the app's own mechanism replaces the prior with the user's first logged set.
-- **Below the bar, say so.** When the estimate sits under the bar, the card says the bar may be too
-  heavy and points to a lighter bar or dumbbells.
+- **Sex does not select a bar.** No 20 kg / 15 kg split; both get the same guidance.
+- **Age does not change a target.** The plan's own rep number is the target. The load model's
+  existing age factors are untouched and belong to its own card, not to first-session guidance.
+- **No ratio table becomes a first-session load.** The app's ratio tables have not been validated
+  per population, exercise and implement for this purpose, so the starting-load module does not use
+  them. The load tool keeps its own card, where the chain is shown and labelled an estimate.
+- **No absolute kilogram and no unguarded increase** in any first-session sentence.
 
 ## Sources (registry: `lib/coach/starting-load-sources.ts`)
 
 1. ACSM 2026 position stand, *Resistance Training Prescription…: An Overview of Reviews*, MSSE
-   58(4):851–872 — updates the 2009 stand; hypertrophy unaffected by load 30–100% 1RM or by machine
-   vs free weight. https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/
+   58(4):851–872 — updates the 2009 stand; load 30–100% 1RM, machine vs free weight and training to
+   failure do not change hypertrophy. https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/
 2. ACSM 2009 position stand, *Progression Models in Resistance Training for Healthy Adults*, MSSE
-   41(3):687–708 — novice 8–12 RM; 2–10% load increases, smaller for small muscles.
-   https://pubmed.ncbi.nlm.nih.gov/19204579/
+   41(3):687–708 — novice 8–12 RM; 2–10% increases once the reps are exceeded, smaller for small
+   muscles. https://pubmed.ncbi.nlm.nih.gov/19204579/
 3. NSCA 2019 position statement, *Resistance Training for Older Adults*, JSCR 33(8):2019–2052 —
-   beginners 10–15 reps at a lower resistance, begin at a tolerated resistance, machines suit
-   beginners. https://pubmed.ncbi.nlm.nih.gov/31343601/
-4. IWF equipment — men's bar 20 kg, women's bar 15 kg. https://iwf.sport/weightlifting_/equipment/
-5. StrongLifts 5×5 quick start — novices start the squat, bench and press with the empty bar; a
-   lighter bar or dumbbells when the bar is too heavy.
+   begin at a tolerated resistance, avoid sets to failure; machines suit beginners.
+   https://pubmed.ncbi.nlm.nih.gov/31343601/
+4. IWF equipment — a men's bar is 20 kg and a women's 15 kg: bars have standard weights, and gyms
+   hold lighter ones, which is why the app names no bar as a beginner's weight.
+   https://iwf.sport/weightlifting_/equipment/
+5. StrongLifts 5×5 quick start — novices rehearse with the empty bar, add weight once it is easy,
+   and use a lighter bar or dumbbells when the bar is too heavy.
    https://stronglifts.com/stronglifts-5x5/workout-program/
-6. Skelcore — industry-standard commercial dumbbell set 5–100 lb in 5 lb increments.
-   https://www.skelcore.com/guides/whats-industry-standard-commercial-dumbbell
-7. VPRAVA — published weight-stack plates 5–25 lb across 110 machines, add-ons, pulley ratios.
-   https://vprava.me/guides/weight-stack-increments
+6. Skelcore — commercial dumbbell sets run in small fixed increments (5 lb), but the lightest pair
+   and the step depend on the gym's set. https://www.skelcore.com/guides/whats-industry-standard-commercial-dumbbell
+7. VPRAVA — published stack plates run 5–25 lb across 110 machines, with add-on weights; one
+   machine's number is not another's. https://vprava.me/guides/weight-stack-increments
+
+## One card on both surfaces
+
+`components/taz/starting-card.tsx` renders the guidance on the exercise screen and inside the load
+tool's no-ratio state, so the two surfaces cannot drift into two different answers.
 
 ## Also fixed in this slice
 
 The weight field could not accept a decimal: typing `2.5` stored 25 kg, because the controlled input
-rewrote "2." to "2" between keystrokes. With a 2.5 kg starting weight that is a wrong record, not a
-cosmetic bug. The field now keeps the typed text and parses it, and the browser test proves
-`loadKg: 2.5` in storage.
+rewrote "2." to "2" between keystrokes. The field now keeps the typed text and parses it; the browser
+test proves `loadKg: 2.5` in storage.
 
 ## Not in this slice
 
-- The load tool's own card (`components/taz/load-tool.tsx`) still uses the load model's `start_light`
-  state for movements with no ratio; it does not yet show the equipment-specific calibration.
 - No new model, no new AI claim, no change to the progression loop, no main merge, no publication.
+- The load tool's ratio cards still show the load model's estimate for the eight movements that have
+  a published ratio; they are labelled provisional and are outside this correction.
