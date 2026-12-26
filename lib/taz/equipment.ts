@@ -244,12 +244,26 @@ export function sanitizeSetup(raw: unknown): EquipmentSetup {
  * Does the user have everything this movement needs? Body weight is always available, and a
  * modifier (an anchor, a collar) only ever adds to an item that is already owned.
  */
+/**
+ * Items that stand in for one another. An adjustable set covers a movement that asks for a fixed
+ * pair - you can dial it to the same weight - and a fixed pair covers a movement that asks for
+ * adjustable dumbbells, because the progression is a heavier pair, not a different machine. Without
+ * this a user with only adjustable dumbbells was told they were missing dumbbells.
+ */
+const EQUIVALENT: Partial<Record<EquipmentId, readonly EquipmentId[]>> = {
+  dumbbells_fixed: ["dumbbells_adjustable"],
+  dumbbells_adjustable: ["dumbbells_fixed"],
+}
+
+/** Whether the user's own kit covers one need, either directly or through an equivalent item. */
+export function satisfies(owned: readonly EquipmentId[], need: EquipmentId): boolean {
+  if (need === "bodyweight") return true
+  if (owned.includes(need)) return true
+  return (EQUIVALENT[need] ?? []).some((alternative) => owned.includes(alternative))
+}
+
 export function owns(items: readonly EquipmentId[], needs: readonly EquipmentId[]): boolean {
-  for (const n of needs) {
-    if (n === "bodyweight") continue
-    if (!items.includes(n)) return false
-  }
-  return true
+  return needs.every((need) => satisfies(items, need))
 }
 
 // ---------- loads ----------
@@ -329,6 +343,11 @@ export function pinFromEffective(effectiveKg: number, ratio: number): number {
   return ratio >= 2 ? effectiveKg * 2 : effectiveKg
 }
 
+/** The station a movement's needs name, if it names one. */
+export function cableStationFor(needs: readonly EquipmentId[]): EquipmentId | null {
+  return needs.find((need) => need === "cable_high" || need === "cable_low" || need === "cable_functional") ?? null
+}
+
 export function cableRatioFor(id: EquipmentId, setup: EquipmentSetup): number {
   if (id !== "cable_high" && id !== "cable_low" && id !== "cable_functional") return 1
   return setup.cableRatio[id] ?? 2
@@ -343,6 +362,8 @@ export function startingLoadKg(
   model: LoadModel,
   items: readonly EquipmentId[],
   setup: EquipmentSetup,
+  /** the station the movement actually uses; the ratio belongs to the station, not to the model */
+  station?: EquipmentId | null,
 ): number | null {
   const imperial = setup.unitSystem === "imperial"
   switch (model) {
@@ -359,7 +380,12 @@ export function startingLoadKg(
       return imperial ? toKg(10, "imperial") : 5
     case "cable_effective": {
       const plate = imperial ? 10 : 5
-      const ratio = items.includes("cable_functional") ? 2 : Math.max(...CABLE_IDS.filter((c) => items.includes(c)).map((c) => cableRatioFor(c, setup)), 1)
+      // The ratio is the station's own: a functional trainer can be 2:1 while the high pulley is
+      // 1:1, and the old line hard-coded 2 for the trainer and took the largest ratio of whatever
+      // else was owned, which is neither station's ratio.
+      const ratio = station
+        ? cableRatioFor(station, setup)
+        : Math.max(...CABLE_IDS.filter((c) => items.includes(c)).map((c) => cableRatioFor(c, setup)), 1)
       return effectiveFromPin(plate, ratio)
     }
     case "plate_inventory":

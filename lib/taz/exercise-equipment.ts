@@ -13,7 +13,7 @@
  * wall, a chair, stairs, a table edge - are not equipment: they are named in the movement's own
  * instructions instead, because requiring them would hide a push-up from everyone.
  */
-import type { EquipmentId, LoadModel } from "./equipment"
+import { satisfies, type EquipmentId, type LoadModel } from "./equipment"
 
 export interface ExerciseEquipment {
   needs: EquipmentId[]
@@ -149,5 +149,6 @@ export function loadModelFor(id: string): LoadModel {
 
 /** Which of the movement's requirements the user does not have. Empty means they can do it. */
 export function missingEquipmentFor(id: string, owned: readonly EquipmentId[]): EquipmentId[] {
-  return exerciseEquipment(id).needs.filter((n) => n !== "bodyweight" && !owned.includes(n))
+  // The same equivalence owns() applies: a need covered by an adjustable set is not missing.
+  return exerciseEquipment(id).needs.filter((need) => !satisfies(owned, need))
 }

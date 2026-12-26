@@ -6,7 +6,7 @@ import {
   exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, setupFor,
   ownedEquipment, type Exercise,
 } from "@/lib/taz/data"
-import { carriesLoad, formatLoad, startingLoadKg, toDisplay, toKg } from "@/lib/taz/equipment"
+import { cableStationFor, carriesLoad, formatLoad, startingLoadKg, toDisplay, toKg } from "@/lib/taz/equipment"
 import { equipmentNeedsFor, loadModelFor } from "@/lib/taz/exercise-equipment"
 import { equipFor } from "@/lib/taz/equipment-strings"
 import { EquipmentNeeds } from "@/components/taz/equipment-picker"
@@ -50,7 +50,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
       // start where the last set left off; otherwise at the lightest load this equipment can be
       // set to, which is the only load guaranteed to be available and safe to learn the pattern on
       const last = lastLoadFor(exercise.id)
-      const start = startingLoadKg(loadModelFor(exercise.id), ownedEquipment(profile), setupFor(profile))
+      const start = startingLoadKg(loadModelFor(exercise.id), ownedEquipment(profile), setupFor(profile), cableStationFor(equipmentNeedsFor(exercise.id)))
       const shown = last ? toDisplay(last.kg, unitSystem) : start !== null ? toDisplay(start, unitSystem) : null
       setWeight(shown === null ? "" : String(Math.round(shown * 10) / 10))
       // open on the side that shows the muscle this exercise actually works
@@ -110,7 +110,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const loaded = carriesLoad(model)
   const typedWeight = parseFloat(weight.replace(/[^0-9.]/g, "")) || 0
   const weightKg = toKg(typedWeight, unitSystem)
-  const startKg = startingLoadKg(model, equipmentItems, setupFor(profile))
+  const startKg = startingLoadKg(model, equipmentItems, setupFor(profile), cableStationFor(equipmentNeedsFor(ex.id)))
   const lastLoad = lastLoadFor(ex.id)
   const loadWord = model === "dumbbell_per_hand" ? eq.perHand
     : model === "machine_stack" ? eq.onThePin

@@ -126,6 +126,25 @@ test("a gym with machines but no cable station is never handed a cable movement"
   }
 })
 
+// ---- defect: a dumbbell movement was refused to a user with only adjustable dumbbells --------
+test("an adjustable set covers a movement that asks for fixed dumbbells, and the reverse", () => {
+  assert.equal(owns(["dumbbells_adjustable"], ["dumbbells_fixed"]), true)
+  assert.equal(owns(["dumbbells_fixed"], ["dumbbells_adjustable"]), true)
+  assert.equal(owns(["dumbbells_fixed"], ["dumbbells_adjustable", "bench_flat"]), false, "a bench is still missing")
+  assert.deepEqual(missingEquipmentFor("dbcurl", ["dumbbells_adjustable"]), [], "the curl is not missing dumbbells")
+  const ids = new Set(exercisesForEquipment(sanitizeEquipmentItems(["dumbbells_adjustable"])).map((e) => e.id))
+  assert.ok(ids.has("dbcurl"), "an adjustable set can do the dumbbell curl")
+})
+
+// ---- defect: the starting load took the functional trainer's ratio to be 2 and ignored the rest -
+test("the starting load uses the station the movement names, not the largest ratio owned", () => {
+  const setup = { ...defaultSetup(), cableRatio: { cable_high: 2 as const, cable_low: 1 as const, cable_functional: 1 as const } }
+  assert.equal(startingLoadKg("cable_effective", ["cable_low", "cable_high"], setup, "cable_low"), effectiveFromPin(5, 1), "the row is on the low pulley at its own 1:1")
+  assert.equal(startingLoadKg("cable_effective", ["cable_low", "cable_high"], setup, "cable_high"), effectiveFromPin(5, 2), "the pushdown is on the high pulley at its own 2:1")
+  assert.equal(startingLoadKg("cable_effective", ["cable_functional"], setup, "cable_functional"), effectiveFromPin(5, 1), "the trainer's own ratio, not a hard-coded 2:1")
+  assert.equal(startingLoadKg("cable_effective", ["cable_low", "cable_high"], setup), effectiveFromPin(5, 2), "with no station named, the largest owned ratio is the conservative one")
+})
+
 test("the pulley ratio turns the pin number into the load at the handle", () => {
   assert.equal(effectiveFromPin(40, 2), 20, "40 kg on the pin at 2:1 is 20 kg at the handle")
   assert.equal(effectiveFromPin(40, 1), 40)
