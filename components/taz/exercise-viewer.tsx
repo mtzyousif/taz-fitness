@@ -219,29 +219,10 @@ export function ExerciseViewer({ exercise, open, onClose }: {
           </div>
         </header>
 
-        {/* ---- the loop: what the log says about the next session ---- */}
-        {suggestion && suggestion.action !== "unavailable" && (
-          <Card className="mb-3 p-4">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-primary">{progressionLabel("title", lang)}</p>
-              {suggestion.loadKg !== undefined && (
-                <Pill tone="neutral"><span dir="ltr">{suggestion.loadKg} {progressionLabel("kg", lang)}</span></Pill>
-              )}
-            </div>
-            <p className="text-sm leading-relaxed text-pretty">{suggestion.reason[lang]}</p>
-            {!lastLog && <StartingCard exerciseId={ex.id} unit={ex.unit} planReps={repsFor(ex)} />}
-            {lastLog && (
-              <p className="mt-2 text-[11px] text-muted-foreground">
-                {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? progressionLabel("sec", lang) : ""), progressionLabel("kg", lang))}</span>
-              </p>
-            )}
-          </Card>
-        )}
-
         {/* ---- the figure ---- */}
         <Card gold className="relative overflow-hidden">
           <div
-            className="relative h-80 tz-hero-grad grid place-items-center touch-none"
+            className="relative h-[min(20rem,45dvh)] tz-hero-grad grid place-items-center touch-none"
             onPointerDown={stageMode === "svg" ? onPointerDown : undefined}
             onPointerMove={stageMode === "svg" ? onPointerMove : undefined}
             onPointerUp={stageMode === "svg" ? onPointerUp : undefined}
@@ -288,6 +269,25 @@ export function ExerciseViewer({ exercise, open, onClose }: {
           {ui.anatomyCredit}{" "}
           <a className="underline" href={asset("/anatomy/")}>{ui.anatomyCreditsLink}</a>
         </p>
+
+        {/* ---- the loop: what the log says about the next session ---- */}
+        {suggestion && suggestion.action !== "unavailable" && (
+          <Card className="mb-3 mt-3 p-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-primary">{progressionLabel("title", lang)}</p>
+              {suggestion.loadKg !== undefined && (
+                <Pill tone="neutral"><span dir="ltr">{suggestion.loadKg} {progressionLabel("kg", lang)}</span></Pill>
+              )}
+            </div>
+            <p className="text-sm leading-relaxed text-pretty">{suggestion.reason[lang]}</p>
+            {!lastLog && <StartingCard exerciseId={ex.id} unit={ex.unit} planReps={repsFor(ex)} />}
+            {lastLog && (
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? progressionLabel("sec", lang) : ""), progressionLabel("kg", lang))}</span>
+              </p>
+            )}
+          </Card>
+        )}
 
         {/* ---- what is lit, and in which state ---- */}
         <div className="mt-3 px-1">

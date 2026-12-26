@@ -417,7 +417,7 @@ function Equipment({ scene, props }: { scene: THREE.Object3D; props: PropSpec[] 
 
 /* ------------------------------------------------------------------ scene */
 
-export type Framing = { center: [number, number, number]; radius: number; top: number; bottom: number; halfWidth: number }
+export type Framing = { center: [number, number, number]; radius: number; top: number; bottom: number; halfWidth: number; minX: number; maxX: number; minZ: number; maxZ: number }
 
 /**
  * Where the body actually is in the pose it is in. A push-up is a body lying on the floor and a
@@ -445,6 +445,7 @@ function measureFraming(scene: THREE.Object3D): Framing | null {
     top: box.max.y,
     bottom: box.min.y,
     halfWidth: Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2,
+    minX: box.min.x, maxX: box.max.x, minZ: box.min.z, maxZ: box.max.z,
   }
 }
 
@@ -520,6 +521,7 @@ function measureEnvelope(
     top: box.max.y,
     bottom: box.min.y,
     halfWidth: Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2,
+    minX: box.min.x, maxX: box.max.x, minZ: box.min.z, maxZ: box.max.z,
   }
 }
 
@@ -666,22 +668,48 @@ function CameraRig({
     const height = Math.max(framing.top - framing.bottom, 0.3)
     // A standing lift fills 78-85 percent of the frame; floor and seated work 65-75 percent,
     // because a body lying down reads worse when it is pushed to the edges.
-    // The union box of the whole clip fills 82 percent of the frame for a standing lift and 70 for
-    // floor or seated work; the head keeps 8.5 percent above it and the floor 9 percent below.
     const fill = height >= 1.2 ? 0.82 : 0.7
-    const visibleHeight = height / fill
-    const eyeY = framing.top + visibleHeight * 0.085 - visibleHeight / 2
-    const target = new THREE.Vector3(framing.center[0], eyeY, framing.center[2])
+    const midY = (framing.top + framing.bottom) / 2
+    const target = new THREE.Vector3(framing.center[0], midY, framing.center[2])
     const azimuth = view === "back" ? Math.PI : view === "side" ? Math.PI / 2 : view === "front" ? 0 : 0.56
     const direction = new THREE.Vector3(Math.sin(azimuth), 0, Math.cos(azimuth)).normalize()
-    const distance = Math.max(
-      visibleHeight / (2 * Math.tan(halfVertical)),
-      framing.halfWidth / Math.tan(halfHorizontal),
-    )
 
-    camera.position.copy(target).addScaledVector(direction, distance / Math.max(zoom, 0.2))
-    camera.position.y = eyeY
-    camera.lookAt(target)
+    // The fit is solved against the box's corners as they actually project, not against its flat
+    // width and height. The box has depth: a corner on the near face sits closer to the camera
+    // than the box's centre, so it lands further out than a planar fit predicts. On a deep box
+    // that overflow is what cropped the feet. Start from the planar estimate, then grow the
+    // distance until every corner is inside the frame. The camera is aimed at the box's own
+    // centre, so the fit is recentred on the union every time the envelope changes.
+    const corners: THREE.Vector3[] = []
+    for (const x of [framing.minX, framing.maxX]) for (const y of [framing.bottom, framing.top]) for (const z of [framing.minZ, framing.maxZ]) corners.push(new THREE.Vector3(x, y, z))
+    const visibleHeight = height / fill
+    let distance = Math.max(visibleHeight / (2 * Math.tan(halfVertical)), framing.halfWidth / Math.tan(halfHorizontal))
+    const place = (d: number) => {
+      camera.position.copy(target).addScaledVector(direction, d)
+      camera.lookAt(target)
+      camera.updateMatrixWorld(true)
+    }
+    // Solve the distance by bisection: the projected overflow only shrinks as the camera pulls
+    // back, so a bracket plus a fixed number of halvings lands the box on the fill exactly
+    // instead of guessing at a correction factor.
+    const overflowAt = (d: number) => {
+      place(d)
+      let overflow = 0
+      for (const corner of corners) {
+        const projected = corner.clone().project(perspective)
+        overflow = Math.max(overflow, Math.abs(projected.x) / fill, Math.abs(projected.y) / fill)
+      }
+      return overflow
+    }
+    let near = distance * 0.6
+    let far = distance * 3
+    for (let pass = 0; pass < 12; pass += 1) {
+      const mid = (near + far) / 2
+      if (overflowAt(mid) > 1) near = mid
+      else far = mid
+    }
+    distance = far
+    place(distance / Math.max(zoom, 0.2))
     const orbit = controls.current
     if (orbit) {
       orbit.target.copy(target)
@@ -778,8 +806,7 @@ export function AnatomyViewer({
           ref={controls}
           makeDefault
           enablePan={false}
-          enableDamping
-          dampingFactor={0.08}
+          enableDamping={false}
           minDistance={1.2}
           maxDistance={6}
         />
