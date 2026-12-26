@@ -6,7 +6,12 @@ import {
   REGIONS, regionLabel, clampNum, cleanStr, dayOffsetKey, forecastMilestones, formatDate, isValidDayKey,
   type Injury, type RegionId, type Severity, type EquipMode, type Goal, type Level, type Profile,
 } from "@/lib/taz/data"
-import { extrasFor, HOME_EQUIPMENT, HOME_EQUIPMENT_TITLE, HOME_EQUIPMENT_HINT } from "@/lib/taz/i18n"
+import { extrasFor } from "@/lib/taz/i18n"
+import {
+  sanitizeEquipmentItems, sanitizeSetup, type EquipmentId, type EquipmentSetup,
+} from "@/lib/taz/equipment"
+import { equipFor } from "@/lib/taz/equipment-strings"
+import { EquipmentPicker } from "@/components/taz/equipment-picker"
 import { uiFor } from "@/lib/taz/strings"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { Button, Card, Pill, Field, TextInput, cx, Segmented } from "@/components/taz/ui"
@@ -26,9 +31,10 @@ export function Onboarding() {
   const [injuries, setInjuries] = useState<Injury[]>(profile.injuries ?? [])
   const [view, setView] = useState<"front" | "back">("front")
   const [equipment, setEquipment] = useState<EquipMode>(profile.equipment)
-  const [homeItems, setHomeItems] = useState<string[]>(
-    (profile.equipmentItems ?? []).filter((i) => i !== "bodyweight"),
-  )
+  // the canonical items the user ticks; picking "gym" no longer grants a machine, a rack or a
+  // cable station on their behalf
+  const [items, setItems] = useState<EquipmentId[]>(sanitizeEquipmentItems(profile.equipmentItems ?? []))
+  const [setup, setSetup] = useState<EquipmentSetup>(sanitizeSetup(profile.equipmentSetup))
   const [weight, setWeight] = useState(String(profile.weight || 70))
   const [level, setLevel] = useState<Level>(profile.level)
   const [goal, setGoal] = useState<Goal>(profile.goal)
@@ -63,9 +69,9 @@ export function Onboarding() {
       weight: clampNum(parseFloat(weight) || 0, 25, 350, 70),
       level, goal, targetDate,
       plan: profile.plan ?? { setDelta: 0, cardio: false },
-      equipmentItems: equipment === "gym"
-        ? ["bodyweight", "machine", "bench", "barbell", "dumbbell", "pullup_bar"]
-        : ["bodyweight", ...homeItems],
+      equipmentItems: items,
+      equipmentSetup: setup,
+      equipmentReviewNeeded: false,
       answers: profile.answers ?? {
         goal, experience: level, daysPerWeek: 3, sessionMinutes: 45,
         sleepHours: 7, activity: "moderate", diet: "none",
@@ -177,25 +183,10 @@ export function Onboarding() {
                 icon={<IconDumbbell width={26} height={26} />} title={dict.obGym} text={dict.obGymDesc} />
             </div>
 
-            {equipment === "home" && (
-              <Card className="mt-3 p-4">
-                <p className="text-sm font-bold">{HOME_EQUIPMENT_TITLE[lang]}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground text-pretty">{HOME_EQUIPMENT_HINT[lang]}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {HOME_EQUIPMENT.map((item) => {
-                    const on = homeItems.includes(item.id)
-                    return (
-                      <button key={item.id} aria-pressed={on}
-                        onClick={() => setHomeItems((list) => on ? list.filter((i) => i !== item.id) : [...list, item.id])}
-                        className={cx("tz-press rounded-full px-3.5 py-2 text-xs font-semibold",
-                          on ? "bg-primary text-primary-foreground" : "bg-secondary/70 text-muted-foreground")}>
-                        {item.label[lang]}
-                      </button>
-                    )
-                  })}
-                </div>
-              </Card>
-            )}
+            <div className="mt-4">
+              <EquipmentPicker items={items} setup={setup}
+                onChange={(next, nextSetup) => { setItems(next); setSetup(nextSetup) }} />
+            </div>
           </div>
         )}
 

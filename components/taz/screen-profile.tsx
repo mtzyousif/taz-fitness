@@ -8,11 +8,14 @@ import {
 } from "@/lib/taz/data"
 import { LANGUAGES, langDir, extrasFor, type Lang } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
+import { equipmentLabel } from "@/lib/taz/equipment"
+import { equipFor } from "@/lib/taz/equipment-strings"
+import { EquipmentPicker } from "@/components/taz/equipment-picker"
 import { Button, Card, Pill, SectionTitle, cx } from "@/components/taz/ui"
 import { Sheet } from "@/components/taz/feedback"
 import {
   IconUser, IconGlobe, IconMedal, IconLock, IconCheck, IconCheckCircle,
-  IconShield, IconFlame, IconBolt, IconTrophy, IconChevronRight, IconHeart, IconClose, IconPlus,
+  IconShield, IconFlame, IconBolt, IconTrophy, IconChevronRight, IconHeart, IconClose, IconPlus, IconDumbbell,
 } from "@/components/taz/icons"
 
 const SEVERITIES: Severity[] = ["mild", "moderate", "severe"]
@@ -30,10 +33,13 @@ export function ProfileScreen() {
   const {
     dict, lang, setLang, progress, streak, profile, mode,
     addInjury, setInjurySeverity, removeInjury, earnedBadges, resetOnboarding,
+    equipmentItems, equipmentSetup, updateEquipment,
   } = useTaz()
+  const eq = equipFor(lang)
   const ui = uiFor(lang)
   const extras = extrasFor(lang)
   const [langOpen, setLangOpen] = useState(false)
+  const [equipOpen, setEquipOpen] = useState(false)
   const [injuryOpen, setInjuryOpen] = useState(false)
   const [newRegion, setNewRegion] = useState<RegionId | null>(null)
   const [newSeverity, setNewSeverity] = useState<Severity>("moderate")
@@ -130,6 +136,24 @@ export function ProfileScreen() {
         </div>
       </section>
 
+      {/* equipment: the one place a machine or a cable station can be added or removed after
+          onboarding, and where the review notice sends a migrated profile */}
+      <SectionTitle action={<Pill tone="neutral">{equipmentItems.length}</Pill>}>{eq.yourEquipment}</SectionTitle>
+      <Card className="mb-5 p-4">
+        <p className="text-[11px] leading-relaxed text-muted-foreground text-pretty">{eq.yourEquipmentHint}</p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {equipmentItems.length === 0
+            ? <span className="text-[11px] text-muted-foreground">{eq.nothingTicked}</span>
+            : equipmentItems.slice(0, 6).map((id) => (
+              <Pill key={id} tone="accent">{equipmentLabel(id, lang)}</Pill>
+            ))}
+          {equipmentItems.length > 6 ? <Pill tone="neutral">+{equipmentItems.length - 6}</Pill> : null}
+        </div>
+        <div className="mt-3">
+          <Button onClick={() => setEquipOpen(true)}><IconDumbbell width={16} height={16} /> {eq.review}</Button>
+        </div>
+      </Card>
+
       {/* settings */}
       <SectionTitle>{dict.pSettings}</SectionTitle>
       <Card className="mb-4 divide-y divide-border/60">
@@ -145,6 +169,14 @@ export function ProfileScreen() {
         <Link href="/terms" className="text-primary underline underline-offset-4">{ui.terms}</Link>
       </div>
       <p className="mt-3 text-center text-[11px] text-muted-foreground">{dict.appName} · v1</p>
+
+      <Sheet open={equipOpen} onClose={() => setEquipOpen(false)} title={eq.pickTitle}>
+        <div className="px-4 pb-10 pt-2">
+          <p className="mb-3 text-xs text-muted-foreground text-pretty">{eq.pickBody}</p>
+          <EquipmentPicker items={equipmentItems} setup={equipmentSetup}
+            onChange={(next, nextSetup) => updateEquipment(next, nextSetup)} />
+        </div>
+      </Sheet>
 
       {/* language sheet */}
       <Sheet open={langOpen} onClose={() => setLangOpen(false)} title={dict.pLanguage}>

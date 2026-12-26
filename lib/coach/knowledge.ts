@@ -7,13 +7,16 @@
  * version from a static URL (see loader.ts).
  *
  * Version bumps must be integers and must increase; the loader only adopts a strictly higher one.
+ *
+ * What equipment a movement needs is not here: a requirement is a fact about equipment, not a
+ * coaching opinion, and it must not be replaceable by publishing a new copy of this file. It lives
+ * in lib/taz/exercise-equipment.ts, one row per movement.
  */
 import type { Goal, Level, RegionId } from "@/lib/taz/data"
 import type { Lang } from "@/lib/taz/i18n"
 import { CATALOGUE_KNOWLEDGE } from "./catalogue"
 
 export type JointLoad = "knee" | "shoulder" | "low_back" | "wrist" | "impact" | "ankle"
-export type EquipmentItem = "bodyweight" | "band" | "dumbbell" | "barbell" | "bench" | "machine" | "pullup_bar"
 
 /**
  * What the movement is for, which is what decides how it is prescribed:
@@ -31,8 +34,6 @@ export interface KnowledgeExercise {
   role: ExerciseRole
   /** what the movement loads, used against injuries */
   jointLoad: JointLoad[]
-  /** every item that makes this exercise possible; "bodyweight" is always enough on its own */
-  needs: EquipmentItem[]
   compound: boolean
   met: number
   /** tried in order when an injury or missing equipment rules this movement out */
@@ -121,36 +122,36 @@ const L = (en: string, ar: string, zh: string, es: string, hi: string, fr: strin
   ({ en, ar, zh, es, hi, fr })
 
 export const DEFAULT_KNOWLEDGE: CoachKnowledge = {
-  version: 4,
-  updated: "2026-12-20",
+  version: 5,
+  updated: "2026-12-26",
 
   exercises: [
-    { id: "pushup", primary: "chest", secondary: ["arms", "core", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: true, met: 8, alternatives: ["inclinpushup", "benchpress"] },
-    { id: "inclinpushup", primary: "chest", secondary: ["arms", "core"], role: "accessory", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: false, met: 6, alternatives: ["pushup"] },
-    { id: "benchpress", primary: "chest", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], needs: ["barbell", "bench"], compound: true, met: 5, alternatives: ["pushup", "inclinpushup"] },
-    { id: "squat", primary: "quads", secondary: ["glutes", "hamstrings", "core"], role: "primary", jointLoad: ["knee"], needs: ["bodyweight"], compound: true, met: 5.5, alternatives: ["gobletsquat", "stepup", "legextension"] },
-    { id: "gobletsquat", primary: "quads", secondary: ["glutes", "core"], role: "primary", jointLoad: ["knee"], needs: ["dumbbell"], compound: true, met: 6, alternatives: ["squat", "legextension"] },
-    { id: "lunge", primary: "quads", secondary: ["glutes", "hamstrings", "core"], role: "accessory", jointLoad: ["knee", "ankle"], needs: ["bodyweight"], compound: true, met: 5, alternatives: ["stepup", "legextension"] },
-    { id: "stepup", primary: "quads", secondary: ["glutes", "calves"], role: "accessory", jointLoad: ["knee", "ankle"], needs: ["bodyweight"], compound: true, met: 5.5, alternatives: ["lunge", "legextension"] },
-    { id: "legpress", primary: "quads", secondary: ["glutes", "hamstrings"], role: "primary", jointLoad: ["knee", "low_back"], needs: ["machine"], compound: true, met: 5, alternatives: ["legextension"] },
-    { id: "legextension", primary: "quads", secondary: [], role: "accessory", jointLoad: ["knee"], needs: ["machine"], compound: false, met: 4, alternatives: [] },
-    { id: "rdl", primary: "hamstrings", secondary: ["glutes", "back"], role: "primary", jointLoad: ["low_back"], needs: ["dumbbell"], compound: true, met: 6, alternatives: ["glutebridge"] },
-    { id: "glutebridge", primary: "glutes", secondary: ["hamstrings", "core"], role: "accessory", jointLoad: ["low_back"], needs: ["bodyweight"], compound: false, met: 3.5, alternatives: ["rdl"] },
-    { id: "calfraise", primary: "calves", secondary: [], role: "accessory", jointLoad: ["ankle"], needs: ["bodyweight"], compound: false, met: 3.5, alternatives: [] },
-    { id: "bandrow", primary: "back", secondary: ["arms"], role: "primary", jointLoad: ["shoulder"], needs: ["band"], compound: true, met: 4, alternatives: ["dbrow", "invertedrow"] },
-    { id: "pikepushup", primary: "neck_shoulders", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder"], needs: ["bodyweight"], compound: true, met: 5, alternatives: ["benchpress", "pushup"] },
-    { id: "chairdip", primary: "arms", secondary: ["chest"], role: "accessory", jointLoad: ["shoulder"], needs: ["bodyweight"], compound: false, met: 5, alternatives: ["pushup"] },
-    { id: "superman", primary: "back", secondary: ["glutes"], role: "accessory", jointLoad: [], needs: ["bodyweight"], compound: false, met: 2.5, alternatives: ["bandrow"] },
-    { id: "dbrow", primary: "back", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder"], needs: ["dumbbell"], compound: true, met: 4.5, alternatives: ["bandrow", "invertedrow"] },
-    { id: "invertedrow", primary: "back", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder"], needs: ["pullup_bar"], compound: true, met: 4.5, alternatives: ["dbrow", "bandrow"] },
-    { id: "latpulldown", primary: "back", secondary: ["arms"], role: "primary", jointLoad: ["shoulder"], needs: ["machine"], compound: true, met: 4.5, alternatives: ["dbrow", "bandrow"] },
-    { id: "shoulderpress", primary: "neck_shoulders", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder", "low_back"], needs: ["dumbbell"], compound: true, met: 4.5, alternatives: ["pushup"] },
-    { id: "plank", primary: "core", secondary: ["neck_shoulders", "arms"], role: "core", jointLoad: ["shoulder", "low_back"], needs: ["bodyweight"], compound: false, met: 3.8, alternatives: ["deadbug", "sideplank"] },
-    { id: "sideplank", primary: "core", secondary: ["neck_shoulders", "glutes"], role: "core", jointLoad: ["shoulder"], needs: ["bodyweight"], compound: false, met: 3.5, alternatives: ["deadbug"] },
-    { id: "deadbug", primary: "core", secondary: [], role: "core", jointLoad: ["low_back"], needs: ["bodyweight"], compound: false, met: 3, alternatives: ["sideplank"] },
-    { id: "jumpingjack", primary: "calves", secondary: ["neck_shoulders", "quads"], role: "conditioning", jointLoad: ["impact", "ankle", "knee"], needs: ["bodyweight"], compound: false, met: 8, alternatives: ["mountainclimber"] },
-    { id: "mountainclimber", primary: "core", secondary: ["quads", "neck_shoulders"], role: "conditioning", jointLoad: ["shoulder", "wrist"], needs: ["bodyweight"], compound: false, met: 8, alternatives: ["jumpingjack"] },
-    { id: "burpee", primary: "quads", secondary: ["chest", "core", "calves"], role: "conditioning", jointLoad: ["knee", "impact", "wrist", "shoulder"], needs: ["bodyweight"], compound: false, met: 10, alternatives: ["mountainclimber", "jumpingjack"] },
+    { id: "pushup", primary: "chest", secondary: ["arms", "core", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], compound: true, met: 8, alternatives: ["inclinpushup", "benchpress"] },
+    { id: "inclinpushup", primary: "chest", secondary: ["arms", "core"], role: "accessory", jointLoad: ["shoulder", "wrist"], compound: false, met: 6, alternatives: ["pushup"] },
+    { id: "benchpress", primary: "chest", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder", "wrist"], compound: true, met: 5, alternatives: ["pushup", "inclinpushup"] },
+    { id: "squat", primary: "quads", secondary: ["glutes", "hamstrings", "core"], role: "primary", jointLoad: ["knee"], compound: true, met: 5.5, alternatives: ["gobletsquat", "stepup", "legextension"] },
+    { id: "gobletsquat", primary: "quads", secondary: ["glutes", "core"], role: "primary", jointLoad: ["knee"], compound: true, met: 6, alternatives: ["squat", "legextension"] },
+    { id: "lunge", primary: "quads", secondary: ["glutes", "hamstrings", "core"], role: "accessory", jointLoad: ["knee", "ankle"], compound: true, met: 5, alternatives: ["stepup", "legextension"] },
+    { id: "stepup", primary: "quads", secondary: ["glutes", "calves"], role: "accessory", jointLoad: ["knee", "ankle"], compound: true, met: 5.5, alternatives: ["lunge", "legextension"] },
+    { id: "legpress", primary: "quads", secondary: ["glutes", "hamstrings"], role: "primary", jointLoad: ["knee", "low_back"], compound: true, met: 5, alternatives: ["legextension"] },
+    { id: "legextension", primary: "quads", secondary: [], role: "accessory", jointLoad: ["knee"], compound: false, met: 4, alternatives: [] },
+    { id: "rdl", primary: "hamstrings", secondary: ["glutes", "back"], role: "primary", jointLoad: ["low_back"], compound: true, met: 6, alternatives: ["glutebridge"] },
+    { id: "glutebridge", primary: "glutes", secondary: ["hamstrings", "core"], role: "accessory", jointLoad: ["low_back"], compound: false, met: 3.5, alternatives: ["rdl"] },
+    { id: "calfraise", primary: "calves", secondary: [], role: "accessory", jointLoad: ["ankle"], compound: false, met: 3.5, alternatives: [] },
+    { id: "bandrow", primary: "back", secondary: ["arms"], role: "primary", jointLoad: ["shoulder"], compound: true, met: 4, alternatives: ["dbrow", "invertedrow"] },
+    { id: "pikepushup", primary: "neck_shoulders", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder"], compound: true, met: 5, alternatives: ["benchpress", "pushup"] },
+    { id: "chairdip", primary: "arms", secondary: ["chest"], role: "accessory", jointLoad: ["shoulder"], compound: false, met: 5, alternatives: ["pushup"] },
+    { id: "superman", primary: "back", secondary: ["glutes"], role: "accessory", jointLoad: [], compound: false, met: 2.5, alternatives: ["bandrow"] },
+    { id: "dbrow", primary: "back", secondary: ["arms", "neck_shoulders"], role: "primary", jointLoad: ["shoulder"], compound: true, met: 4.5, alternatives: ["bandrow", "invertedrow"] },
+    { id: "invertedrow", primary: "back", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder"], compound: true, met: 4.5, alternatives: ["dbrow", "bandrow"] },
+    { id: "latpulldown", primary: "back", secondary: ["arms"], role: "primary", jointLoad: ["shoulder"], compound: true, met: 4.5, alternatives: ["dbrow", "bandrow"] },
+    { id: "shoulderpress", primary: "neck_shoulders", secondary: ["arms", "core"], role: "primary", jointLoad: ["shoulder", "low_back"], compound: true, met: 4.5, alternatives: ["pushup"] },
+    { id: "plank", primary: "core", secondary: ["neck_shoulders", "arms"], role: "core", jointLoad: ["shoulder", "low_back"], compound: false, met: 3.8, alternatives: ["deadbug", "sideplank"] },
+    { id: "sideplank", primary: "core", secondary: ["neck_shoulders", "glutes"], role: "core", jointLoad: ["shoulder"], compound: false, met: 3.5, alternatives: ["deadbug"] },
+    { id: "deadbug", primary: "core", secondary: [], role: "core", jointLoad: ["low_back"], compound: false, met: 3, alternatives: ["sideplank"] },
+    { id: "jumpingjack", primary: "calves", secondary: ["neck_shoulders", "quads"], role: "conditioning", jointLoad: ["impact", "ankle", "knee"], compound: false, met: 8, alternatives: ["mountainclimber"] },
+    { id: "mountainclimber", primary: "core", secondary: ["quads", "neck_shoulders"], role: "conditioning", jointLoad: ["shoulder", "wrist"], compound: false, met: 8, alternatives: ["jumpingjack"] },
+    { id: "burpee", primary: "quads", secondary: ["chest", "core", "calves"], role: "conditioning", jointLoad: ["knee", "impact", "wrist", "shoulder"], compound: false, met: 10, alternatives: ["mountainclimber", "jumpingjack"] },
     // The catalogue, generated from data/catalogue by tools/build-catalogue.mjs. It sits after the
     // hand-written core so a tie in selection prefers a movement that was chosen by hand, and it is
     // home-first: body weight, then band, dumbbell, then the gym tiers.

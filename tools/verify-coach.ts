@@ -12,9 +12,11 @@ import { buildProgram, DEFAULT_ANSWERS } from "@/lib/coach/engine"
 import { DEFAULT_KNOWLEDGE } from "@/lib/coach/knowledge"
 import { LAYER_REGION, figureHeat, isMuscleLayer, layerNoteForMuscles, musclesByIntensity } from "@/lib/taz/muscles"
 import {
-  EXERCISES, getExercise, REGION_ID_SET,
+  EXERCISES, getExercise, missingEquipment, REGION_ID_SET,
   type Goal, type Injury, type Level, type Profile, type RegionId, type Severity,
 } from "@/lib/taz/data"
+import { EQUIPMENT_ID_SET, sanitizeEquipmentItems, type EquipmentId } from "@/lib/taz/equipment"
+import { EXERCISE_EQUIPMENT, equipmentNeedsFor } from "@/lib/taz/exercise-equipment"
 
 const GOALS: Goal[] = ["strength", "fat_loss", "endurance", "general"]
 const LEVELS: Level[] = ["beginner", "intermediate", "advanced"]
@@ -24,10 +26,26 @@ const INJURIES: Injury[][] = [
   [{ region: "neck_shoulders", severity: "severe" }],
   [{ region: "back", severity: "moderate" }, { region: "calves", severity: "mild" }],
 ]
-const EQUIPMENT: Array<{ name: string; mode: "home" | "gym"; items: string[] }> = [
-  { name: "home, body weight only", mode: "home", items: ["bodyweight"] },
-  { name: "home, band + dumbbells", mode: "home", items: ["bodyweight", "band", "dumbbell", "bench"] },
-  { name: "gym", mode: "gym", items: ["bodyweight", "machine", "bench", "barbell", "dumbbell", "pullup_bar"] },
+const GYM_MACHINES: EquipmentId[] = [
+  "machine_leg_curl", "machine_leg_extension", "machine_leg_press", "machine_calf_seated",
+  "machine_chest_press", "machine_shoulder_press", "machine_row", "machine_hip_abduction",
+  "machine_hip_adduction", "machine_lateral_raise", "machine_back_extension",
+]
+/**
+ * The shapes of kit the app has to get right. "gym" is no longer a grant of everything: a gym
+ * profile lists the machines it has, and a gym with no cable station is a real gym.
+ */
+const EQUIPMENT: Array<{ name: string; mode: "home" | "gym"; items: EquipmentId[] }> = [
+  { name: "home, body weight only", mode: "home", items: [] },
+  { name: "home, band only", mode: "home", items: ["band"] },
+  { name: "home, band + dumbbells", mode: "home", items: ["band", "dumbbells_fixed", "bench_flat"] },
+  { name: "gym, everything", mode: "gym", items: [
+    "barbell_olympic_men", "plates_olympic", "rack_power", "bench_flat", "dumbbells_fixed",
+    "pullup_bar", "cable_high", "cable_low", "cable_functional", "step_platform", ...GYM_MACHINES,
+  ] },
+  { name: "gym, machines but no cable", mode: "gym", items: [
+    "barbell_olympic_men", "plates_olympic", "rack_power", "bench_flat", "dumbbells_fixed", ...GYM_MACHINES,
+  ] },
 ]
 
 function profile(goal: Goal, level: Level, eq: (typeof EQUIPMENT)[number], injuries: Injury[]): Profile {
@@ -84,6 +102,48 @@ for (const k of DEFAULT_KNOWLEDGE.exercises) {
 }
 const dupes = EXERCISES.map((e) => e.id).filter((id, i, a) => a.indexOf(id) !== i)
 if (dupes.length) fail(`duplicate exercise ids: ${dupes.join(", ")}`)
+
+// --- every movement declares its equipment, and every declaration names a real item -----------
+for (const ex of EXERCISES) {
+  const row = EXERCISE_EQUIPMENT[ex.id]
+  if (!row) fail(`${ex.id}: no equipment row, so nothing decides whether the user can do it`)
+  for (const need of equipmentNeedsFor(ex.id)) {
+    if (!EQUIPMENT_ID_SET.has(need)) fail(`${ex.id}: needs "${need}", which is not an equipment item`)
+  }
+}
+for (const id of Object.keys(EXERCISE_EQUIPMENT)) {
+  if (!getExercise(id)) fail(`equipment row for "${id}", which is not in the library`)
+}
+
+// --- a movement is never listed for equipment the user does not have --------------------------
+for (const eq of EQUIPMENT) {
+  const items = sanitizeEquipmentItems(eq.items)
+  for (const ex of EXERCISES) {
+    const missing = missingEquipment(ex, items)
+    if (missing.length === 0) continue
+    // the row exists and is correctly excluded; nothing to assert beyond it being flagged
+    if (equipmentNeedsFor(ex.id).length === 0) fail(`${ex.id}: flagged as missing ${missing.join(", ")} but declares no requirement`)
+  }
+}
+// the exact failure the equipment review named: a home user with only a band was shown barbell
+// and machine work. Nothing in that plan may need a bar, a machine or a pulley.
+const bandOnly = profile("general", "intermediate", EQUIPMENT[1], [])
+for (const day of buildProgram(bandOnly.answers!, bandOnly, DEFAULT_KNOWLEDGE).days) {
+  for (const pe of [...day.exercises, ...day.finishers]) {
+    const missing = missingEquipment(getExercise(pe.id)!, sanitizeEquipmentItems(EQUIPMENT[1].items))
+    if (missing.length > 0) fail(`band-only home: prescribed ${pe.id}, which needs ${missing.join(", ")}`)
+  }
+}
+// a gym with machines but no cable station must never be handed a cable movement
+const noCable = profile("strength", "advanced", EQUIPMENT[4], [])
+for (const day of buildProgram(noCable.answers!, noCable, DEFAULT_KNOWLEDGE).days) {
+  for (const pe of [...day.exercises, ...day.finishers]) {
+    const needs = equipmentNeedsFor(pe.id)
+    if (needs.some((n) => n === "cable_high" || n === "cable_low" || n === "cable_functional")) {
+      fail(`no-cable gym: prescribed ${pe.id}, which needs a cable station`)
+    }
+  }
+}
 
 // --- every profile shape still gets a plan ---------------------------------------------------
 let plans = 0

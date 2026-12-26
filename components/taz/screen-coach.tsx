@@ -3,9 +3,12 @@
 import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, exercisesForMode, estimate1rm, regionLabel, REGIONS, getExercise,
-  type PlanAnswers, type RegionId, type Severity, type Goal, type Level,
+  exName, exercisesForEquipment, estimate1rm, ONERM_MAX_REPS, regionLabel, REGIONS, getExercise,
+  unitSystemFor, type PlanAnswers, type RegionId, type Severity, type Goal, type Level,
 } from "@/lib/taz/data"
+import { carriesLoad, formatLoad, roundToStep, toDisplay, toKg } from "@/lib/taz/equipment"
+import { loadModelFor } from "@/lib/taz/exercise-equipment"
+import { equipFor } from "@/lib/taz/equipment-strings"
 import { extrasFor } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
 import type { InterviewQuestion } from "@/lib/coach/knowledge"
@@ -314,21 +317,35 @@ function ActionBtn({ icon, label, onClick }: { icon: React.ReactNode; label: str
 /* ------------------------------ 1RM tools ------------------------------ */
 
 function OneRmTools() {
-  const { dict, lang, profile, oneRm, addOneRm, pushToast } = useTaz()
-  const pool = useMemo(() => exercisesForMode(profile.equipment), [profile.equipment])
+  const { dict, lang, profile, oneRm, addOneRm, pushToast, equipmentItems } = useTaz()
+  const eq = equipFor(lang)
+  const unitSystem = unitSystemFor(profile)
+  const unitWord = unitSystem === "metric" ? eq.unitKg : eq.unitLb
+  // Only movements the user's own equipment can load, and only ones that carry kilograms at all:
+  // a 1RM for a band or a push-up is a number with no meaning.
+  const pool = useMemo(
+    () => exercisesForEquipment(equipmentItems).filter((e) => carriesLoad(loadModelFor(e.id))),
+    [equipmentItems],
+  )
   const [exId, setExId] = useState<string>(pool[0]?.id ?? "")
   const [weight, setWeight] = useState("40")
   const [reps, setReps] = useState("5")
 
+  const typedWeight = parseFloat(weight) || 0
+  const typedReps = parseInt(reps, 10) || 0
+  const repsValid = typedReps >= 1 && typedReps <= ONERM_MAX_REPS
+
   const estimate = () => {
-    const w = parseFloat(weight) || 0
-    const r = parseInt(reps, 10) || 0
-    const val = addOneRm(exId, w, r)
-    pushToast(`${dict.wYour1rm}: ${val} kg`, "success")
+    if (!repsValid || !exId) return
+    const val = addOneRm(exId, toKg(typedWeight, unitSystem), typedReps)
+    pushToast(`${dict.wYour1rm}: ${formatLoad(val, unitSystem).text}`, "success")
   }
 
   const series = useMemo(() => oneRm.filter((o) => o.exerciseId === exId).map((o) => o.value), [oneRm, exId])
-  const preview = estimate1rm(parseFloat(weight) || 0, parseInt(reps, 10) || 0)
+  // The estimate is rounded to a load the equipment can actually be set to, in the user's unit.
+  const preview = exId
+    ? roundToStep(estimate1rm(toKg(typedWeight, unitSystem), typedReps), loadModelFor(exId), unitSystem)
+    : 0
 
   return (
     <div className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-28">
@@ -348,7 +365,7 @@ function OneRmTools() {
 
         <div className="grid grid-cols-2 gap-3 mb-4">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">{dict.wWeightLifted}</span>
+            <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">{eq.weight} ({unitWord})</span>
             <TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} />
           </label>
           <label className="block">
@@ -359,15 +376,18 @@ function OneRmTools() {
 
         <div className="flex items-center justify-between rounded-xl bg-secondary/60 px-4 py-3 mb-4">
           <span className="text-xs text-muted-foreground">{dict.wYour1rm}</span>
-          <span className="text-2xl font-black tz-nums tz-gold-text">{preview} <span className="text-sm">kg</span></span>
+          <span className="text-2xl font-black tz-nums tz-gold-text">{Math.round(toDisplay(preview, unitSystem) * 10) / 10} <span className="text-sm">{unitWord}</span></span>
         </div>
+        {!repsValid && (
+          <p className="mb-3 text-[11px] font-semibold text-destructive">{dict.wRepsDone}: 1-{ONERM_MAX_REPS}</p>
+        )}
 
-        <Button full onClick={estimate}><IconBolt width={18} height={18} /> {dict.wEstimate}</Button>
+        <Button full onClick={estimate} disabled={!repsValid || pool.length === 0}><IconBolt width={18} height={18} /> {dict.wEstimate}</Button>
       </Card>
 
       {series.length > 0 ? (
         <Card className="p-4">
-          <SectionTitle action={<Pill tone="accent"><IconTrend width={12} height={12} /> {series[series.length - 1]} kg</Pill>}>{dict.wTrend}</SectionTitle>
+          <SectionTitle action={<Pill tone="accent"><IconTrend width={12} height={12} /> {formatLoad(series[series.length - 1], unitSystem).text}</Pill>}>{dict.wTrend}</SectionTitle>
           <MiniTrend values={series} />
         </Card>
       ) : (

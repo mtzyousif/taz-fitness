@@ -3,11 +3,16 @@
 import React, { useEffect, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
+  exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, setupFor,
+  ownedEquipment, type Exercise,
 } from "@/lib/taz/data"
+import { carriesLoad, formatLoad, startingLoadKg, toDisplay, toKg } from "@/lib/taz/equipment"
+import { equipmentNeedsFor, loadModelFor } from "@/lib/taz/exercise-equipment"
+import { equipFor } from "@/lib/taz/equipment-strings"
+import { EquipmentNeeds } from "@/components/taz/equipment-picker"
 import { BodyFigure, HeatLegend } from "@/components/taz/body-figure"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
-import { Button, Card, Pill, Stepper, cx } from "@/components/taz/ui"
+import { Button, Card, Field, Pill, Stepper, TextInput, cx } from "@/components/taz/ui"
 import { Overlay } from "@/components/taz/feedback"
 import {
   IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt,
@@ -18,7 +23,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   open: boolean
   onClose: () => void
 }) {
-  const { dict, lang, profile, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
+  const {
+    dict, lang, profile, logExercise, lastLoadFor, isCompletedToday, setsFor, repsFor, pushToast,
+    equipmentItems, unitSystem,
+  } = useTaz()
+  const eq = equipFor(lang)
   const [view, setView] = useState<"front" | "back">("front")
   const [playing, setPlaying] = useState(true)
   const [slow, setSlow] = useState(false)
@@ -26,6 +35,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [angle, setAngle] = useState(0)
   const [sets, setSets] = useState(3)
   const [reps, setReps] = useState(10)
+  // the load, in the unit the user's gym reads; the stored value is always kilograms
+  const [weight, setWeight] = useState("")
   const dragRef = useRef<{ x: number; a: number } | null>(null)
 
   const injuries = injuredRegions(profile)
@@ -36,6 +47,12 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     if (exercise) {
       setSets(setsFor(exercise))
       setReps(repsFor(exercise))
+      // start where the last set left off; otherwise at the lightest load this equipment can be
+      // set to, which is the only load guaranteed to be available and safe to learn the pattern on
+      const last = lastLoadFor(exercise.id)
+      const start = startingLoadKg(loadModelFor(exercise.id), ownedEquipment(profile), setupFor(profile))
+      const shown = last ? toDisplay(last.kg, unitSystem) : start !== null ? toDisplay(start, unitSystem) : null
+      setWeight(shown === null ? "" : String(Math.round(shown * 10) / 10))
       // open on the side that shows the muscle this exercise actually works
       setView(bodyViewFor(exercise))
       setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
@@ -89,9 +106,25 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const onPointerUp = () => { dragRef.current = null }
   const flipView = () => setView((v) => (v === "front" ? "back" : "front"))
 
+  const model = loadModelFor(ex.id)
+  const loaded = carriesLoad(model)
+  const typedWeight = parseFloat(weight.replace(/[^0-9.]/g, "")) || 0
+  const weightKg = toKg(typedWeight, unitSystem)
+  const startKg = startingLoadKg(model, equipmentItems, setupFor(profile))
+  const lastLoad = lastLoadFor(ex.id)
+  const loadWord = model === "dumbbell_per_hand" ? eq.perHand
+    : model === "machine_stack" ? eq.onThePin
+    : model === "cable_effective" ? eq.atTheHandle
+    : eq.total
+  const unitWord = unitSystem === "metric" ? eq.unitKg : eq.unitLb
+
   const complete = () => {
-    const logged = logExercise(ex, sets, reps)
-    if (logged) pushToast(dict.wSetLogged, "success")
+    const logged = logExercise(ex, sets, reps, loaded && weightKg > 0
+      ? { kg: weightKg, entered: typedWeight, unit: unitSystem }
+      : undefined)
+    if (logged) {
+      pushToast(loaded && weightKg > 0 ? `${dict.wSetLogged} · ${formatLoad(weightKg, unitSystem).text}` : dict.wSetLogged, "success")
+    }
   }
 
   return (
@@ -167,6 +200,10 @@ export function ExerciseViewer({ exercise, open, onClose }: {
           <Pill tone="neutral">{difficultyLabel(ex.difficulty, dict)}</Pill>
         </div>
 
+        <div className="mt-3">
+          <EquipmentNeeds needs={equipmentNeedsFor(ex.id)} />
+        </div>
+
         <Card className="mt-4 p-4">
           <p className="text-xs font-bold text-primary mb-1.5">{dict.wInstructions}</p>
           <p className="text-sm leading-relaxed text-pretty">{ex.instructions[lang]}</p>
@@ -180,6 +217,27 @@ export function ExerciseViewer({ exercise, open, onClose }: {
 
         <Card gold className="mt-4 p-4">
           <p className="text-xs font-bold text-primary mb-3">{dict.wLogSet}</p>
+          {loaded && (
+            <div className="mb-3">
+              <Field label={`${eq.weight} (${unitWord})`}>
+                <TextInput inputMode="decimal" value={weight} maxLength={6}
+                  onChange={(e) => setWeight(e.target.value.replace(/[^0-9.]/g, ""))} />
+              </Field>
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {loadWord}
+                {model === "cable_effective" ? ` · ${eq.pulleyRatio} ${setupFor(profile).cableRatio.cable_high ?? 2}:1` : ""}
+              </p>
+              {lastLoad ? (
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {eq.lastTime}: {formatLoad(lastLoad.kg, unitSystem).text}
+                </p>
+              ) : startKg !== null ? (
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {eq.startWith}: {formatLoad(startKg, unitSystem).text}
+                </p>
+              ) : null}
+            </div>
+          )}
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm text-muted-foreground">{dict.wSets}</span>
             <Stepper value={sets} onChange={setSets} min={1} max={20} />

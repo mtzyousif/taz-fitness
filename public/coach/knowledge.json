@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "updated": "2026-12-20",
+  "version": 5,
+  "updated": "2026-12-26",
   "exercises": [
     {
       "id": "pushup",
@@ -14,9 +14,6 @@
       "jointLoad": [
         "shoulder",
         "wrist"
-      ],
-      "needs": [
-        "bodyweight"
       ],
       "compound": true,
       "met": 8,
@@ -37,9 +34,6 @@
         "shoulder",
         "wrist"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 6,
       "alternatives": [
@@ -57,10 +51,6 @@
       "jointLoad": [
         "shoulder",
         "wrist"
-      ],
-      "needs": [
-        "barbell",
-        "bench"
       ],
       "compound": true,
       "met": 5,
@@ -81,9 +71,6 @@
       "jointLoad": [
         "knee"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": true,
       "met": 5.5,
       "alternatives": [
@@ -102,9 +89,6 @@
       "role": "primary",
       "jointLoad": [
         "knee"
-      ],
-      "needs": [
-        "dumbbell"
       ],
       "compound": true,
       "met": 6,
@@ -126,9 +110,6 @@
         "knee",
         "ankle"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": true,
       "met": 5,
       "alternatives": [
@@ -147,9 +128,6 @@
       "jointLoad": [
         "knee",
         "ankle"
-      ],
-      "needs": [
-        "bodyweight"
       ],
       "compound": true,
       "met": 5.5,
@@ -170,9 +148,6 @@
         "knee",
         "low_back"
       ],
-      "needs": [
-        "machine"
-      ],
       "compound": true,
       "met": 5,
       "alternatives": [
@@ -186,9 +161,6 @@
       "role": "accessory",
       "jointLoad": [
         "knee"
-      ],
-      "needs": [
-        "machine"
       ],
       "compound": false,
       "met": 4,
@@ -204,9 +176,6 @@
       "role": "primary",
       "jointLoad": [
         "low_back"
-      ],
-      "needs": [
-        "dumbbell"
       ],
       "compound": true,
       "met": 6,
@@ -225,9 +194,6 @@
       "jointLoad": [
         "low_back"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -242,9 +208,6 @@
       "jointLoad": [
         "ankle"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": []
@@ -258,9 +221,6 @@
       "role": "primary",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "band"
       ],
       "compound": true,
       "met": 4,
@@ -280,9 +240,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": true,
       "met": 5,
       "alternatives": [
@@ -300,9 +257,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 5,
       "alternatives": [
@@ -317,9 +271,6 @@
       ],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 2.5,
       "alternatives": [
@@ -336,9 +287,6 @@
       "role": "primary",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "dumbbell"
       ],
       "compound": true,
       "met": 4.5,
@@ -358,9 +306,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "pullup_bar"
-      ],
       "compound": true,
       "met": 4.5,
       "alternatives": [
@@ -377,9 +322,6 @@
       "role": "primary",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "machine"
       ],
       "compound": true,
       "met": 4.5,
@@ -400,9 +342,6 @@
         "shoulder",
         "low_back"
       ],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": true,
       "met": 4.5,
       "alternatives": [
@@ -420,9 +359,6 @@
       "jointLoad": [
         "shoulder",
         "low_back"
-      ],
-      "needs": [
-        "bodyweight"
       ],
       "compound": false,
       "met": 3.8,
@@ -442,9 +378,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -458,9 +391,6 @@
       "role": "core",
       "jointLoad": [
         "low_back"
-      ],
-      "needs": [
-        "bodyweight"
       ],
       "compound": false,
       "met": 3,
@@ -481,9 +411,6 @@
         "ankle",
         "knee"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 8,
       "alternatives": [
@@ -501,9 +428,6 @@
       "jointLoad": [
         "shoulder",
         "wrist"
-      ],
-      "needs": [
-        "bodyweight"
       ],
       "compound": false,
       "met": 8,
@@ -526,9 +450,6 @@
         "wrist",
         "shoulder"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 10,
       "alternatives": [
@@ -544,9 +465,6 @@
       "jointLoad": [
         "shoulder",
         "wrist"
-      ],
-      "needs": [
-        "bodyweight"
       ],
       "compound": true,
       "met": 7,
@@ -564,9 +482,6 @@
         "shoulder",
         "wrist"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 7,
       "alternatives": [
@@ -583,9 +498,6 @@
         "shoulder",
         "wrist"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 6.5,
       "alternatives": [
@@ -600,9 +512,6 @@
       "role": "accessory",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "bodyweight"
       ],
       "compound": false,
       "met": 5,
@@ -619,9 +528,6 @@
       "jointLoad": [
         "low_back"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 6,
       "alternatives": [
@@ -637,9 +543,6 @@
       "jointLoad": [
         "low_back"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 5,
       "alternatives": [
@@ -654,9 +557,6 @@
       "role": "accessory",
       "jointLoad": [
         "low_back"
-      ],
-      "needs": [
-        "bodyweight"
       ],
       "compound": false,
       "met": 3.5,
@@ -674,9 +574,6 @@
         "knee",
         "ankle"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": true,
       "met": 5,
       "alternatives": [
@@ -693,9 +590,6 @@
         "knee",
         "low_back"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 5,
       "alternatives": [
@@ -709,9 +603,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 3,
       "alternatives": [
@@ -725,9 +616,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 3,
       "alternatives": [
@@ -743,9 +631,6 @@
         "shoulder",
         "wrist"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 3,
       "alternatives": [
@@ -759,9 +644,6 @@
       "secondary": [],
       "role": "core",
       "jointLoad": [],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 2.3,
       "alternatives": []
@@ -773,9 +655,6 @@
       "role": "primary",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "pullup_bar"
       ],
       "compound": true,
       "met": 6,
@@ -792,9 +671,6 @@
       "role": "primary",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "pullup_bar"
       ],
       "compound": true,
       "met": 6,
@@ -814,9 +690,6 @@
         "wrist",
         "knee"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 8,
       "alternatives": [
@@ -834,9 +707,6 @@
         "knee",
         "ankle"
       ],
-      "needs": [
-        "bodyweight"
-      ],
       "compound": false,
       "met": 9.8,
       "alternatives": [
@@ -851,9 +721,6 @@
       "role": "primary",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "band"
       ],
       "compound": true,
       "met": 5,
@@ -870,9 +737,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "band"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -888,9 +752,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "band"
-      ],
       "compound": true,
       "met": 4.5,
       "alternatives": [
@@ -905,9 +766,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "band"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -922,9 +780,6 @@
       "role": "accessory",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "band"
       ],
       "compound": false,
       "met": 3.5,
@@ -941,9 +796,6 @@
       "jointLoad": [
         "low_back"
       ],
-      "needs": [
-        "band"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -958,9 +810,6 @@
       "role": "primary",
       "jointLoad": [
         "low_back"
-      ],
-      "needs": [
-        "band"
       ],
       "compound": true,
       "met": 4.5,
@@ -977,9 +826,6 @@
       "jointLoad": [
         "low_back"
       ],
-      "needs": [
-        "band"
-      ],
       "compound": true,
       "met": 5,
       "alternatives": [
@@ -993,9 +839,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "band"
-      ],
       "compound": false,
       "met": 3,
       "alternatives": [
@@ -1011,9 +854,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "band"
-      ],
       "compound": true,
       "met": 4,
       "alternatives": [
@@ -1028,9 +868,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "band"
-      ],
       "compound": false,
       "met": 3.2,
       "alternatives": [
@@ -1046,10 +883,6 @@
       "jointLoad": [
         "shoulder",
         "wrist"
-      ],
-      "needs": [
-        "dumbbell",
-        "bench"
       ],
       "compound": true,
       "met": 5.5,
@@ -1067,10 +900,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "dumbbell",
-        "bench"
-      ],
       "compound": false,
       "met": 4,
       "alternatives": [
@@ -1086,10 +915,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "dumbbell",
-        "bench"
-      ],
       "compound": false,
       "met": 4,
       "alternatives": [
@@ -1103,9 +928,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -1120,9 +942,6 @@
       "role": "accessory",
       "jointLoad": [
         "wrist"
-      ],
-      "needs": [
-        "dumbbell"
       ],
       "compound": false,
       "met": 3.5,
@@ -1139,9 +958,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -1157,9 +973,6 @@
       "jointLoad": [
         "wrist"
       ],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": false,
       "met": 2.8,
       "alternatives": [
@@ -1172,9 +985,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -1189,9 +999,6 @@
       "role": "core",
       "jointLoad": [
         "low_back"
-      ],
-      "needs": [
-        "dumbbell"
       ],
       "compound": false,
       "met": 3,
@@ -1209,9 +1016,6 @@
         "low_back",
         "ankle"
       ],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": true,
       "met": 5,
       "alternatives": [
@@ -1227,9 +1031,6 @@
       "jointLoad": [
         "knee",
         "ankle"
-      ],
-      "needs": [
-        "dumbbell"
       ],
       "compound": true,
       "met": 5.5,
@@ -1247,9 +1048,6 @@
         "knee",
         "ankle"
       ],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": true,
       "met": 5.5,
       "alternatives": [
@@ -1265,9 +1063,6 @@
       "jointLoad": [
         "ankle"
       ],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -1281,9 +1076,6 @@
       "role": "accessory",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "dumbbell"
       ],
       "compound": false,
       "met": 3.5,
@@ -1301,9 +1093,6 @@
       "jointLoad": [
         "shoulder"
       ],
-      "needs": [
-        "dumbbell"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -1318,9 +1107,6 @@
       "role": "accessory",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "dumbbell"
       ],
       "compound": false,
       "met": 3.5,
@@ -1337,9 +1123,6 @@
       "jointLoad": [
         "knee",
         "low_back"
-      ],
-      "needs": [
-        "barbell"
       ],
       "compound": true,
       "met": 6,
@@ -1358,9 +1141,6 @@
         "low_back",
         "knee"
       ],
-      "needs": [
-        "barbell"
-      ],
       "compound": true,
       "met": 6,
       "alternatives": [
@@ -1378,9 +1158,6 @@
         "low_back",
         "shoulder"
       ],
-      "needs": [
-        "barbell"
-      ],
       "compound": true,
       "met": 5,
       "alternatives": [
@@ -1396,9 +1173,6 @@
       "role": "accessory",
       "jointLoad": [
         "wrist"
-      ],
-      "needs": [
-        "barbell"
       ],
       "compound": false,
       "met": 3.5,
@@ -1416,10 +1190,6 @@
         "shoulder",
         "wrist"
       ],
-      "needs": [
-        "barbell",
-        "bench"
-      ],
       "compound": false,
       "met": 4,
       "alternatives": [
@@ -1434,9 +1204,6 @@
       "role": "accessory",
       "jointLoad": [
         "knee"
-      ],
-      "needs": [
-        "machine"
       ],
       "compound": false,
       "met": 4,
@@ -1453,9 +1220,6 @@
       "jointLoad": [
         "ankle"
       ],
-      "needs": [
-        "machine"
-      ],
       "compound": false,
       "met": 3.5,
       "alternatives": [
@@ -1470,9 +1234,6 @@
       "role": "primary",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "machine"
       ],
       "compound": true,
       "met": 4.5,
@@ -1489,9 +1250,6 @@
       "role": "primary",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "machine"
       ],
       "compound": true,
       "met": 4.5,
@@ -1510,9 +1268,6 @@
         "shoulder",
         "low_back"
       ],
-      "needs": [
-        "machine"
-      ],
       "compound": true,
       "met": 4.5,
       "alternatives": [
@@ -1527,9 +1282,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "machine"
-      ],
       "compound": false,
       "met": 3,
       "alternatives": [
@@ -1543,9 +1295,6 @@
       "secondary": [],
       "role": "accessory",
       "jointLoad": [],
-      "needs": [
-        "machine"
-      ],
       "compound": false,
       "met": 3,
       "alternatives": [
@@ -1559,9 +1308,6 @@
       "role": "accessory",
       "jointLoad": [
         "low_back"
-      ],
-      "needs": [
-        "machine"
       ],
       "compound": false,
       "met": 3.5,
@@ -1579,9 +1325,6 @@
         "low_back",
         "shoulder"
       ],
-      "needs": [
-        "machine"
-      ],
       "compound": true,
       "met": 4.5,
       "alternatives": [
@@ -1597,9 +1340,6 @@
       "role": "accessory",
       "jointLoad": [
         "wrist"
-      ],
-      "needs": [
-        "machine"
       ],
       "compound": false,
       "met": 3.5,
@@ -1617,9 +1357,6 @@
       "jointLoad": [
         "knee"
       ],
-      "needs": [
-        "machine"
-      ],
       "compound": false,
       "met": 7,
       "alternatives": [
@@ -1634,9 +1371,6 @@
       "role": "accessory",
       "jointLoad": [
         "shoulder"
-      ],
-      "needs": [
-        "machine"
       ],
       "compound": false,
       "met": 3.5,

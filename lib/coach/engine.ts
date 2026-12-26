@@ -6,12 +6,14 @@
  * sentence lives in the code; every explanation is produced from the knowledge data.
  */
 import {
-  EXERCISES, getExercise, injuryMap, type Exercise, type Goal, type Level, type PlanAnswers,
+  EXERCISES, getExercise, injuryMap, ownedEquipment, type Exercise, type Goal, type Level, type PlanAnswers,
   type Profile, type RegionId,
 } from "@/lib/taz/data"
 import type { Lang } from "@/lib/taz/i18n"
+import type { EquipmentId } from "@/lib/taz/equipment"
+import { equipmentNeedsFor } from "@/lib/taz/exercise-equipment"
 import {
-  DEFAULT_KNOWLEDGE, type CoachKnowledge, type EquipmentItem, type ExerciseRole, type JointLoad,
+  DEFAULT_KNOWLEDGE, type CoachKnowledge, type ExerciseRole, type JointLoad,
   type KnowledgeExercise, type RolePrescription,
 } from "./knowledge"
 
@@ -100,13 +102,13 @@ const EXERCISE_LEVEL: Record<string, Level> = EXERCISES.reduce((m, e) => {
   return m
 }, {} as Record<string, Level>)
 
-function equipmentItems(p: Profile): Set<EquipmentItem> {
-  const set = new Set<EquipmentItem>(["bodyweight"])
-  for (const item of p.equipmentItems ?? []) set.add(item as EquipmentItem)
-  if (p.equipment === "gym") {
-    for (const item of ["machine", "bench", "barbell", "dumbbell", "pullup_bar"] as EquipmentItem[]) set.add(item)
-  }
-  return set
+/**
+ * What this profile owns, from the items it ticked. A gym mode is not evidence: the app used to
+ * grant machine, bench, barbell, dumbbell and pull-up bar to every gym user, which is how a plan
+ * came to prescribe a leg press in a gym that has none.
+ */
+function equipmentItems(p: Profile): Set<EquipmentId> {
+  return new Set<EquipmentId>(["bodyweight", ...ownedEquipment(p)])
 }
 
 function blockedLoads(p: Profile, k: CoachKnowledge): Set<JointLoad> {
@@ -120,8 +122,8 @@ function blockedLoads(p: Profile, k: CoachKnowledge): Set<JointLoad> {
   return blocked
 }
 
-function usable(e: KnowledgeExercise, p: Profile, k: CoachKnowledge, items: Set<EquipmentItem>, blocked: Set<JointLoad>): boolean {
-  if (!e.needs.every((n) => n === "bodyweight" || items.has(n))) return false
+function usable(e: KnowledgeExercise, p: Profile, k: CoachKnowledge, items: Set<EquipmentId>, blocked: Set<JointLoad>): boolean {
+  if (!equipmentNeedsFor(e.id).every((n) => n === "bodyweight" || items.has(n))) return false
   if ((LEVEL_RANK[EXERCISE_LEVEL[e.id] ?? "beginner"] ?? 0) > (LEVEL_RANK[p.level] ?? 0)) return false
   if (e.jointLoad.some((l) => blocked.has(l))) return false
   return Boolean(getExercise(e.id))
