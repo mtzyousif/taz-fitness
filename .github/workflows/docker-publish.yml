@@ -77,6 +77,20 @@ jobs:
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "Release ${raw} will publish ${IMAGE}:${tag}"
 
+      - name: Set up Node for the repo's own checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # The same gate the Pages workflow runs, so an image can never be published from a tree
+      # whose tests or coach verification fail. It needs no python3; the table checks that do are
+      # in the branch that carries them, and package.json names python3 there.
+      - name: Verify the tree before publishing it
+        run: |
+          npm ci
+          npm run verify:all
+
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
 
