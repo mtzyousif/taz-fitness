@@ -490,15 +490,21 @@ function measureEnvelope(
   mixer.update(0)
   if (box.isEmpty()) return null
 
-  // The standing rest pose is the floor the frame may not go below: a bent-over clip on its own
-  // produces a box shorter than the body, and the head and legs fall outside it.
+  // The standing rest pose is a lower bound on how tall the fit must be, at three quarters of its
+  // height, never a replacement for the clip's own box: a clip whose bones are incomplete produces
+  // a box smaller than the body and crops it, while a hinge or a bent-over fly really is shorter
+  // and must not be framed as if it were standing. The floor only ever grows the box, and it grows
+  // it around the clip's own centre, so a movement that extends is still framed by its own extent.
+  const ownTop = box.max.y
+  const ownBottom = box.min.y
   if (floor) {
-    box.min.y = Math.min(box.min.y, floor.bottom)
-    box.max.y = Math.max(box.max.y, floor.top)
-    box.min.x = Math.min(box.min.x, floor.center[0] - floor.halfWidth)
-    box.max.x = Math.max(box.max.x, floor.center[0] + floor.halfWidth)
-    box.min.z = Math.min(box.min.z, floor.center[2] - floor.halfWidth)
-    box.max.z = Math.max(box.max.z, floor.center[2] + floor.halfWidth)
+    const minimum = Math.max(floor.top - floor.bottom, 0.2) * 0.75
+    const span = ownTop - ownBottom
+    if (span < minimum) {
+      const grow = (minimum - span) / 2
+      box.min.y = ownBottom - grow
+      box.max.y = ownTop + grow
+    }
   }
   const boneHeight = Math.max(box.max.y - box.min.y, 0.2)
   box.max.y += boneHeight * 0.1
