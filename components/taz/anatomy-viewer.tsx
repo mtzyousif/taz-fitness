@@ -260,6 +260,9 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
     case "dumbbell": {
       const length = spec.length ?? 0.32
       const group = new THREE.Group()
+      // A dumbbell is held with its shaft front-to-back, perpendicular to the shoulder line. Lined
+      // up along the shoulders, two of them at the hands read as one barbell across the body.
+      group.rotation.y = Math.PI / 2
       const shaft = cylinder(0.017, MATERIALS.steel, 10)
       shaft.rotation.z = Math.PI / 2
       shaft.scale.set(1, length * 0.6, 1)
@@ -426,6 +429,8 @@ function measureFraming(scene: THREE.Object3D): Framing | null {
   const box = new THREE.Box3()
   const point = new THREE.Vector3()
   scene.traverse((object) => {
+    // The bones, not the mesh boxes: a skinned mesh's box is its bind pose, and a bind pose that
+    // reaches a metre below the feet frames the figure on the floor instead of on the body.
     if ((object as THREE.Bone).isBone) box.expandByPoint(object.getWorldPosition(point))
   })
   if (box.isEmpty()) return null
@@ -550,8 +555,15 @@ function CameraRig({
     const presetTarget = new THREE.Vector3(...preset.target)
     const direction = new THREE.Vector3(...preset.position).sub(presetTarget).normalize()
     const target = framing ? new THREE.Vector3(...framing.center) : presetTarget
+    // Fit the body to the viewport instead of a fixed multiple of its radius: a sphere fits when
+    // the distance covers it in both the vertical and the horizontal field of view, and the
+    // stage is wider than it is tall on a phone.
+    const perspective = camera as THREE.PerspectiveCamera
+    const vertical = THREE.MathUtils.degToRad((perspective.fov ?? 35) / 2)
+    const horizontal = Math.atan(Math.tan(vertical) * Math.max(perspective.aspect ?? 1, 0.2))
+    const fit = framing ? (framing.radius / Math.sin(Math.min(vertical, horizontal))) * 1.12 : 0
     const distance = framing
-      ? framing.radius * 3.1
+      ? fit
       : new THREE.Vector3(...preset.position).distanceTo(presetTarget)
 
     camera.position.copy(target).addScaledVector(direction, distance / Math.max(zoom, 0.2))
@@ -692,7 +704,7 @@ export function AnatomyViewer({
         <div ref={progress} className="h-full origin-left scale-x-0 bg-primary/70" />
       </div>
       {clipInfo && (
-        <p className="pointer-events-none absolute left-2 top-2 rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
+        <p className="pointer-events-none absolute bottom-3 left-2 rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
           {clipInfo.slug}
           {clipInfo.approximate ? " (nearest clip)" : ""} · {clipInfo.duration.toFixed(1)}s
         </p>
