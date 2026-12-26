@@ -1,6 +1,10 @@
 import type { Dict, Lang } from "./i18n"
 import { CATALOGUE_EXERCISES } from "./exercises-catalogue"
 import type { MuscleLayer } from "./muscles"
+import { isBodyShape, type BodyShape } from "./shape"
+import type { BodyBasics, LoadInput, Screening, Sex } from "./load"
+import { clampGoal, type DailyGoal } from "./goals"
+import type { Tier } from "./entitlements"
 
 export const APP_NAME = "Taz Fitness"
 
@@ -17,6 +21,7 @@ export const COACH_CAP = 60
 export const CHALLENGE_CAP = 40
 export const ONERM_CAP = 40
 export const NOTE_MAX = 160
+export const WEIGHT_CAP = 120
 export const MSG_MAX = 400
 export const NAME_MAX = 48
 
@@ -64,8 +69,25 @@ export interface Profile {
   equipmentItems?: string[]
   /** interview answers; absent until the plan interview has been run */
   answers?: PlanAnswers
-  /** body weight in kg; the only body measurement the app uses (energy estimate) */
+  /** body weight in kg. Derived from the latest entry in `weights`; when there are no
+   *  entries this is the onboarding figure and the plan says so instead of trusting it. */
   weight: number
+  /** the weight log, oldest first. Empty means the user has never given the app a weight. */
+  weights?: WeightEntry[]
+  /** the two daily numbers the user set. Absent means the app's defaults, stated as such. */
+  goals?: DailyGoal
+  /** the tier this profile resolves to. Absent means the app default (entitled); no screen reads
+   *  this field - they ask lib/taz/entitlements.ts. */
+  entitlement?: Tier
+  /** self-reported build, three bands. Read by the plan, the exercise selection and the figure.
+   *  Absent means average; see lib/taz/shape.ts. Never shown back as a label. */
+  bodyShape?: BodyShape
+  /** the three facts the load model cannot size a weight without: age, sex, height.
+   *  All optional and skippable; without them the load card asks for them instead of guessing. */
+  body?: BodyBasics
+  /** the §5.1 screening answers. Absent means never asked, which the load model treats as
+   *  the cautious version: a first-set number, flagged, rather than a wall. */
+  screening?: Screening
   level: Level
   goal: Goal
   targetDate: string // YYYY-MM-DD
@@ -77,6 +99,14 @@ export interface Settings {
   lang: Lang
 }
 
+/** One body-weight entry. The entries are the record; profile.weight is derived from the
+ *  latest one so the plan and the load model read a single number. */
+export interface WeightEntry {
+  id: string
+  at: number
+  kg: number
+}
+
 export interface WorkoutLogEntry {
   id: string
   at: number
@@ -86,6 +116,12 @@ export interface WorkoutLogEntry {
   unit: "reps" | "seconds"
   /** estimated energy for this entry, kcal */
   energy: number
+  /**
+   * The weight actually used, kg. Optional on purpose: every entry written before the loop
+   * existed has none, and a bodyweight movement never has one. The closed loop
+   * (lib/coach/progression.ts) reads it and says "no weight recorded" rather than guessing.
+   */
+  loadKg?: number
 }
 
 export interface Progress {
@@ -734,23 +770,61 @@ export function bodyViewFor(e: Exercise): "front" | "back" {
   return BACK_VIEW.has(primaryRegion(e)) ? "back" : "front"
 }
 
+/**
+ * What the app should show for a movement the user picked, given their injuries.
+ *
+ * The rule that fixed a shipped defect: a substitute must LEAD with the same region as the movement
+ * it replaces. The old fallback took the first movement in the pool that shared ANY region, and a row
+ * shares `arms` with a push-up, so for a profile with a back injury every pull in the library opened
+ * as a push-up - fourteen of the eighty-seven, all of them training a different region than the card
+ * said. `tools/substitution-check.mjs` keeps the rule.
+ *
+ * When there is no honest substitute the movement is shown as it is and `conflicted` is set, so the
+ * screen can say "this loads the region you marked" instead of quietly swapping in something else.
+ * A silent swap to the wrong movement is worse than an honest warning.
+ */
+export interface Adaptation {
+  /** the movement the user picked; never replaced, so a screen can always name it */
+  clicked: Exercise
+  /** what to show and log: the same movement, or a substitute that leads with the same region */
+  shown: Exercise
+  adapted: boolean
+  /** true when the picked movement conflicts with an injury, whether or not it was substituted */
+  conflicted: boolean
+  /** the injured regions the picked movement works */
+  regions: RegionId[]
+}
+
+export function adaptationFor(
+  e: Exercise,
+  p: Profile,
+  pool: Exercise[] = exercisesForMode(p.equipment),
+): Adaptation {
+  const injuries = injuryMap(p)
+  const regions = e.regions.filter((r) => injuries.has(r))
+  if (!conflicts(e, injuries)) return { clicked: e, shown: e, adapted: false, conflicted: false, regions: [] }
+  const usable = (x: Exercise | undefined): x is Exercise =>
+    Boolean(x) && x!.id !== e.id && (x!.equipment === "both" || x!.equipment === p.equipment) && !conflicts(x!, injuries)
+  // 1. the movement's own declared swap, when it is usable and stays in the same region
+  const declared = e.swapFor ? getExercise(e.swapFor) : undefined
+  if (declared && usable(declared) && primaryRegion(declared) === primaryRegion(e)) {
+    return { clicked: e, shown: declared, adapted: true, conflicted: true, regions }
+  }
+  // 2. another movement that leads with the same region - a row may become another row, never a press
+  const alt = pool.find((x) => usable(x) && primaryRegion(x) === primaryRegion(e))
+  if (alt) return { clicked: e, shown: alt, adapted: true, conflicted: true, regions }
+  // 3. nothing honest to swap to: show it, and say it conflicts
+  return { clicked: e, shown: e, adapted: false, conflicted: true, regions }
+}
+
+/** The older entry point, kept for callers that only need the movement to show. */
 export function adaptExercise(
   e: Exercise,
   p: Profile,
   pool: Exercise[] = exercisesForMode(p.equipment),
 ): { exercise: Exercise; adapted: boolean } {
-  const injuries = injuryMap(p)
-  if (!conflicts(e, injuries)) return { exercise: e, adapted: false }
-  if (e.swapFor) {
-    const alt = getExercise(e.swapFor)
-    const usable = alt && (alt.equipment === "both" || alt.equipment === p.equipment)
-    if (alt && usable && !conflicts(alt, injuries)) return { exercise: alt, adapted: true }
-  }
-  const alt = pool.find(
-    (x) => x.id !== e.id && !conflicts(x, injuries) && x.regions.some((r) => e.regions.includes(r)),
-  )
-  if (alt) return { exercise: alt, adapted: true }
-  return { exercise: e, adapted: false }
+  const a = adaptationFor(e, p, pool)
+  return { exercise: a.shown, adapted: a.adapted }
 }
 
 /** Sets for this exercise after the plan adjustment and any mild injury. */
@@ -1196,6 +1270,18 @@ export function sanitizeProfile(blob: unknown): Profile {
         diet: (ansRaw.diet === "vegetarian" || ansRaw.diet === "vegan" ? ansRaw.diet : "none") as "none" | "vegetarian" | "vegan",
       }
     : undefined
+  const weightsRaw = Array.isArray(b.weights) ? b.weights : []
+  const weights: WeightEntry[] = []
+  const seenW = new Set<string>()
+  for (const it of weightsRaw.slice(-WEIGHT_CAP)) {
+    if (!it || typeof it !== "object") continue
+    const o = it as Record<string, unknown>
+    const id = cleanStr(o.id, 24) || uid()
+    if (seenW.has(id)) continue
+    seenW.add(id)
+    weights.push({ id, at: clampNum(o.at, 0, 4e12, Date.now()), kg: clampNum(o.kg, 25, 350, 70) })
+  }
+  weights.sort((x, y) => x.at - y.at)
   const itemsRaw = Array.isArray(b.equipmentItems) ? b.equipmentItems : []
   const equipmentItems = itemsRaw.filter((x): x is string => typeof x === "string").slice(0, 8)
   return {
@@ -1203,6 +1289,12 @@ export function sanitizeProfile(blob: unknown): Profile {
     injuries,
     equipment,
     weight: clampNum(b.weight, 25, 350, 70),
+    weights: weights.length ? weights : undefined,
+    goals: b.goals && typeof b.goals === "object" ? clampGoal(b.goals as Partial<DailyGoal>) : undefined,
+    entitlement: b.entitlement === "free" || b.entitlement === "premium" ? (b.entitlement as Tier) : undefined,
+    bodyShape: isBodyShape(b.bodyShape) ? b.bodyShape : undefined,
+    body: sanitizeBody(b.body),
+    screening: sanitizeScreening(b.screening),
     level,
     goal,
     targetDate,
@@ -1215,6 +1307,85 @@ export function sanitizeProfile(blob: unknown): Profile {
     createdAt: clampNum(b.createdAt, 0, 1e15, 0),
   }
 }
+/** Age, sex and height, each validated on its own: a bad height must not throw away a good age. */
+export function sanitizeBody(blob: unknown): BodyBasics | undefined {
+  if (!blob || typeof blob !== "object") return undefined
+  const b = blob as Record<string, unknown>
+  const out: BodyBasics = {}
+  if (b.age !== undefined && b.age !== null && b.age !== "") out.age = clampNum(b.age, 13, 100, 30)
+  const sex: Sex | undefined =
+    b.sex === "male" || b.sex === "female" || b.sex === "unspecified" ? b.sex : undefined
+  if (sex) out.sex = sex
+  if (b.heightCm !== undefined && b.heightCm !== null && b.heightCm !== "") {
+    out.heightCm = clampNum(b.heightCm, 120, 230, 170)
+  }
+  return out.age === undefined && out.sex === undefined && out.heightCm === undefined ? undefined : out
+}
+
+const SCREEN_YES_NO = new Set(["yes", "no", "unsure", "declined"])
+const yn = (v: unknown) => (typeof v === "string" && SCREEN_YES_NO.has(v) ? v : undefined)
+
+/** Screening answers. Anything unrecognised is dropped, which reads as "not answered". */
+export function sanitizeScreening(blob: unknown): Screening | undefined {
+  if (!blob || typeof blob !== "object") return undefined
+  const b = blob as Record<string, unknown>
+  const out: Screening = {}
+  const symptoms = yn(b.symptoms)
+  if (symptoms) out.symptoms = symptoms as Screening["symptoms"]
+  const heart = yn(b.heart)
+  if (heart) out.heart = heart as Screening["heart"]
+  if (b.bp === "normal" || b.bp === "high" || b.bp === "very_high" || b.bp === "unknown" || b.bp === "declined") out.bp = b.bp
+  if (b.diabetes === "none" || b.diabetes === "type1" || b.diabetes === "type2" || b.diabetes === "declined") out.diabetes = b.diabetes
+  if (b.pregnancy === "na" || b.pregnancy === "pregnant" || b.pregnancy === "postpartum" || b.pregnancy === "declined") out.pregnancy = b.pregnancy
+  const joint = yn(b.jointPain)
+  if (joint) out.jointPain = joint as Screening["jointPain"]
+  if (b.restriction === "none" || b.restriction === "ceiling" || b.restriction === "avoid" || b.restriction === "declined") out.restriction = b.restriction
+  if (b.ceilingKg !== undefined && b.ceilingKg !== null && b.ceilingKg !== "") {
+    out.ceilingKg = clampNum(b.ceilingKg, 1, 400, 20)
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
+/** The latest logged weight, or undefined when the user has never logged one. */
+export function latestWeight(p: Profile): WeightEntry | undefined {
+  const list = p.weights ?? []
+  return list.length ? list[list.length - 1] : undefined
+}
+
+/**
+ * True when the number the plan is using is an assumption rather than something the user
+ * gave us. The plan says what it assumed instead of quietly using a default.
+ */
+export function weightIsAssumed(p: Profile): boolean {
+  return (p.weights ?? []).length === 0
+}
+
+/**
+ * Weeks of training the app can actually vouch for: weeks since this profile was created.
+ * Not a claim about the user's history before the app met them, which is why an imported or
+ * reset profile reads as untrained and the load card says its number is provisional.
+ */
+export function weeksTraining(p: Profile): number | undefined {
+  if (!p.createdAt || p.createdAt <= 0) return undefined
+  const ms = Date.now() - p.createdAt
+  if (ms < 0) return undefined
+  return Math.floor(ms / (7 * 86400000))
+}
+
+/**
+ * What the load model is given, from what the app already knows. The calibrated 1RM is added
+ * by the caller, per exercise, because it is the only part that is per-lift.
+ */
+export function loadInputFrom(p: Profile, trainingWeeks?: number): Omit<LoadInput, "calibratedOneRm"> {
+  return {
+    weightKg: p.weight,
+    body: p.body ?? {},
+    level: p.level,
+    trainingWeeks,
+    screening: p.screening,
+  }
+}
+
 export function profileToBlob(p: Profile): Record<string, unknown> {
   return {
     ...p,
@@ -1245,6 +1416,11 @@ export function sanitizeProgress(blob: unknown): Progress {
     seen.add(id)
     const exerciseId = cleanStr(o.exerciseId, 32)
     if (!EXERCISE_ID_SET.has(exerciseId)) continue
+    // A stored weight is kept only when it is a real number inside the range a person can
+    // lift; anything else is dropped rather than clamped, so a corrupt value cannot become a
+    // suggestion the user then tries to lift. Absent stays absent: old entries are valid.
+    const loadRaw = typeof o.loadKg === "number" && Number.isFinite(o.loadKg) ? o.loadKg : 0
+    const loadKg = loadRaw >= 0.5 && loadRaw <= 500 ? Math.round(loadRaw * 2) / 2 : undefined
     logs.push({
       id,
       at: clampNum(o.at, 0, 1e15, Date.now()),
@@ -1253,6 +1429,7 @@ export function sanitizeProgress(blob: unknown): Progress {
       reps: clampNum(o.reps, 0, 5000, 0),
       unit: o.unit === "seconds" ? "seconds" : "reps",
       energy: clampNum(o.energy, 0, 5000, 0),
+      ...(loadKg === undefined ? {} : { loadKg }),
     })
   }
   logs.sort((a, b2) => a.at - b2.at)

@@ -80,15 +80,41 @@ GitHub Pages via `.github/workflows/deploy.yml`. The build runs with
 
 ## Status
 
-Done in this base: the Pi gate is separated from the app, a 12 second auth deadline with a
-translated error, retry and a preview escape; storage rewrite; local-date keys; real metadata,
-icons, manifest and Open Graph; `lang`/`dir` set before hydration; static privacy and terms; a
-not-medical-advice notice.
+Done and in this repository, in the order it was built:
 
-Not done here, and tracked separately (sections B–D of the 20 Dec review): deleting the Web3/NFT
-and fake-social surfaces, the new exercise schema, the planner, session logging and history, the
-coach rework, and the SVG exercise visuals. The copy in the app still says "AI Coach" and
-"interactive models"; both are accurate to fix in that pass.
+- **The base.** The Pi gate is separated from the app, with a 12 second auth deadline, a
+  translated error, retry and a preview escape; storage rewrite; local-date keys; real metadata,
+  icons, manifest and Open Graph; `lang`/`dir` set before hydration; static privacy and terms; a
+  not-medical-advice notice.
+- **The app itself.** The Web3/NFT and fake-social surfaces are gone, the 87-exercise catalogue
+  and its knowledge file (v4) are in place, the planner builds a week from the interview, session
+  logging and history exist, the coach screen explains each choice, and the SVG exercise figure
+  is integrated with an anatomy viewer. The copy no longer says "AI Coach" or "interactive
+  models": the coach is rule-based and says so.
+- **The load model** (`lib/taz/load.ts`, `lib/taz/load-tables.ts`). What the bar should weigh for
+  this person on this lift, from generated tables that are re-checked against the specification's
+  own reference rows (`npm run tables:check`, `npm run check:load`). Refuses a number on a health
+  red flag, says "start light and log it" where no published ratio exists, and shows its own
+  arithmetic on every card.
+- **Weight entries.** The log is the record, the plan reads the latest entry, and a change that
+  moves the plan asks first.
+- **Body shape** as a three-band input, read by the plan and the figure and deliberately not by
+  the load (see `docs/decisions/2026-12-20-shape-band-jobs.md`).
+- **The muscle map, corrected and guarded** (`npm run check:muscles`). Five maps contradicted their
+  own cues - three rows with no lats, a deadlift with no quads, a side bend led by the rectus, a
+  floor back extension carrying a bench's hip extension, a hammer curl mapped as a curl - and a
+  record may now state its own map instead of inheriting the dataset's
+  (`docs/decisions/2026-12-21-muscle-map-corrections.md`). The check fails on an undeclared
+  duplicate map, and it reported 21 of 29 assertions failing before the corrections.
+
+In flight on `anatomy-tokens`, not on `main` and not in the published image: the load calculator,
+the weight log, the body-shape input and the viewer frame. The deployed image is 1.0.2 and does
+not include them.
+
+Next: the segmental calculator (per-region readings on the muscle map, each printing what it was
+computed from and how sure it is, and nothing at all where the model cannot support a number),
+then the two declared premium surfaces that still have no implementation behind them, then the
+statistics calendar, which is blocked on the per-day rollup and the 60-entry log cap.
 
 ## Container build (SoloHost / Pi Next)
 

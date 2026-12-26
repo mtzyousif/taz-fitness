@@ -113,6 +113,9 @@
   .tz-press:active { transform: scale(0.96); }
   .tz-safe-top { padding-top: env(safe-area-inset-top); }
   .tz-safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  /* In the preview build the demo banner is pinned above everything, including dialogs.
+     Push the dialog header below it so the screen's title is never hidden. */
+  [data-preview] [role="dialog"] { padding-top: 2.25rem; }
   .tz-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
   .tz-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .tz-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

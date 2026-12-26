@@ -1,45 +1,71 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, adaptExercise, bodyViewFor, injuredRegions, type Exercise,
+  exName, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions, type Exercise,
 } from "@/lib/taz/data"
-import { BodyFigure, HeatLegend } from "@/components/taz/body-figure"
+import { BodyFigure } from "@/components/taz/body-figure"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
-import { Button, Card, Pill, Stepper, cx } from "@/components/taz/ui"
+import { equipmentPill } from "@/lib/taz/equipment"
+import { Button, Card, Pill, cx } from "@/components/taz/ui"
+import { uiFor } from "@/lib/taz/strings"
+import {
+  blockedJointsFrom, describeLast, equipmentFor, isLoaded, lastLogFor, nextSession, stepFor,
+  type ProgressionExercise,
+} from "@/lib/coach/progression"
+import { progressionLabel } from "@/lib/coach/progression-strings"
+import type { Lang } from "@/lib/taz/i18n"
 import { Overlay } from "@/components/taz/feedback"
 import {
   IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt,
 } from "@/components/taz/icons"
 
+const OTHER: Record<Lang, Lang> = { en: "ar", ar: "en", zh: "en", es: "en", hi: "en", fr: "en" }
+
+/**
+ * The exercise screen, built as software rather than as a picture on an empty page: what the
+ * movement is called in both languages, what it needs, which muscles are lit and in which state,
+ * what to do, and one bar that logs the set and drives the figure.
+ */
 export function ExerciseViewer({ exercise, open, onClose }: {
   exercise: Exercise | null
   open: boolean
   onClose: () => void
 }) {
-  const { dict, lang, profile, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
+  const { dict, lang, profile, knowledge, progress, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
+  const ui = uiFor(lang)
   const [view, setView] = useState<"front" | "back">("front")
   const [playing, setPlaying] = useState(true)
   const [slow, setSlow] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [angle, setAngle] = useState(0)
-  const [sets, setSets] = useState(3)
-  const [reps, setReps] = useState(10)
+  const [sets, setSets] = useState(1)
+  /** reps are an ACTUAL, so 0 means "not entered yet"; the plan's number is only a placeholder. */
+  const [reps, setReps] = useState(0)
+  /** the weight actually used, kg. 0 means "not recorded", never "lift nothing". */
+  const [load, setLoad] = useState(0)
   const dragRef = useRef<{ x: number; a: number } | null>(null)
 
   const injuries = injuredRegions(profile)
-  const shown = exercise ? adaptExercise(exercise, profile) : null
+  // The movement the user clicked, and the one this screen shows for it. When an injury takes the
+  // clicked movement out and a substitute leads with the same region, the header names both, so the
+  // screen never looks like it opened the wrong exercise - which is exactly how it was reported.
+  const adaptation = exercise ? adaptationFor(exercise, profile) : null
+  const shown = adaptation ? { exercise: adaptation.shown, adapted: adaptation.adapted } : null
   const ex = shown?.exercise ?? exercise
 
   useEffect(() => {
     if (exercise) {
-      setSets(setsFor(exercise))
-      setReps(repsFor(exercise))
+      // The log records what was done, so it opens at one set: the plan's four sets are the
+      // target shown on the card, not a claim about the session. One tap can never record four.
+      setSets(1)
+      setReps(0)
       // open on the side that shows the muscle this exercise actually works
       setView(bodyViewFor(exercise))
       setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise])
 
@@ -58,25 +84,77 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     return () => cancelAnimationFrame(raf)
   }, [playing, slow, open])
 
+  // The catalogue's own equipment list, the same one the plan is built from.
+  const needs = useMemo(
+    () => knowledge.exercises.find((k) => k.id === ex?.id)?.needs,
+    [knowledge, ex?.id],
+  )
+  const knowledgeRow = useMemo(
+    () => knowledge.exercises.find((k) => k.id === ex?.id),
+    [knowledge, ex?.id],
+  )
+  // The closed loop: the movement's own facts, the person's own limits, the plan's numbers and
+  // the last thing they logged. Everything below is that one pure call, not a second engine.
+  const progressionExercise = useMemo<ProgressionExercise | null>(
+    () => (knowledgeRow && ex ? {
+      id: ex.id, unit: ex.unit, needs: knowledgeRow.needs, jointLoad: knowledgeRow.jointLoad,
+    } : null),
+    [knowledgeRow, ex],
+  )
+  const blockedJoints = useMemo(
+    () => blockedJointsFrom(profile.injuries ?? [], knowledge.contraindications),
+    [profile.injuries, knowledge.contraindications],
+  )
+  const equipment = useMemo(
+    () => equipmentFor(profile.equipment, profile.equipmentItems ?? []),
+    [profile.equipment, profile.equipmentItems],
+  )
+  const lastLog = useMemo(
+    () => (ex ? lastLogFor(progress.logs, ex.id) : undefined),
+    [progress.logs, ex],
+  )
+  const suggestion = useMemo(() => {
+    if (!progressionExercise || !ex) return null
+    return nextSession(
+      progressionExercise,
+      {
+        equipment,
+        blockedJoints,
+        ceilingKg: profile.screening?.restriction === "ceiling" ? profile.screening.ceilingKg : undefined,
+      },
+      { sets: setsFor(ex), reps: repsFor(ex) },
+      lastLog,
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progressionExercise, ex?.id, equipment, blockedJoints, profile.screening, lastLog])
+
+  // Opening a movement starts the weight at the number the loop suggests, or at the weight that
+  // was actually used last time. Never at an invented number. This is a hook, so it sits above
+  // the null return with the others.
+  useEffect(() => {
+    // A suggestion is not a confirmation: the field opens empty, the suggestion shows as a
+    // placeholder, and only what the user enters is stored as the weight that was used.
+    setLoad(0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ex?.id])
+
   if (!ex) return null
 
   const done = isCompletedToday(ex.id)
-  // canonical layers when the movement has them, so the screen names the muscle it really works
   const muscles = ex.muscles ? musclesByIntensity(ex.muscles) : []
-  // The exact layers behind the drawing: strongest work is primary, the rest assist. Taken from
-  // this movement's own data, so a chest press never lights a forearm.
-  // A whole-body movement (running, cardio) has no single working muscle to point at, so the
-  // figure stays neutral and the note says so instead of lighting everything faintly.
   const systemic = ex.target === "cardiovascular system"
-  const primaryLayers = systemic ? [] : muscles.filter((m) => (ex.muscles?.[m] ?? 0) >= 0.6)
+  const intensity = (m: string) => ex.muscles?.[m as keyof typeof ex.muscles] ?? 0
+  const primaryLayers = systemic ? [] : muscles.filter((m) => intensity(m) >= 0.6)
   const secondaryLayers = systemic ? [] : muscles.filter((m) => {
-    const v = ex.muscles?.[m] ?? 0
+    const v = intensity(m)
     return v >= 0.4 && v < 0.6
   })
+  const litLayers = [...primaryLayers, ...secondaryLayers]
   const layerNote = systemic
     ? WHOLE_BODY_NOTE[lang] ?? WHOLE_BODY_NOTE.en
     : ex.muscles ? layerNoteForMuscles(ex.muscles, lang) : null
   const sway = Math.sin((angle * Math.PI) / 180) * 10
+  const gear = equipmentPill(needs, lang)
 
   const onPointerDown = (e: React.PointerEvent) => { dragRef.current = { x: e.clientX, a: angle }; setPlaying(false) }
   const onPointerMove = (e: React.PointerEvent) => {
@@ -89,23 +167,66 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const onPointerUp = () => { dragRef.current = null }
   const flipView = () => setView((v) => (v === "front" ? "back" : "front"))
 
+  const loaded = progressionExercise ? isLoaded(progressionExercise) : false
+  const step = progressionExercise ? stepFor(progressionExercise) : 2.5
+
   const complete = () => {
-    const logged = logExercise(ex, sets, reps)
+    // Nothing is recorded until the actual reps are entered: a placeholder is not a claim.
+    if (reps <= 0 || sets <= 0) return
+    const logged = logExercise(ex, sets, reps, loaded && load > 0 ? load : undefined)
     if (logged) pushToast(dict.wSetLogged, "success")
   }
 
   return (
     <Overlay open={open} onClose={onClose} title={exName(ex, lang)}>
-      <div className="px-4 pb-28 pt-3">
+      <div className="px-4 pb-44 pt-3">
+        {/* ---- header: what this is ---- */}
+        <header className="mb-3">
+          {adaptation?.adapted && (
+            <p className="text-xs font-semibold text-muted-foreground line-through">
+              {exName(adaptation.clicked, lang)}
+            </p>
+          )}
+          {/* the sticky bar carries the name in the app's language; this line carries the other
+              one, so the screen is bilingual without saying the same thing twice */}
+          <p className="text-sm font-semibold text-muted-foreground" dir={lang === "ar" ? "ltr" : "rtl"}>
+            {exName(ex, OTHER[lang])}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {gear && <Pill tone="neutral"><IconBolt width={11} height={11} /> {gear}</Pill>}
+            <Pill tone="neutral">{difficultyLabel(ex.difficulty, dict)}</Pill>
+            {done && <Pill tone="success"><IconCheckCircle width={11} height={11} /> {dict.wExerciseDone}</Pill>}
+          </div>
+        </header>
+
+        {/* ---- the loop: what the log says about the next session ---- */}
+        {suggestion && suggestion.action !== "unavailable" && (
+          <Card className="mb-3 p-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-primary">{progressionLabel("title", lang)}</p>
+              {suggestion.loadKg !== undefined && (
+                <Pill tone="neutral"><span dir="ltr">{suggestion.loadKg} {progressionLabel("kg", lang)}</span></Pill>
+              )}
+            </div>
+            <p className="text-sm leading-relaxed text-pretty">{suggestion.reason[lang]}</p>
+            {lastLog && (
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? "s" : ""), progressionLabel("kg", lang))}</span>
+              </p>
+            )}
+          </Card>
+        )}
+
+        {/* ---- the figure ---- */}
         <Card gold className="relative overflow-hidden">
           <div
-            className="relative h-80 tz-hero-grad grid place-items-center touch-none"
+            className="relative h-72 tz-hero-grad grid place-items-center touch-none"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerLeave={onPointerUp}
           >
-            <div className="h-full max-w-[210px] w-full py-4" style={{ transform: `perspective(700px) rotateY(${sway}deg)` }}>
+            <div className="h-full max-w-[200px] w-full py-3" style={{ transform: `perspective(700px) rotateY(${sway}deg)` }}>
               <BodyFigure
                 view={view}
                 heat={ex.heat}
@@ -113,60 +234,49 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 zoom={zoom}
                 primary={primaryLayers}
                 secondary={secondaryLayers}
+                variant="viewer"
+                bodyShape={profile.bodyShape}
               />
             </div>
-            {shown?.adapted && (
-              <div className="absolute top-2 left-2">
+            {(shown?.adapted || adaptation?.conflicted) && (
+              <div className="absolute top-2 start-2 end-2 flex flex-wrap gap-1.5">
                 <Pill tone="warning"><IconBolt width={11} height={11} /> {dict.wAdaptedNote}</Pill>
+                {[...injuries].slice(0, 2).map((r) => (
+                  <span key={r} className="rounded-full bg-secondary/70 px-2 py-0.5 text-[10px] text-muted-foreground line-through">
+                    {regionLabel(r, dict)}
+                  </span>
+                ))}
               </div>
             )}
-            <div className="absolute top-2 right-2">
-              <Pill tone={done ? "success" : "neutral"}>
-                {done ? <><IconCheckCircle width={11} height={11} /> {dict.wExerciseDone}</> : (view === "front" ? dict.wFront : dict.wBack)}
-              </Pill>
+            <div className="absolute top-2 end-2">
+              <Pill tone={done ? "success" : "neutral"}>{view === "front" ? dict.wFront : dict.wBack}</Pill>
             </div>
-            <p className="absolute bottom-2 inset-x-0 text-center text-[11px] text-muted-foreground">{dict.wRotate}</p>
           </div>
-
-          <div className="flex items-center justify-center gap-2 p-3 border-t border-border/60">
-            <CtrlBtn label={dict.wPlay} active={playing} onClick={() => setPlaying((p) => !p)}>
-              {playing ? <IconPause width={18} height={18} /> : <IconPlay width={18} height={18} />}
-            </CtrlBtn>
-            <CtrlBtn label={dict.wSlowMo} active={slow} onClick={() => setSlow((s) => !s)}>
-              <IconSlow width={18} height={18} />
-            </CtrlBtn>
-            <CtrlBtn label={view === "front" ? dict.wBack : dict.wFront} onClick={flipView}>
-              <IconCamera width={18} height={18} />
-            </CtrlBtn>
-            <CtrlBtn label={dict.wRotate} onClick={() => { setAngle(0); setView(bodyViewFor(ex)) }}>
-              <IconRotate width={18} height={18} />
-            </CtrlBtn>
-            <div className="mx-1 h-6 w-px bg-border" />
-            <CtrlBtn label={`${dict.wZoom} -`} onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.15).toFixed(2)))}>
-              <span className="text-lg leading-none">−</span>
-            </CtrlBtn>
-            <CtrlBtn label={`${dict.wZoom} +`} onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.15).toFixed(2)))}>
-              <span className="text-lg leading-none">+</span>
-            </CtrlBtn>
-          </div>
+          <p className="border-t border-border/40 py-1.5 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
         </Card>
 
+        {/* ---- what is lit, and in which state ---- */}
         <div className="mt-3 px-1">
-          <p className="mb-1.5 text-xs font-bold text-primary">{dict.wHeatmap}</p>
-          <HeatLegend labels={{ low: dict.wLow, high: dict.wHigh }} />
+
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {litLayers.length > 0 ? (
+              litLayers.map((m) => (
+                <span key={m} className="inline-flex items-center rounded-full bg-secondary/60 px-2.5 py-1 text-[11px] font-semibold">
+                  {muscleLabel(m, lang)}
+                </span>
+              ))
+            ) : (
+              <span className="inline-flex items-center rounded-full bg-secondary/60 px-2.5 py-1 text-[11px] font-semibold">
+                {ui.muscleInactive}
+              </span>
+            )}
+          </div>
           {layerNote && (
             <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground text-pretty">{layerNote}</p>
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          <span className="text-xs font-semibold text-muted-foreground me-1 self-center">{dict.wMuscles}:</span>
-          {ex.muscles
-            ? muscles.map((m) => <Pill key={m} tone="accent">{muscleLabel(m, lang)}</Pill>)
-            : ex.regions.map((r) => <Pill key={r} tone="accent">{regionLabel(r, dict)}</Pill>)}
-          <Pill tone="neutral">{difficultyLabel(ex.difficulty, dict)}</Pill>
-        </div>
-
+        {/* ---- how to do it ---- */}
         <Card className="mt-4 p-4">
           <p className="text-xs font-bold text-primary mb-1.5">{dict.wInstructions}</p>
           <p className="text-sm leading-relaxed text-pretty">{ex.instructions[lang]}</p>
@@ -177,33 +287,127 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             </div>
           )}
         </Card>
-
-        <Card gold className="mt-4 p-4">
-          <p className="text-xs font-bold text-primary mb-3">{dict.wLogSet}</p>
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-sm text-muted-foreground">{dict.wSets}</span>
-            <Stepper value={sets} onChange={setSets} min={1} max={20} />
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">
-              {ex.unit === "seconds" ? `${dict.wReps} (s)` : dict.wReps}
-            </span>
-            <Stepper value={reps} onChange={setReps} min={1} max={ex.unit === "seconds" ? 300 : 100} />
-          </div>
-          {done && <p className="mt-3 text-[11px] text-muted-foreground">{dict.wExerciseDone} · {dict.hTodayPlan}</p>}
-        </Card>
       </div>
 
-      <div className="fixed bottom-0 inset-x-0 z-[62] border-t border-border/60 bg-background/95 backdrop-blur px-4 py-3 tz-safe-bottom">
-        <div className="mx-auto max-w-md">
-          <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done}>
-            {done
-              ? <><IconCheckCircle width={18} height={18} /> {dict.wExerciseDone}</>
-              : <><IconCheck width={18} height={18} /> {dict.wCompleteExercise}</>}
-          </Button>
+      {/* ---- action bar: the set, and the figure's controls, in one place ---- */}
+      <div className="fixed bottom-0 inset-x-0 z-[62] border-t border-border/60 bg-background/95 backdrop-blur px-3 py-2 tz-safe-bottom">
+        <div className="mx-auto max-w-md space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {loaded && (
+              <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
+                <button
+                  aria-label={`${progressionLabel("weight", lang)} -`}
+                  onClick={() => setLoad((v) => Math.max(0, +(v - step).toFixed(1)))}
+                  className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+                >−</button>
+                <div className="min-w-12 text-center">
+                  <p className="text-[9px] uppercase leading-none text-muted-foreground">
+                    {progressionLabel("weight", lang)} ({progressionLabel("kg", lang)})
+                  </p>
+                  <input
+                    value={load > 0 ? String(load) : ""}
+                    onChange={(e) => {
+                      const v = parseFloat(e.target.value.replace(/[^0-9.]/g, ""))
+                      setLoad(Number.isFinite(v) ? Math.min(400, Math.max(0, v)) : 0)
+                    }}
+                    inputMode="decimal"
+                    placeholder={suggestion?.loadKg !== undefined ? String(suggestion.loadKg) : "-"}
+                    aria-label={progressionLabel("weight", lang)}
+                    className="w-12 bg-transparent text-center text-sm font-bold tz-nums outline-none"
+                  />
+                </div>
+                <button
+                  aria-label={`${progressionLabel("weight", lang)} +`}
+                  onClick={() => setLoad((v) => Math.min(400, +(v + step).toFixed(1)))}
+                  className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+                >+</button>
+              </div>
+            )}
+            <MiniStepper label={dict.wSets} value={sets} onChange={setSets} min={1} max={20} />
+            <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
+              <button
+                aria-label={`${dict.wReps} -`}
+                onClick={() => setReps((v) => Math.max(0, v - 1))}
+                className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+              >−</button>
+              <div className="min-w-12 text-center">
+                <p className="text-[9px] uppercase leading-none text-muted-foreground">
+                  {ex.unit === "seconds" ? `${dict.wReps} (s)` : dict.wReps}
+                </p>
+                <input
+                  value={reps > 0 ? String(reps) : ""}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value.replace(/[^0-9]/g, ""), 10)
+                    setReps(Number.isFinite(v) ? Math.min(ex.unit === "seconds" ? 300 : 100, Math.max(0, v)) : 0)
+                  }}
+                  inputMode="numeric"
+                  placeholder={String(repsFor(ex))}
+                  aria-label={dict.wReps}
+                  className="w-12 bg-transparent text-center text-sm font-bold tz-nums outline-none"
+                />
+              </div>
+              <button
+                aria-label={`${dict.wReps} +`}
+                onClick={() => setReps((v) => Math.min(ex.unit === "seconds" ? 300 : 100, v + 1))}
+                className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+              >+</button>
+            </div>
+            <div className="flex-1">
+              <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done || reps <= 0}>
+                {done
+                  ? <><IconCheckCircle width={16} height={16} /> {dict.wExerciseDone}</>
+                  : reps > 0
+                    ? <><IconCheck width={16} height={16} /> {progressionLabel("logAction", lang).replace("{sets}", String(sets)).replace("{reps}", String(reps))}</>
+                    : <><IconCheck width={16} height={16} /> {dict.wLogSet}</>}
+              </Button>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-1">
+            <CtrlBtn label={dict.wPlay} active={playing} onClick={() => setPlaying((p) => !p)}>
+              {playing ? <IconPause width={16} height={16} /> : <IconPlay width={16} height={16} />}
+            </CtrlBtn>
+            <CtrlBtn label={dict.wSlowMo} active={slow} onClick={() => setSlow((s) => !s)}>
+              <IconSlow width={16} height={16} />
+            </CtrlBtn>
+            <CtrlBtn label={view === "front" ? dict.wBack : dict.wFront} onClick={flipView}>
+              <IconCamera width={16} height={16} />
+            </CtrlBtn>
+            <CtrlBtn label={dict.wRotate} onClick={() => { setAngle(0); setView(bodyViewFor(ex)) }}>
+              <IconRotate width={16} height={16} />
+            </CtrlBtn>
+            <CtrlBtn label={`${dict.wZoom} -`} onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.15).toFixed(2)))}>
+              <span className="text-base leading-none">−</span>
+            </CtrlBtn>
+            <CtrlBtn label={`${dict.wZoom} +`} onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.15).toFixed(2)))}>
+              <span className="text-base leading-none">+</span>
+            </CtrlBtn>
+          </div>
         </div>
       </div>
     </Overlay>
+  )
+}
+
+function MiniStepper({ label, value, onChange, min, max }: {
+  label: string; value: number; onChange: (v: number) => void; min: number; max: number
+}) {
+  return (
+    <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
+      <button
+        aria-label={`${label} -`}
+        onClick={() => onChange(Math.max(min, value - 1))}
+        className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+      >−</button>
+      <div className="min-w-11 text-center">
+        <p className="text-[9px] uppercase leading-none text-muted-foreground">{label}</p>
+        <p className="text-sm font-bold leading-tight tz-nums">{value}</p>
+      </div>
+      <button
+        aria-label={`${label} +`}
+        onClick={() => onChange(Math.min(max, value + 1))}
+        className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
+      >+</button>
+    </div>
   )
 }
 
@@ -212,7 +416,7 @@ function CtrlBtn({ children, label, onClick, active }: {
 }) {
   return (
     <button aria-label={label} onClick={onClick}
-      className={cx("tz-press h-11 w-11 rounded-full grid place-items-center",
+      className={cx("tz-press h-9 w-9 rounded-full grid place-items-center",
         active ? "bg-primary text-primary-foreground" : "bg-secondary/70 text-foreground")}>
       {children}
     </button>

@@ -6,6 +6,7 @@ import {
   exName, formatDate, forecastMilestones, bodyViewFor, type Exercise,
 } from "@/lib/taz/data"
 import { extrasFor } from "@/lib/taz/i18n"
+import { GoalsCard } from "@/components/taz/goals-card"
 import { uiFor } from "@/lib/taz/strings"
 import { Ring } from "@/components/taz/ring"
 import { BodyFigure } from "@/components/taz/body-figure"
@@ -16,7 +17,7 @@ import {
 } from "@/components/taz/icons"
 
 export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
-  const { dict, lang, profile, progress, streak, planToday, isCompletedToday, setsFor, repsFor, unitFor, isFinisher } = useTaz()
+  const { dict, lang, profile, progress, streak, planToday, isCompletedToday, setsFor, repsFor, unitFor, isFinisher, energyToday } = useTaz()
   const ex = extrasFor(lang)
   const ui = uiFor(lang)
   const [selected, setSelected] = useState<Exercise | null>(null)
@@ -52,11 +53,13 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
           </Ring>
           <div className="flex-1 space-y-3">
             <StatMini icon={<IconFlame width={16} height={16} />} label={dict.hStreak} value={`${streak}`} tone="warning" />
-            <StatMini icon={<IconBolt width={16} height={16} />} label={ui.energyEstimate} value={`≈${progress.energyToday}`} tone="accent" />
+            <StatMini icon={<IconBolt width={16} height={16} />} label={ui.energyEstimate} value={`≈${energyToday}`} tone="accent" />
             <StatMini icon={<IconCheckCircle width={16} height={16} />} label={dict.hTotalReps} value={`${progress.totalReps}`} tone="success" />
           </div>
         </div>
       </Card>
+
+      <GoalsCard />
 
       <section className="mb-5">
         <SectionTitle action={
@@ -77,7 +80,7 @@ export function HomeScreen({ onTab }: { onTab: (t: string) => void }) {
                 <button key={e.id} onClick={() => openEx(e)} className="tz-press w-full text-left">
                   <Card className={cx("p-3 flex items-center gap-3", isDone && "opacity-70")}>
                     <div className="h-14 w-14 shrink-0 rounded-xl tz-hero-grad grid place-items-center overflow-hidden">
-                      <div className="h-full max-w-9 py-1"><BodyFigure view={bodyViewFor(e)} heat={e.heat} muscles={e.muscles} /></div>
+                      <div className="h-full max-w-9 py-1"><BodyFigure view={bodyViewFor(e)} heat={e.heat} muscles={e.muscles} variant="thumb" bodyShape={profile.bodyShape} /></div>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm tz-clamp-1">

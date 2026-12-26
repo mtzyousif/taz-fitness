@@ -36,6 +36,7 @@ export interface UiStrings {
   changedEasier: string
   changedHarder: string
   changedCardio: string
+  changedCardioNone: string
   changedInjury: string
   changedReset: string
   noChanges: string
@@ -88,6 +89,12 @@ export interface UiStrings {
   carbs: string
   knowledgeVersion: string
   finisher: string
+  shapeTitle: string
+  shapeBody: string
+  shapeChange: string
+  muscleWorking: string
+  muscleAssisting: string
+  muscleInactive: string
 }
 
 const EN: UiStrings = {
@@ -118,9 +125,10 @@ const EN: UiStrings = {
   moreCardio: "Add cardio",
   painIn: "Pain in…",
   resetPlan: "Reset plan changes",
-  changedEasier: "Done: one set off every exercise, and 20% fewer reps.",
+  changedEasier: "Done: one set off every exercise. Reps stay where they are.",
   changedHarder: "Done: one extra set on every exercise.",
   changedCardio: "Done: a conditioning exercise added to every training day.",
+  changedCardioNone: "No second conditioning exercise fits your equipment, so nothing changed.",
   changedInjury: "Done: that region is now protected. Mild takes a set off, moderate swaps the exercise, severe removes it.",
   changedReset: "Done: back to the plan's default sets and reps.",
   noChanges: "No plan changes applied yet. Use the buttons above.",
@@ -159,6 +167,12 @@ const EN: UiStrings = {
   kcal: "kcal", protein: "Protein", fat: "Fat", carbs: "Carbs",
   knowledgeVersion: "Coaching data v{v}",
   finisher: "Finisher",
+  muscleWorking: "Working",
+  muscleAssisting: "Assisting",
+  muscleInactive: "Not involved",
+  shapeTitle: "Your build",
+  shapeBody: "A starting point for the plan, not a measurement. It is not a body-fat estimate and not a health assessment. You can change it any time.",
+  shapeChange: "Change your answer",
 }
 
 const AR: UiStrings = {
@@ -189,9 +203,10 @@ const AR: UiStrings = {
   moreCardio: "ضيف كارديو",
   painIn: "ألم في…",
   resetPlan: "إرجاع الخطة للأصل",
-  changedEasier: "تم: مجموعة أقل من كل تمرين، وتكرارات أقل ٢٠٪.",
+  changedEasier: "تم: مجموعة أقل من كل تمرين. التكرارات زي ما هي.",
   changedHarder: "تم: مجموعة زيادة في كل تمرين.",
   changedCardio: "تم: تمرين لياقة مضاف لكل يوم تدريب.",
+  changedCardioNone: "مفيش تمرين كارديو تاني يناسب أدواتك، فمفيش حاجة اتغيرت.",
   changedInjury: "تم: المنطقة دي بقت محمية. البسيط بيشيل مجموعة، والمتوسط بيستبدل التمرين، والشديد بيشيله.",
   changedReset: "تم: رجعنا للمجموعات والتكرارات الأصلية.",
   noChanges: "مفيش تغييرات في الخطة لحد دلوقتي. استخدم الأزرار فوق.",
@@ -230,6 +245,12 @@ const AR: UiStrings = {
   kcal: "سعرة", protein: "بروتين", fat: "دهون", carbs: "كارب",
   knowledgeVersion: "بيانات التدريب إصدار {v}",
   finisher: "إنهاء",
+  muscleWorking: "يعمل",
+  muscleAssisting: "يساعد",
+  muscleInactive: "غير مشارك",
+  shapeTitle: "بنية جسمك",
+  shapeBody: "دي نقطة بداية للخطة، مش قياس. مش تقدير دهون ومش تقييم صحي. تقدر تغيّرها في أي وقت.",
+  shapeChange: "غيّر إجابتك",
 }
 
 const ZH: UiStrings = {
@@ -257,9 +278,10 @@ const ZH: UiStrings = {
   moreCardio: "增加有氧",
   painIn: "疼痛部位…",
   resetPlan: "恢复默认计划",
-  changedEasier: "已完成：每个动作减少一组，次数减少 20%。",
+  changedEasier: "已完成：每个动作减少一组，次数不变。",
   changedHarder: "已完成：每个动作增加一组。",
   changedCardio: "已完成：每个训练日增加一个体能动作。",
+  changedCardioNone: "没有第二个适合你器械的体能动作，所以没有变化。",
   changedInjury: "已完成：该部位已受保护。轻微减一组，中等替换动作，严重则移除。",
   changedReset: "已完成：恢复默认组数与次数。",
   noChanges: "还没有调整计划。请使用上方按钮。",
@@ -298,6 +320,12 @@ const ZH: UiStrings = {
   kcal: "千卡", protein: "蛋白质", fat: "脂肪", carbs: "碳水",
   knowledgeVersion: "训练数据 v{v}",
   finisher: "收尾",
+  muscleWorking: "主要发力",
+  muscleAssisting: "辅助",
+  muscleInactive: "未参与",
+  shapeTitle: "你的体型",
+  shapeBody: "这是计划的起点，不是测量。它不是体脂估算，也不是健康评估。你可以随时修改。",
+  shapeChange: "修改答案",
 }
 
 const ES: UiStrings = {
@@ -328,9 +356,10 @@ const ES: UiStrings = {
   moreCardio: "Añadir cardio",
   painIn: "Dolor en…",
   resetPlan: "Restablecer el plan",
-  changedEasier: "Hecho: una serie menos en cada ejercicio y 20% menos repeticiones.",
+  changedEasier: "Hecho: una serie menos en cada ejercicio. Las repeticiones no cambian.",
   changedHarder: "Hecho: una serie más en cada ejercicio.",
   changedCardio: "Hecho: un ejercicio de acondicionamiento en cada día de entrenamiento.",
+  changedCardioNone: "Ningún segundo ejercicio de acondicionamiento encaja con tu equipo, así que nada cambió.",
   changedInjury: "Hecho: esa zona queda protegida. Leve quita una serie, moderada cambia el ejercicio, grave lo elimina.",
   changedReset: "Hecho: vuelta a las series y repeticiones por defecto.",
   noChanges: "Aún no hay cambios en el plan. Usa los botones de arriba.",
@@ -369,6 +398,12 @@ const ES: UiStrings = {
   kcal: "kcal", protein: "Proteína", fat: "Grasa", carbs: "Carbohidratos",
   knowledgeVersion: "Datos de entrenamiento v{v}",
   finisher: "Finalizador",
+  muscleWorking: "Trabaja",
+  muscleAssisting: "Asiste",
+  muscleInactive: "Sin participar",
+  shapeTitle: "Tu complexión",
+  shapeBody: "Es un punto de partida para el plan, no una medición. No es una estimación de grasa ni una valoración de salud. Puedes cambiarla cuando quieras.",
+  shapeChange: "Cambiar tu respuesta",
 }
 
 const HI: UiStrings = {
@@ -398,9 +433,10 @@ const HI: UiStrings = {
   moreCardio: "कार्डियो जोड़ें",
   painIn: "दर्द कहाँ…",
   resetPlan: "प्लान रीसेट करें",
-  changedEasier: "हो गया: हर व्यायाम से एक सेट कम, और 20% कम रेप्स।",
+  changedEasier: "हो गया: हर व्यायाम से एक सेट कम। रेप्स वही रहेंगे।",
   changedHarder: "हो गया: हर व्यायाम में एक सेट ज़्यादा।",
   changedCardio: "हो गया: हर ट्रेनिंग दिन में एक कंडीशनिंग व्यायाम जोड़ा।",
+  changedCardioNone: "आपके उपकरणों के लिए दूसरा कंडीशनिंग व्यायाम नहीं है, इसलिए कुछ नहीं बदला।",
   changedInjury: "हो गया: वह हिस्सा सुरक्षित है। हल्का एक सेट कम करता है, मध्यम व्यायाम बदलता है, गंभीर हटा देता है।",
   changedReset: "हो गया: डिफ़ॉल्ट सेट और रेप्स पर वापस।",
   noChanges: "अभी कोई बदलाव नहीं। ऊपर के बटन इस्तेमाल करें।",
@@ -439,6 +475,12 @@ const HI: UiStrings = {
   kcal: "kcal", protein: "प्रोटीन", fat: "फैट", carbs: "कार्ब्स",
   knowledgeVersion: "कोचिंग डेटा v{v}",
   finisher: "फ़िनिशर",
+  muscleWorking: "काम कर रही",
+  muscleAssisting: "सहायक",
+  muscleInactive: "शामिल नहीं",
+  shapeTitle: "आपकी बनावट",
+  shapeBody: "यह प्लान की शुरुआत है, कोई माप नहीं। यह फैट का अनुमान या स्वास्थ्य मूल्यांकन नहीं है। आप इसे कभी भी बदल सकते हैं।",
+  shapeChange: "अपना जवाब बदलें",
 }
 
 const FR: UiStrings = {
@@ -469,9 +511,10 @@ const FR: UiStrings = {
   moreCardio: "Ajouter du cardio",
   painIn: "Douleur à…",
   resetPlan: "Réinitialiser le plan",
-  changedEasier: "Fait : une série de moins par exercice et 20 % de répétitions en moins.",
+  changedEasier: "Fait : une série de moins par exercice. Les répétitions ne changent pas.",
   changedHarder: "Fait : une série de plus par exercice.",
   changedCardio: "Fait : un exercice de conditionnement ajouté chaque jour d'entraînement.",
+  changedCardioNone: "Aucun second exercice de conditionnement ne correspond à votre matériel, donc rien n'a changé.",
   changedInjury: "Fait : cette zone est protégée. Léger retire une série, modéré remplace l'exercice, sévère le supprime.",
   changedReset: "Fait : retour aux séries et répétitions par défaut.",
   noChanges: "Aucun changement de plan pour l'instant. Utilisez les boutons ci-dessus.",
@@ -510,6 +553,12 @@ const FR: UiStrings = {
   kcal: "kcal", protein: "Protéines", fat: "Lipides", carbs: "Glucides",
   knowledgeVersion: "Données d'entraînement v{v}",
   finisher: "Finisher",
+  muscleWorking: "Travaille",
+  muscleAssisting: "Assiste",
+  muscleInactive: "Non sollicité",
+  shapeTitle: "Ta carrure",
+  shapeBody: "Un point de départ pour le plan, pas une mesure. Ce n'est ni une estimation de masse grasse ni une évaluation de santé. Tu peux la changer à tout moment.",
+  shapeChange: "Changer ta réponse",
 }
 
 const UI: Record<Lang, UiStrings> = { en: EN, ar: AR, zh: ZH, es: ES, hi: HI, fr: FR }

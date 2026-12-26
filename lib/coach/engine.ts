@@ -6,9 +6,17 @@
  * sentence lives in the code; every explanation is produced from the knowledge data.
  */
 import {
-  EXERCISES, getExercise, injuryMap, type Exercise, type Goal, type Level, type PlanAnswers,
+  EXERCISES, getExercise, injuryMap, loadInputFrom, weeksTraining,
+  type Exercise, type Goal, type Level, type PlanAnswers,
   type Profile, type RegionId,
 } from "@/lib/taz/data"
+import { planRepRange } from "@/lib/taz/load"
+import {
+  EFFORT_BASE, EFFORT_FIRST_EXPOSURE_DELTA, EFFORT_LATE_POSITION_AFTER,
+  EFFORT_LATE_POSITION_DELTA, EFFORT_MAX, EFFORT_MIN, EFFORT_ROLE_DELTA, FINISHER_POOL,
+  HOLD_BY_MOVEMENT, HOLD_SECONDS, MAX_MOVEMENTS, NOT_PRESCRIBABLE, PATTERNS, ROLE_SETS, SET_RANGE,
+  type Pattern,
+} from "./plan-tables"
 import type { Lang } from "@/lib/taz/i18n"
 import {
   DEFAULT_KNOWLEDGE, type CoachKnowledge, type EquipmentItem, type ExerciseRole, type JointLoad,
@@ -48,6 +56,9 @@ export interface ProgramDay {
 
 export interface NutritionPlan {
   kcal: number
+  /** the protein sources the interview's diet answer selects. It changes these and never the
+   *  numbers, which is exactly what the question promises. */
+  proteinSources: Record<Lang, string>
   proteinG: number
   fatG: number
   carbsG: number
@@ -121,10 +132,60 @@ function blockedLoads(p: Profile, k: CoachKnowledge): Set<JointLoad> {
 }
 
 function usable(e: KnowledgeExercise, p: Profile, k: CoachKnowledge, items: Set<EquipmentItem>, blocked: Set<JointLoad>): boolean {
+  if (NOT_PRESCRIBABLE.includes(e.id)) return false
   if (!e.needs.every((n) => n === "bodyweight" || items.has(n))) return false
   if ((LEVEL_RANK[EXERCISE_LEVEL[e.id] ?? "beginner"] ?? 0) > (LEVEL_RANK[p.level] ?? 0)) return false
   if (e.jointLoad.some((l) => blocked.has(l))) return false
   return Boolean(getExercise(e.id))
+}
+
+/**
+ * Every exercise this profile can actually do, as the plan would pick them. The load tool
+ * uses this so it never offers a weight for a bar the user does not own, or for a movement
+ * an injury has ruled out.
+ */
+export function exercisesForProfile(p: Profile, k: CoachKnowledge): Exercise[] {
+  const items = equipmentItems(p)
+  const blocked = blockedLoads(p, k)
+  const out: Exercise[] = []
+  for (const e of k.exercises) {
+    if (!usable(e, p, k, items, blocked)) continue
+    const ex = getExercise(e.id)
+    if (ex) out.push(ex)
+  }
+  return out
+}
+
+/**
+ * The effort a movement is prescribed at. The level sets the base; the role moves it (the day's
+ * primary movement is the hardest prescribed effort), a movement the person has not done before
+ * sits lower because nobody knows their effort on an unfamiliar lift, and later movements in the
+ * session sit lower again. It answers "why 6 and not 7" for a named movement in a named position.
+ */
+export function effortFor(
+  level: Level,
+  role: ExerciseRole,
+  position: number,
+  firstExposure: boolean,
+): number {
+  // "The primary movement of the day" is one movement, not every movement the catalogue calls
+  // primary: the first one carries the top effort and the rest sit below it.
+  const effective: ExerciseRole = role === "primary" && position > 0 ? "accessory" : role
+  let v = (EFFORT_BASE[level] ?? EFFORT_BASE.beginner) + (EFFORT_ROLE_DELTA[effective] ?? 0)
+  if (firstExposure) v += EFFORT_FIRST_EXPOSURE_DELTA
+  // Position inside the session matters on its own: the same accessory is a harder ask as the
+  // second movement than as the fourth, so each step after the first costs half a point, up to
+  // the table's own late-position floor.
+  if (position > 0) v -= 0.5 * Math.min(position, 2)
+  if (position > EFFORT_LATE_POSITION_AFTER) v += EFFORT_LATE_POSITION_DELTA
+  return Math.max(EFFORT_MIN, Math.min(EFFORT_MAX, Math.round(v * 2) / 2))
+}
+
+/** Sets for a role, inside the guideline range for the level. */
+export function setsFor(level: Level, role: ExerciseRole, landmarkMax: number): number {
+  const [lo, hi] = SET_RANGE[level] ?? SET_RANGE.beginner
+  const want = Math.round(landmarkMax * (ROLE_SETS[role] ?? 0.75))
+  return Math.max(lo, Math.min(hi, want))
 }
 
 /**
@@ -164,11 +225,18 @@ function sessionsFor(answers: PlanAnswers): number {
   return answers.sleepHours < 7 ? Math.max(2, base - 1) : base
 }
 
+/**
+ * Movements per session. The old ladder was 2 to 5, which on a three-day beginner plan gave direct
+ * work to five of the 22 layers and left the major groups below the level band: the volume was
+ * spread over too few muscles rather than being too small. The target is one movement per major
+ * pattern, 2 to 3 sets each, which is 6 to 8 movements and 18 to 24 sets a session - inside the
+ * per-exercise cap the plan already enforces.
+ */
 function exercisesPerSession(minutes: number): number {
-  if (minutes <= 30) return 2
-  if (minutes <= 45) return 3
-  if (minutes <= 60) return 4
-  return 5
+  if (minutes <= 30) return 6
+  if (minutes <= 45) return 6
+  if (minutes <= 60) return 7
+  return 8
 }
 
 function pickForDay(
@@ -176,6 +244,7 @@ function pickForDay(
   pool: KnowledgeExercise[],
   count: number,
   usage: Map<string, number>,
+  level: Level,
 ): KnowledgeExercise[] {
   // Picked greedily, one movement at a time, because the day's own picks change what the next
   // pick is worth: after a squat, another squat-pattern movement is worth less than a hinge.
@@ -184,6 +253,14 @@ function pickForDay(
   const out: KnowledgeExercise[] = []
   const taken = new Set<string>()
   const pickedToday = new Map<RegionId, number>()
+  const caps = MAX_MOVEMENTS[level] ?? MAX_MOVEMENTS.beginner
+  const byPattern = new Map<Pattern, number>()
+  const patternOf = (e: KnowledgeExercise): Pattern | undefined => PATTERNS[e.id]
+  const allowed = (e: KnowledgeExercise): boolean => {
+    const p = patternOf(e)
+    if (!p) return true
+    return (byPattern.get(p) ?? 0) < (caps[p] ?? 99)
+  }
 
   const scoreOf = (e: KnowledgeExercise): number => {
     const primaryHit = focus.includes(e.primary) ? 2 : 0
@@ -202,6 +279,7 @@ function pickForDay(
     let bestScore = 0
     for (const e of pool) {
       if (taken.has(e.id)) continue
+      if (!allowed(e)) continue
       const score = scoreOf(e)
       if (score <= 0) continue
       const better = score > bestScore
@@ -212,6 +290,31 @@ function pickForDay(
     out.push(best)
     taken.add(best.id)
     pickedToday.set(best.primary, (pickedToday.get(best.primary) ?? 0) + 1)
+    const bp = patternOf(best)
+    if (bp) byPattern.set(bp, (byPattern.get(bp) ?? 0) + 1)
+  }
+
+  // The balance rule, enforced on the session rather than checked afterwards: pulling must at
+  // least match pressing. If the greedy pass left more presses than pulls, the last press is
+  // swapped for the best available pull; if there is no pull left, the press is dropped, because
+  // a push-only session is worse than a short one.
+  const countOf = (p: Pattern) => out.filter((e) => patternOf(e) === p).length
+  let guard = 0
+  while (countOf("press") > countOf("pull") && guard++ < 6) {
+    const lastPress = [...out].reverse().find((e) => patternOf(e) === "press")
+    if (!lastPress) break
+    const replacement = pool
+      .filter((e) => patternOf(e) === "pull" && !taken.has(e.id))
+      .sort((x, y) => (usage.get(x.id) ?? 0) - (usage.get(y.id) ?? 0))[0]
+    if (replacement) {
+      const at = out.indexOf(lastPress)
+      out[at] = replacement
+      taken.delete(lastPress.id)
+      taken.add(replacement.id)
+    } else {
+      out.splice(out.indexOf(lastPress), 1)
+      taken.delete(lastPress.id)
+    }
   }
 
   // A day is allowed to be short when the focus genuinely has little left. Only an empty
@@ -238,14 +341,22 @@ function prescribe(
   landmark: { maxSetsPerSession: number },
   knowledge: CoachKnowledge,
   goalRpe: number,
+  repRange: [number, number],
+  position = 0,
 ): ProgramExercise {
   const rx: RolePrescription = knowledge.prescription[role]
-  const [repMin, repMax] = knowledge.progression.repRange[answers.goal]
+  // The load module owns the range (see planRepRange): the level decides it, the goal only
+  // narrows it where the level can carry the narrower range.
+  const [repMin, repMax] = repRange
   const timed = rx.timed || ex.unit === "seconds"
   const sets = Math.max(2, Math.round(landmark.maxSetsPerSession * rx.setFactor))
+  // The module owns the range, so the role cannot extend it: the role chooses a position INSIDE
+  // the range (the day's primary movement at the bottom of it, everything else at the top),
+  // which is why an accessory is 12 and not 16. Isometrics are not rep-counted at all; they take
+  // their duration from the hold table.
   const reps = timed
-    ? (ex.unit === "seconds" ? ex.defaultReps : (rx.holdSeconds ?? 40))
-    : Math.min(30, repMax + rx.repOffset)
+    ? (HOLD_BY_MOVEMENT[ke.id] ?? HOLD_SECONDS[role] ?? (ex.unit === "seconds" ? ex.defaultReps : 30))
+    : (role === "primary" && position === 0 ? repMin : repMax)
   const baseRest = knowledge.progression.restSeconds[answers.goal]
   const restSec = role === "primary" ? baseRest
     : role === "accessory" ? Math.round(baseRest * 0.75)
@@ -276,7 +387,8 @@ export function buildProgram(
   // Conditioning is a finisher, never a main lift: it is chosen separately below.
   const pool = available(knowledge, profile).filter((e) => e.role !== "conditioning")
   const perSession = Math.min(exercisesPerSession(a.sessionMinutes), Math.max(pool.length, 1))
-  const [repMin, repMax] = knowledge.progression.repRange[a.goal]
+  const repRange = planRepRange(loadInputFrom(profile, weeksTraining(profile)), a.goal)
+  const [repMin, repMax] = repRange
   const rest = knowledge.progression.restSeconds[a.goal]
   let rpe = knowledge.progression.rpe[a.experience]
   if (a.sleepHours < 7) rpe = Math.max(5, rpe - 0.5)
@@ -297,24 +409,55 @@ export function buildProgram(
   for (let i = 0; i < sessions; i++) {
     const label = template?.split[i] ?? "full"
     const focus = FOCUS[label] ?? FOCUS.full
-    const picks = pickForDay(focus, pool, perSession, usage)
+    const picks = pickForDay(focus, pool, perSession, usage, a.experience)
     for (const p of picks) usage.set(p.id, (usage.get(p.id) ?? 0) + 1)
-    const exercises = picks.map((ke) => {
+    // The user's own adjustments, applied where the plan is built rather than promised in a
+    // message: "make it easier" takes a set off and 20% off the reps, "make it harder" adds a
+    // set. Bounded so a button cannot walk the plan outside the guideline ceiling.
+    const setDelta = Math.max(-1, Math.min(1, profile.plan?.setDelta ?? 0))
+    const exercises = picks.map((ke, position) => {
       const ex = getExercise(ke.id) as Exercise
-      const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe)
-      return { ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }
+      const pe = prescribe(ke, ex, ke.role, a, landmark, knowledge, rpe, repRange, position)
+      // Sets from the role's share of the level's range, effort from the effort table: the
+      // position and whether this is a first exposure are inputs, not decoration.
+      const firstExposure = (usage.get(ke.id) ?? 0) === 0
+      const sets = Math.max(2, Math.round(setsFor(a.experience, ke.role, landmark.maxSetsPerSession) * deloadFactor))
+      const reps = Math.max(4, Math.round(pe.reps * deloadFactor))
+      return {
+        ...pe,
+        sets: Math.max(1, Math.min(4, sets + setDelta)),
+        // "Easier" takes a set off and leaves the reps where the module put them: fewer reps at
+        // the same load is a heavier set, not an easier one, and stepping outside the range
+        // would hand the decision back to the button.
+        reps,
+        rpe: effortFor(a.experience, ke.role, position, firstExposure),
+      }
     })
     // one conditioning finisher, rotated so the same one does not land every session
     let finishers: ProgramExercise[] = []
-    if (conditioningPool.length > 0) {
-      const next = conditioningPool
+    const finisherPool = conditioningPool.filter((e) => FINISHER_POOL.includes(e.id))
+    if (finisherPool.length > 0) {
+      const next = finisherPool
         .slice()
         .sort((x, y) => (conditioningUsage.get(x.id) ?? 0) - (conditioningUsage.get(y.id) ?? 0))[0]
       if (next) {
         const ex = getExercise(next.id) as Exercise
-        const pe = prescribe(next, ex, "conditioning", a, landmark, knowledge, rpe)
+        const pe = prescribe(next, ex, "conditioning", a, landmark, knowledge, rpe, repRange)
         finishers = [{ ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }]
         conditioningUsage.set(next.id, (conditioningUsage.get(next.id) ?? 0) + 1)
+      }
+      // "Add cardio" means a second conditioning piece on every training day, and it only
+      // claims that when a second one actually exists for this profile's equipment.
+      if (profile.plan?.cardio) {
+        const second = finisherPool
+          .filter((x) => !finishers.some((f) => f.id === x.id))
+          .sort((x, y) => (conditioningUsage.get(x.id) ?? 0) - (conditioningUsage.get(y.id) ?? 0))[0]
+        if (second) {
+          const ex = getExercise(second.id) as Exercise
+          const pe = prescribe(second, ex, "conditioning", a, landmark, knowledge, rpe, repRange)
+          finishers = [...finishers, { ...pe, sets: Math.max(2, Math.round(pe.sets * deloadFactor)) }]
+          conditioningUsage.set(second.id, (conditioningUsage.get(second.id) ?? 0) + 1)
+        }
       }
     }
     // Name the day by what it actually trains: an injured lower body can leave a "lower" day
@@ -444,5 +587,32 @@ export function nutritionPlan(answers: PlanAnswers, profile: Profile, knowledge:
   const proteinG = Math.round(kg * n.proteinPerKg[answers.goal])
   const fatG = Math.round(kg * n.fatPerKg)
   const carbsG = Math.max(0, Math.round((kcal - proteinG * 4 - fatG * 9) / 4))
-  return { kcal, proteinG, fatG, carbsG, maintenanceKcal: maintenance, ratePerWeekKg: rate }
+  const proteinSources: Record<Lang, string> =
+    answers.diet === "vegan"
+      ? {
+          en: "Protein sources: legumes, soy, seitan, nuts and seeds.",
+          ar: "مصادر البروتين: بقوليات، صويا، سيتان، مكسرات وبذور.",
+          zh: "蛋白质来源：豆类、大豆、面筋、坚果和种子。",
+          es: "Fuentes de proteína: legumbres, soja, seitán, frutos secos y semillas.",
+          hi: "प्रोटीन स्रोत: दालें, सोया, सीतान, मेवे और बीज।",
+          fr: "Sources de protéines : légumineuses, soja, seitan, noix et graines.",
+        }
+      : answers.diet === "vegetarian"
+        ? {
+            en: "Protein sources: eggs, dairy, legumes and soy.",
+            ar: "مصادر البروتين: بيض، ألبان، بقوليات وصويا.",
+            zh: "蛋白质来源：鸡蛋、乳制品、豆类和大豆。",
+            es: "Fuentes de proteína: huevos, lácteos, legumbres y soja.",
+            hi: "प्रोटीन स्रोत: अंडे, दूध, दालें और सोया।",
+            fr: "Sources de protéines : œufs, laitages, légumineuses et soja.",
+          }
+        : {
+            en: "Protein sources: poultry, fish, eggs, dairy and legumes.",
+            ar: "مصادر البروتين: دواجن، سمك، بيض، ألبان وبقوليات.",
+            zh: "蛋白质来源：禽肉、鱼、鸡蛋、乳制品和豆类。",
+            es: "Fuentes de proteína: aves, pescado, huevos, lácteos y legumbres.",
+            hi: "प्रोटीन स्रोत: पोल्ट्री, मछली, अंडे, दूध और दालें।",
+            fr: "Sources de protéines : volaille, poisson, œufs, laitages et légumineuses.",
+          }
+  return { kcal, proteinG, fatG, carbsG, maintenanceKcal: maintenance, ratePerWeekKg: rate, proteinSources }
 }

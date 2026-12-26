@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "updated": "2026-12-20",
+  "version": 6,
+  "updated": "2026-12-21",
   "exercises": [
     {
       "id": "pushup",
@@ -1650,27 +1650,42 @@
     {
       "level": "beginner",
       "setsPerWeek": [
-        8,
-        12
+        4,
+        9
       ],
+      "majorGroupSets": [
+        6,
+        9
+      ],
+      "coverageLayers": 8,
       "maxSetsPerSession": 4,
       "startSessions": 3
     },
     {
       "level": "intermediate",
       "setsPerWeek": [
-        12,
-        18
+        8,
+        15
       ],
+      "majorGroupSets": [
+        8,
+        15
+      ],
+      "coverageLayers": 10,
       "maxSetsPerSession": 5,
       "startSessions": 4
     },
     {
       "level": "advanced",
       "setsPerWeek": [
-        16,
-        22
+        10,
+        20
       ],
+      "majorGroupSets": [
+        10,
+        20
+      ],
+      "coverageLayers": 12,
       "maxSetsPerSession": 6,
       "startSessions": 4
     }

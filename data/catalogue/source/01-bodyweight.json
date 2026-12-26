@@ -194,6 +194,11 @@
  },
  {
   "id": "russiantwist",
+  "muscles": {
+   "obliques": 0.85,
+   "abs": 0.5
+  },
+
   "source": "0687",
   "equipment": "home",
   "difficulty": "beginner",
@@ -232,6 +237,10 @@
  },
  {
   "id": "hyperextension",
+  "muscles": {
+   "lower-back": 0.85
+  },
+
   "source": "0489",
   "equipment": "home",
   "difficulty": "beginner",

@@ -1,18 +1,13 @@
 "use client"
 
 import React, { useId, useMemo } from "react"
+import "@/app/anatomy-tokens.css"
 import "@/app/anatomy.css"
 import { TazFigure } from "@/lib/taz/anatomy-figure"
 import { LAYER_REGION, MUSCLE_LAYERS, type MuscleLayer } from "@/lib/taz/muscles"
 import type { RegionId } from "@/lib/taz/data"
-
-/** Kept for the muscle-map legend: green (light) through orange to red (hard). */
-export function heatColor(v: number): string {
-  const t = Math.max(0, Math.min(1, v))
-  const hue = 140 - 140 * t
-  const light = 52 - 6 * t
-  return `hsl(${hue} 85% ${light}%)`
-}
+import { FIGURE_COVERAGE, type FigureCoverage, type FigureVariant } from "@/lib/taz/figure-config"
+import type { BodyShape } from "@/lib/taz/shape"
 
 type Heat = Partial<Record<RegionId, number>>
 
@@ -21,6 +16,13 @@ const PRIMARY_AT = 0.6
 const SECONDARY_AT = 0.4
 
 /**
+ * The figure contract.
+ *
+ * Props are the contract, not the drawing: view, primary, secondary, coverage, variant, zoom.
+ * The SVG inside is a placeholder until the 3D pipeline lands its renders; whatever replaces it
+ * must accept the same props and keep the same three states, so the viewer, the chips and the
+ * legend do not change with it.
+ *
  * The 22-layer figure.
  *
  * Every layer is drawn and named by the anatomy library, so a muscle id colours the shape
@@ -30,6 +32,7 @@ const SECONDARY_AT = 0.4
  */
 export function BodyFigure({
   view, heat = {}, injured = new Set(), onRegion, zoom = 1, primary, secondary, muscles,
+  variant = "viewer", coverage = FIGURE_COVERAGE, bodyShape,
 }: {
   view: "front" | "back"
   heat?: Heat
@@ -39,6 +42,16 @@ export function BodyFigure({
   injured?: Set<RegionId>
   onRegion?: (r: RegionId) => void
   zoom?: number
+  /** viewer: the three-quarter stage. thumb: the flatter, closer framing a grid needs. */
+  variant?: FigureVariant
+  /** one switch for the whole catalogue; see lib/taz/figure-config.ts */
+  coverage?: FigureCoverage
+  /**
+   * The user's self-reported build, one of three bands (lib/taz/shape.ts). The drawn figure has
+   * no body variants yet, so it reads the value and does nothing with it; when the pipeline
+   * ships three bodies this prop is where they arrive. Declared now so nobody retrofits it.
+   */
+  bodyShape?: BodyShape
   primary?: MuscleLayer[]
   secondary?: MuscleLayer[]
 }) {
@@ -106,7 +119,8 @@ export function BodyFigure({
 
   return (
     <div
-      className="tz-anatomy h-full w-full"
+      className={`tz-anatomy tz-figure-${variant} tz-coverage-${coverage} h-full w-full`}
+      data-body-shape={bodyShape ?? "average"}
       onClick={onClick}
       style={{
         cursor: onRegion ? "pointer" : "default",
@@ -118,12 +132,28 @@ export function BodyFigure({
   )
 }
 
-export function HeatLegend({ labels }: { labels: { low: string; high: string } }) {
+/**
+ * The figure's legend: three states, not a gradient. The swatches read the same custom
+ * properties the layers do, so the key cannot drift from the drawing.
+ */
+export function StateLegend({ labels }: { labels: { primary: string; secondary: string; neutral: string } }) {
+  const items = [
+    { label: labels.primary, color: "var(--muscle-primary)", ring: "var(--muscle-primary)" },
+    { label: labels.secondary, color: "var(--muscle-secondary)", ring: "var(--muscle-secondary)" },
+    { label: labels.neutral, color: "var(--muscle-idle)", ring: "var(--muscle-line)" },
+  ]
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-[10px] text-muted-foreground">{labels.low}</span>
-      <span className="h-2 flex-1 rounded-full" style={{ background: "linear-gradient(90deg, hsl(140 85% 50%), hsl(70 85% 50%), hsl(35 85% 50%), hsl(0 85% 48%))" }} />
-      <span className="text-[10px] text-muted-foreground">{labels.high}</span>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {items.map((it) => (
+        <span key={it.label} className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ background: it.color, boxShadow: `inset 0 0 0 1px ${it.ring}` }}
+          />
+          <span className="text-[10px] text-muted-foreground">{it.label}</span>
+        </span>
+      ))}
     </div>
   )
 }

@@ -20,6 +20,7 @@ import {
   sanitizeOneRm, oneRmToBlob,
   KEY_PROFILE, KEY_SETTINGS, KEY_PROGRESS, KEY_COACH, KEY_CHALLENGES, KEY_ONERM,
   todayKey, planSets, planReps, estimateEnergyKcal, estimate1rm, computeStreak,
+  WEIGHT_CAP,
   uid, cleanStr, clampNum, regionLabel, creditMatches, challengeCredit, challengeActive,
   challengeGoal, challengeDays,
   earnedBadgeIds,
@@ -32,6 +33,8 @@ import { loadKnowledge } from "@/lib/coach/loader"
 import { programFor, todayFor, restDaysFor } from "@/lib/coach/plan"
 import type { Program } from "@/lib/coach/engine"
 import { uiFor } from "@/lib/taz/strings"
+import { oneRmFromSet } from "@/lib/taz/load"
+import { energyTodayOf } from "@/lib/taz/goals"
 import { LANG_KEY, type StorageAdapter } from "@/lib/taz/storage"
 
 /**
@@ -159,12 +162,17 @@ interface TazContextValue {
   progress: Progress
   /** consecutive days followed (trained, or rested as prescribed) */
   streak: number
-  logExercise: (ex: Exercise, sets: number, reps: number) => boolean
+  logExercise: (ex: Exercise, sets: number, reps: number, loadKg?: number) => boolean
   isCompletedToday: (id: string) => boolean
   doneToday: number
   // 1RM
   oneRm: OneRmRecord[]
   addOneRm: (exerciseId: string, weight: number, reps: number) => number
+  /** Records a weight entry. `apply` false keeps the current plan numbers (the entry is still
+   *  the record); true moves profile.weight to it, which is what the plan reads. */
+  addWeight: (kg: number, apply: boolean) => void
+  /** today's energy, derived from the log: the only reader of that quantity in the app */
+  energyToday: number
   // plan assistant + injuries
   assistant: CoachMsg[]
   adjustPlan: (action: PlanAction) => void
@@ -440,10 +448,14 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }
 
   const adjustPlan = (action: PlanAction) => {
+    // Only claim what the plan can actually do: "add cardio" needs a second conditioning
+    // movement to exist for this profile's equipment, and if it does not, the app says so
+    // rather than announcing a change that never happened.
+    const conditioningAvailable = knowledge.exercises.filter((e) => e.role === "conditioning").length
     const text =
       action === "easier" ? ui.changedEasier
       : action === "harder" ? ui.changedHarder
-      : action === "cardio" ? ui.changedCardio
+      : action === "cardio" ? (conditioningAvailable > 1 ? ui.changedCardio : ui.changedCardioNone)
       : ui.changedReset
     setProfile((p) => {
       const plan = { ...p.plan }
@@ -483,7 +495,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
    * Log a completed exercise. Idempotent: the same exercise cannot be logged twice in the
    * same local day, so taps and reloads cannot inflate reps or energy.
    */
-  const logExercise = (ex: Exercise, sets: number, reps: number): boolean => {
+  const logExercise = (ex: Exercise, sets: number, reps: number, loadKg?: number): boolean => {
     const tk = todayKey()
     const pr = progressRef.current
     const alreadyToday = pr.completedDate === tk && pr.completedToday.includes(ex.id)
@@ -507,7 +519,15 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
       next.lastWorkoutDate = tk
       next.totalWorkouts = next.totalWorkouts + 1
     }
-    const entry = { id: uid(), at: Date.now(), exerciseId: ex.id, sets: s, reps: r, unit: ex.unit, energy }
+    // The weight is part of the record now, because the next session reads it. A value outside
+    // what a person can lift is dropped, not clamped: a corrupt number must not become advice.
+    const load = typeof loadKg === "number" && Number.isFinite(loadKg) && loadKg > 0 && loadKg <= 500
+      ? Math.round(loadKg * 2) / 2
+      : undefined
+    const entry = {
+      id: uid(), at: Date.now(), exerciseId: ex.id, sets: s, reps: r, unit: ex.unit, energy,
+      ...(load === undefined ? {} : { loadKg: load }),
+    }
     next.logs = [...next.logs, entry].slice(-60)
     next.streak = computeStreak(profileRef.current, next.logs)
     setProgress(next)
@@ -542,9 +562,25 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     return progress.completedToday.includes(id)
   }
   const doneToday = progress.completedDate === todayKey() ? progress.completedToday.length : 0
+  // One source for today's energy: the log. The stored running total is still written for older
+  // records, but nothing reads it any more.
+  const energyToday = useMemo(() => energyTodayOf(progress), [progress])
+
+  const addWeight = (kg: number, apply: boolean) => {
+    setProfile((p) => {
+      const entry = { id: uid(), at: Date.now(), kg: clampNum(kg, 25, 350, p.weight) }
+      const weights = [...(p.weights ?? []), entry].slice(-WEIGHT_CAP)
+      const next: Profile = { ...p, weights, weight: apply ? entry.kg : p.weight }
+      saveProfile(next, true)
+      return next
+    })
+  }
 
   const addOneRm = (exerciseId: string, weight: number, reps: number): number => {
-    const value = estimate1rm(weight, reps)
+    // Inside the 3 to 8 rep calibration window the estimate averages the two published
+    // equations (TRAINING-LOAD-SPEC §2.3); outside it, the single Epley estimate the app has
+    // always used, so an old record keeps its meaning.
+    const value = oneRmFromSet(weight, reps) ?? estimate1rm(weight, reps)
     const rec: OneRmRecord = { id: uid(), exerciseId, value, at: Date.now() }
     const next = [...oneRmRef.current, rec].slice(-40)
     setOneRm(next)
@@ -590,7 +626,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     profile, completeOnboarding, updateProfile, resetOnboarding, hasPlan,
     planToday, program, knowledge, saveAnswers, setsFor, repsFor, unitFor, isFinisher,
     progress, streak, logExercise, isCompletedToday, doneToday,
-    oneRm, addOneRm,
+    oneRm, addOneRm, addWeight, energyToday,
     assistant, adjustPlan, addInjury, setInjurySeverity, removeInjury,
     challenges, joinTemplate, leaveChallenge, createChallenge,
     earnedBadges,

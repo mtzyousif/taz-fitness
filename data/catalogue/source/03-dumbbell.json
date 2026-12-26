@@ -156,6 +156,11 @@
  },
  {
   "id": "dbhammercurl",
+  "muscles": {
+   "forearms": 0.7,
+   "biceps": 0.6
+  },
+
   "source": "0313",
   "equipment": "home",
   "difficulty": "beginner",
@@ -305,6 +310,11 @@
  },
  {
   "id": "dbsidebend",
+  "muscles": {
+   "obliques": 0.9,
+   "abs": 0.35
+  },
+
   "source": "0407",
   "equipment": "home",
   "difficulty": "beginner",
@@ -343,6 +353,12 @@
  },
  {
   "id": "dbsldl",
+  "muscles": {
+   "glutes": 0.85,
+   "hamstrings": 0.45,
+   "lower-back": 0.35
+  },
+
   "source": "1757",
   "equipment": "home",
   "difficulty": "intermediate",

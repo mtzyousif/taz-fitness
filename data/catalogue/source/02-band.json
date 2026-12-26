@@ -235,6 +235,12 @@
  },
  {
   "id": "bandpullthrough",
+  "muscles": {
+   "glutes": 0.9,
+   "hamstrings": 0.45,
+   "lower-back": 0.3
+  },
+
   "source": "0991",
   "equipment": "home",
   "difficulty": "beginner",
@@ -273,6 +279,12 @@
  },
  {
   "id": "bandstifflegdeadlift",
+  "muscles": {
+   "hamstrings": 0.85,
+   "glutes": 0.6,
+   "lower-back": 0.4
+  },
+
   "source": "1009",
   "equipment": "home",
   "difficulty": "beginner",

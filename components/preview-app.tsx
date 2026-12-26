@@ -15,11 +15,12 @@ const DEMO_PROFILE: Profile = {
   injuries: [{ region: "back", severity: "moderate" }],
   equipment: "home",
   weight: 78,
+  body: { age: 34, sex: "male", heightCm: 178 },
   level: "intermediate",
   goal: "strength",
   targetDate: dayOffsetKey(56),
   plan: { setDelta: 0, cardio: false },
-  equipmentItems: ["bodyweight", "band"],
+  equipmentItems: ["bodyweight", "band", "dumbbell", "barbell", "bench"],
   answers: { goal: "strength", daysPerWeek: 4, sessionMinutes: 50, experience: "intermediate", sleepHours: 7.5, activity: "moderate", diet: "none" },
   createdAt: 1766000000000,
 }
@@ -40,7 +41,7 @@ const DEMO_PROGRESS: Partial<Progress> = {
   totalReps: 620,
   totalHoldSeconds: 240,
   totalWorkouts: 11,
-  energyToday: 92,
+  energyToday: 28,
   completedToday: ["pushup"],
   logs: [
     ...DEMO_LOGS,

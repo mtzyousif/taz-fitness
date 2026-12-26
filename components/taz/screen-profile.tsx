@@ -9,6 +9,10 @@ import {
 import { LANGUAGES, langDir, extrasFor, type Lang } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
 import { Button, Card, Pill, SectionTitle, cx } from "@/components/taz/ui"
+import { ShapePicker } from "@/components/taz/shape-picker"
+import { LoadSetupSheet } from "@/components/taz/load-tool"
+import { WeightSheet } from "@/components/taz/weight-log"
+import { loadStringsFor } from "@/lib/taz/load-strings"
 import { Sheet } from "@/components/taz/feedback"
 import {
   IconUser, IconGlobe, IconMedal, IconLock, IconCheck, IconCheckCircle,
@@ -29,12 +33,16 @@ function detectUsername(): string | null {
 export function ProfileScreen() {
   const {
     dict, lang, setLang, progress, streak, profile, mode,
-    addInjury, setInjurySeverity, removeInjury, earnedBadges, resetOnboarding,
+    addInjury, setInjurySeverity, removeInjury, earnedBadges, resetOnboarding, updateProfile,
   } = useTaz()
   const ui = uiFor(lang)
+  const ls = loadStringsFor(lang)
   const extras = extrasFor(lang)
   const [langOpen, setLangOpen] = useState(false)
   const [injuryOpen, setInjuryOpen] = useState(false)
+  const [shapeOpen, setShapeOpen] = useState(false)
+  const [numbersOpen, setNumbersOpen] = useState(false)
+  const [weightOpen, setWeightOpen] = useState(false)
   const [newRegion, setNewRegion] = useState<RegionId | null>(null)
   const [newSeverity, setNewSeverity] = useState<Severity>("moderate")
   const username = useMemo(() => detectUsername(), [])
@@ -118,6 +126,49 @@ export function ProfileScreen() {
         </div>
       )}
 
+      {/* body shape: editable, never shown back as a label */}
+      <SectionTitle>{ui.shapeTitle}</SectionTitle>
+      <Card className="p-4 mb-5">
+        <p className="text-[11px] leading-relaxed text-muted-foreground text-pretty">{ui.shapeBody}</p>
+        <button
+          onClick={() => setShapeOpen(true)}
+          className="tz-press mt-3 rounded-xl border border-border/60 bg-secondary/50 px-3 py-2 text-xs font-semibold"
+        >
+          {ui.shapeChange}
+        </button>
+      </Card>
+
+      {/* your numbers: the load model's inputs, editable, never shown back as a label */}
+      <SectionTitle>{ls.profileRow}</SectionTitle>
+      <Card className="p-4 mb-5">
+        <p className="text-[11px] leading-relaxed text-muted-foreground text-pretty">{ls.profileRowHint}</p>
+        <button
+          onClick={() => setNumbersOpen(true)}
+          className="tz-press mt-3 rounded-xl border border-border/60 bg-secondary/50 px-3 py-2 text-xs font-semibold"
+        >
+          {ls.setupTitle}
+        </button>
+      </Card>
+
+      <LoadSetupSheet open={numbersOpen} onClose={() => setNumbersOpen(false)} />
+
+      {/* the weight log: entries are the record, the plan reads the latest one */}
+      <SectionTitle>{ls.weightTitle}</SectionTitle>
+      <Card className="p-4 mb-5">
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] leading-relaxed text-muted-foreground text-pretty">{ls.weightBody}</p>
+          <span className="ms-3 text-lg font-black tz-nums shrink-0" dir="ltr">{profile.weight} kg</span>
+        </div>
+        <button
+          onClick={() => setWeightOpen(true)}
+          className="tz-press mt-3 rounded-xl border border-border/60 bg-secondary/50 px-3 py-2 text-xs font-semibold"
+        >
+          {ls.profileWeightRow}
+        </button>
+      </Card>
+
+      <WeightSheet open={weightOpen} onClose={() => setWeightOpen(false)} />
+
       {/* achievements */}
       <section className="mb-5">
         <SectionTitle action={<Pill tone="neutral">{earnedBadges.size}/{BADGES.length}</Pill>}>
@@ -161,6 +212,17 @@ export function ProfileScreen() {
               {lang === l.id ? <IconCheck width={18} height={18} className="text-primary" /> : null}
             </button>
           ))}
+        </div>
+      </Sheet>
+
+      <Sheet open={shapeOpen} onClose={() => setShapeOpen(false)} title={ui.shapeTitle}>
+        <div className="p-4">
+          <ShapePicker
+            value={profile.bodyShape}
+            onChange={(v) => { updateProfile({ bodyShape: v }); setShapeOpen(false) }}
+            lang={lang}
+            heading={false}
+          />
         </div>
       </Sheet>
 
