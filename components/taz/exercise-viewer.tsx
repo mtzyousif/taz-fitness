@@ -229,11 +229,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               </p>
               {lastLoad ? (
                 <p className="mt-1 text-[11px] text-muted-foreground">
-                  {eq.lastTime}: {formatLoad(lastLoad.kg, unitSystem).text}
+                  {eq.lastTime}: <span dir="ltr" className="tz-nums">{formatLoad(lastLoad.kg, unitSystem).text}</span>
                 </p>
               ) : startKg !== null ? (
                 <p className="mt-1 text-[11px] text-muted-foreground">
-                  {eq.startWith}: {formatLoad(startKg, unitSystem).text}
+                  {eq.startWith}: <span dir="ltr" className="tz-nums">{formatLoad(startKg, unitSystem).text}</span>
                 </p>
               ) : null}
             </div>
