@@ -12,7 +12,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 
 import {
-  CABLE_IDS, defaultSetup, effectiveFromPin, formatLoad, incrementKg, owns, pinFromEffective,
+  CABLE_IDS, EQUIPMENT_ID_SET, defaultSetup, effectiveFromPin, formatLoad, incrementKg, owns, pinFromEffective,
   roundToStep, sanitizeEquipmentItems, sanitizeSetup, startingLoadKg, toDisplay, toKg,
   type EquipmentId,
 } from "../lib/taz/equipment"
@@ -98,9 +98,18 @@ test("every machine and every cable station is its own item", () => {
     Object.values(EXERCISE_EQUIPMENT).flatMap((r) => r.needs).filter((n) => n.startsWith("machine_")),
   )
   assert.ok(machineNeeds.size >= 11, `expected the machines to have separate identities, saw ${machineNeeds.size}`)
-  for (const cable of CABLE_IDS) {
-    assert.ok(EXERCISE_EQUIPMENT.cablerow.needs.includes("cable_low") || EXERCISE_EQUIPMENT.cablerow.needs.includes(cable))
-  }
+  // The loop here used to assert `cablerow needs cable_low OR needs this cable`, which is true on
+  // the first branch for every cable, so it could never fail. This one asks the question that can:
+  // which movements name each station.
+  for (const cable of CABLE_IDS) assert.ok(EQUIPMENT_ID_SET.has(cable), `${cable} is not an equipment item`)
+  const usersOf = (id: EquipmentId) =>
+    Object.entries(EXERCISE_EQUIPMENT).filter(([, row]) => row.needs.includes(id)).map(([key]) => key).sort()
+  assert.deepEqual(usersOf("cable_low"), ["cablerow"], "the low pulley is the row")
+  assert.deepEqual(usersOf("cable_high"), ["cablepushdown", "latpulldown"], "the high pulley is the pushdown and the pulldown")
+  // No movement is written for the functional trainer yet. That is a real gap, not a passing test:
+  // it is offered as equipment, so this fails the day a movement is added for it and makes someone
+  // check that the station's own ratio is used, and it fails today if one is claimed without it.
+  assert.deepEqual(usersOf("cable_functional"), [], "the functional trainer has no movement of its own yet")
   assert.deepEqual(EXERCISE_EQUIPMENT.cablerow.needs, ["cable_low"])
   assert.deepEqual(EXERCISE_EQUIPMENT.latpulldown.needs, ["cable_high"])
   assert.deepEqual(EXERCISE_EQUIPMENT.cablepushdown.needs, ["cable_high"])
