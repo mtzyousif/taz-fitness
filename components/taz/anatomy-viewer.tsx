@@ -429,19 +429,15 @@ function measureFraming(scene: THREE.Object3D): Framing | null {
   const box = new THREE.Box3()
   const point = new THREE.Vector3()
   scene.traverse((object) => {
-    // The bones give the joints. The head is a mesh with no bone of its own at the top of the
-    // skull, so a bones-only box stops at the neck and the fit cuts the head off - which is
-    // exactly what it did. A skinned mesh's posed box closes that gap; its bind-pose box does not,
-    // so it is recomputed from the current pose rather than read from the geometry.
+    // The bones give the joints. The top of the skull is a mesh, not a joint, so a bones-only box
+    // stops at the neck and the fit cuts the head off. A skinned mesh's box cannot close that gap:
+    // three computes it from the bind pose, which is the standing figure even when the clip has the
+    // body bent over. So the box is the bones plus a head allowance above the topmost joint.
     if ((object as THREE.Bone).isBone) box.expandByPoint(object.getWorldPosition(point))
-    const skinned = object as THREE.SkinnedMesh
-    if (skinned.isSkinnedMesh && skinned.computeBoundingBox) {
-      skinned.computeBoundingBox()
-      const posed = skinned.boundingBox
-      if (posed && !posed.isEmpty()) box.union(posed.clone().applyMatrix4(skinned.matrixWorld))
-    }
   })
   if (box.isEmpty()) return null
+  const boneHeight = Math.max(box.max.y - box.min.y, 0.2)
+  box.max.y += boneHeight * 0.1
   const sphere = box.getBoundingSphere(new THREE.Sphere())
   return {
     center: [sphere.center.x, sphere.center.y, sphere.center.z],
@@ -562,7 +558,7 @@ function RigScene({
 function CameraRig({
   view, zoom, framing, controls,
 }: { view: CameraPreset; zoom: number; framing: Framing | null; controls: React.RefObject<any> }) {
-  const { camera } = useThree()
+  const { camera, gl, scene: threeScene, size } = useThree()
 
   React.useEffect(() => {
     const preset = CAMERA_PRESETS[view] ?? CAMERA_PRESETS.front
@@ -613,7 +609,7 @@ function CameraRig({
       orbit.target.copy(target)
       orbit.update()
     }
-  }, [view, zoom, framing, camera, controls])
+  }, [view, zoom, framing, camera, controls, size.width, size.height])
 
   return null
 }
