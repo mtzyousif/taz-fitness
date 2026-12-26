@@ -417,7 +417,7 @@ function Equipment({ scene, props }: { scene: THREE.Object3D; props: PropSpec[] 
 
 /* ------------------------------------------------------------------ scene */
 
-export type Framing = { center: [number, number, number]; radius: number }
+export type Framing = { center: [number, number, number]; radius: number; top: number; bottom: number; halfWidth: number }
 
 /**
  * Where the body actually is in the pose it is in. A push-up is a body lying on the floor and a
@@ -429,13 +429,27 @@ function measureFraming(scene: THREE.Object3D): Framing | null {
   const box = new THREE.Box3()
   const point = new THREE.Vector3()
   scene.traverse((object) => {
-    // The bones, not the mesh boxes: a skinned mesh's box is its bind pose, and a bind pose that
-    // reaches a metre below the feet frames the figure on the floor instead of on the body.
+    // The bones give the joints. The head is a mesh with no bone of its own at the top of the
+    // skull, so a bones-only box stops at the neck and the fit cuts the head off - which is
+    // exactly what it did. A skinned mesh's posed box closes that gap; its bind-pose box does not,
+    // so it is recomputed from the current pose rather than read from the geometry.
     if ((object as THREE.Bone).isBone) box.expandByPoint(object.getWorldPosition(point))
+    const skinned = object as THREE.SkinnedMesh
+    if (skinned.isSkinnedMesh && skinned.computeBoundingBox) {
+      skinned.computeBoundingBox()
+      const posed = skinned.boundingBox
+      if (posed && !posed.isEmpty()) box.union(posed.clone().applyMatrix4(skinned.matrixWorld))
+    }
   })
   if (box.isEmpty()) return null
   const sphere = box.getBoundingSphere(new THREE.Sphere())
-  return { center: [sphere.center.x, sphere.center.y, sphere.center.z], radius: Math.max(sphere.radius, 0.35) }
+  return {
+    center: [sphere.center.x, sphere.center.y, sphere.center.z],
+    radius: Math.max(sphere.radius, 0.35),
+    top: box.max.y,
+    bottom: box.min.y,
+    halfWidth: Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2,
+  }
 }
 
 type RigSceneProps = {
@@ -552,21 +566,47 @@ function CameraRig({
 
   React.useEffect(() => {
     const preset = CAMERA_PRESETS[view] ?? CAMERA_PRESETS.front
-    const presetTarget = new THREE.Vector3(...preset.target)
-    const direction = new THREE.Vector3(...preset.position).sub(presetTarget).normalize()
-    const target = framing ? new THREE.Vector3(...framing.center) : presetTarget
-    // Fit the body to the viewport instead of a fixed multiple of its radius: a sphere fits when
-    // the distance covers it in both the vertical and the horizontal field of view, and the
-    // stage is wider than it is tall on a phone.
     const perspective = camera as THREE.PerspectiveCamera
-    const vertical = THREE.MathUtils.degToRad((perspective.fov ?? 35) / 2)
-    const horizontal = Math.atan(Math.tan(vertical) * Math.max(perspective.aspect ?? 1, 0.2))
-    const fit = framing ? (framing.radius / Math.sin(Math.min(vertical, horizontal))) * 1.12 : 0
-    const distance = framing
-      ? fit
-      : new THREE.Vector3(...preset.position).distanceTo(presetTarget)
+    // A long lens: a wide one inflates the near limb and warps the body at the frame edge.
+    const fov = THREE.MathUtils.clamp(perspective.fov || 33, 30, 35)
+    if (Math.abs(perspective.fov - fov) > 0.01) {
+      perspective.fov = fov
+      perspective.updateProjectionMatrix()
+    }
+    const halfVertical = THREE.MathUtils.degToRad(fov / 2)
+    const halfHorizontal = Math.atan(Math.tan(halfVertical) * Math.max(perspective.aspect || 1, 0.2))
+
+    if (!framing) {
+      const presetTarget = new THREE.Vector3(...preset.target)
+      const direction = new THREE.Vector3(...preset.position).sub(presetTarget).normalize()
+      const distance = new THREE.Vector3(...preset.position).distanceTo(presetTarget)
+      camera.position.copy(presetTarget).addScaledVector(direction, distance / Math.max(zoom, 0.2))
+      camera.lookAt(presetTarget)
+      return
+    }
+
+    const height = Math.max(framing.top - framing.bottom, 0.5)
+    // Waist to lower chest: the angle a squat and a lateral raise both read from, and it does not
+    // foreshorten the legs the way a chest-high camera does.
+    const eyeY = framing.bottom + height * 0.55
+    const target = new THREE.Vector3(framing.center[0], eyeY, framing.center[2])
+    // Three-quarter, 32 degrees off the front axis, so the movement reads in depth.
+    const azimuth = view === "back" ? Math.PI - 0.56 : view === "side" ? Math.PI / 2 : 0.56
+    const direction = new THREE.Vector3(Math.sin(azimuth), 0, Math.cos(azimuth)).normalize()
+
+    // Fit both axes, with headroom above the head and a little air under the feet. The smaller
+    // half-angle decides, which on a tall narrow canvas is the horizontal one.
+    const above = (framing.top - eyeY) * 1.08
+    const below = (eyeY - framing.bottom) * 1.05
+    const distance = Math.max(
+      above / Math.tan(halfVertical),
+      below / Math.tan(halfVertical),
+      (framing.halfWidth * 1.05) / Math.tan(halfHorizontal),
+    )
 
     camera.position.copy(target).addScaledVector(direction, distance / Math.max(zoom, 0.2))
+    // Level, or a hair up at the body: never looking down on it.
+    camera.position.y = eyeY + height * 0.02
     camera.lookAt(target)
     const orbit = controls.current
     if (orbit) {
