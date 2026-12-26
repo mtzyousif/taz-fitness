@@ -113,7 +113,7 @@ export function layerForMuscle(id: string | undefined, part: string | null | und
 export const MODEL_URL = asset("/anatomy/body.rig.glb")
 export const clipUrl = (slug: string) => asset(`/anatomy/clips/${slug}.glb`)
 
-export type CameraPreset = "front" | "back" | "side"
+export type CameraPreset = "front" | "quarter" | "back" | "side"
 
 /**
  * The figure stands at the origin, about 1.75 m tall with the hips near 0.94 m, facing +Z.
@@ -122,11 +122,12 @@ export type CameraPreset = "front" | "back" | "side"
  */
 export const CAMERA_PRESETS: Record<CameraPreset, { position: Vec3; target: Vec3 }> = {
   front: { position: [0, 1.0, 3.2], target: [0, 0.9, 0] },
+  quarter: { position: [1.7, 1.0, 2.7], target: [0, 0.9, 0] },
   back: { position: [0, 1.0, -3.2], target: [0, 0.9, 0] },
   side: { position: [3.2, 1.0, 0], target: [0, 0.9, 0] },
 }
 
-export const CAMERA_LABELS: Record<CameraPreset, string> = { front: "Front", back: "Back", side: "Side" }
+export const CAMERA_LABELS: Record<CameraPreset, string> = { front: "Front", quarter: "Three-quarter", back: "Back", side: "Side" }
 
 /**
  * Which exercise animation to play for which movement of the app.
@@ -138,6 +139,23 @@ export const CAMERA_LABELS: Record<CameraPreset, string> = { front: "Front", bac
  * with no honest match - burpee, mountain climber, running, the day plans - have no entry, and
  * the viewer plays nothing rather than the wrong thing.
  */
+/**
+ * The angle that shows the movement rather than the pose.
+ *
+ * A squat and a deadlift are read from the side: depth and spinal angle are the point. A lateral
+ * raise and a curl are read from the front, where arm height and symmetry are the point.
+ * Everything else gets the three-quarter default, which reads in depth without hiding a side.
+ */
+const HINGE = /squat|deadlift|hinge|romanian|good-?morning|hip-thrust|lunge|step-up|bridge|calf-raise/
+const SYMMETRY = /lateral-raise|front-raise|curl|fly|pushdown|extension|shrug|press|row|pulldown|pull-up|dip/
+
+export function cameraForExercise(exerciseId: string): CameraPreset {
+  const clip = CLIP_FOR_EXERCISE[exerciseId]?.clip ?? exerciseId
+  if (HINGE.test(clip)) return "side"
+  if (SYMMETRY.test(clip)) return "front"
+  return "quarter"
+}
+
 const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean }> = {
   "backextension": { clip: "back-extension" },
   "bandbenchpress": { clip: "bench-press", approximate: true },

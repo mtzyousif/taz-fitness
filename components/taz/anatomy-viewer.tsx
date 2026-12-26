@@ -448,6 +448,81 @@ function measureFraming(scene: THREE.Object3D): Framing | null {
   }
 }
 
+/**
+ * The box the whole rep occupies, not the box of one frame.
+ *
+ * A fit that covers only the pose on screen crops the moment the movement extends: a lateral raise
+ * at the top, a squat at the bottom. So the clip is sampled across its duration, the bones are
+ * unioned at every sample, a head allowance is added above the topmost joint (the skull is a mesh,
+ * not a joint) and the equipment is allowed for from the clip's own prop lengths.
+ */
+function measureEnvelope(
+  scene: THREE.Object3D,
+  mixer: THREE.AnimationMixer,
+  action: THREE.AnimationAction,
+  duration: number,
+  props: PropSpec[] | undefined,
+  floor: Framing | null,
+): Framing | null {
+  const box = new THREE.Box3()
+  const point = new THREE.Vector3()
+  const samples = 16
+  const restore = action.time
+  // The rest pose is the body's own extent, and it is the floor the frame may not go below: a
+  // clip whose bones are incomplete (a curl that barely moves the hips, a clip with a missing
+  // joint) would otherwise produce a box smaller than the figure and crop it.
+  scene.updateMatrixWorld(true)
+  scene.traverse((object) => {
+    if ((object as THREE.Bone).isBone) box.expandByPoint(object.getWorldPosition(point))
+  })
+  for (let i = 0; i < samples; i += 1) {
+    // Advance the mixer by a real delta: setting the action's time and stepping by zero sampled
+    // the same frame every time, so the "envelope" was the pose on screen and a movement that
+    // rises above it was cropped.
+    mixer.update(duration / samples)
+    scene.updateMatrixWorld(true)
+    scene.traverse((object) => {
+      if ((object as THREE.Bone).isBone) box.expandByPoint(object.getWorldPosition(point))
+    })
+  }
+  action.time = restore
+  mixer.update(0)
+  if (box.isEmpty()) return null
+
+  // The standing rest pose is the floor the frame may not go below: a bent-over clip on its own
+  // produces a box shorter than the body, and the head and legs fall outside it.
+  if (floor) {
+    box.min.y = Math.min(box.min.y, floor.bottom)
+    box.max.y = Math.max(box.max.y, floor.top)
+    box.min.x = Math.min(box.min.x, floor.center[0] - floor.halfWidth)
+    box.max.x = Math.max(box.max.x, floor.center[0] + floor.halfWidth)
+    box.min.z = Math.min(box.min.z, floor.center[2] - floor.halfWidth)
+    box.max.z = Math.max(box.max.z, floor.center[2] + floor.halfWidth)
+  }
+  const boneHeight = Math.max(box.max.y - box.min.y, 0.2)
+  box.max.y += boneHeight * 0.1
+  // the equipment: a bar reaches half its length past the hands, a dumbbell half its own length,
+  // a bench is a slab under the body
+  let pad = 0
+  for (const spec of props ?? []) {
+    if (spec.type === "bar") pad = Math.max(pad, (spec.length ?? 2) / 2)
+    else if (spec.type === "dumbbell" || spec.type === "kettlebell") pad = Math.max(pad, (spec.length ?? 0.32) / 2)
+    else if (spec.type === "box" || spec.type === "slab") pad = Math.max(pad, 0.3)
+  }
+  box.min.x -= pad * 0.5
+  box.max.x += pad * 0.5
+  box.min.z -= pad * 0.5
+  box.max.z += pad * 0.5
+  const sphere = box.getBoundingSphere(new THREE.Sphere())
+  return {
+    center: [sphere.center.x, sphere.center.y, sphere.center.z],
+    radius: Math.max(sphere.radius, 0.35),
+    top: box.max.y,
+    bottom: box.min.y,
+    halfWidth: Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2,
+  }
+}
+
 type RigSceneProps = {
   scene: THREE.Object3D
   clipSlug: string | null
@@ -470,11 +545,17 @@ function RigScene({
   const mixer = React.useMemo(() => new THREE.AnimationMixer(scene), [scene])
   const action = React.useRef<THREE.AnimationAction | null>(null)
   const duration = React.useRef(1)
+  // measured once, before any clip is applied, so it is the body's own extent
+  const restRef = React.useRef<Framing | null>(null)
   const lastReported = React.useRef(-1)
   const [props, setProps] = React.useState<PropSpec[] | undefined>(undefined)
 
   const primaryKey = primary.join(",")
   const secondaryKey = secondary.join(",")
+
+  React.useEffect(() => {
+    if (!restRef.current) restRef.current = measureFraming(scene)
+  }, [scene])
 
   React.useEffect(() => {
     applyHighlight(scene, new Set(primary), new Set(secondary), showSkeleton)
@@ -517,7 +598,8 @@ function RigScene({
         setProps(clipSpec.props)
         onClip?.(clipSpec)
         mixer.update(0)
-        const framing = measureFraming(scene)
+        const framing = measureEnvelope(scene, mixer, next, duration.current, clipSpec.props, restRef.current)
+          ?? measureFraming(scene)
         if (framing) onFraming?.(framing)
       })
       .catch((error: unknown) => {
@@ -558,18 +640,18 @@ function RigScene({
 function CameraRig({
   view, zoom, framing, controls,
 }: { view: CameraPreset; zoom: number; framing: Framing | null; controls: React.RefObject<any> }) {
-  const { camera, gl, scene: threeScene, size } = useThree()
+  const { camera } = useThree()
 
   React.useEffect(() => {
     const preset = CAMERA_PRESETS[view] ?? CAMERA_PRESETS.front
     const perspective = camera as THREE.PerspectiveCamera
-    // A long lens: a wide one inflates the near limb and warps the body at the frame edge.
-    const fov = THREE.MathUtils.clamp(perspective.fov || 33, 30, 35)
-    if (Math.abs(perspective.fov - fov) > 0.01) {
-      perspective.fov = fov
+    // 32 degrees vertical: long enough that the near limb is not inflated and the body does not
+    // warp at the frame edge.
+    if (Math.abs(perspective.fov - 32) > 0.01) {
+      perspective.fov = 32
       perspective.updateProjectionMatrix()
     }
-    const halfVertical = THREE.MathUtils.degToRad(fov / 2)
+    const halfVertical = THREE.MathUtils.degToRad(32 / 2)
     const halfHorizontal = Math.atan(Math.tan(halfVertical) * Math.max(perspective.aspect || 1, 0.2))
 
     if (!framing) {
@@ -581,35 +663,31 @@ function CameraRig({
       return
     }
 
-    const height = Math.max(framing.top - framing.bottom, 0.5)
-    // Waist to lower chest: the angle a squat and a lateral raise both read from, and it does not
-    // foreshorten the legs the way a chest-high camera does.
-    const eyeY = framing.bottom + height * 0.55
+    const height = Math.max(framing.top - framing.bottom, 0.3)
+    // A standing lift fills 78-85 percent of the frame; floor and seated work 65-75 percent,
+    // because a body lying down reads worse when it is pushed to the edges.
+    // The union box of the whole clip fills 82 percent of the frame for a standing lift and 70 for
+    // floor or seated work; the head keeps 8.5 percent above it and the floor 9 percent below.
+    const fill = height >= 1.2 ? 0.82 : 0.7
+    const visibleHeight = height / fill
+    const eyeY = framing.top + visibleHeight * 0.085 - visibleHeight / 2
     const target = new THREE.Vector3(framing.center[0], eyeY, framing.center[2])
-    // Three-quarter, 32 degrees off the front axis, so the movement reads in depth.
-    const azimuth = view === "back" ? Math.PI - 0.56 : view === "side" ? Math.PI / 2 : 0.56
+    const azimuth = view === "back" ? Math.PI : view === "side" ? Math.PI / 2 : view === "front" ? 0 : 0.56
     const direction = new THREE.Vector3(Math.sin(azimuth), 0, Math.cos(azimuth)).normalize()
-
-    // Fit both axes, with headroom above the head and a little air under the feet. The smaller
-    // half-angle decides, which on a tall narrow canvas is the horizontal one.
-    const above = (framing.top - eyeY) * 1.08
-    const below = (eyeY - framing.bottom) * 1.05
     const distance = Math.max(
-      above / Math.tan(halfVertical),
-      below / Math.tan(halfVertical),
-      (framing.halfWidth * 1.05) / Math.tan(halfHorizontal),
+      visibleHeight / (2 * Math.tan(halfVertical)),
+      framing.halfWidth / Math.tan(halfHorizontal),
     )
 
     camera.position.copy(target).addScaledVector(direction, distance / Math.max(zoom, 0.2))
-    // Level, or a hair up at the body: never looking down on it.
-    camera.position.y = eyeY + height * 0.02
+    camera.position.y = eyeY
     camera.lookAt(target)
     const orbit = controls.current
     if (orbit) {
       orbit.target.copy(target)
       orbit.update()
     }
-  }, [view, zoom, framing, camera, controls, size.width, size.height])
+  }, [view, zoom, framing, camera, controls])
 
   return null
 }

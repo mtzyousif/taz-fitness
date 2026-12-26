@@ -7,6 +7,7 @@ import {
   loadInputFrom, weeksTraining, type Exercise,
 } from "@/lib/taz/data"
 import { AnatomyStage, type StageMode } from "@/components/taz/anatomy-stage"
+import { cameraForExercise, type CameraPreset } from "@/lib/taz/anatomy-rig"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
 import { equipmentPill } from "@/lib/taz/equipment"
 import { Button, Card, Pill, cx } from "@/components/taz/ui"
@@ -41,7 +42,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const { dict, lang, profile, knowledge, progress, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
   const ui = uiFor(lang)
   const altName = exercise ? exName(exercise, OTHER_NAME[lang]) : null
-  const [view, setView] = useState<"front" | "back">("front")
+  // The angle that shows the movement comes first: side for a hinge, front for symmetry work,
+  // three-quarter for everything else. The control cycles the rest.
+  const [view, setView] = useState<CameraPreset>("quarter")
   const [playing, setPlaying] = useState(true)
   const [slow, setSlow] = useState(false)
   const [zoom, setZoom] = useState(1)
@@ -74,7 +77,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
       setSets(1)
       setReps(0)
       // open on the side that shows the muscle this exercise actually works
-      setView(bodyViewFor(exercise))
+      setView(cameraForExercise(exercise.id))
       setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -178,7 +181,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     setView(norm > 90 && norm < 270 ? "back" : "front")
   }
   const onPointerUp = () => { dragRef.current = null }
-  const flipView = () => setView((v) => (v === "front" ? "back" : "front"))
+  const VIEW_CYCLE: CameraPreset[] = ["front", "quarter", "side", "back"]
+  const flipView = () => setView((v) => VIEW_CYCLE[(VIEW_CYCLE.indexOf(v) + 1) % VIEW_CYCLE.length])
 
   const loaded = progressionExercise ? isLoaded(progressionExercise) : false
   const step = progressionExercise ? stepFor(progressionExercise) : 2.5
@@ -272,7 +276,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               </div>
             )}
             <div className="absolute top-2 end-2">
-              <Pill tone={done ? "success" : "neutral"}>{view === "front" ? dict.wFront : dict.wBack}</Pill>
+              <Pill tone={done ? "success" : "neutral"}>
+                {view === "front" ? dict.wFront : view === "back" ? dict.wBack : view === "side" ? ui.sideView : ui.quarterView}
+              </Pill>
             </div>
           </div>
           <p className="border-t border-border/40 py-1.5 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
@@ -402,10 +408,10 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             <CtrlBtn label={dict.wSlowMo} active={slow} onClick={() => setSlow((s) => !s)}>
               <IconSlow width={16} height={16} />
             </CtrlBtn>
-            <CtrlBtn label={view === "front" ? dict.wBack : dict.wFront} onClick={flipView}>
+            <CtrlBtn label={ui.changeView} onClick={flipView}>
               <IconCamera width={16} height={16} />
             </CtrlBtn>
-            <CtrlBtn label={dict.wRotate} onClick={() => { setAngle(0); setView(bodyViewFor(ex)) }}>
+            <CtrlBtn label={dict.wRotate} onClick={() => { setAngle(0); setView(cameraForExercise(ex.id)) }}>
               <IconRotate width={16} height={16} />
             </CtrlBtn>
             <CtrlBtn label={`${dict.wZoom} -`} onClick={() => setZoom((z) => Math.max(0.8, +(z - 0.15).toFixed(2)))}>
