@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions, type Exercise,
+  exName, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions,
+  loadInputFrom, weeksTraining, type Exercise,
 } from "@/lib/taz/data"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
@@ -15,6 +16,7 @@ import {
   type ProgressionExercise,
 } from "@/lib/coach/progression"
 import { progressionLabel } from "@/lib/coach/progression-strings"
+import { StartingCard } from "@/components/taz/starting-card"
 import type { Lang } from "@/lib/taz/i18n"
 import { Overlay } from "@/components/taz/feedback"
 import {
@@ -45,6 +47,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [reps, setReps] = useState(0)
   /** the weight actually used, kg. 0 means "not recorded", never "lift nothing". */
   const [load, setLoad] = useState(0)
+  /** what is typed in the field. Kept as text so a half-typed "2." is not rewritten to "2" and
+   *  a decimal weight can actually be entered: 2.5 kg is a real dumbbell. */
+  const [loadText, setLoadText] = useState("")
   const dragRef = useRef<{ x: number; a: number } | null>(null)
 
   const injuries = injuredRegions(profile)
@@ -135,6 +140,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     // A suggestion is not a confirmation: the field opens empty, the suggestion shows as a
     // placeholder, and only what the user enters is stored as the weight that was used.
     setLoad(0)
+    setLoadText("")
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ex?.id])
 
@@ -209,6 +215,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               )}
             </div>
             <p className="text-sm leading-relaxed text-pretty">{suggestion.reason[lang]}</p>
+            {!lastLog && <StartingCard exerciseId={ex.id} unit={ex.unit} planReps={repsFor(ex)} />}
             {lastLog && (
               <p className="mt-2 text-[11px] text-muted-foreground">
                 {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? "s" : ""), progressionLabel("kg", lang))}</span>
@@ -297,7 +304,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
                 <button
                   aria-label={`${progressionLabel("weight", lang)} -`}
-                  onClick={() => setLoad((v) => Math.max(0, +(v - step).toFixed(1)))}
+                  onClick={() => { const v = Math.max(0, +(load - step).toFixed(1)); setLoad(v); setLoadText(v > 0 ? String(v) : "") }}
                   className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
                 >−</button>
                 <div className="min-w-12 text-center">
@@ -305,9 +312,12 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                     {progressionLabel("weight", lang)} ({progressionLabel("kg", lang)})
                   </p>
                   <input
-                    value={load > 0 ? String(load) : ""}
+                    value={loadText}
                     onChange={(e) => {
-                      const v = parseFloat(e.target.value.replace(/[^0-9.]/g, ""))
+                      const raw = e.target.value.replace(/[^0-9.]/g, "")
+                      const oneDot = raw.indexOf(".") === -1 ? raw : raw.slice(0, raw.indexOf(".") + 1) + raw.slice(raw.indexOf(".") + 1).replace(/\./g, "")
+                      const v = parseFloat(oneDot)
+                      setLoadText(oneDot)
                       setLoad(Number.isFinite(v) ? Math.min(400, Math.max(0, v)) : 0)
                     }}
                     inputMode="decimal"
@@ -318,7 +328,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 </div>
                 <button
                   aria-label={`${progressionLabel("weight", lang)} +`}
-                  onClick={() => setLoad((v) => Math.min(400, +(v + step).toFixed(1)))}
+                  onClick={() => { const v = Math.min(400, +(load + step).toFixed(1)); setLoad(v); setLoadText(String(v)) }}
                   className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
                 >+</button>
               </div>
