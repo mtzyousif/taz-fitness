@@ -18,6 +18,9 @@ import {
 import { progressionLabel } from "@/lib/coach/progression-strings"
 import { StartingCard } from "@/components/taz/starting-card"
 import type { Lang } from "@/lib/taz/i18n"
+
+/** The other name to show under the title: Arabic in an English screen, English elsewhere. */
+const OTHER_NAME: Record<Lang, Lang> = { en: "ar", ar: "en", zh: "en", es: "en", hi: "en", fr: "en" }
 import { Overlay } from "@/components/taz/feedback"
 import {
   IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt,
@@ -36,6 +39,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
 }) {
   const { dict, lang, profile, knowledge, progress, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
   const ui = uiFor(lang)
+  const altName = exercise ? exName(exercise, OTHER_NAME[lang]) : null
   const [view, setView] = useState<"front" | "back">("front")
   const [playing, setPlaying] = useState(true)
   const [slow, setSlow] = useState(false)
@@ -192,8 +196,14 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               {exName(adaptation.clicked, lang)}
             </p>
           )}
-          {/* One name, in the app's language. The English name used to sit under the Arabic
-              one, which read as an untranslated string rather than as a bilingual header. */}
+          {/* The name in the app's language is the sticky title above. The other language sits
+              under it in parentheses, so a Latin name reads as a deliberate second name rather
+              than as a string nobody translated. */}
+          {altName && altName !== exName(ex, lang) ? (
+            <p className="text-sm font-semibold text-muted-foreground">
+              <span dir={lang === "ar" ? "ltr" : "rtl"} className="inline-block">({altName})</span>
+            </p>
+          ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {gear && <Pill tone="neutral"><IconBolt width={11} height={11} /> {gear}</Pill>}
             <Pill tone="neutral">{difficultyLabel(ex.difficulty, dict)}</Pill>
