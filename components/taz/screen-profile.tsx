@@ -157,7 +157,9 @@ export function ProfileScreen() {
       <Card className="p-4 mb-5">
         <div className="flex items-center justify-between">
           <p className="text-[11px] leading-relaxed text-muted-foreground text-pretty">{ls.weightBody}</p>
-          <span className="ms-3 text-lg font-black tz-nums shrink-0" dir="ltr">{profile.weight} kg</span>
+          <span className="ms-3 shrink-0 text-lg font-black">
+            <span className="tz-nums" dir="ltr">{profile.weight}</span> {loadStringsFor(lang).unitKg}
+          </span>
         </div>
         <button
           onClick={() => setWeightOpen(true)}

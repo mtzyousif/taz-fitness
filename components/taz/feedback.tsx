@@ -33,7 +33,7 @@ export function StorageNotice() {
   const { storageTrouble, lang } = useTaz()
   if (!storageTrouble) return null
   return (
-    <div className="fixed left-1/2 -translate-x-1/2 top-3 z-[70] tz-toast-in px-1 w-full max-w-md">
+    <div className="fixed left-1/2 -translate-x-1/2 top-3 z-[95] tz-toast-in px-1 w-full max-w-md">
       <div className="mx-3 rounded-full bg-destructive-soft/90 border border-destructive/40 px-4 py-2 text-center text-xs font-semibold text-destructive backdrop-blur">
         {uiFor(lang).notSaved}
       </div>
@@ -70,7 +70,7 @@ export function ToastHost() {
   const { toasts, dismissToast } = useTaz()
   if (toasts.length === 0) return null
   return (
-    <div className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[75] flex w-full max-w-md flex-col items-center gap-2 px-4">
+    <div className="tz-toast-host flex w-full max-w-md flex-col items-center gap-2 px-4">
       {toasts.map((t: Toast) => (
         <button
           key={t.id}
@@ -95,10 +95,14 @@ function useDialog(open: boolean, onClose: () => void) {
   useEffect(() => {
     if (!open) return
     restoreTo.current = typeof document !== "undefined" ? document.activeElement : null
+    // While a dialog is up, the toast host moves above a sheet's action bar instead of
+    // landing on top of it. The flag is on <html> so the CSS owns the number, not the JS.
+    if (typeof document !== "undefined") document.documentElement.dataset.dialog = "1"
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose() }
     document.addEventListener("keydown", onKey)
     return () => {
       document.removeEventListener("keydown", onKey)
+      if (typeof document !== "undefined") delete document.documentElement.dataset.dialog
       const el = restoreTo.current as HTMLElement | null
       if (el && typeof el.focus === "function") el.focus()
     }
@@ -111,7 +115,7 @@ export function Overlay({ open, onClose, children, title, right }: {
   useDialog(open, onClose)
   if (!open) return null
   return (
-    <div role="dialog" aria-modal="true" aria-label={title || "Dialog"} className="fixed inset-0 z-[60] bg-background flex flex-col tz-fade-in">
+    <div role="dialog" aria-modal="true" aria-label={title || "Dialog"} className="fixed inset-0 z-[70] bg-background flex flex-col tz-fade-in">
       <div className="tz-safe-top" />
       <header className="flex items-center gap-2 px-4 py-3 border-b border-border/60">
         <button aria-label="Close" autoFocus onClick={onClose} className="tz-press h-10 w-10 grid place-items-center rounded-full bg-secondary/70">
@@ -131,7 +135,7 @@ export function Sheet({ open, onClose, children, title }: {
   useDialog(open, onClose)
   if (!open) return null
   return (
-    <div role="dialog" aria-modal="true" aria-label={title || "Sheet"} className="fixed inset-0 z-[65] flex flex-col justify-end tz-fade-in" onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={title || "Sheet"} className="fixed inset-0 z-[74] flex flex-col justify-end tz-fade-in" onClick={onClose}>
       <div className="absolute inset-0 bg-black/60" />
       <div className="relative tz-slide-up rounded-t-3xl bg-card border-t border-border-gold/40 max-h-[85dvh] overflow-y-auto tz-no-scrollbar"
         onClick={(e) => e.stopPropagation()}>

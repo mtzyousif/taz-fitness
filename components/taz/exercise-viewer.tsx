@@ -23,7 +23,6 @@ import {
   IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt,
 } from "@/components/taz/icons"
 
-const OTHER: Record<Lang, Lang> = { en: "ar", ar: "en", zh: "en", es: "en", hi: "en", fr: "en" }
 
 /**
  * The exercise screen, built as software rather than as a picture on an empty page: what the
@@ -185,7 +184,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
 
   return (
     <Overlay open={open} onClose={onClose} title={exName(ex, lang)}>
-      <div className="px-4 pb-44 pt-3">
+      <div className="px-4 pb-56 pt-3">
         {/* ---- header: what this is ---- */}
         <header className="mb-3">
           {adaptation?.adapted && (
@@ -193,11 +192,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               {exName(adaptation.clicked, lang)}
             </p>
           )}
-          {/* the sticky bar carries the name in the app's language; this line carries the other
-              one, so the screen is bilingual without saying the same thing twice */}
-          <p className="text-sm font-semibold text-muted-foreground" dir={lang === "ar" ? "ltr" : "rtl"}>
-            {exName(ex, OTHER[lang])}
-          </p>
+          {/* One name, in the app's language. The English name used to sit under the Arabic
+              one, which read as an untranslated string rather than as a bilingual header. */}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {gear && <Pill tone="neutral"><IconBolt width={11} height={11} /> {gear}</Pill>}
             <Pill tone="neutral">{difficultyLabel(ex.difficulty, dict)}</Pill>
@@ -218,7 +214,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
             {!lastLog && <StartingCard exerciseId={ex.id} unit={ex.unit} planReps={repsFor(ex)} />}
             {lastLog && (
               <p className="mt-2 text-[11px] text-muted-foreground">
-                {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? "s" : ""), progressionLabel("kg", lang))}</span>
+                {progressionLabel("last", lang)}: <span dir="ltr">{describeLast(lastLog, (u) => (u === "seconds" ? progressionLabel("sec", lang) : ""), progressionLabel("kg", lang))}</span>
               </p>
             )}
           </Card>
@@ -297,11 +293,13 @@ export function ExerciseViewer({ exercise, open, onClose }: {
       </div>
 
       {/* ---- action bar: the set, and the figure's controls, in one place ---- */}
-      <div className="fixed bottom-0 inset-x-0 z-[62] border-t border-border/60 bg-background/95 backdrop-blur px-3 py-2 tz-safe-bottom">
+      <div className="fixed bottom-0 inset-x-0 z-[72] border-t border-border/60 bg-background px-3 pt-2 pb-2 tz-safe-bottom">
         <div className="mx-auto max-w-md space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
+          {/* three steppers on one row, the log action on its own, the figure's controls last:
+              nothing shares a row with anything it can be confused for, at 320 px as at 390. */}
+          <div className="flex items-stretch gap-1.5">
             {loaded && (
-              <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
+              <div className="flex flex-1 min-w-0 items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
                 <button
                   aria-label={`${progressionLabel("weight", lang)} -`}
                   onClick={() => { const v = Math.max(0, +(load - step).toFixed(1)); setLoad(v); setLoadText(v > 0 ? String(v) : "") }}
@@ -309,7 +307,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 >−</button>
                 <div className="min-w-12 text-center">
                   <p className="text-[9px] uppercase leading-none text-muted-foreground">
-                    {progressionLabel("weight", lang)} ({progressionLabel("kg", lang)})
+                    {progressionLabel("weight", lang)} · {progressionLabel("kg", lang)}
                   </p>
                   <input
                     value={loadText}
@@ -333,8 +331,10 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 >+</button>
               </div>
             )}
-            <MiniStepper label={dict.wSets} value={sets} onChange={setSets} min={1} max={20} />
-            <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
+            <div className="flex-1 min-w-0">
+              <MiniStepper label={dict.wSets} value={sets} onChange={setSets} min={1} max={20} />
+            </div>
+            <div className="flex flex-1 min-w-0 items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
               <button
                 aria-label={`${dict.wReps} -`}
                 onClick={() => setReps((v) => Math.max(0, v - 1))}
@@ -342,7 +342,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               >−</button>
               <div className="min-w-12 text-center">
                 <p className="text-[9px] uppercase leading-none text-muted-foreground">
-                  {ex.unit === "seconds" ? `${dict.wReps} (s)` : dict.wReps}
+                  {ex.unit === "seconds" ? `${dict.wReps} · ${progressionLabel("sec", lang)}` : dict.wReps}
                 </p>
                 <input
                   value={reps > 0 ? String(reps) : ""}
@@ -362,16 +362,14 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 className="tz-press h-6 w-6 rounded-md bg-background/60 text-sm leading-none"
               >+</button>
             </div>
-            <div className="flex-1">
-              <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done || reps <= 0}>
-                {done
-                  ? <><IconCheckCircle width={16} height={16} /> {dict.wExerciseDone}</>
-                  : reps > 0
-                    ? <><IconCheck width={16} height={16} /> {progressionLabel("logAction", lang).replace("{sets}", String(sets)).replace("{reps}", String(reps))}</>
-                    : <><IconCheck width={16} height={16} /> {dict.wLogSet}</>}
-              </Button>
-            </div>
           </div>
+          <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done || reps <= 0}>
+            {done
+              ? <><IconCheckCircle width={16} height={16} /> {dict.wExerciseDone}</>
+              : reps > 0
+                ? <><IconCheck width={16} height={16} /> {progressionLabel("logAction", lang).replace("{sets}", String(sets)).replace("{reps}", String(reps))}</>
+                : <><IconCheck width={16} height={16} /> {dict.wLogSet}</>}
+          </Button>
           <div className="flex items-center justify-between gap-1">
             <CtrlBtn label={dict.wPlay} active={playing} onClick={() => setPlaying((p) => !p)}>
               {playing ? <IconPause width={16} height={16} /> : <IconPlay width={16} height={16} />}
@@ -402,7 +400,7 @@ function MiniStepper({ label, value, onChange, min, max }: {
   label: string; value: number; onChange: (v: number) => void; min: number; max: number
 }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl bg-secondary/60 px-2 py-1">
+    <div className="flex h-full w-full items-center justify-between gap-1 rounded-xl bg-secondary/60 px-2 py-1">
       <button
         aria-label={`${label} -`}
         onClick={() => onChange(Math.max(min, value - 1))}

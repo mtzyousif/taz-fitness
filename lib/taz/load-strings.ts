@@ -332,6 +332,11 @@ export const LOAD_STRINGS = {
     "C'est l'objectif par défaut. Fixez le vôtre dans votre profil.",
   ),
   goalsMet: L("met", "تم", "达成", "cumplido", "पूरा", "atteint"),
+  // Units are words, not codes: an Arabic sentence says كجم and دقيقة, not kg and min.
+  unitKcal: L("kcal", "سعرة", "千卡", "kcal", "किलोकैलोरी", "kcal"),
+  unitMinutes: L("min", "دقيقة", "分钟", "min", "मिनट", "min"),
+  unitKg: L("kg", "كجم", "公斤", "kg", "किग्रा", "kg"),
+  unitMeters: L("m", "م", "米", "m", "मी", "m"),
 
   weightTitle: L("Weight", "الوزن", "体重", "Peso", "वज़न", "Poids"),
   weightBody: L(

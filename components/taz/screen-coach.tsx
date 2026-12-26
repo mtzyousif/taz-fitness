@@ -14,6 +14,7 @@ import { Button, Card, Pill, Segmented, SectionTitle, TextInput, Select, cx } fr
 import { Sheet } from "@/components/taz/feedback"
 import { LoadTool } from "@/components/taz/load-tool"
 import { loadStringsFor } from "@/lib/taz/load-strings"
+import { progressionLabel } from "@/lib/coach/progression-strings"
 import {
   IconCoach, IconTrend, IconBolt, IconTarget, IconHeart, IconCheck, IconSparkle, IconChevronRight, IconChevronLeft,
 } from "@/components/taz/icons"
@@ -174,12 +175,14 @@ function PlanCoach() {
 
   return (
     <div className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-28">
-      <div className="flex items-center justify-between mb-2">
+      <div className="mb-2 flex items-center justify-between gap-2">
         <p className="text-[11px] text-muted-foreground">
           {ui.knowledgeVersion.replace("{v}", String(knowledge.version))}
         </p>
-        <button onClick={() => setAnswersOpen(true)} className="tz-press text-[11px] font-semibold text-accent underline underline-offset-4">
+        <button onClick={() => setAnswersOpen(true)}
+          className="tz-press inline-flex shrink-0 items-center gap-1 rounded-full border border-border-gold/40 bg-secondary/60 px-3 py-1.5 text-[11px] font-semibold text-primary">
           {ui.changeAnswers}
+          <IconChevronLeft width={12} height={12} className="rtl:rotate-180" />
         </button>
       </div>
 
@@ -199,7 +202,7 @@ function PlanCoach() {
                     return (
                       <div key={e.id} className="flex items-center justify-between text-[11px] text-muted-foreground">
                         <span>{ex ? exName(ex, lang) : e.id}</span>
-                        <span className="tz-nums">{e.sets} × {e.reps}{e.unit === "seconds" ? "s" : ""} · RPE {e.rpe}</span>
+                        <span className="tz-nums">{e.sets} × {e.reps}{e.unit === "seconds" ? progressionLabel("sec", lang) : ""} · RPE {e.rpe}</span>
                       </div>
                     )
                   })}
@@ -210,7 +213,7 @@ function PlanCoach() {
                         <span className="text-accent">
                           {ui.finisher} · {ex ? exName(ex, lang) : e.id}
                         </span>
-                        <span className="tz-nums text-accent">{e.sets} × {e.reps}{e.unit === "seconds" ? "s" : ""} · RPE {e.rpe}</span>
+                        <span className="tz-nums text-accent">{e.sets} × {e.reps}{e.unit === "seconds" ? progressionLabel("sec", lang) : ""} · RPE {e.rpe}</span>
                       </div>
                     )
                   })}

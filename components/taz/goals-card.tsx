@@ -46,19 +46,19 @@ export function GoalsCard() {
         icon={<IconBolt width={13} height={13} className="text-primary" />}
         label={ls.goalsKcal}
         line={kcal}
-        unit="kcal"
+        unit={ls.unitKcal}
       />
       <div className="h-2" />
       <GoalRow
         icon={<IconCheck width={13} height={13} className="text-accent" />}
         label={ls.goalsMinutes}
         line={mins}
-        unit="min"
+        unit={ls.unitMinutes}
         estimate
       />
 
       <p className="mt-3 text-[11px] text-muted-foreground text-pretty">
-        {ls.goalsEstimate} {minutesBasis(rollup)}.
+        {ls.goalsEstimate} {minutesBasis(rollup, lang)}.
       </p>
       {isDefault ? (
         <>
@@ -88,8 +88,10 @@ function GoalRow({
           {icon} {label}
           {estimate ? <span className="text-[10px] opacity-70">≈</span> : null}
         </span>
-        <span className="tz-nums font-semibold" dir="ltr">
-          {line.done} / {line.goal} {unit}
+        <span className="font-semibold">
+          {/* the pair of numbers stays LTR; the unit is a word and belongs to the sentence */}
+          <span className="tz-nums" dir="ltr">{line.done} / {line.goal}</span>{" "}
+          <span className="text-muted-foreground">{unit}</span>
           {line.met ? <span className="ms-1 text-accent">{ls.goalsMet}</span> : null}
         </span>
       </div>

@@ -113,6 +113,16 @@
   .tz-press:active { transform: scale(0.96); }
   .tz-safe-top { padding-top: env(safe-area-inset-top); }
   .tz-safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  /* Toasts sit above the bottom navigation; above a dialog's action bar when one is open. */
+  .tz-toast-host {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 90;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+    max-height: 40dvh; overflow-y: auto; pointer-events: none;
+  }
+  .tz-toast-host > * { pointer-events: auto; }
+  html[data-dialog="1"] .tz-toast-host { bottom: calc(env(safe-area-inset-bottom, 0px) + 11rem); }
+  /* A dialog covers the app, so the app's tab bar goes with it. */
+  html[data-dialog="1"] .tz-bottom-nav { display: none; }
   /* In the preview build the demo banner is pinned above everything, including dialogs.
      Push the dialog header below it so the screen's title is never hidden. */
   [data-preview] [role="dialog"] { padding-top: 2.25rem; }

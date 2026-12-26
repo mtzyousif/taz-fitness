@@ -17,7 +17,7 @@ export function BottomNav({ active, onChange }: { active: TabId; onChange: (t: T
     { id: "profile", label: dict.navProfile, icon: <IconUser width={22} height={22} /> },
   ]
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/90 backdrop-blur-lg tz-safe-bottom">
+    <nav className="tz-bottom-nav fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/90 backdrop-blur-lg tz-safe-bottom">
       <div className="mx-auto max-w-md flex items-stretch">
         {tabs.map((t) => {
           const on = active === t.id

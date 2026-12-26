@@ -151,7 +151,7 @@ const T: Record<ProgressionKey, Record<Lang, string>> = {
 }
 
 /** The card's own labels, kept beside the sentences so one file owns all the words. */
-export const PROGRESSION_UI: Record<"title" | "last" | "weight" | "kg" | "logAction", Record<Lang, string>> = {
+export const PROGRESSION_UI: Record<"title" | "last" | "weight" | "kg" | "sec" | "logAction", Record<Lang, string>> = {
   title: {
     en: "Next session", ar: "الجلسة الجاية", zh: "下次训练",
     es: "Próxima sesión", hi: "अगली सेशन", fr: "Prochaine séance",
@@ -165,6 +165,7 @@ export const PROGRESSION_UI: Record<"title" | "last" | "weight" | "kg" | "logAct
     es: "Peso", hi: "वज़न", fr: "Poids",
   },
   kg: { en: "kg", ar: "كجم", zh: "公斤", es: "kg", hi: "किग्रा", fr: "kg" },
+  sec: { en: "s", ar: "ث", zh: "秒", es: "s", hi: "से", fr: "s" },
   logAction: {
     en: "Log {sets} × {reps}", ar: "سجّل {sets} × {reps}", zh: "记录 {sets} × {reps}",
     es: "Registrar {sets} × {reps}", hi: "{sets} × {reps} लॉग करें", fr: "Noter {sets} × {reps}",
@@ -202,7 +203,7 @@ export function progressionTextAll(
   return out
 }
 
-export function progressionLabel(which: "title" | "last" | "weight" | "kg" | "logAction", lang: Lang): string {
+export function progressionLabel(which: "title" | "last" | "weight" | "kg" | "sec" | "logAction", lang: Lang): string {
   const row = PROGRESSION_UI[which]
   return row[lang] ?? row.en
 }

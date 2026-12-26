@@ -50,7 +50,7 @@ export function BmiCard() {
           <details className="rounded-xl bg-background/40 border border-border/50 p-3">
             <summary className="cursor-pointer text-[11px] font-semibold">{ls.bmiTerms}</summary>
             <p className="mt-2 text-[11px] text-muted-foreground tz-nums" dir="ltr">
-              {bmi.terms.weightKg} kg / ({bmi.terms.heightM} m)² = {bmi.value}
+              {bmi.terms.weightKg} {ls.unitKg} / ({bmi.terms.heightM} {ls.unitMeters})² = {bmi.value}
             </p>
           </details>
 

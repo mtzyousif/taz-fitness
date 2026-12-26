@@ -65,8 +65,8 @@ export function WeightSheet({ open, onClose }: { open: boolean; onClose: () => v
       ) : (
         <div className="rounded-xl bg-secondary/60 px-4 py-3 mb-4 flex items-baseline justify-between">
           <span className="text-xs text-muted-foreground">{ls.weightTitle}</span>
-          <span className="text-xl font-black tz-nums" dir="ltr">
-            {latest ? `${latest.kg} kg` : `${profile.weight} kg`}
+          <span className="text-xl font-black">
+            <span className="tz-nums" dir="ltr">{latest ? latest.kg : profile.weight}</span> {ls.unitKg}
           </span>
         </div>
       )}
@@ -88,7 +88,7 @@ export function WeightSheet({ open, onClose }: { open: boolean; onClose: () => v
       ) : (
         <div className="mb-4">
           <Field label={ls.weightTitle}>
-            <TextInput inputMode="decimal" value={value} placeholder="kg"
+            <TextInput inputMode="decimal" value={value} placeholder={ls.unitKg}
               onChange={(e) => setValue(e.target.value.replace(/[^0-9.]/g, ""))} maxLength={5} />
           </Field>
           <div className="mt-3">
@@ -107,7 +107,7 @@ export function WeightSheet({ open, onClose }: { open: boolean; onClose: () => v
           {entries.map((e) => (
             <li key={e.id} className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2">
               <span className="text-[11px] text-muted-foreground tz-nums">{todayKey(new Date(e.at))}</span>
-              <span className="text-xs font-bold tz-nums" dir="ltr">{e.kg} kg</span>
+              <span className="text-xs font-bold"><span className="tz-nums" dir="ltr">{e.kg}</span> {ls.unitKg}</span>
             </li>
           ))}
         </ul>

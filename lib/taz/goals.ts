@@ -126,6 +126,18 @@ export function clampGoal(goal: Partial<DailyGoal>, fallback: DailyGoal = DEFAUL
  * The sentence that explains the minutes. It says what the number is made of, because the user
  * is entitled to know it was not measured.
  */
-export function minutesBasis(rollup: DayRollup): string {
-  return `${rollup.sets} sets, ${rollup.entries} logged ${rollup.entries === 1 ? "entry" : "entries"}`
+export function minutesBasis(rollup: DayRollup, lang: string): string {
+  // One entry and several entries are different sentences in most languages, so each language
+  // carries both forms instead of a plural suffix bolted onto a noun.
+  const forms: Record<string, [string, string]> = {
+    en: ["{sets} sets, one logged entry", "{sets} sets, {entries} logged entries"],
+    ar: ["{sets} مجموعات، وتسجيل واحد", "{sets} مجموعات، و{entries} تسجيلات"],
+    zh: ["{sets} 组，已记录 1 次", "{sets} 组，已记录 {entries} 次"],
+    es: ["{sets} series, un registro", "{sets} series, {entries} registros"],
+    hi: ["{sets} सेट, एक दर्ज प्रविष्टि", "{sets} सेट, {entries} दर्ज प्रविष्टियाँ"],
+    fr: ["{sets} séries, une séance notée", "{sets} séries, {entries} séances notées"],
+  }
+  const pair = forms[lang] ?? forms.en
+  const sentence = rollup.entries === 1 ? pair[0] : pair[1]
+  return sentence.replace("{sets}", String(rollup.sets)).replace("{entries}", String(rollup.entries))
 }

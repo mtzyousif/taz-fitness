@@ -107,7 +107,7 @@ export function LoadTool() {
 
       {series.length > 0 ? (
         <Card className="p-4">
-          <SectionTitle action={<Pill tone="accent"><IconTrend width={12} height={12} /> {series[series.length - 1]} kg</Pill>}>
+          <SectionTitle action={<Pill tone="accent"><IconTrend width={12} height={12} /> <span dir="ltr" className="tz-nums">{series[series.length - 1]}</span> {ls.unitKg}</Pill>}>
             {ls.historyTitle}
           </SectionTitle>
           <MiniTrend values={series} />
@@ -216,7 +216,7 @@ function LoadBody({ result, onSetup, exId, unit, owned, planSets, planReps }: {
           </Pill>
         </div>
         <p className="mt-1 text-3xl font-black tz-nums tz-gold-text">
-          <span dir="ltr" className="inline-block">{formatLoad(result.kg)} <span className="text-base">kg</span></span>
+          <span className="inline-block"><span dir="ltr" className="tz-nums">{formatLoad(result.kg)}</span> <span className="text-base">{ls.unitKg}</span></span>
           {result.perHand ? <span className="ms-2 text-xs font-semibold text-muted-foreground">{ls.eachHand}</span> : null}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -236,10 +236,10 @@ function LoadBody({ result, onSetup, exId, unit, owned, planSets, planReps }: {
           </p>
           <p className="text-xs font-bold tz-nums" dir="ltr">
             {result.implement === "barbell"
-              ? (result.plates && result.plates.length ? `${result.plates.join(" + ")} kg` : ls.bareBar)
+              ? (result.plates && result.plates.length ? `${result.plates.join(" + ")} ${ls.unitKg}` : ls.bareBar)
               : result.implement === "dumbbell"
-                ? `${formatLoad(result.kg * 2)} kg`
-                : `${formatLoad(result.kg)} kg`}
+                ? `${formatLoad(result.kg * 2)} ${ls.unitKg}`
+                : `${formatLoad(result.kg)} ${ls.unitKg}`}
           </p>
         </div>
         <div className="rounded-xl bg-background/40 border border-border/50 p-3">
@@ -248,8 +248,8 @@ function LoadBody({ result, onSetup, exId, unit, owned, planSets, planReps }: {
           </p>
           <p className="text-xs font-bold tz-nums" dir="ltr">
             {result.implement === "dumbbell"
-              ? `${formatLoad(result.rackNext ?? result.kg + result.step)} kg ${ls.eachHand}`
-              : `${result.oneRm} kg`}
+              ? `${formatLoad(result.rackNext ?? result.kg + result.step)} ${ls.unitKg} ${ls.eachHand}`
+              : `${result.oneRm} ${ls.unitKg}`}
           </p>
         </div>
       </div>
@@ -257,7 +257,7 @@ function LoadBody({ result, onSetup, exId, unit, owned, planSets, planReps }: {
       <p className="text-xs text-muted-foreground text-pretty mb-2">{sentence}</p>
       {result.provisional && result.nextKg !== undefined && result.nextKg > result.kg ? (
         <p className="text-xs text-muted-foreground mb-2">
-          {ls.nextLine} <span dir="ltr" className="font-bold tz-nums text-foreground inline-block">{formatLoad(result.nextKg)} kg</span>
+          {ls.nextLine} <span dir="ltr" className="font-bold tz-nums text-foreground inline-block">{formatLoad(result.nextKg)} {ls.unitKg}</span>
         </p>
       ) : null}
 
@@ -266,35 +266,35 @@ function LoadBody({ result, onSetup, exId, unit, owned, planSets, planReps }: {
         <summary className="cursor-pointer text-[11px] font-semibold">{ls.chainTitle}</summary>
         <ul className="mt-2 space-y-1 text-[11px] text-muted-foreground tz-nums">
           <li dir="ltr">
-            {result.chain.bodyweight} kg x {result.chain.ratio} x {result.chain.ageFactor} ={" "}
-            <span className="font-semibold text-foreground">{result.chain.prior} kg</span> {ls.chainMax} ({result.chain.tier})
+            {result.chain.bodyweight} {ls.unitKg} × {result.chain.ratio} × {result.chain.ageFactor} ={" "}
+            <span className="font-semibold text-foreground">{result.chain.prior} {ls.unitKg}</span> {ls.chainMax} ({result.chain.tier})
           </li>
           {result.chain.calibratedOneRm !== undefined ? (
             <li dir="ltr">
-              {ls.chainCalibrated}: {result.chain.calibratedOneRm} kg x {result.chain.band} ={" "}
-              <span className="font-semibold text-foreground">{result.chain.roundedKg} kg</span>
+              {ls.chainCalibrated}: {result.chain.calibratedOneRm} {ls.unitKg} × {result.chain.band} ={" "}
+              <span className="font-semibold text-foreground">{result.chain.roundedKg} {ls.unitKg}</span>
             </li>
           ) : (
             <>
               <li dir="ltr">
-                {ls.chainOpening}: {result.chain.openingFraction} x {result.chain.prior} = {result.chain.openingKg} kg
+                {ls.chainOpening}: {result.chain.openingFraction} × {result.chain.prior} = {result.chain.openingKg} {ls.unitKg}
               </li>
               <li dir="ltr">
-                {ls.chainWorking}: {result.chain.band} x {result.chain.prior} = {result.chain.workingFromPriorKg} kg
+                {ls.chainWorking}: {result.chain.band} × {result.chain.prior} = {result.chain.workingFromPriorKg} {ls.unitKg}
               </li>
               <li dir="ltr">
-                x {result.chain.implementFactor} {ls.chainFactor} = {result.chain.roundedKg} kg
+                × {result.chain.implementFactor} {ls.chainFactor} = {result.chain.roundedKg} {ls.unitKg}
               </li>
             </>
           )}
           {result.perHand ? (
             <li dir="ltr">
-              {ls.chainFactor}: {result.chain.roundedKg} kg total ÷ 2 = {result.exactKg} kg {ls.eachHand}
+              {ls.chainFactor}: {result.chain.roundedKg} {ls.unitKg} ÷ 2 = {result.exactKg} {ls.unitKg} {ls.eachHand}
             </li>
           ) : null}
           <li dir="ltr">
-            {ls.chainRounded}: {result.chain.step} kg ={" "}
-            <span className="font-semibold text-foreground">{formatLoad(result.kg)} kg</span>
+            {ls.chainRounded}: {result.chain.step} {ls.unitKg} ={" "}
+            <span className="font-semibold text-foreground">{formatLoad(result.kg)} {ls.unitKg}</span>
           </li>
         </ul>
       </details>
@@ -357,7 +357,7 @@ function CalibrateCard({ exerciseId }: { exerciseId: string }) {
       ) : null}
       <div className="grid grid-cols-2 gap-3 mb-3">
         <Field label={ls.weightLifted}>
-          <TextInput inputMode="decimal" value={weight} placeholder="kg"
+          <TextInput inputMode="decimal" value={weight} placeholder={ls.unitKg}
             onChange={(e) => { setWeight(e.target.value.replace(/[^0-9.]/g, "")); setBad(false) }} maxLength={5} />
         </Field>
         <Field label={ls.repsDone}>
