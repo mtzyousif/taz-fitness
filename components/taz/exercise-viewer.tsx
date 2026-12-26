@@ -6,11 +6,12 @@ import {
   exName, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions,
   loadInputFrom, weeksTraining, type Exercise,
 } from "@/lib/taz/data"
-import { BodyFigure } from "@/components/taz/body-figure"
+import { AnatomyStage, type StageMode } from "@/components/taz/anatomy-stage"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
 import { equipmentPill } from "@/lib/taz/equipment"
 import { Button, Card, Pill, cx } from "@/components/taz/ui"
 import { uiFor } from "@/lib/taz/strings"
+import { asset } from "@/lib/site"
 import {
   blockedJointsFrom, describeLast, equipmentFor, isLoaded, lastLogFor, nextSession, stepFor,
   type ProgressionExercise,
@@ -18,14 +19,14 @@ import {
 import { progressionLabel } from "@/lib/coach/progression-strings"
 import { StartingCard } from "@/components/taz/starting-card"
 import type { Lang } from "@/lib/taz/i18n"
-
-/** The other name to show under the title: Arabic in an English screen, English elsewhere. */
-const OTHER_NAME: Record<Lang, Lang> = { en: "ar", ar: "en", zh: "en", es: "en", hi: "en", fr: "en" }
 import { Overlay } from "@/components/taz/feedback"
 import {
   IconRotate, IconPlay, IconPause, IconSlow, IconCamera, IconCheck, IconCheckCircle, IconBolt,
 } from "@/components/taz/icons"
 
+
+/** The other name to show under the title: Arabic in an English screen, English elsewhere. */
+const OTHER_NAME: Record<Lang, Lang> = { en: "ar", ar: "en", zh: "en", es: "en", hi: "en", fr: "en" }
 
 /**
  * The exercise screen, built as software rather than as a picture on an empty page: what the
@@ -45,6 +46,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const [slow, setSlow] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [angle, setAngle] = useState(0)
+  // 3D when the browser can render it, the SVG figure when it cannot. The stage decides and
+  // says which, because drag-to-turn belongs to the SVG and to OrbitControls in 3D.
+  const [stageMode, setStageMode] = useState<StageMode>("svg")
   const [sets, setSets] = useState(1)
   /** reps are an ACTUAL, so 0 means "not entered yet"; the plan's number is only a placeholder. */
   const [reps, setReps] = useState(0)
@@ -233,22 +237,28 @@ export function ExerciseViewer({ exercise, open, onClose }: {
         {/* ---- the figure ---- */}
         <Card gold className="relative overflow-hidden">
           <div
-            className="relative h-72 tz-hero-grad grid place-items-center touch-none"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerLeave={onPointerUp}
+            className="relative h-80 tz-hero-grad grid place-items-center touch-none"
+            onPointerDown={stageMode === "svg" ? onPointerDown : undefined}
+            onPointerMove={stageMode === "svg" ? onPointerMove : undefined}
+            onPointerUp={stageMode === "svg" ? onPointerUp : undefined}
+            onPointerLeave={stageMode === "svg" ? onPointerUp : undefined}
           >
-            <div className="h-full max-w-[200px] w-full py-3" style={{ transform: `perspective(700px) rotateY(${sway}deg)` }}>
-              <BodyFigure
+            <div
+              className={stageMode === "3d" ? "h-full w-full" : "h-full max-w-[210px] w-full py-4"}
+              style={stageMode === "3d" ? undefined : { transform: `perspective(700px) rotateY(${sway}deg)` }}
+            >
+              <AnatomyStage
+                exerciseId={ex.id}
                 view={view}
                 heat={ex.heat}
                 injured={injuries}
                 zoom={zoom}
                 primary={primaryLayers}
                 secondary={secondaryLayers}
-                variant="viewer"
-                bodyShape={profile.bodyShape}
+                playing={playing}
+                slow={slow}
+                className="h-full w-full"
+                onMode={setStageMode}
               />
             </div>
             {(shown?.adapted || adaptation?.conflicted) && (
@@ -267,6 +277,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
           </div>
           <p className="border-t border-border/40 py-1.5 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
         </Card>
+
+        <p className="mt-1.5 px-1 text-[10px] leading-snug text-muted-foreground/80">
+          {ui.anatomyCredit}{" "}
+          <a className="underline" href={asset("/anatomy/")}>{ui.anatomyCreditsLink}</a>
+        </p>
 
         {/* ---- what is lit, and in which state ---- */}
         <div className="mt-3 px-1">

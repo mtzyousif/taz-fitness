@@ -22,16 +22,20 @@
     "check:knowledge": "node tools/knowledge-file-check.mjs",
     "check:substitution": "node tools/substitution-check.mjs",
     "check:progression": "node tools/progression-check.mjs",
-    "check:starting": "node tools/starting-load-check.mjs"
+    "check:starting": "node tools/starting-load-check.mjs",
+    "build:anatomy": "node tools/build-anatomy-rig.mjs"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@swetate/auth": "0.1.0",
     "@swetate/core": "0.1.0",
     "@swetate/user-state": "0.1.0",
     "geist": "1.10.0",
     "next": "15.5.12",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

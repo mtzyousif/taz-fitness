@@ -95,6 +95,8 @@ export interface UiStrings {
   muscleWorking: string
   muscleAssisting: string
   muscleInactive: string
+  anatomyCredit: string
+  anatomyCreditsLink: string
 }
 
 const EN: UiStrings = {
@@ -173,6 +175,8 @@ const EN: UiStrings = {
   shapeTitle: "Your build",
   shapeBody: "A starting point for the plan, not a measurement. It is not a body-fat estimate and not a health assessment. You can change it any time.",
   shapeChange: "Change your answer",
+  anatomyCredit: "3D anatomy: muscle.fyi (CC BY-SA 4.0), derived from Z-Anatomy and BodyParts3D. Shorts and skin layer added by us.",
+  anatomyCreditsLink: "Credits"
 }
 
 const AR: UiStrings = {
@@ -251,6 +255,8 @@ const AR: UiStrings = {
   shapeTitle: "بنية جسمك",
   shapeBody: "دي نقطة بداية للخطة، مش قياس. مش تقدير دهون ومش تقييم صحي. تقدر تغيّرها في أي وقت.",
   shapeChange: "غيّر إجابتك",
+  anatomyCredit: "الشكل ثلاثي الأبعاد: muscle.fyi (CC BY-SA 4.0)، مبني على Z-Anatomy وBodyParts3D. الشورت وطبقة الجلد من عملنا.",
+  anatomyCreditsLink: "المصادر"
 }
 
 const ZH: UiStrings = {
@@ -326,6 +332,8 @@ const ZH: UiStrings = {
   shapeTitle: "你的体型",
   shapeBody: "这是计划的起点，不是测量。它不是体脂估算，也不是健康评估。你可以随时修改。",
   shapeChange: "修改答案",
+  anatomyCredit: "3D 解剖：muscle.fyi（CC BY-SA 4.0），源自 Z-Anatomy 与 BodyParts3D。短裤与皮肤层由我们添加。",
+  anatomyCreditsLink: "来源"
 }
 
 const ES: UiStrings = {
@@ -404,6 +412,8 @@ const ES: UiStrings = {
   shapeTitle: "Tu complexión",
   shapeBody: "Es un punto de partida para el plan, no una medición. No es una estimación de grasa ni una valoración de salud. Puedes cambiarla cuando quieras.",
   shapeChange: "Cambiar tu respuesta",
+  anatomyCredit: "Anatomía 3D: muscle.fyi (CC BY-SA 4.0), derivada de Z-Anatomy y BodyParts3D. El short y la capa de piel los añadimos nosotros.",
+  anatomyCreditsLink: "Créditos"
 }
 
 const HI: UiStrings = {
@@ -481,6 +491,8 @@ const HI: UiStrings = {
   shapeTitle: "आपकी बनावट",
   shapeBody: "यह प्लान की शुरुआत है, कोई माप नहीं। यह फैट का अनुमान या स्वास्थ्य मूल्यांकन नहीं है। आप इसे कभी भी बदल सकते हैं।",
   shapeChange: "अपना जवाब बदलें",
+  anatomyCredit: "3D एनाटॉमी: muscle.fyi (CC BY-SA 4.0), Z-Anatomy और BodyParts3D से व्युत्पन्न। शॉर्ट्स और स्किन लेयर हमने जोड़े हैं।",
+  anatomyCreditsLink: "स्रोत"
 }
 
 const FR: UiStrings = {
@@ -559,6 +571,8 @@ const FR: UiStrings = {
   shapeTitle: "Ta carrure",
   shapeBody: "Un point de départ pour le plan, pas une mesure. Ce n'est ni une estimation de masse grasse ni une évaluation de santé. Tu peux la changer à tout moment.",
   shapeChange: "Changer ta réponse",
+  anatomyCredit: "Anatomie 3D : muscle.fyi (CC BY-SA 4.0), dérivée de Z-Anatomy et BodyParts3D. Le short et la couche de peau sont de nous.",
+  anatomyCreditsLink: "Crédits"
 }
 
 const UI: Record<Lang, UiStrings> = { en: EN, ar: AR, zh: ZH, es: ES, hi: HI, fr: FR }
