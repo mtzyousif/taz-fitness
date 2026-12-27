@@ -77,22 +77,12 @@ export function BodyFigure({
     return { primaryLayers: p, secondaryLayers: s, injuredLayers: inj }
   }, [heat, injured, primary, secondary, muscles])
 
+  /* The state is baked into the markup, not added afterwards: the artwork mirrors its right
+     half with <use>, and a clone only ever takes the style of the path it points at. */
   const svg = useMemo(() => {
-    const opts = { prefix, primary: primaryLayers, secondary: secondaryLayers }
+    const opts = { prefix, primary: primaryLayers, secondary: secondaryLayers, injured: injuredLayers }
     return view === "front" ? TazFigure.front(opts) : TazFigure.back(opts)
-  }, [prefix, primaryLayers, secondaryLayers, view])
-
-  const marked = useMemo(() => {
-    if (injuredLayers.length === 0) return svg
-    let out = svg
-    for (const layer of injuredLayers) {
-      out = out.replace(
-        new RegExp(`id="${prefix}-${layer}" class="([^"]*)"`),
-        (_m, cls) => `id="${prefix}-${layer}" class="${cls} is-injured"`,
-      )
-    }
-    return out
-  }, [svg, injuredLayers, prefix])
+  }, [prefix, primaryLayers, secondaryLayers, injuredLayers, view])
 
   const host = useRef<HTMLDivElement | null>(null)
 
@@ -104,8 +94,8 @@ export function BodyFigure({
     const el = host.current
     if (!el) return
     const root = el.shadowRoot ?? el.attachShadow({ mode: "open" })
-    root.innerHTML = `<style>${SHADOW_CSS}</style><div class="tz-anatomy">${marked}</div>`
-  }, [marked])
+    root.innerHTML = `<style>${SHADOW_CSS}</style><div class="tz-anatomy">${svg}</div>`
+  }, [svg])
 
   const onClick = onRegion
     ? (e: React.MouseEvent<HTMLDivElement>) => {
@@ -139,7 +129,7 @@ const SHADOW_CSS = `
 :host { display: block; }
 .tz-anatomy { width: 100%; height: 100%; }
 .tz-anatomy > svg { width: 100%; height: 100%; display: block; }
-.tz-anatomy .muscle.is-injured path {
+.tz-anatomy path.is-injured {
   fill: var(--muscle-primary, #e02318) !important;
   opacity: 0.55;
 }

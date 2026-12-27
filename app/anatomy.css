@@ -200,13 +200,13 @@
    The selectors are scoped under .tz-anatomy and are more specific than the
    older `.muscle > *` rules above, so the two figures cannot leak into each other. */
 :root {
-  --taz-figure-skin: #f2eee7;   /* silhouette: head, hands, feet, structure */
-  --taz-figure-idle: #eae6df;   /* a muscle that is not working */
+  --taz-figure-skin: #e8e4dc;   /* silhouette: head, hands, feet, structure */
+  --taz-figure-idle: #d6d2ca;   /* a muscle that is not working */
   --taz-figure-line: #5b6b86;   /* separation stroke */
 }
 .dark {
-  --taz-figure-skin: #242a31;
-  --taz-figure-idle: #2b3138;
+  --taz-figure-skin: #2b3138;
+  --taz-figure-idle: #3a4149;
   --taz-figure-line: #8d99aa;
 }
 /* The drawing carries its own scoped rules (class .taz-fig inside the SVG) because a <use>
