@@ -12,7 +12,7 @@ the layer is left empty on purpose. A wrong highlight is worse than a missing on
 | anterior-deltoid | 3 | - |
 | biceps | 5 | - |
 | calves | 1 | 5 |
-| chest | 2 | - |
+| chest | 3 | - |
 | forearms | 8 | 7 |
 | glutes | - | 2 |
 | hamstrings | - | 7 |
@@ -36,6 +36,14 @@ the layer is left empty on purpose. A wrong highlight is worse than a missing on
   A triceps exercise must use the back view.
 - **front traps**: the two paths that look like the traps on the front figure are
   the clavicle; they are classified as `structure`. The front view has no traps.
+- **right pectoral**: the source plate stops its ribcage at the centre line, so the
+  front figure has a pectoral on the left only and a hole on the right. The third
+  chest path is that pectoral drawn a second time, mirrored about the figure's
+  midline (58.35926 in the path's own coordinate space) and placed as a sibling of
+  the original, so the chest lights evenly. Measured on the rendered figure at
+  900 px: 23292 px left against 23450 px right, with every other layer's count
+  unchanged. The mirror is in the adaptation build, not hand-edited into the
+  artwork.
 
 ## Removed from the source artwork
 
