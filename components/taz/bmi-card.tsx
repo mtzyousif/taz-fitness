@@ -17,7 +17,6 @@ export function BmiCard() {
   const ls = loadStringsFor(lang)
   const input = useMemo(() => loadInputFrom(profile, weeksTraining(profile)), [profile])
   const bmi = useMemo(() => computeBmi(input), [input])
-  const readingAllowed = can(profile, "bmi_reading")
 
   const readingText: Record<ReadingKey, string> = {
     normal_lean: ls.bmiNormalLean,
