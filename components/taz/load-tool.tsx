@@ -349,7 +349,8 @@ function CalibrateCard({ exerciseId }: { exerciseId: string }) {
             onChange={(e) => { setWeight(e.target.value.replace(/[^0-9.]/g, "")); setBad(false) }} maxLength={5} />
         </Field>
         <Field label={ls.repsDone}>
-          <TextInput inputMode="numeric" value={reps} placeholder="3–8"
+          {/* A range of two numbers: isolated, or the RTL paragraph draws "3–8" as "8–3". */}
+          <TextInput inputMode="numeric" value={reps} placeholder={"\u2066" + "3–8" + "\u2069"}
             onChange={(e) => { setReps(e.target.value.replace(/[^0-9]/g, "")); setBad(false) }} maxLength={2} />
         </Field>
       </div>
