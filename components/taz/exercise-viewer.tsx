@@ -13,6 +13,7 @@ import { equipmentPill } from "@/lib/taz/equipment"
 import { Button, Card, Pill, cx } from "@/components/taz/ui"
 import { uiFor } from "@/lib/taz/strings"
 import { asset } from "@/lib/site"
+import { canLog, logEntryDefaults } from "@/lib/taz/log-entry"
 import {
   blockedJointsFrom, describeLast, equipmentFor, isLoaded, lastLogFor, nextSession, stepFor,
   type ProgressionExercise,
@@ -53,7 +54,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   // says which, because drag-to-turn belongs to the SVG and to OrbitControls in 3D.
   const [stageMode, setStageMode] = useState<StageMode>("svg")
   const [sets, setSets] = useState(1)
-  /** reps are an ACTUAL, so 0 means "not entered yet"; the plan's number is only a placeholder. */
+  /** reps are an ACTUAL, opened at the plan's own target so the bar can record a set at once and
+   *  edited when the person did fewer or more. 0 still means "nothing to record". */
   const [reps, setReps] = useState(0)
   /** the weight actually used, kg. 0 means "not recorded", never "lift nothing". */
   const [load, setLoad] = useState(0)
@@ -74,8 +76,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     if (exercise) {
       // The log records what was done, so it opens at one set: the plan's four sets are the
       // target shown on the card, not a claim about the session. One tap can never record four.
-      setSets(1)
-      setReps(0)
+      // The reps open at the plan's own number, which the person can change: an empty field with
+      // the number only in the placeholder left the log button dead on open.
+      const entry = logEntryDefaults(repsFor(shown?.exercise ?? exercise))
+      setSets(entry.sets)
+      setReps(entry.reps)
       // open on the side that shows the muscle this exercise actually works
       setView(cameraForExercise(exercise.id))
       setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
@@ -188,8 +193,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const step = progressionExercise ? stepFor(progressionExercise) : 2.5
 
   const complete = () => {
-    // Nothing is recorded until the actual reps are entered: a placeholder is not a claim.
-    if (reps <= 0 || sets <= 0) return
+    // Nothing is recorded until there are reps to record; the bar opens at the plan's target.
+    if (!canLog({ sets, reps })) return
     const logged = logExercise(ex, sets, reps, loaded && load > 0 ? load : undefined)
     if (logged) pushToast(dict.wSetLogged, "success")
   }
@@ -394,7 +399,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
               >+</button>
             </div>
           </div>
-          <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done || reps <= 0}>
+          <Button full variant={done ? "success" : "primary"} onClick={complete} disabled={done || !canLog({ sets, reps })}>
             {done
               ? <><IconCheckCircle width={16} height={16} /> {dict.wExerciseDone}</>
               : reps > 0
