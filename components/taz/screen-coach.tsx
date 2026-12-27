@@ -9,6 +9,9 @@ import {
 import { carriesLoad, formatLoad, roundToStep, toDisplay, toKg } from "@/lib/taz/equipment"
 import { loadModelFor } from "@/lib/taz/exercise-equipment"
 import { equipFor } from "@/lib/taz/equipment-strings"
+import { ExclusionNotice } from "@/components/taz/equipment-exclusions"
+import { exclusionReport, exclusionsForRegions } from "@/lib/taz/equipment-exclusions"
+import { EquipmentPicker } from "@/components/taz/equipment-picker"
 import { extrasFor } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
 import type { InterviewQuestion } from "@/lib/coach/knowledge"
@@ -140,12 +143,18 @@ function Stepper2({ value, min, max, onChange }: { value: number; min: number; m
 /* ------------------------------ plan + reasons ------------------------------ */
 
 function PlanCoach() {
-  const { dict, lang, profile, program, knowledge, assistant, adjustPlan, addInjury, saveAnswers } = useTaz()
+  const {
+    dict, lang, profile, program, knowledge, assistant, adjustPlan, addInjury, saveAnswers,
+    equipmentItems, equipmentSetup, updateEquipment,
+  } = useTaz()
   const ui = uiFor(lang)
   const [painOpen, setPainOpen] = useState(false)
   const [region, setRegion] = useState<RegionId | null>(null)
   const [severity, setSeverity] = useState<Severity>("moderate")
   const [answersOpen, setAnswersOpen] = useState(false)
+  const [equipOpen, setEquipOpen] = useState(false)
+  // the log of what the kit keeps out, computed once per kit change
+  const exclusions = useMemo(() => exclusionReport(equipmentItems), [equipmentItems])
 
   const confirmPain = () => {
     if (!region) return
@@ -221,6 +230,10 @@ function PlanCoach() {
             ))}
           </div>
 
+          <ExclusionNotice report={exclusions}
+            todayCount={exclusionsForRegions(exclusions, program.days.find((d) => d.weekday === new Date().getDay())?.focus ?? []).length}
+            onEdit={() => setEquipOpen(true)} />
+
           <SectionTitle>{ui.nutritionTitle}</SectionTitle>
           <Card gold className="p-4 mb-4">
             <div className="grid grid-cols-2 gap-3 text-center">
@@ -289,6 +302,14 @@ function PlanCoach() {
           <Button full onClick={confirmPain} disabled={!region}>
             <IconCheck width={18} height={18} /> {dict.save}
           </Button>
+        </div>
+      </Sheet>
+
+      <Sheet open={equipOpen} onClose={() => setEquipOpen(false)} title={equipFor(lang).pickTitle}>
+        <div className="px-4 pb-10 pt-2">
+          <p className="mb-3 text-xs text-muted-foreground text-pretty">{equipFor(lang).pickBody}</p>
+          <EquipmentPicker items={equipmentItems} setup={equipmentSetup}
+            onChange={(next, nextSetup) => updateEquipment(next, nextSetup)} />
         </div>
       </Sheet>
     </div>

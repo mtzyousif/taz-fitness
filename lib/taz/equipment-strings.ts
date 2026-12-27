@@ -53,6 +53,19 @@ export interface EquipStrings {
   barWeight: string
   /** nothing ticked yet */
   nothingTicked: string
+  /** the unowned-equipment log: how many movements the kit rules out ({n}) */
+  excludedTitle: string
+  /** why they are missing */
+  excludedBody: string
+  /** one item and what adding it would open ({item}, {n}) */
+  excludedUnlock: string
+  /** expand and collapse the list */
+  excludedShow: string
+  excludedHide: string
+  /** the part of the log that bears on today's session ({n}) */
+  excludedToday: string
+  /** the log when nothing is excluded */
+  excludedEmpty: string
 }
 
 /** Six full sets, written out: the helper above exists only so the type stays in one place. */
@@ -81,6 +94,13 @@ export const EQUIP_STRINGS: Record<Lang, EquipStrings> = {
     notInKit: "Not in your kit",
     barWeight: "Bar weight",
     nothingTicked: "Nothing ticked yet: body weight only.",
+    excludedTitle: "{n} exercises are out of reach",
+    excludedBody: "They need equipment you have not ticked. Tick it and they come back.",
+    excludedUnlock: "Add {item}: opens {n}",
+    excludedShow: "Show them",
+    excludedHide: "Hide",
+    excludedToday: "Today's session leaves out {n} for the same reason.",
+    excludedEmpty: "Everything in the library fits your equipment.",
   },
   ar: {
     myKit: "أدواتي",
@@ -106,6 +126,13 @@ export const EQUIP_STRINGS: Record<Lang, EquipStrings> = {
     notInKit: "مش عندك",
     barWeight: "وزن البار",
     nothingTicked: "لسه مفيش حاجة معلّمة: وزن الجسم بس.",
+    excludedTitle: "{n} تمرين مش متاح بأدواتك",
+    excludedBody: "التمارين دي محتاجة أدوات لسه معلّمتش عليها. علّم عليها وهترجع تاني.",
+    excludedUnlock: "لو ضفت {item}: يفتح {n} تمرين",
+    excludedShow: "اعرضهم",
+    excludedHide: "اخفيهم",
+    excludedToday: "جلسة النهاردة استبعدت {n} تمرين لنفس السبب.",
+    excludedEmpty: "كل تمارين المكتبة متاحة بأدواتك.",
   },
   zh: {
     myKit: "我的器械",
@@ -131,6 +158,13 @@ export const EQUIP_STRINGS: Record<Lang, EquipStrings> = {
     notInKit: "你没有",
     barWeight: "杠铃杆重量",
     nothingTicked: "还没勾选任何器械：仅自重。",
+    excludedTitle: "{n} 个动作暂时不可用",
+    excludedBody: "它们需要你还没勾选的器械。勾选后就会出现。",
+    excludedUnlock: "加上{item}：解锁 {n} 个",
+    excludedShow: "查看",
+    excludedHide: "收起",
+    excludedToday: "今天的训练也因此少了 {n} 个动作。",
+    excludedEmpty: "动作库里的动作都符合你的器械。",
   },
   es: {
     myKit: "Mi equipo",
@@ -156,6 +190,13 @@ export const EQUIP_STRINGS: Record<Lang, EquipStrings> = {
     notInKit: "No lo tienes",
     barWeight: "Peso de la barra",
     nothingTicked: "Nada marcado: solo peso corporal.",
+    excludedTitle: "{n} ejercicios quedan fuera",
+    excludedBody: "Necesitan material que no has marcado. Márcalo y vuelven.",
+    excludedUnlock: "Añade {item}: abre {n}",
+    excludedShow: "Verlos",
+    excludedHide: "Ocultar",
+    excludedToday: "La sesión de hoy deja fuera {n} por lo mismo.",
+    excludedEmpty: "Todo lo de la biblioteca encaja con tu equipo.",
   },
   hi: {
     myKit: "मेरे उपकरण",
@@ -181,6 +222,13 @@ export const EQUIP_STRINGS: Record<Lang, EquipStrings> = {
     notInKit: "आपके पास नहीं",
     barWeight: "बार का वज़न",
     nothingTicked: "अभी कुछ चुना नहीं: सिर्फ़ शरीर का वज़न।",
+    excludedTitle: "{n} व्यायाम अभी उपलब्ध नहीं",
+    excludedBody: "इन्हें वह उपकरण चाहिए जो आपने नहीं चुना। चुनते ही ये लौट आते हैं।",
+    excludedUnlock: "{item} जोड़ें: {n} खुलेंगे",
+    excludedShow: "दिखाएँ",
+    excludedHide: "छिपाएँ",
+    excludedToday: "आज के सत्र में इसी वजह से {n} कम हैं।",
+    excludedEmpty: "लाइब्रेरी का हर व्यायाम आपके उपकरण से मेल खाता है।",
   },
   fr: {
     myKit: "Mon matériel",
@@ -206,6 +254,13 @@ export const EQUIP_STRINGS: Record<Lang, EquipStrings> = {
     notInKit: "Pas dans votre matériel",
     barWeight: "Poids de la barre",
     nothingTicked: "Rien de coché : poids du corps seulement.",
+    excludedTitle: "{n} exercices hors de portée",
+    excludedBody: "Ils demandent du matériel que vous n'avez pas coché. Cochez-le et ils reviennent.",
+    excludedUnlock: "Ajoutez {item} : {n} de plus",
+    excludedShow: "Les voir",
+    excludedHide: "Masquer",
+    excludedToday: "La séance du jour en laisse {n} de côté pour la même raison.",
+    excludedEmpty: "Tout ce que contient la bibliothèque correspond à votre matériel.",
   },
 }
 

@@ -12,6 +12,7 @@ import {
 import type { Lang } from "@/lib/taz/i18n"
 import type { EquipmentId } from "@/lib/taz/equipment"
 import { equipmentNeedsFor } from "@/lib/taz/exercise-equipment"
+import { equipmentExclusions, type EquipmentExclusion } from "@/lib/taz/equipment-exclusions"
 import {
   DEFAULT_KNOWLEDGE, type CoachKnowledge, type ExerciseRole, type JointLoad,
   type KnowledgeExercise, type RolePrescription,
@@ -76,6 +77,12 @@ export interface Program {
   reasons: Reason[]
   weeklySets: Record<string, number>
   deloadEveryWeeks: number
+  /**
+   * What this profile's equipment kept out of the plan, and what is missing for each movement.
+   * The plan already omits them; carrying the reason here is what lets the app say why instead of
+   * leaving a shorter list to explain itself.
+   */
+  excluded: EquipmentExclusion[]
 }
 
 const FOCUS: Record<string, RegionId[]> = {
@@ -434,6 +441,7 @@ export function buildProgram(
     reasons,
     weeklySets,
     deloadEveryWeeks: knowledge.progression.deloadEveryWeeks,
+    excluded: equipmentExclusions(ownedEquipment(profile)),
   }
 }
 

@@ -13,6 +13,8 @@ import { uiFor } from "@/lib/taz/strings"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { ExerciseViewer } from "@/components/taz/exercise-viewer"
 import { EquipmentPicker } from "@/components/taz/equipment-picker"
+import { ExclusionLog } from "@/components/taz/equipment-exclusions"
+import { exclusionReport, exclusionsForRegions } from "@/lib/taz/equipment-exclusions"
 import { Button, Card, Pill, Segmented, SectionTitle, cx } from "@/components/taz/ui"
 import { Sheet } from "@/components/taz/feedback"
 import { IconChevronRight, IconCheckCircle, IconBolt, IconFlame, IconLock } from "@/components/taz/icons"
@@ -24,7 +26,7 @@ type Scope = "mine" | "all"
 export function WorkoutsScreen() {
   const {
     dict, lang, profile, equipmentItems, equipmentSetup, updateEquipment,
-    isCompletedToday, planToday, setsFor, repsFor, unitFor, isFinisher,
+    isCompletedToday, planToday, setsFor, repsFor, unitFor, isFinisher, program,
   } = useTaz()
   const ex = extrasFor(lang)
   const ui = uiFor(lang)
@@ -46,6 +48,17 @@ export function WorkoutsScreen() {
     return filtered.filter((e, i, arr) => arr.findIndex((x) => x.id === e.id) === i)
   }, [scope, region, equipmentItems])
 
+  // what the kit rules out, and how much of it bears on the day being trained now
+  const exclusions = useMemo(() => exclusionReport(equipmentItems), [equipmentItems])
+  const todayFocus = useMemo(
+    () => program?.days.find((d) => d.weekday === new Date().getDay())?.focus ?? [],
+    [program],
+  )
+  const todayExcluded = useMemo(
+    () => exclusionsForRegions(exclusions, todayFocus).length,
+    [exclusions, todayFocus],
+  )
+
   const openEx = (e: Exercise) => { setSelected(e); setOpen(true) }
 
   return (
@@ -59,6 +72,8 @@ export function WorkoutsScreen() {
         <Segmented value={scope} onChange={(v) => setScope(v as Scope)}
           options={[{ id: "mine", label: eq.myKit }, { id: "all", label: eq.allExercises }]} />
       </div>
+
+      <ExclusionLog report={exclusions} todayCount={todayExcluded} onEdit={() => setEditKit(true)} />
 
       {profile.equipmentReviewNeeded && (
         <Card gold className="p-4 mb-4">
