@@ -202,7 +202,7 @@ function PlanCoach() {
                     return (
                       <div key={e.id} className="flex items-center justify-between text-[11px] text-muted-foreground">
                         <span>{ex ? exName(ex, lang) : e.id}</span>
-                        <span className="tz-nums">{e.sets} × {e.reps}{e.unit === "seconds" ? progressionLabel("sec", lang) : ""} · RPE {e.rpe}</span>
+                        <span dir="ltr" className="inline-block tz-nums">{e.sets} × {e.reps}{e.unit === "seconds" ? progressionLabel("sec", lang) : ""} · RPE {e.rpe}</span>
                       </div>
                     )
                   })}
@@ -213,7 +213,7 @@ function PlanCoach() {
                         <span className="text-accent">
                           {ui.finisher} · {ex ? exName(ex, lang) : e.id}
                         </span>
-                        <span className="tz-nums text-accent">{e.sets} × {e.reps}{e.unit === "seconds" ? progressionLabel("sec", lang) : ""} · RPE {e.rpe}</span>
+                        <span dir="ltr" className="inline-block tz-nums text-accent">{e.sets} × {e.reps}{e.unit === "seconds" ? progressionLabel("sec", lang) : ""} · RPE {e.rpe}</span>
                       </div>
                     )
                   })}

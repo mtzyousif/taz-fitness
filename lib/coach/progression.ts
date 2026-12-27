@@ -282,6 +282,6 @@ export function describeLast(
   kgLabel = "kg",
 ): string {
   const load = usableLoad(last)
-  const work = `${Math.round(last.sets)} × ${Math.round(last.reps)}${unitLabel(last.unit ?? "reps")}`
+  const work = `\u2066${Math.round(last.sets)} × ${Math.round(last.reps)}${unitLabel(last.unit ?? "reps")}\u2069`
   return load === undefined ? work : `${work} · ${load} ${kgLabel}`
 }

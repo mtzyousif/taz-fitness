@@ -65,7 +65,7 @@ export function WorkoutsScreen() {
                         {exName(e, lang)}
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        {setsFor(e)}×{repsFor(e)}{unitFor(e) === "seconds" ? "s" : ""}
+                        <span dir="ltr" className="inline-block tz-nums">{setsFor(e)} × {repsFor(e)}{unitFor(e) === "seconds" ? "s" : ""}</span>
                       </p>
                     </div>
                   </Card>
