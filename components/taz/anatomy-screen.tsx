@@ -105,7 +105,8 @@ export function AnatomyScreen() {
 
       <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
         <span>
-          {clip ? `${clip.slug}${clip.approximate ? " (nearest clip)" : ""} · ${clip.duration.toFixed(1)}s` : mode === "3d" ? "loading clip…" : "2D figure"}
+          {/* Duration only: the clip's file name is internal data and must not reach the UI. */}
+          {clip ? `${clip.approximate ? "≈" : ""}${clip.duration.toFixed(1)}s` : mode === "3d" ? "loading clip…" : "2D figure"}
         </span>
         <span>{mode === "3d" ? "3D" : "SVG fallback"}</span>
       </div>

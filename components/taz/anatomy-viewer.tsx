@@ -850,10 +850,11 @@ export function AnatomyViewer({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-border/40">
         <div ref={progress} className="h-full origin-left scale-x-0 bg-primary/70" />
       </div>
+      {/* The loop length and nothing else: the clip's file name is our data, not something a
+          user reads, and it was showing through to whoever is looking at the figure. */}
       {clipInfo && (
         <p className="pointer-events-none absolute bottom-3 left-2 rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
-          {clipInfo.slug}
-          {clipInfo.approximate ? " (nearest clip)" : ""} · {clipInfo.duration.toFixed(1)}s
+          {clipInfo.approximate ? "≈" : ""}{clipInfo.duration.toFixed(1)}s
         </p>
       )}
     </div>
