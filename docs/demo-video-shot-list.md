@@ -1,104 +1,147 @@
-# Taz Fitness: demo video shot list (3 minutes or less)
+# Taz Fitness: demo video plan (Pi Next)
 
-For the SoloHost submission to Pi Next. One phone, one take if possible, screen recording
-with your voice over it. Everything below is on screen; there is nothing to set up beyond
-the app already installed (SoloHost) or open in Pi Browser.
+The plan to shoot to. Replaces the 20 Dec script, which predates the anatomy figure, the load
+model and the local-install fix, and had no muscle-map beat.
 
-Rules that matter for judging:
-- Under three minutes. Aim for 2:45 so you have room to breathe.
-- Never say "AI" and never describe the coach as an AI model. Say "a rule-based coach":
-  it asks questions and applies a written knowledge file. That is what makes it honest.
-- Never make a health claim. If you mention injuries, say the app removes what loads a
-  marked joint and tells you to see a professional, and that it does not treat anything.
-- Do not read menus. Say what the user gets, then show it.
+Target 2:40, hard ceiling 3:00. One sitting, screen recording with live narration, shot alone.
+Nothing here is recorded or published yet.
 
-## Before you record
+## What the hackathon asks
 
-1. Install the app from SoloHost (or open the preview URL in Pi Browser). Let it finish
-   loading once, then close and reopen it so the first paint is fast on camera.
-2. Set the phone to Do Not Disturb, and hide the clock from the recording if your phone
-   allows it.
-3. Have the coach interview answers ready in your head: goal = build muscle,
-   3 days a week, home with a band, 45 minutes, sleep 7 hours, no injuries.
-4. Record in landscape only if you plan to show the plan side by side; otherwise portrait.
+Source: https://minepi.com/pi-next/ , "Submission guidelines" then "Final app submission and
+demo video" (read 27 Dec 2026).
 
-## 0:00 - 0:15  What this is
+- "Each team must make a demo video of the final version of its app. Post the video publicly on
+  YouTube or another video platform, and include the link in the submission form. Keep it to 3
+  minutes or less."
+- The video should cover: what the app is and what it does; a walkthrough of its features and
+  interface; who the app is for; the problem or need it addresses; and how Pi is part of the
+  experience, such as Pi Sign-in or Pi payments.
+- Due Tuesday 5 Jan 2027 11:59 PM PT, given on the page as Wednesday 6 Jan 2027 07:59 AM UTC,
+  i.e. 09:59 Cairo. "Only one team member should submit each app", and you "Enter your SoloHost
+  App ID where prompted".
+- Every app must also have, in the form rather than the video: an English name, a logo that
+  follows Pi's trademark guidelines, an accurate English description, preview images that show
+  the interface, PiNet integration, and a privacy policy. SoloHost apps must also follow SoloHost
+  publishing requirements; publishing there needs only the two YAML files
+  (github.com/pi-node/solohost).
 
-Screen: the Home screen, "Let's move / Taz Fitness".
+What the page does not say, so this plan does not assume it: no live demo, no pitch call, no
+resolution, aspect ratio or subtitle rule, no limit beyond the 3 minutes. It says "publicly", so
+unlisted does not satisfy the letter of it. It also says submission details are emailed to
+registered participants, so the real form may carry fields the page does not show.
 
-Say: "Taz Fitness builds a training week and tells you why. No account, no server, no
-subscription. It runs on your own computer."
+The rule that shapes the plan is "how Pi is part of the experience". This is a SoloHost app with
+no Pi payments, and Pi sign-in cannot run from 127.0.0.1, where Pi Desktop serves it. The honest
+answer has two halves and the video says both: it is distributed and run through Pi Desktop /
+SoloHost on your own machine with no account and no server; and the same build opened in Pi
+Browser goes through Pi sign-in and keeps your data with your Pi account.
 
-## 0:15 - 0:45  The coach asks, then decides
+## Which build the video shows (verified 27 Dec)
 
-Screen: tap Assistant (Plan assistant). Tap "Change my answers".
+- ghcr holds tags 1.0.0 to 1.0.3. The compose file on `main` and on `review/submission-candidate`
+  both pin `ghcr.io/mtzyousif/taz-fitness:1.0.3`, so a fresh SoloHost install made from that
+  compose runs 1.0.3.
+- Git tag `1.0.3` is commit `2e4be4a`, the tip of `main`.
+- At that commit: the local-install bypass exists (`isLocalInstallHost`, so the app runs for real
+  on 127.0.0.1 with no Pi gate), the coach interview and the "why this plan" reasons exist, and
+  the drawn 22-layer anatomy figure exists.
+- At that commit `lib/taz/load.ts` and `lib/taz/load-tables.ts` do not exist. The load model, the
+  starting-load card and the weight log are not in 1.0.3, so the "log one set and the number
+  becomes yours" loop cannot be filmed on it.
+- `review/submission-candidate` is 58 commits ahead of `main`, 0 behind, 148 files changed, and
+  carries the load tool, starting loads, the weight log, and the 3D anatomy stage with the
+  muscle.fyi model and its clips.
+- `anatomy-figure` (`a979e64`) is 3 commits ahead of `main`.
+- The publish workflow runs on a published release, or a manual dispatch naming an existing git
+  tag, and refuses to overwrite a tag already in the registry.
 
-Action: answer the seven questions on camera, one tap each, at a normal pace. Do not skip
-past them; this is the part that proves it is not a random plan.
+What repinning takes: merge the chosen branch into `main` (or tag its tip), publish a new release
+such as 1.0.4 so CI builds and pushes the image, bump the image line in `docker-compose.yml` to
+1.0.4, then paste the new compose into SoloHost. The one thing not visible from outside is the
+text already stored in a SoloHost listing, if a listing exists yet.
 
-Say: "Seven questions. Goal, days, equipment, session length, sleep, injuries, experience.
-The answers change the plan, not just the text around it."
+Consequence for the shoot: record on the tag that will be submitted. A video of a build a judge
+cannot install is a rules problem, not just a mismatch.
 
-Screen: the plan appears.
+## The figure, either way
 
-## 0:45 - 1:20  The plan, and the reasons
+The exercise viewer prefers the 3D model when the browser can render it and falls back to the
+drawn SVG figure when it cannot. Build 1.0.3 has no 3D assets, so today's install shows the drawn
+figure; the 3D stage exists only on the submission candidate.
 
-Screen: the week. Scroll slowly through the four days.
+The figure beat below works on both. Only one sentence changes: on the drawn figure, "the figure
+is anatomy, not a photo library"; on the 3D model, add "and it turns, so you can see the back of
+the muscle you are working". If the 3D body still fails its own render filter (claw fingers,
+groin crease, not reading as an athlete), shoot the drawn figure and stay off hand close-ups.
 
-Point at one day and say: "Main lifts get five sets of six at RPE 7.5. Accessory work gets
-four sets of ten at a lower effort. The conditioning piece at the bottom is a finisher,
-timed, three rounds of forty seconds. A jumping jack is not prescribed like a squat."
+## Target length: 2:40, ceiling 3:00
 
-Screen: scroll to "Why this plan". Stop on the list.
+3:00 is a hard cap, he shoots alone with no editor, and five required content items plus the
+app's four proof moments do not fit in less. 2:40 leaves 20 seconds of slack for a slow tap or a
+longer sentence and still lands under the cap. If he intends to edit, 2:30 is comfortable.
 
-Say: "Every line here is a reason the engine can point to: the split, the rep range, the
-volume range for my level, the double progression rule, the deload week, and the note that
-nothing here treats an injury."
+## The four moments that carry it
 
-Screen: tap "Pain in..." and mark a knee, so one line changes. Then "Reset plan changes".
+1. Seven questions become a week that shows its reasons. The difference from every generic plan
+   app, and the one thing a judge can check by watching.
+2. One movement with its anatomy lit: target muscles bright, assisting lighter, named the same
+   way the plan names them. No stock photos, no GIFs.
+3. The load line before and after one logged set: a stated population estimate, then his own
+   number, rounded to the equipment he actually owns. "The coach reads the log", made visible.
+   Needs a build that has the load model.
+4. Arabic, right to left, across whole screens, from the same build that speaks six languages.
+   Uniqueness and accessibility in one shot.
 
-Say: "Mark a joint and the exercises that load it are swapped for alternatives, and the
-reason says so."
+## Shot list
 
-## 1:20 - 1:55  A workout, with logging
+| Time | On screen | Said |
+| --- | --- | --- |
+| 0:00-0:08 | Pi Desktop app list, the Taz Fitness tile, click it, the app opens at 127.0.0.1 | "This is Taz Fitness. It runs on your own computer, inside Pi Desktop." |
+| 0:08-0:40 | المساعد tab, "غيّر إجاباتي", answer goal = build muscle, 3 days, home with a band, 45 minutes, sleep 7 hours, no injuries; then أسبوعك, then "ليه الخطة دي" | "Seven questions: goal, days, equipment, session length, sleep, injuries, experience. It builds the week from the answers, and every line has a reason it can show: the split, the rep range, the volume for my level, the progression rule, the deload week." |
+| 0:40-1:20 | التمارين, a slow scroll that shows the catalogue, then one compound lift: figure with target muscles lit, assisting lighter, the يعمل and يساعد labels, the back view, the equipment line | "Eighty-seven movements. Each one shows what it needs and which muscles do the work: the target muscles bright, the assisting ones lighter, and the same muscle names the plan uses. The figure is anatomy, not a photo library." |
+| 1:20-1:55 | The exercise card before anything is logged: the load line that states it is an estimate. Log one set of five. The number becomes his own. Back out: the ring and the streak move | "Before I log anything, the number is a population estimate and it says so. I log one set, and from then on the suggestion is mine, rounded to the plates or the band I actually have. It reads the session, not a template." |
+| 1:55-2:15 | حسابي, switch the language to Arabic, back to الرئيسية, then المساعد, so the flip is visible on whole screens | "The app is Arabic-first and right to left, and the same build speaks six languages. Nothing in the Arabic screens falls back to English." |
+| 2:15-2:30 | Back to Home | "It is for people training at home with a band and a pair of dumbbells, who get either nothing or a generic plan, and for the coaches and clubs who hand plans out. Installed through SoloHost it runs entirely on your machine: no account, no server, no subscription. The same build in Pi Browser opens through Pi sign-in and keeps your data with your Pi account." |
+| 2:30-2:40 | Home, the streak ring | "Taz Fitness. A plan you can argue with, because it shows its reasons." |
 
-Screen: Home, Today's plan. Tap the first exercise.
+Narration in English, short sentences, because the judges are Pi's global team and the app's
+English name and description are part of the submission. The Arabic is shown, not narrated. Four
+answers on camera while the line says "seven" is fine and buys ten seconds.
 
-Action: tap through sets so two of them turn done. Go back; the ring and the streak move.
+## Leave out
 
-Say: "Logging is one tap per set. The ring, the streak and the totals all read from the
-same log, and a rest day does not break the streak."
+The community tab and achievements, any premium or locked surface, nutrition and calorie numbers,
+the body-shape band, the injury severity detail (one line of "general guidance, not medical
+advice" is enough if injuries are mentioned at all), any 3D camera tour if the model is shaky,
+any close-up of hands, and the whole build story. Do not say "AI", do not imply Pi payments or
+cloud sync, and do not read menus.
 
-## 1:55 - 2:20  Arabic
+## True in the app before recording starts
 
-Screen: Profile. Switch language to Arabic.
+1. The build he installs is the build he submits. On that exact tag, confirm: the 87-movement
+   list, the figure with يعمل and يساعد labels, "ليه الخطة دي", one-tap set logging that moves the
+   ring and the streak, the load card's estimate-to-own-number switch (only if that build has the
+   load model), and the Arabic switch surviving a reload.
+2. The figure on camera is decided: drawn figure, or 3D if the build and the browser give it and
+   it passes its render filter.
+3. State is fresh: an un-onboarded profile for the interview, an unlogged exercise for the load
+   beat, and he knows how to clear the browser's localStorage so a retake is possible.
+4. The SoloHost package is added, the app installed and opened once before recording, so the
+   first paint is fast on camera.
+5. Do Not Disturb on, notifications off, clock hidden if the phone allows, recording at 1080p or
+   better, cursor visible, browser zoom sized so the Arabic text is legible at 1080p.
+6. Quiet room, and he plays back the first 10 seconds to check the audio level before going on.
+7. The video is posted publicly on YouTube, uploaded by 1 Jan, with the link in hand for the
+   2 Jan filing.
 
-Action: go back to Assistant, then Home, so the flip is visible on a full screen.
+## Where a second take is unavoidable
 
-Say: "The whole app is Arabic-first, right to left, including the plan and the reasons. The
-coach speaks both languages from the same knowledge file."
+Beats 1 and 3 mutate state: the interview is answered once per profile, and the load line
+switches on the first logged set. Expect three to five takes of each, and do not run them
+adjacent in one continuous take. The language switch may reload the page, which is the one place
+a splice is likely; cut on the flip. The rest (the list scroll, the figure, the close) is one take
+each.
 
-## 2:20 - 2:45  The Pi path, honestly
-
-Screen: the app opened from SoloHost. It is the real app on this machine's storage:
-onboarding, the plan, your own logs. The preview banner only appears on the /preview route.
-
-Say: "Installed through SoloHost, the app runs entirely on your machine. In Pi Browser it
-opens through Pi sign-in. If sign-in is not available, it does not hang: it offers the
-preview, so you can still see the whole app."
-
-Do not claim payments or Pi utilities that are not in this build.
-
-## 2:45 - 3:00  Close
-
-Screen: Home.
-
-Say: "Taz Fitness. A plan you can argue with, because it shows you its reasons."
-
-## If you have to cut, cut in this order
-
-1. The "Pain in..." moment (1:00-1:10). Keep the reasons list.
-2. The Arabic section, down to one screen flip.
-3. The closing line.
-
-Never cut: the interview, the plan with reasons, and one set being logged.
+If his spoken English is a worry, capture the screen silently first and narrate over the playback
+in a second pass, so a stumble costs the audio only.
