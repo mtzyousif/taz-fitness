@@ -272,8 +272,8 @@ try {
       for (const m of MAJORS) {
         const n = byRegion[m] ?? 0
         if (n < lm.setsPerWeek[0]) bandFails.push(`${tag}: ${m} at ${n} direct sets, band starts at ${lm.setsPerWeek[0]}`)
-        else if (n < lm.majorGroupSets[0]) warn(`${tag}: ${m} at ${n} direct sets, below the major-group minimum ${lm.majorGroupSets[0]}`)
-        else if (n > lm.majorGroupSets[1]) warn(`${tag}: ${m} at ${n} direct sets, above the band top ${lm.majorGroupSets[1]}`)
+        else if (n < lm.majorGroupSets[0]) bandFails.push(`${tag}: ${m} at ${n} direct sets, below the major-group minimum ${lm.majorGroupSets[0]}`)
+        else if (n > lm.majorGroupSets[1]) bandFails.push(`${tag}: ${m} at ${n} direct sets, above the band top ${lm.majorGroupSets[1]}`)
       }
       if (max > 2 * median) distributionFails.push(`${tag}: ${max} sets against a median of ${median}`)
     } else {
@@ -282,8 +282,9 @@ try {
   }
   // 1. coverage
   eq("coverage: a three-day beginner plan gives direct work to at least 8 muscle layers", coverageFails, [])
-  // 2. the band, with 4 as the hard minimum for the four major groups
-  eq("band: every major group reaches the bottom of the level band in direct sets", bandFails, [])
+  // 2. the band, both ends of it. The top was a printed warning until now, so a beginner plan
+  // prescribing 15 direct back sets against a band top of 9 passed this suite.
+  eq("band: every major group sits inside the level band in direct sets, top as well as bottom", bandFails, [])
   // 3. distribution
   eq("distribution: no trained muscle carries more than twice the median", distributionFails, [])
   // 4. indirect volume is a separate number, at no credit
