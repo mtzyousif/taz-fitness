@@ -20,8 +20,10 @@ import {
 import type { Lang } from "@/lib/taz/i18n"
 import {
   DEFAULT_KNOWLEDGE, type CoachKnowledge, type EquipmentItem, type ExerciseRole, type JointLoad,
-  type KnowledgeExercise, type RolePrescription,
+  type KnowledgeExercise, type RolePrescription, type VolumeLandmark,
 } from "./knowledge"
+import { LAYER_REGION, type MuscleLayer } from "@/lib/taz/muscles"
+import { leadingLayers, plannedLayerSets } from "@/lib/taz/segmental"
 
 export const DEFAULT_ANSWERS: PlanAnswers = {
   goal: "general",
@@ -373,6 +375,134 @@ function prescribe(
   }
 }
 
+/** The groups the knowledge names a band for: the ones that carry the compound lifts. */
+const MAJOR_GROUPS: RegionId[] = ["quads", "glutes", "back", "chest"]
+
+/**
+ * A group is the figure's own region for a muscle layer, which is the unit the level band is
+ * named for: back is lats, rhomboids and lower-back together, neck and shoulders is five layers.
+ */
+function groupOf(layer: MuscleLayer): string {
+  return LAYER_REGION[layer] ?? layer
+}
+
+/** True when the movement leads with a layer that belongs to a group the band names. */
+function leadsMajorGroup(ke: KnowledgeExercise): boolean {
+  const ex = getExercise(ke.id)
+  if (!ex) return false
+  return leadingLayers(ex).some((layer) => MAJOR_GROUPS.includes(groupOf(layer) as RegionId))
+}
+
+/** A day's pressing and pulling sets, by the same pattern map the selection uses. */
+function pressPull(day: ProgramDay): { press: number; pull: number } {
+  let press = 0
+  let pull = 0
+  for (const rx of day.exercises) {
+    const pattern = PATTERNS[rx.id]
+    if (pattern === "press") press += rx.sets
+    else if (pattern === "pull") pull += rx.sets
+  }
+  return { press, pull }
+}
+
+/**
+ * The level band is a GROUP band, and nothing enforced it: sets were only ever assigned per
+ * movement and never added up per group, so the beginner three-day plan carried 11 direct sets on
+ * the quads and 15 on the back against a major-group band top of 9.
+ *
+ * The repair runs on the week once it is built, in two steps that keep its total: sets come off
+ * the groups above the band top, taking from the movement carrying the most sets there, and go
+ * back to the groups still under their floor. So capping a group cannot make the week thinner than
+ * the band asks for. A set that cannot be placed - every group already at its floor, no movement
+ * with room, or the only candidate would turn a balanced session into a pressing one - stays off,
+ * and the counts are returned so the caller can see what the band cost.
+ */
+function capGroupVolume(days: ProgramDay[], landmark: VolumeLandmark): { taken: number; returned: number } {
+  const cap = landmark.majorGroupSets[1]
+  const [minSets, maxSets] = SET_RANGE[landmark.level] ?? SET_RANGE.beginner
+  const floorOf = (group: string): number =>
+    MAJOR_GROUPS.includes(group as RegionId) ? landmark.majorGroupSets[0] : landmark.setsPerWeek[0]
+  const groupsOf = (rx: ProgramExercise): string[] => {
+    const ex = getExercise(rx.id)
+    return ex ? [...new Set(leadingLayers(ex).map(groupOf))] : []
+  }
+  const totals = (): Map<string, number> => {
+    const byGroup = new Map<string, number>()
+    for (const [layer, n] of plannedLayerSets({ days })) {
+      const group = groupOf(layer)
+      byGroup.set(group, (byGroup.get(group) ?? 0) + n)
+    }
+    return byGroup
+  }
+  const everyMovement = (): ProgramExercise[] => days.flatMap((day) => day.exercises)
+
+  // 1. off the groups above the band top. A beginner may take a movement to one set, which is the
+  //    untrained end of the cited per-exercise range (2-4 for everyone above that); below it the
+  //    only way off the band would be to drop a movement, which the week does not do here.
+  // A beginner may take a movement to one set - the untrained end of the cited 2-4 range - because
+  // otherwise a 3-set movement blocked by the balance rule hides a 2-set one that is not.
+  const hardFloor = landmark.level === "beginner" ? 1 : minSets
+  const stuck = new Set<string>()
+  let taken = 0
+  for (let guard = 0; guard < 200; guard++) {
+    const byGroup = totals()
+    let worst: string | null = null
+    for (const group of MAJOR_GROUPS) {
+      const n = byGroup.get(group) ?? 0
+      if (stuck.has(group)) continue
+      if (n > cap && (worst === null || n > (byGroup.get(worst) ?? 0))) worst = group
+    }
+    if (worst === null) break
+    const donor = everyMovement()
+      .filter((rx) => rx.sets > hardFloor && groupsOf(rx).includes(worst as string))
+      // Pulling at least matches pressing is the session's own rule, so a set never comes off a
+      // pull that would leave the day pressing more than it pulls. When that blocks the group, the
+      // next-largest movement there is tried, and the group is only marked stuck when none is left.
+      .filter((rx) => {
+        if (PATTERNS[rx.id] !== "pull") return true
+        const day = days.find((d) => d.exercises.includes(rx))
+        if (!day) return true
+        const { press, pull } = pressPull(day)
+        return pull - 1 >= press
+      })
+      // On a tie the set comes off a movement that is not a pull, so the pull that carries the
+      // group's own pattern keeps its sets and the accessory gives the last one up.
+      .sort((x, y) => y.sets - x.sets || (PATTERNS[x.id] === "pull" ? 1 : 0) - (PATTERNS[y.id] === "pull" ? 1 : 0))[0]
+    if (!donor) { stuck.add(worst); continue }
+    donor.sets -= 1
+    taken++
+  }
+
+  // 2. back to the groups still under their floor, never past a ceiling
+  let returned = 0
+  for (let i = 0; i < taken; i++) {
+    const byGroup = totals()
+    let neediest: string | null = null
+    for (const [group, n] of byGroup) {
+      const deficit = floorOf(group) - n
+      if (deficit > 0 && (neediest === null || deficit > floorOf(neediest) - (byGroup.get(neediest) ?? 0))) {
+        neediest = group
+      }
+    }
+    if (neediest === null) break
+    const receiver = everyMovement()
+      .filter((rx) => rx.sets < maxSets && groupsOf(rx).includes(neediest as string))
+      .filter((rx) => groupsOf(rx).every((group) => (byGroup.get(group) ?? 0) < cap))
+      .filter((rx) => {
+        if (PATTERNS[rx.id] !== "press") return true
+        const day = days.find((d) => d.exercises.includes(rx))
+        if (!day) return true
+        const { press, pull } = pressPull(day)
+        return pull >= press + 1
+      })
+      .sort((x, y) => x.sets - y.sets)[0]
+    if (!receiver) continue
+    receiver.sets += 1
+    returned++
+  }
+  return { taken, returned }
+}
+
 export function buildProgram(
   answers: PlanAnswers,
   profile: Profile,
@@ -421,7 +551,13 @@ export function buildProgram(
       // Sets from the role's share of the level's range, effort from the effort table: the
       // position and whether this is a first exposure are inputs, not decoration.
       const firstExposure = (usage.get(ke.id) ?? 0) === 0
-      const sets = Math.max(2, Math.round(setsFor(a.experience, ke.role, landmark.maxSetsPerSession) * deloadFactor))
+      // A beginner trains a major group once a day, and the group's band tops out at 9 over three
+      // sessions - so three sets a session IS that group's week, and a fourth set on the day's
+      // primary put the week over the top on its own. The cap is per movement and per session; the
+      // group total is still enforced on the finished week by capGroupVolume.
+      const setsBase = setsFor(a.experience, ke.role, landmark.maxSetsPerSession)
+      const majorOnceADay = a.experience === "beginner" && ke.role === "primary" && leadsMajorGroup(ke)
+      const sets = Math.max(2, Math.round(Math.min(setsBase, majorOnceADay ? 3 : setsBase) * deloadFactor))
       const reps = Math.max(4, Math.round(pe.reps * deloadFactor))
       return {
         ...pe,
@@ -474,6 +610,9 @@ export function buildProgram(
       : "full"
     days.push({ index: i, weekday: (WEEK_LAYOUT[sessions] ?? WEEK_LAYOUT[3])[i] ?? i, label: effective, focus, exercises, finishers })
   }
+
+  // The band is per group, so it is enforced on the finished week, before anything reads it.
+  capGroupVolume(days, landmark)
 
   const layout = WEEK_LAYOUT[sessions] ?? WEEK_LAYOUT[3]
   const week = Array.from({ length: 7 }, (_, d) => {
