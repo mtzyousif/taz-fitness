@@ -1,11 +1,15 @@
 /**
  * The canonical muscle layers, and how the current drawing shows them.
  *
- * The figure library publishes 22 muscle layers. Everything the app says about which muscle a
- * movement works is expressed in these ids - the exercise records, the catalogue and the muscle
- * map all use this vocabulary and nothing else. The drawing on screen today is coarser than the
- * library: it has ten shapes, so `LAYER_REGION` collapses a layer onto the shape that covers it.
- * When the 22-layer drawing lands, only that table changes.
+ * The figure publishes 22 muscle layers. Everything the app says about which muscle a movement
+ * works is expressed in these ids - the exercise records, the catalogue and the muscle map all
+ * use this vocabulary and nothing else.
+ *
+ * The drawing now carries all 22 layers as their own shapes (lib/taz/anatomy-figure.ts), so a
+ * layer colours the muscle it names. `LAYER_REGION` is only the coarser grouping used for
+ * region heat and for a tap on the figure; it no longer stands in for a missing shape. A layer
+ * that a view does not draw at all is listed in docs/anatomy/COVERAGE.md, and `bodyViewFor`
+ * opens the view that has it.
  *
  * A layer with no shape on the current drawing collapses to null and the viewer says so instead
  * of colouring a neighbouring muscle: a wrong highlight is worse than none.

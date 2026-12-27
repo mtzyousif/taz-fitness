@@ -190,3 +190,26 @@
   opacity: 0.55;
   filter: none;
 }
+
+/* ---- The 22-layer figure ---------------------------------------------------
+   Adapted from "Muscles front and back" (OpenStax & Tomas Kebert & umimeto.org,
+   Wikimedia Commons, CC BY-SA 4.0). This adapted version is released under the same
+   licence. See ATTRIBUTION.md. Geometry lives in lib/taz/anatomy-figure.ts; every
+   colour is here, so the drawing follows the app theme.
+
+   The selectors are scoped under .tz-anatomy and are more specific than the
+   older `.muscle > *` rules above, so the two figures cannot leak into each other. */
+:root {
+  --taz-figure-skin: #f2eee7;   /* silhouette: head, hands, feet, structure */
+  --taz-figure-idle: #eae6df;   /* a muscle that is not working */
+  --taz-figure-line: #5b6b86;   /* separation stroke */
+}
+.dark {
+  --taz-figure-skin: #242a31;
+  --taz-figure-idle: #2b3138;
+  --taz-figure-line: #8d99aa;
+}
+/* The drawing carries its own scoped rules (class .taz-fig inside the SVG) because a <use>
+   clone cannot be reached by a document stylesheet. Only the palette lives here, so the
+   figure follows the app theme. */
+.tz-anatomy .muscle.is-dim > * { fill: var(--taz-muted); opacity: 0.55; }

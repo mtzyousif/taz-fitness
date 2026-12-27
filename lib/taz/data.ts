@@ -729,8 +729,35 @@ export function primaryRegion(e: Exercise): RegionId {
 
 const BACK_VIEW = new Set<RegionId>(["back", "glutes", "hamstrings", "calves"])
 
-/** The side of the figure that actually shows the muscle this exercise works. */
+/* Layers the drawing has a shape for on one side only. Everything else appears on both, and
+   the region fallback below decides those. Kept in step with docs/anatomy/COVERAGE.md. */
+const FRONT_ONLY: ReadonlySet<MuscleLayer> = new Set<MuscleLayer>([
+  "abs", "anterior-deltoid", "biceps", "chest", "hip-flexors", "lateral-deltoid",
+  "obliques", "quads", "serratus", "shins",
+])
+const BACK_ONLY: ReadonlySet<MuscleLayer> = new Set<MuscleLayer>([
+  "glutes", "hamstrings", "lats", "lower-back", "posterior-deltoid", "rhomboids",
+  "traps", "triceps",
+])
+
+/**
+ * The side of the figure that actually shows the muscle this exercise works.
+ *
+ * The sheet picks the view where the primary muscle has a shape, so a triceps or traps
+ * exercise opens the back: neither has a shape on the front drawing, and opening the front
+ * would show an exercise with nothing lit. When the primary layers are on both sides (or the
+ * exercise names none), the older region rule decides.
+ */
 export function bodyViewFor(e: Exercise): "front" | "back" {
+  const layers = e.muscles
+    ? (Object.entries(e.muscles) as Array<[MuscleLayer, number]>).filter(([, v]) => v > 0)
+    : []
+  const primary = layers.filter(([, v]) => v >= 0.6).map(([l]) => l)
+  const lead = primary.length > 0 ? primary : layers.map(([l]) => l)
+  const back = lead.some((l) => BACK_ONLY.has(l))
+  const front = lead.some((l) => FRONT_ONLY.has(l))
+  if (back && !front) return "back"
+  if (front && !back) return "front"
   return BACK_VIEW.has(primaryRegion(e)) ? "back" : "front"
 }
 

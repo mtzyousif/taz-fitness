@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useId, useMemo } from "react"
+import React, { useEffect, useId, useMemo, useRef } from "react"
 import "@/app/anatomy.css"
 import { TazFigure } from "@/lib/taz/anatomy-figure"
 import { LAYER_REGION, MUSCLE_LAYERS, type MuscleLayer } from "@/lib/taz/muscles"
@@ -94,18 +94,35 @@ export function BodyFigure({
     return out
   }, [svg, injuredLayers, prefix])
 
+  const host = useRef<HTMLDivElement | null>(null)
+
+  /* The figure renders in a shadow root: its own stylesheet is part of the drawing (the
+     artwork mirrors limbs with <use>, which a page stylesheet cannot reach), and the shadow
+     boundary keeps those rules off the rest of the app. Custom properties still inherit in,
+     so the palette stays in app/anatomy.css. */
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    const root = el.shadowRoot ?? el.attachShadow({ mode: "open" })
+    root.innerHTML = `<style>${SHADOW_CSS}</style><div class="tz-anatomy">${marked}</div>`
+  }, [marked])
+
   const onClick = onRegion
     ? (e: React.MouseEvent<HTMLDivElement>) => {
-        const el = (e.target as Element).closest?.("[data-muscle]")
-        const layer = el?.getAttribute("data-muscle")
-        if (!layer) return
-        const region = LAYER_REGION[layer as MuscleLayer]
-        if (region) onRegion(region)
+        const path = e.nativeEvent.composedPath?.() ?? []
+        for (const node of path) {
+          const layer = (node as Element).getAttribute?.("data-muscle")
+          if (!layer) continue
+          const region = LAYER_REGION[layer as MuscleLayer]
+          if (region) onRegion(region)
+          return
+        }
       }
     : undefined
 
   return (
     <div
+      ref={host}
       className="tz-anatomy h-full w-full"
       onClick={onClick}
       style={{
@@ -113,10 +130,20 @@ export function BodyFigure({
         transform: zoom !== 1 ? `scale(${zoom})` : undefined,
         transformOrigin: "center",
       }}
-      dangerouslySetInnerHTML={{ __html: marked }}
     />
   )
 }
+
+/** Styles for the shadow root: sizing, the injured state, and nothing that belongs to a theme. */
+const SHADOW_CSS = `
+:host { display: block; }
+.tz-anatomy { width: 100%; height: 100%; }
+.tz-anatomy > svg { width: 100%; height: 100%; display: block; }
+.tz-anatomy .muscle.is-injured path {
+  fill: var(--muscle-primary, #e02318) !important;
+  opacity: 0.55;
+}
+`
 
 export function HeatLegend({ labels }: { labels: { low: string; high: string } }) {
   return (
