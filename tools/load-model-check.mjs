@@ -168,7 +168,10 @@ try {
   const origResolve = Module._resolveFilename
   Module._resolveFilename = function (request, ...rest) {
     if (typeof request === "string" && request.startsWith("@/")) {
-      return origResolve.call(this, join(engineOut, request.slice(2)) + ".js", ...rest)
+      // A JSON import stays JSON. muscles.ts imports @/data/catalogue/muscle-map.json, and
+      // appending .js to that asks for a file that never exists. Same rule as segmental-check.
+      const base = join(engineOut, request.slice(2))
+      return origResolve.call(this, request.endsWith(".json") ? base : base + ".js", ...rest)
     }
     return origResolve.call(this, request, ...rest)
   }

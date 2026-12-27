@@ -235,8 +235,12 @@ try {
     ]
     eq("newest line wins", P.lastLogFor(logs, "benchpress").loadKg, 40)
     eq("other movements ignored", P.lastLogFor(logs, "squat"), undefined)
-    eq("describe", P.describeLast(logs[2], (u) => (u === "seconds" ? "s" : "")), "3 × 12 · 40 kg")
-    eq("describe in arabic units", P.describeLast(logs[2], (u) => (u === "seconds" ? "s" : ""), "كجم"), "3 × 12 · 40 كجم")
+    // The work part carries LRI/PDI isolates (U+2066, U+2069) so a pair of numbers does not flip
+    // inside an RTL paragraph. That is why these expected strings look odd: keep the isolates.
+    eq("describe", P.describeLast(logs[2], (u) => (u === "seconds" ? "s" : "")),
+      "\u2066" + "3 × 12" + "\u2069" + " · 40 kg")
+    eq("describe in arabic units", P.describeLast(logs[2], (u) => (u === "seconds" ? "s" : ""), "كجم"),
+      "\u2066" + "3 × 12" + "\u2069" + " · 40 كجم")
   }
 
   // ---- 11. every sentence in every language -----------------------------------------

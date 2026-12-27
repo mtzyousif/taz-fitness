@@ -15,7 +15,7 @@
  * Usage: node tools/segmental-check.mjs
  */
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createRequire } from "node:module"
@@ -43,6 +43,16 @@ function ok(what, cond, detail) {
 
 const DAY = 86400000
 
+/** Every module this file requires from the compiled tree, as its TypeScript source. */
+function modulesRequired() {
+  const source = readFileSync(new URL(import.meta.url), "utf8")
+  const found = new Set()
+  for (const match of source.matchAll(/join\(out, "e", "([^"]+\.js)"\)/g)) {
+    found.add(join(process.cwd(), match[1].replace(/\.js$/, ".ts")))
+  }
+  return [...found]
+}
+
 try {
   writeFileSync(join(out, "tsconfig.json"), JSON.stringify({
     extends: join(process.cwd(), "tsconfig.json"),
@@ -51,7 +61,10 @@ try {
       jsx: "react-jsx", incremental: false, plugins: [], baseUrl: process.cwd(),
     },
     include: [],
-    files: [join(process.cwd(), "lib/taz/segmental.ts"), join(process.cwd(), "lib/coach/engine.ts")],
+    // Compiled from the modules this harness requires, not a hand-written list: the list went
+    // stale when the premium removal dropped entitlements from the import graph, and the check
+    // then failed with MODULE_NOT_FOUND instead of running its assertions.
+    files: modulesRequired(),
   }))
   execFileSync("npx", ["tsc", "-p", join(out, "tsconfig.json")], { stdio: "pipe" })
   const Module = require("node:module")
