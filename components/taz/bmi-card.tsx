@@ -5,13 +5,12 @@ import { useTaz } from "@/contexts/taz-context"
 import { computeBmi, readingFor, type ReadingKey } from "@/lib/taz/bmi"
 import { loadInputFrom, weeksTraining } from "@/lib/taz/data"
 import { loadStringsFor } from "@/lib/taz/load-strings"
-import { can } from "@/lib/taz/entitlements"
-import { Card, Pill } from "@/components/taz/ui"
+import { Card } from "@/components/taz/ui"
 
 /**
- * BMI, with the two gates the design asks for: the number is free and always visible, the
- * reading against the shape band is the paid surface. The card never prints a body-fat figure
- * and never calls a band a diagnosis.
+ * BMI: the number, and the sentence that reads it against the shape band. This build has one
+ * tier, so the card draws both and has no locked state. It never prints a body-fat figure and
+ * never calls a band a diagnosis.
  */
 export function BmiCard() {
   const { lang, profile } = useTaz()
@@ -57,21 +56,15 @@ export function BmiCard() {
           <div className="mt-3 border-t border-border/50 pt-3">
             <div className="flex items-center gap-2 mb-1">
               <p className="text-xs font-semibold">{ls.bmiReadingTitle}</p>
-              {!readingAllowed ? <Pill tone="neutral">{ls.notIncluded}</Pill> : null}
             </div>
-            {readingAllowed ? (
-              <>
-                <p className="text-[11px] text-muted-foreground text-pretty">
-                  {readingText[readingFor(bmi.band!, profile.bodyShape)]}
-                </p>
-                {/* The reading rests on an answer the user gave, so it names that answer - the
-                    same way the load card names bodyweight - and says so plainly when the answer
-                    was never given. */}
-                <p className="mt-1 text-[10px] text-muted-foreground">
-                  {profile.bodyShape ? ls.bmiBasedOn : ls.bmiNoShape}
-                </p>
-              </>
-            ) : null}
+            <p className="text-[11px] text-muted-foreground text-pretty">
+              {readingText[readingFor(bmi.band!, profile.bodyShape)]}
+            </p>
+            {/* The reading rests on an answer the user gave, so it names that answer - the same
+                way the load card names bodyweight - and says so plainly when it was never given. */}
+            <p className="mt-1 text-[10px] text-muted-foreground">
+              {profile.bodyShape ? ls.bmiBasedOn : ls.bmiNoShape}
+            </p>
           </div>
         </>
       )}

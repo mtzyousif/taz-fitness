@@ -218,7 +218,7 @@ try {
      thinPlan.planBelowBand.filter((l) => (region(thinPlan, l)?.plannedSets ?? 0) >= targetBand[0]), [])
 
   // ===== the gate =======================================================================
-  eq("the surface is gated to the premium tier", [ent.can({ entitlement: "premium" }, "segmental_map"), ent.can({ entitlement: "free" }, "segmental_map")], [true, false])
+  eq("the surface answers yes: this build has one tier", [ent.can({}, "segmental_map"), ent.can(null, "segmental_map")], [true, true])
 
   // ===== what the card would print, for one real profile ================================
   const sample = report([

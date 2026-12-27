@@ -8,7 +8,6 @@ import { equipmentFor } from "@/lib/coach/progression"
 import { personalizedNumberAllowed } from "@/lib/coach/starting-load"
 import { extrasFor } from "@/lib/taz/i18n"
 import { loadStringsFor } from "@/lib/taz/load-strings"
-import { can } from "@/lib/taz/entitlements"
 import { BmiCard } from "@/components/taz/bmi-card"
 import { StartingCard } from "@/components/taz/starting-card"
 import { formatLoad, prescribeLoad, type LoadResult, type Sex } from "@/lib/taz/load"
@@ -62,18 +61,7 @@ export function LoadTool() {
   const planSets = selected ? setsFor(selected) : undefined
   const planReps = selected ? repsFor(selected) : undefined
 
-  // The screen asks the layer one question and does not know what a subscription is. The gates
-  // are live while every profile resolves to entitled, so this branch is the seam, not a wall.
-  if (!can(profile, "load_calculator")) {
-    return (
-      <div className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-28">
-        <Card gold className="p-4 mb-4">
-          <p className="font-bold text-sm mb-1">{ls.notIncluded}</p>
-          <p className="text-xs text-muted-foreground text-pretty">{ls.notIncludedBody}</p>
-        </Card>
-      </div>
-    )
-  }
+  // One tier in this build: the calculator draws for every profile, so there is no locked card.
 
   return (
     <div className="flex-1 overflow-y-auto tz-no-scrollbar px-4 pb-28">

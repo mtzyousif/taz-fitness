@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Entitlements: the gates are live while every profile resolves to entitled, and no screen is
- * allowed to ask about a tier directly.
+ * Entitlements: one tier, so every surface answers yes, no screen reads a tier, and the
+ * free/premium machinery is gone from the module rather than left as dead code.
  *
  * Usage: node tools/entitlements-check.mjs
  */
@@ -45,34 +45,25 @@ try {
   }
   const e = require(join(out, "e", "lib/taz/entitlements.js"))
 
-  const premium = { entitlement: "premium" }
-  const free = { entitlement: "free" }
-  const unset = {}
+  const asked = [{}, null, undefined, { bodyShape: "lean" }, { bodyShape: "heavier" }]
 
-  // every declared surface resolves for an entitled profile, so the gates are live but open
-  for (const s of Object.keys(e.SURFACES)) {
-    eq(`a premium profile can use ${s}`, e.can(premium, s), true)
-    eq(`a profile with no tier field resolves as the default for ${s}`, e.can(unset, s), true)
+  // one tier: every declared surface answers yes, whoever is asking
+  for (const surface of Object.keys(e.SURFACES)) {
+    for (const who of asked) {
+      eq(`${surface} answers yes for ${JSON.stringify(who) ?? "null"}`, e.can(who, surface), true)
+    }
   }
 
-  // the two splits, which are the reason this is a surface layer and not a feature flag
-  eq("a free profile keeps the injury swap", e.can(free, "injury_swap"), true)
-  eq("a free profile does not get the rebuilt plan", e.can(free, "injury_plan"), false)
-  eq("a free profile keeps the BMI number", e.can(free, "bmi_number"), true)
-  eq("a free profile does not get the reading against shape", e.can(free, "bmi_reading"), false)
-  eq("a free profile does not get the load calculator", e.can(free, "load_calculator"), false)
+  // the promise is gone from the module, not just disabled
+  eq("no feature labels ship", e.FEATURE_LABELS, undefined)
+  eq("no default tier ships", e.DEFAULT_TIER, undefined)
+  eq("no tier resolver ships", e.tierOf, undefined)
+  eq("no surface declares a tier",
+     Object.keys(e.SURFACES).filter((surface) => "tier" in e.SURFACES[surface]), [])
 
-  // safety is never behind the gate: the free surface of the injury feature is free in both tiers
-  eq("the injury swap is free in both tiers",
-     e.can(premium, "injury_swap") && e.can(free, "injury_swap"), true)
-
-  // the default is entitled, so the live app behaves exactly as it did before the layer existed
-  eq("the default tier is premium", e.DEFAULT_TIER, "premium")
-  eq("an unknown tier string resolves to the default", e.tierOf({ entitlement: "gold" }), "premium")
-
-  // the feature list is one declaration, and every surface belongs to a declared feature
-  const features = Object.keys(e.FEATURE_LABELS)
-  const bad = Object.keys(e.SURFACES).filter((s) => !features.includes(e.SURFACES[s].feature))
+  // the feature list is still one declaration, and every surface belongs to a declared feature
+  const features = ["load_calculator", "bmi_with_shape", "segmental", "adaptive_plan", "injury_plan"]
+  const bad = Object.keys(e.SURFACES).filter((surface) => !features.includes(e.SURFACES[surface].feature))
   eq("every surface belongs to a declared feature", bad, [])
   eq("every feature has at least one surface", features.filter((f) => e.surfacesOf(f).length === 0), [])
 
