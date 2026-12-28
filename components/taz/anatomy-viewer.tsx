@@ -45,8 +45,22 @@ const MATERIALS = {
   band: new THREE.MeshStandardMaterial({ color: "#3ec6dd", roughness: 0.85, metalness: 0.0 }),
 } as const
 
-/** The shorts: one flat dark fabric, replacing the file's striped garment material. */
-const GARMENT_MATERIAL = new THREE.MeshStandardMaterial({ color: "#26241f", roughness: 0.9, metalness: 0.0 })
+/**
+ * The shorts: one flat dark fabric, replacing the file's striped garment material.
+ *
+ * The garment sits almost exactly on the body surface, so in a band across the hips the body won
+ * the depth test and showed through the shorts as pale speckle. Pulling the garment a hair towards
+ * the camera in depth only (polygonOffset) closes the band without moving a vertex: the mesh and
+ * the figure stay exactly where they were.
+ */
+const GARMENT_MATERIAL = new THREE.MeshStandardMaterial({
+  color: "#26241f",
+  roughness: 0.9,
+  metalness: 0.0,
+  polygonOffset: true,
+  polygonOffsetFactor: -2,
+  polygonOffsetUnits: -2,
+})
 
 /* ------------------------------------------------------------------ loading */
 
