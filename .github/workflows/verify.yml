@@ -1,0 +1,39 @@
+name: Verify
+
+# Every push, on every branch. This is the job that walks the judge's path: the interview, the
+# plan, the exercise sheet with its canvas and clip, a logged session, the reload, and Arabic RTL.
+# Deploy runs the same build on main; this runs the gate that says the loop actually works.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run check:palette
+      - run: npm run build
+        env:
+          # the export is served from a project sub-path on Pages; the gate serves the same files
+          # at the root of a local server, so the build that is tested is the one that ships
+          NEXT_PUBLIC_BASE_PATH: ""
+      - name: Gate - the judge's path
+        run: node tools/gate.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome

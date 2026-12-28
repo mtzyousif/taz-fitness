@@ -37,14 +37,21 @@ function isLocalInstallHost(): boolean {
 export function PiApp() {
   // Rendered on the server as the gate, then swapped on the client for the local install,
   // so the static HTML and the first client render still match.
+  const [resolved, setResolved] = useState(false)
   const [localInstall, setLocalInstall] = useState(false)
-  useEffect(() => setLocalInstall(isLocalInstallHost()), [])
+  useEffect(() => {
+    setLocalInstall(isLocalInstallHost())
+    setResolved(true)
+  }, [])
 
   // Created before the early return so the hook order is stable on every render. A SoloHost
   // install is the real app on this device: onboarding, the real plan, real logs, stored in
   // this browser's localStorage and nowhere else. No Pi provider, no account invented.
   const localStore = useMemo<StorageAdapter>(() => new LocalStore(), [])
 
+  // The provider is not mounted until we know the host: mounting it for one tick on a
+  // SoloHost install started a Pi sign-in that could only time out and log an error.
+  if (!resolved) return <div className="min-h-dvh bg-background" />
   if (localInstall) return <TazApp store={localStore} mode="local" />
 
   return (
