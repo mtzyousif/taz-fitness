@@ -211,10 +211,12 @@ export function ExerciseViewer({ exercise, open, onClose }: {
           )}
           {/* The name in the app's language is the sticky title above. The other language sits
               under it in parentheses, so a Latin name reads as a deliberate second name rather
-              than as a string nobody translated. */}
+              than as a string nobody translated. bdi, not an inline-block span: it isolates the
+              direction of the other name without making the text unbreakable, so a long Latin
+              name in the Arabic screen wraps inside the card instead of running off its edge. */}
           {altName && altName !== exName(ex, lang) ? (
             <p className="text-sm font-semibold text-muted-foreground">
-              <span dir={lang === "ar" ? "ltr" : "rtl"} className="inline-block">({altName})</span>
+              <bdi dir={lang === "ar" ? "ltr" : "rtl"}>({altName})</bdi>
             </p>
           ) : null}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">

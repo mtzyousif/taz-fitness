@@ -37,8 +37,16 @@ const MATERIALS = {
   secondary: new THREE.MeshStandardMaterial({ color: "#e0a83a", roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: 0.4 }),
   steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
   rubber: new THREE.MeshStandardMaterial({ color: "#2f3438", roughness: 0.92, metalness: 0.02 }),
+  /** a weight plate. At phone size the near-black rubber read as a black disc stuck on the hand,
+   *  so a plate is mid-grey metal: still a weight, but a shape the eye can name. */
+  plate: new THREE.MeshStandardMaterial({ color: "#8d8981", roughness: 0.42, metalness: 0.6 }),
+  /** a bench pad or a foot plate: dark grey fabric instead of a hole in the stage */
+  pad: new THREE.MeshStandardMaterial({ color: "#5f5b55", roughness: 0.88, metalness: 0.03 }),
   band: new THREE.MeshStandardMaterial({ color: "#3ec6dd", roughness: 0.85, metalness: 0.0 }),
 } as const
+
+/** The shorts: one flat dark fabric, replacing the file's striped garment material. */
+const GARMENT_MATERIAL = new THREE.MeshStandardMaterial({ color: "#26241f", roughness: 0.9, metalness: 0.0 })
 
 /* ------------------------------------------------------------------ loading */
 
@@ -79,6 +87,12 @@ function loadRig(): Promise<LoadedRig> {
         }
         const mesh = object as THREE.Mesh
         if (!mesh.isMesh) return
+        if (object.userData.anatomy === "garment") {
+          // The shorts the file carries are blue with white stripes; at phone size they read as a
+          // swimsuit on a training figure. A flat dark fabric is what a training short looks like,
+          // and it costs nothing: the garment is never highlighted, so it needs no other state.
+          mesh.material = GARMENT_MATERIAL
+        }
         if (object.userData.anatomy === "skin") {
           // A blended shell must not write depth: it is drawn after the opaque muscles and the
           // shorts (three renders transparent materials last), so with depthWrite off it tints
@@ -199,7 +213,10 @@ function applyHighlight(
 const UP = new THREE.Vector3(0, 1, 0)
 const v3 = (p: [number, number, number]) => new THREE.Vector3(p[0], p[1], p[2])
 
-type JointLookup = (name: string) => THREE.Vector3 | null
+type JointLookup = ((name: string) => THREE.Vector3 | null) & {
+  /** the joint itself, for a prop that has to turn with the limb that holds it */
+  node?: (name: string) => THREE.Object3D | null
+}
 
 type PropHandle = {
   key: string
@@ -262,24 +279,36 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
       const group = new THREE.Group()
       // A dumbbell is held with its shaft front-to-back, perpendicular to the shoulder line. Lined
       // up along the shoulders, two of them at the hands read as one barbell across the body.
-      group.rotation.y = Math.PI / 2
+      // This is the grip's own orientation, applied on top of the hand's: the group used to keep it
+      // fixed in world space while the hand rotated through it, which is what made the weight look
+      // detached and float beside the hand instead of sitting in it.
+      const grip = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0))
       const shaft = cylinder(0.017, MATERIALS.steel, 10)
       shaft.rotation.z = Math.PI / 2
       shaft.scale.set(1, length * 0.6, 1)
-      const plate = new THREE.CylinderGeometry(0.055, 0.055, 0.05, 16)
-      const plateA = new THREE.Mesh(plate, MATERIALS.rubber)
-      const plateB = new THREE.Mesh(plate, MATERIALS.rubber)
+      const plate = new THREE.CylinderGeometry(0.05, 0.05, 0.045, 16)
+      const plateA = new THREE.Mesh(plate, MATERIALS.plate)
+      const plateB = new THREE.Mesh(plate, MATERIALS.plate)
       plateA.rotation.z = Math.PI / 2
       plateB.rotation.z = Math.PI / 2
       plateA.position.x = length / 2 - 0.025
       plateB.position.x = -(length / 2 - 0.025)
       group.add(shaft, plateA, plateB)
+      const world = new THREE.Quaternion()
       return {
         key,
         object: group,
         update(lookup) {
           const hand = first(lookup, joint) ?? a
-          if (hand) group.position.copy(hand)
+          if (!hand) return
+          group.position.copy(hand)
+          const bone = joint ? lookup.node?.(joint) ?? null : null
+          if (bone) {
+            bone.getWorldQuaternion(world)
+            group.quaternion.copy(world).multiply(grip)
+          } else {
+            group.quaternion.copy(grip)
+          }
         },
         dispose() {
           shaft.geometry.dispose()
@@ -313,7 +342,7 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
     case "towel": {
       const width = spec.width ?? 0.3
       const thickness = spec.thickness ?? 0.06
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 1, thickness), MATERIALS.rubber)
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 1, thickness), MATERIALS.pad)
       return {
         key,
         object: mesh,
@@ -334,7 +363,7 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
       const centre = min && max ? min.clone().add(max).multiplyScalar(0.5) : new THREE.Vector3()
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(Math.max(size.x, 0.02), Math.max(size.y, 0.02), Math.max(size.z, 0.02)),
-        MATERIALS.rubber,
+        MATERIALS.pad,
       )
       mesh.position.copy(centre)
       return { key, object: mesh, update() {}, dispose: () => mesh.geometry.dispose() }
@@ -392,14 +421,20 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
 
 function jointLookup(scene: THREE.Object3D): JointLookup {
   const cache = new Map<string, THREE.Object3D | null>()
-  return (name: string) => {
+  const node = (name: string): THREE.Object3D | null => {
     let object = cache.get(name)
     if (object === undefined) {
       object = scene.getObjectByName(name) ?? null
       cache.set(name, object)
     }
-    return object ? object.getWorldPosition(new THREE.Vector3()) : null
+    return object
   }
+  const lookup = ((name: string) => {
+    const object = node(name)
+    return object ? object.getWorldPosition(new THREE.Vector3()) : null
+  }) as JointLookup
+  lookup.node = node
+  return lookup
 }
 
 function Equipment({ scene, props }: { scene: THREE.Object3D; props: PropSpec[] | undefined }) {
@@ -469,13 +504,11 @@ function measureEnvelope(
   const point = new THREE.Vector3()
   const samples = 16
   const restore = action.time
-  // The rest pose is the body's own extent, and it is the floor the frame may not go below: a
-  // clip whose bones are incomplete (a curl that barely moves the hips, a clip with a missing
-  // joint) would otherwise produce a box smaller than the figure and crop it.
-  scene.updateMatrixWorld(true)
-  scene.traverse((object) => {
-    if ((object as THREE.Bone).isBone) box.expandByPoint(object.getWorldPosition(point))
-  })
+  // The clip's own poses are the box. It used to be seeded with the standing rest pose first,
+  // which meant a hinge or a bent-over movement was framed inside the standing figure's height:
+  // the body occupied the lower half of the frame with empty air above its back. The skeleton is
+  // complete at every sample (a clip that does not touch a limb leaves it in the bind pose), so
+  // the rest pose adds nothing the samples do not already carry.
   for (let i = 0; i < samples; i += 1) {
     // Advance the mixer by a real delta: setting the action's time and stepping by zero sampled
     // the same frame every time, so the "envelope" was the pose on screen and a movement that
@@ -490,15 +523,14 @@ function measureEnvelope(
   mixer.update(0)
   if (box.isEmpty()) return null
 
-  // The standing rest pose is a lower bound on how tall the fit must be, at three quarters of its
-  // height, never a replacement for the clip's own box: a clip whose bones are incomplete produces
-  // a box smaller than the body and crops it, while a hinge or a bent-over fly really is shorter
-  // and must not be framed as if it were standing. The floor only ever grows the box, and it grows
-  // it around the clip's own centre, so a movement that extends is still framed by its own extent.
+  // A degenerate envelope (an empty clip, a joint the file is missing) would frame a speck, so
+  // below a third of the body's own height the rest box is used instead. Nothing else grows the
+  // box: a hinge really is shorter than a standing figure, and framing it as if it were standing
+  // is what put the body in the lower half of the stage.
   const ownTop = box.max.y
   const ownBottom = box.min.y
   if (floor) {
-    const minimum = Math.max(floor.top - floor.bottom, 0.2) * 0.75
+    const minimum = Math.max(floor.top - floor.bottom, 0.2) * 0.35
     const span = ownTop - ownBottom
     if (span < minimum) {
       const grow = (minimum - span) / 2
