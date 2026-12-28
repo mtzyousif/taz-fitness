@@ -113,7 +113,7 @@ export function layerForMuscle(id: string | undefined, part: string | null | und
 export const MODEL_URL = asset("/anatomy/body.rig.glb")
 export const clipUrl = (slug: string) => asset(`/anatomy/clips/${slug}.glb`)
 
-export type CameraPreset = "front" | "quarter" | "back" | "side"
+export type CameraPreset = "front" | "quarter" | "quarter-right" | "back" | "side"
 
 /**
  * The figure stands at the origin, about 1.75 m tall with the hips near 0.94 m, facing +Z.
@@ -123,11 +123,14 @@ export type CameraPreset = "front" | "quarter" | "back" | "side"
 export const CAMERA_PRESETS: Record<CameraPreset, { position: Vec3; target: Vec3 }> = {
   front: { position: [0, 1.0, 3.2], target: [0, 0.9, 0] },
   quarter: { position: [1.7, 1.0, 2.7], target: [0, 0.9, 0] },
+  /** the same three-quarter, from the figure's other side: a one-arm row works with the right arm,
+   *  and from the left three-quarter that arm is behind the torso. */
+  "quarter-right": { position: [-1.7, 1.0, 2.7], target: [0, 0.9, 0] },
   back: { position: [0, 1.0, -3.2], target: [0, 0.9, 0] },
   side: { position: [3.2, 1.0, 0], target: [0, 0.9, 0] },
 }
 
-export const CAMERA_LABELS: Record<CameraPreset, string> = { front: "Front", quarter: "Three-quarter", back: "Back", side: "Side" }
+export const CAMERA_LABELS: Record<CameraPreset, string> = { front: "Front", quarter: "Three-quarter", "quarter-right": "Three-quarter", back: "Back", side: "Side" }
 
 /**
  * Which exercise animation to play for which movement of the app.
@@ -150,13 +153,19 @@ const HINGE = /squat|deadlift|hinge|romanian|good-?morning|hip-thrust|lunge|step
 const SYMMETRY = /lateral-raise|front-raise|curl|fly|pushdown|extension|shrug|press|row|pulldown|pull-up|dip/
 
 export function cameraForExercise(exerciseId: string): CameraPreset {
-  const clip = CLIP_FOR_EXERCISE[exerciseId]?.clip ?? exerciseId
+  const entry = CLIP_FOR_EXERCISE[exerciseId]
+  // An explicit camera wins. It exists where the keyword rules read the movement wrongly: a bench
+  // press and a pull-up are caught by "press" and "pull-up" and shot head-on, which hides the bar
+  // path and the pull, and a one-arm row is caught by "row" and shot from the side that is not
+  // working. Everything else still falls through to the rules below, unchanged.
+  if (entry?.camera) return entry.camera
+  const clip = entry?.clip ?? exerciseId
   if (HINGE.test(clip)) return "side"
   if (SYMMETRY.test(clip)) return "front"
   return "quarter"
 }
 
-const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean }> = {
+const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean; camera?: CameraPreset }> = {
   "backextension": { clip: "back-extension" },
   "bandbenchpress": { clip: "bench-press", approximate: true },
   "bandbicepscurl": { clip: "biceps-curl" },
@@ -175,7 +184,7 @@ const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean }>
   "barbellrow": { clip: "barbell-row" },
   "barbellsquat": { clip: "back-squat" },
   "benchdip": { clip: "dips", approximate: true },
-  "benchpress": { clip: "bench-press" },
+  "benchpress": { clip: "bench-press", camera: "side" },
   "cablepushdown": { clip: "triceps-pushdown" },
   "cablerow": { clip: "seated-cable-row" },
   "calfraise": { clip: "calf-raise" },
@@ -191,7 +200,7 @@ const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean }>
   "dblateralraise": { clip: "lateral-raise" },
   "dbpullover": { clip: "dumbbell-pullover" },
   "dbreardeltfly": { clip: "reverse-fly" },
-  "dbrow": { clip: "one-arm-dumbbell-row" },
+  "dbrow": { clip: "one-arm-dumbbell-row", camera: "quarter-right" },
   "dbshrug": { clip: "shrug" },
   "dbsldl": { clip: "single-leg-romanian-deadlift" },
   "dbsplitsquat": { clip: "split-squat" },
@@ -219,8 +228,8 @@ const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean }>
   "machinerow": { clip: "seated-cable-row", approximate: true },
   "machineshoulderpress": { clip: "shoulder-press-machine" },
   "necksidestretch": { clip: "neck-side-stretch" },
-  "plank": { clip: "plank" },
-  "pullup": { clip: "pull-up" },
+  "plank": { clip: "plank", camera: "side" },
+  "pullup": { clip: "pull-up", camera: "side" },
   "pushup": { clip: "push-up" },
   "rdl": { clip: "romanian-deadlift" },
   "russiantwist": { clip: "russian-twist" },
