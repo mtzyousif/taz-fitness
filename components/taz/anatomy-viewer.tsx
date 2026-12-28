@@ -30,8 +30,8 @@ import type { MuscleLayer } from "@/lib/taz/muscles"
 
 /**
  * One value switches the whole look of the figure: body tone, the skin film, the muscle highlight
- * colours and the lights. It is read once on the client from ?look=1|2|3 and remembered in
- * localStorage, so a single build serves every variant and nothing else has to change.
+ * colours and the lights. 1 is what ships. 2 and 3 are alternates kept at the user's request
+ * after he picked 1 by eye on 29 Dec, so a change of mind costs a minute rather than a rebuild.
  *
  *   1  warm skin   a human tone on the body, the skin film nearly clear, warm gym light
  *   2  clinical    pale neutral, one hard key light, muscle bellies separated by form, not colour
@@ -84,20 +84,22 @@ const LOOK_TONES: Record<LookVariant, LookTone> = {
   },
 }
 
+/**
+ * 1 is the look. It needs nothing set: a fresh browser, a judge's phone and a cleared cache all
+ * get warm skin, so nobody has to press anything to see the figure he chose.
+ *
+ * 2 (clinical) and 3 (athletic) are kept as alternates, not deleted: set localStorage["taz.look"]
+ * to "2" or "3" to bring one back, and "1" or any other value to return to the chosen look.
+ */
 const LOOK_KEY = "taz.look"
 
 function resolveLook(): LookVariant {
   if (typeof window === "undefined") return 1
   try {
-    const asked = new URLSearchParams(window.location.search).get("look")
-    if (asked === "1" || asked === "2" || asked === "3") {
-      window.localStorage.setItem(LOOK_KEY, asked)
-      return Number(asked) as LookVariant
-    }
     const kept = window.localStorage.getItem(LOOK_KEY)
     if (kept === "2" || kept === "3") return Number(kept) as LookVariant
   } catch {
-    /* storage can be denied; the default look still works */
+    /* storage can be denied; the chosen look is 1 and needs nothing */
   }
   return 1
 }
