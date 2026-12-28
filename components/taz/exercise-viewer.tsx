@@ -186,7 +186,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     setView(norm > 90 && norm < 270 ? "back" : "front")
   }
   const onPointerUp = () => { dragRef.current = null }
-  const VIEW_CYCLE: CameraPreset[] = ["front", "quarter", "side", "back"]
+  const VIEW_CYCLE: CameraPreset[] = ["front", "quarter", "quarter-right", "side", "back"]
   const flipView = () => setView((v) => VIEW_CYCLE[(VIEW_CYCLE.indexOf(v) + 1) % VIEW_CYCLE.length])
 
   const loaded = progressionExercise ? isLoaded(progressionExercise) : false
