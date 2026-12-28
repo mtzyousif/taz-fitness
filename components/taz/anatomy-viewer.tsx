@@ -295,13 +295,31 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
       plateB.position.x = -(length / 2 - 0.025)
       group.add(shaft, plateA, plateB)
       const world = new THREE.Quaternion()
+      // The hand joint is the wrist, not the grip: a weight placed there sits on the forearm.
+      // The grip point is the palm, halfway between the wrist and the base of the index finger.
+      // The third finger's proximal phalanx is not in this file (checked: the loaded scene has
+      // its metacarpal and its middle and distal phalanges, not the proximal one), so the index
+      // finger is the anchor that actually exists.
+      const palmOf = (name: string) => {
+        const side = /right/i.test(name) ? "r" : /left/i.test(name) ? "l" : null
+        return side ? `Proximal phalanx of hand-2nd finger.${side}` : null
+      }
+      const palmName = joint ? palmOf(joint) : null
       return {
         key,
         object: group,
         update(lookup) {
           const hand = first(lookup, joint) ?? a
           if (!hand) return
-          group.position.copy(hand)
+          const palm = palmName ? lookup(sanitize(palmName)) : null
+          if (palm) {
+            // sit the bar across the fingers, not on the wrist: half a palm further along the
+            // hand's own wrist-to-knuckle direction
+            const dir = palm.clone().sub(hand).normalize()
+            group.position.copy(hand).addScaledVector(dir, 0.055)
+          } else {
+            group.position.copy(hand)
+          }
           const bone = joint ? lookup.node?.(joint) ?? null : null
           if (bone) {
             bone.getWorldQuaternion(world)
