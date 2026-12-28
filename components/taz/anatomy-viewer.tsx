@@ -26,15 +26,94 @@ import {
 } from "@/lib/taz/anatomy-rig"
 import type { MuscleLayer } from "@/lib/taz/muscles"
 
+/* ------------------------------------------------------------------ look */
+
+/**
+ * One value switches the whole look of the figure: body tone, the skin film, the muscle highlight
+ * colours and the lights. It is read once on the client from ?look=1|2|3 and remembered in
+ * localStorage, so a single build serves every variant and nothing else has to change.
+ *
+ *   1  warm skin   a human tone on the body, the skin film nearly clear, warm gym light
+ *   2  clinical    pale neutral, one hard key light, muscle bellies separated by form, not colour
+ *   3  athletic    dark base, a cool rim light, the red and amber highlight pushed hard
+ */
+export type LookVariant = 1 | 2 | 3
+
+type LookTone = {
+  body: string
+  bodyRough: number
+  /** how much of the file's translucent skin shell survives: 1 keeps it exactly as shipped */
+  skinFilm: number
+  primary: string
+  secondary: string
+  primaryGlow: number
+  secondaryGlow: number
+  hemiSky: string
+  hemiGround: string
+  hemi: number
+  keyPosition: [number, number, number]
+  keyColor: string
+  key: number
+  fill: number
+  /** a rim light from behind the figure; 0 adds none */
+  rim: number
+  exposure: number
+}
+
+const LOOK_TONES: Record<LookVariant, LookTone> = {
+  1: {
+    body: "#c08d6b", bodyRough: 0.62, skinFilm: 0.22,
+    primary: "#d63a2a", secondary: "#e0a83a", primaryGlow: 0.5, secondaryGlow: 0.4,
+    hemiSky: "#fff1e0", hemiGround: "#2a2119", hemi: 0.72,
+    keyPosition: [2.4, 3.2, 3], keyColor: "#fff0dc", key: 1.3,
+    fill: 0.42, rim: 0, exposure: 1.0,
+  },
+  2: {
+    body: "#d9d4c9", bodyRough: 0.55, skinFilm: 0,
+    primary: "#d63a2a", secondary: "#e0a83a", primaryGlow: 0.4, secondaryGlow: 0.32,
+    hemiSky: "#f4f1ea", hemiGround: "#101010", hemi: 0.28,
+    keyPosition: [3.1, 2.0, 2.2], keyColor: "#ffffff", key: 1.95,
+    fill: 0.14, rim: 0, exposure: 1.05,
+  },
+  3: {
+    body: "#3f3b36", bodyRough: 0.45, skinFilm: 0.35,
+    primary: "#ff2f1a", secondary: "#ffb020", primaryGlow: 0.95, secondaryGlow: 0.7,
+    hemiSky: "#cfd9ea", hemiGround: "#0b0b0d", hemi: 0.32,
+    keyPosition: [2.4, 3.0, 2.6], keyColor: "#ffffff", key: 0.95,
+    fill: 0.25, rim: 1.15, exposure: 1.05,
+  },
+}
+
+const LOOK_KEY = "taz.look"
+
+function resolveLook(): LookVariant {
+  if (typeof window === "undefined") return 1
+  try {
+    const asked = new URLSearchParams(window.location.search).get("look")
+    if (asked === "1" || asked === "2" || asked === "3") {
+      window.localStorage.setItem(LOOK_KEY, asked)
+      return Number(asked) as LookVariant
+    }
+    const kept = window.localStorage.getItem(LOOK_KEY)
+    if (kept === "2" || kept === "3") return Number(kept) as LookVariant
+  } catch {
+    /* storage can be denied; the default look still works */
+  }
+  return 1
+}
+
+export const LOOK: LookVariant = resolveLook()
+const TONE = LOOK_TONES[LOOK]
+
 /* ------------------------------------------------------------------ materials */
 
 const MATERIALS = {
   /** everything the movement does not work: the app's idle muscle tone, not the model's grey */
-  neutral: new THREE.MeshStandardMaterial({ color: "#6d5942", roughness: 0.78, metalness: 0.02 }),
+  neutral: new THREE.MeshStandardMaterial({ color: TONE.body, roughness: TONE.bodyRough, metalness: 0.02 }),
   /** the muscle that does the work */
-  primary: new THREE.MeshStandardMaterial({ color: "#d63a2a", roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: 0.5 }),
+  primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow }),
   /** the muscles that help */
-  secondary: new THREE.MeshStandardMaterial({ color: "#e0a83a", roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: 0.4 }),
+  secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow }),
   steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
   rubber: new THREE.MeshStandardMaterial({ color: "#2f3438", roughness: 0.92, metalness: 0.02 }),
   /** a weight plate. At phone size the near-black rubber read as a black disc stuck on the hand,
@@ -640,7 +719,7 @@ function RigScene({
       const mesh = object as THREE.Mesh
       if (!mesh.isMesh || mesh.userData.anatomy !== "skin") return
       const material = mesh.material as THREE.MeshStandardMaterial
-      material.opacity = skinOpacity
+      material.opacity = skinOpacity * TONE.skinFilm
       material.needsUpdate = true
     })
   }, [scene, skinOpacity]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -863,15 +942,16 @@ export function AnatomyViewer({
       <Canvas
         dpr={[1, 1.75]}
         camera={{ fov: 35, near: 0.05, far: 30, position: CAMERA_PRESETS[view].position }}
-        gl={{ antialias: true, alpha: true, toneMappingExposure: 0.95 }}
+        gl={{ antialias: true, alpha: true, toneMappingExposure: TONE.exposure }}
         onCreated={({ gl }) => {
           gl.setClearAlpha(0)
         }}
       >
-        <hemisphereLight args={["#f7f5ef", "#1b1916", 0.55]} />
-        <directionalLight position={[2.4, 3.2, 3]} intensity={1.05} />
-        <directionalLight position={[-2.6, 1.4, -2.4]} intensity={0.35} />
+        <hemisphereLight args={[TONE.hemiSky, TONE.hemiGround, TONE.hemi]} />
+        <directionalLight position={TONE.keyPosition} intensity={TONE.key} color={TONE.keyColor} />
+        <directionalLight position={[-2.6, 1.4, -2.4]} intensity={TONE.fill} />
         <directionalLight position={[0, -1.6, 1.2]} intensity={0.12} />
+        {TONE.rim > 0 && <directionalLight position={[-2.4, 1.9, -3.2]} intensity={TONE.rim} color="#8fb6ff" />}
         <OrbitControls
           ref={controls}
           makeDefault
