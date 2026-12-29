@@ -600,3 +600,25 @@ The eminence measurement stays in this file only as the evidence for why it was 
 next fact and it belongs to the integration agent. Next work, in order and no deviations: the arm
 flare blended over the distal 25 mm with its abort conditions, the sleeve cross-section measurement,
 then the rebase onto e5bf40c.
+
+### 20:14 Diameter is NOT the lever: a thinner bar does not move the pad at all.
+`pad25.py`. The authored pose at the crease tangent, bar axis one radius palmar of the plateau, at
+28, 27, 26 and 25 mm, both sign conventions.
+| handle | proximal little/ring/middle/index | tips | pad to the index's middle phalanx | thumb tip | inside |
+|---|---|---|---|---|---|
+| 28 mm | +8.3 +16.4 +8.0 +21.2 | -69.4 -26.7 -65.5 -4.8 | 58.9 mm | -5.9 | 38 |
+| 27 mm | +8.6 +16.8 +8.1 +21.3 | -68.9 -26.2 -65.0 -4.3 | 58.9 mm | -5.0 | 33 |
+| 26 mm | +8.9 +17.1 +8.2 +21.5 | -68.4 -25.7 -64.5 -3.8 | 58.9 mm | -4.2 | 30 |
+| 25 mm | +9.2 +17.5 +8.3 +21.7 | -67.9 -25.2 -64.0 -3.3 | 58.9 mm | -3.4 | 30 |
+(the -1 convention gives the same pattern with the pad at 134.3 mm)
+**The pad distance is identical at every diameter** - 58.9 mm in one convention, 134.3 in the other -
+because `grip-poses.json` authors the SAME thumb angles for a 28, a 32 and a 40 mm handle. The pad's
+distance to the index's middle phalanx is a property of the pose alone, so no bar diameter can close
+it. What the diameter does change is only the fit to the surface: the thumb's tip goes from 5.9 mm
+inside at 28 mm to 3.4 mm inside at 25, and the vertices inside drop from 38 to 30.
+**So the diameter question is closed: it is not the lever.** If the pad is to land on the index's
+middle phalanx, the authored thumb angles have to change - or be authored per handle - and that is a
+product decision against a render.
+Caveat that must travel with this: which bone set is "the index's middle phalanx" carries a one-finger
+uncertainty in this reproduction because the bone names are mirrored too, and the two sign conventions
+disagree by 75 mm. The app's render is the only thing that settles it.
