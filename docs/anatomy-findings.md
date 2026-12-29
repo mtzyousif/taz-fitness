@@ -78,7 +78,9 @@ underscores, `[] . : /` dropped, because three rewrites node names on load), the
 fallback, `update` returns before touching the group, so the prop stays at the scene origin with an
 identity rotation - built, added to the scene, and invisible in practice. Observed on the body that
 ships: `romanian-deadlift` at 30% through the clip and `deadlift` at 30% both render with no bar
-anywhere in frame, while the manifest defines a bar for both. A man closing his hands on nothing.
+anywhere in frame, while the manifest defines a bar for both. This is NOT every two-hand bar: the
+bench press clip renders its bar correctly on the same build, same screen, so the fault is in those
+clips or in their joints resolving, not in the two-hand anchor as a rule. A man closing his hands on nothing.
 
 **What a correct implementation must guarantee, on any skeleton:**
 
