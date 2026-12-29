@@ -31,16 +31,21 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 
 const ROOT = new URL("..", import.meta.url).pathname
 const rigIndex = JSON.parse(readFileSync(ROOT + "lib/taz/anatomy-rig-index.json", "utf8"))
-const glb = readFileSync(ROOT + "public/anatomy/body.rig.glb")
+const shellGlb = readFileSync(ROOT + "public/anatomy/body.fitted.glb")
+const rigGlb = readFileSync(ROOT + "public/anatomy/body.rig.glb")
 
 await MeshoptDecoder.ready
 const loader = new GLTFLoader()
 loader.setMeshoptDecoder(MeshoptDecoder)
-const gltf = await new Promise((resolve, reject) =>
-  loader.parse(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), "", resolve, reject),
-)
+const parse = (buffer) =>
+  new Promise((resolve, reject) => loader.parse(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength), "", resolve, reject))
+// the shell is the fitted body; the muscles stay in the anatomy model, which is the only file that
+// carries them. Both are skinned to the same armature, so their world positions share a space.
+const gltf = await parse(shellGlb)
 const scene = gltf.scene
 scene.updateMatrixWorld(true)
+const rigScene = (await parse(rigGlb)).scene
+rigScene.updateMatrixWorld(true)
 
 const layerNames = [...new Set(Object.values(rigIndex.nodes).filter(Boolean))].sort()
 const layerIndex = new Map(layerNames.map((n, i) => [n, i + 1]))
@@ -73,22 +78,32 @@ function worldPositions(mesh) {
 
 // the shell is the first mesh under the node named "skin" - the same one the viewer paints
 let shellMesh = null
-scene.traverse((object) => {
+rigScene.traverse((object) => {
   if (shellMesh || !object.isMesh) return
   let parent = object
-  while (parent && parent.name !== "skin") parent = parent.parent
+  while (parent && parent.name !== "skin" && parent.name !== "SkinFitted") parent = parent.parent
   if (parent) shellMesh = object
 })
 if (!shellMesh) throw new Error("no skin shell mesh found")
 
+// The label is authored on the proxy shell - the surface the muscles actually belong to - and then
+// transferred to the fitted body by nearest proxy vertex. Measuring "nearest muscle" directly on
+// the fitted body does not work: it sits further out than the proxy, so the nearest muscle vertex
+// is whichever belly happens to bulge, which put 3,660 of 12,010 vertices on the neck.
 const shell = worldPositions(shellMesh)
 const count = shellMesh.geometry.getAttribute("position").count
+
+let fittedMesh = null
+scene.traverse((object) => {
+  if (fittedMesh || !object.isMesh) return
+  if (object.name === "SkinFitted") fittedMesh = object
+})
 const shellBox = box(shell)
 console.log(`shell: ${count} vertices, bbox ${shellBox.size.join(" x ")}`)
 
 const muscle = [] // { x, y, z, layer }
 let muscleMeshes = 0
-scene.traverse((object) => {
+rigScene.traverse((object) => {
   if (!object.isMesh || object === shellMesh) return
   // the rig index is keyed by glTF node name; the loader names a mesh after its own node, and a
   // node with several primitives becomes a parent with children, so walk up until a name matches
@@ -143,7 +158,9 @@ for (let i = 0; i < count; i++) {
     if (best !== Infinity && Math.sqrt(best) <= r * CELL) break
   }
   if (best === Infinity) { missed++; distanceOut[i] = 255 } else distanceOut[i] = Math.sqrt(best)
-  // 30 mm, chosen from the distance table above, not guessed: 93.9% of the shell has a muscle
+  // 130 mm on the fitted body, chosen from its own distance table: the fitted surface sits further
+  // out than the anatomy proxy it was wrapped onto, so the 30 mm figure from the 74k shell would
+  // drop most of the body to skin, not guessed: 93.9% of the shell has a muscle
   // within 30 mm and the remainder is the foot, the hand and the skull, which have none. Before
   // the skinning fix this cutoff was unusable because the distances were measured against a box
   // of bind-space meshes and 90% of the body fell outside it.
@@ -216,11 +233,50 @@ for (let i = 0; i < count; i++) {
   })
 }
 
-const out = Buffer.alloc(count * 6)
-for (let i = 0; i < count; i++) {
-  for (let k = 0; k < 3; k++) {
-    out[i * 6 + k] = topLayers[i * 3 + k]
-    out[i * 6 + 3 + k] = topWeights[i * 3 + k]
+// transfer to the fitted body: each fitted vertex takes the influences of the nearest proxy vertex
+const fittedPositions = fittedMesh ? worldPositions(fittedMesh) : null
+const fittedCount = fittedMesh ? fittedMesh.geometry.getAttribute("position").count : count
+const out = Buffer.alloc(fittedCount * 6)
+if (fittedPositions) {
+  const TRANSFER_CELL = 0.02
+  const proxyGrid = new Map()
+  for (let i = 0; i < count; i++) {
+    const k = `${Math.floor(shell[i * 3] / TRANSFER_CELL)},${Math.floor(shell[i * 3 + 1] / TRANSFER_CELL)},${Math.floor(shell[i * 3 + 2] / TRANSFER_CELL)}`
+    let cell = proxyGrid.get(k)
+    if (!cell) proxyGrid.set(k, (cell = []))
+    cell.push(i)
+  }
+  let maxDistance = 0
+  for (let i = 0; i < fittedCount; i++) {
+    const x = fittedPositions[i * 3], y = fittedPositions[i * 3 + 1], z = fittedPositions[i * 3 + 2]
+    const cx = Math.floor(x / TRANSFER_CELL), cy = Math.floor(y / TRANSFER_CELL), cz = Math.floor(z / TRANSFER_CELL)
+    let best = Infinity, bestIndex = -1
+    for (let r = 0; r <= 30 && best === Infinity; r++) {
+      for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) for (let dz = -r; dz <= r; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) !== r) continue
+        const cell = proxyGrid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+        if (!cell) continue
+        for (const j of cell) {
+          const d = (shell[j * 3] - x) ** 2 + (shell[j * 3 + 1] - y) ** 2 + (shell[j * 3 + 2] - z) ** 2
+          if (d < best) { best = d; bestIndex = j }
+        }
+      }
+    }
+    if (bestIndex >= 0) {
+      maxDistance = Math.max(maxDistance, Math.sqrt(best))
+      for (let k = 0; k < 3; k++) {
+        out[i * 6 + k] = topLayers[bestIndex * 3 + k]
+        out[i * 6 + 3 + k] = topWeights[bestIndex * 3 + k]
+      }
+    }
+  }
+  console.log(`transferred labels onto ${fittedCount} fitted vertices, worst nearest-proxy distance ${(maxDistance * 1000).toFixed(1)} mm`)
+} else {
+  for (let i = 0; i < count; i++) {
+    for (let k = 0; k < 3; k++) {
+      out[i * 6 + k] = topLayers[i * 3 + k]
+      out[i * 6 + 3 + k] = topWeights[i * 3 + k]
+    }
   }
 }
 writeFileSync(ROOT + "public/anatomy/shell-muscles.bin", out)

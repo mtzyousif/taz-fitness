@@ -285,6 +285,7 @@ function loadRig(): Promise<LoadedRig> {
       loader.setMeshoptDecoder(MeshoptDecoder)
       const gltf = await loader.loadAsync(MODEL_URL)
       const scene = gltf.scene
+      let labelledSkin = false
       scene.traverse((object) => {
         // The model labels every node in glTF extras (kind, id, part, side, tissue layer), and
         // three copies those to userData untouched even though it rewrites node names. That is
@@ -299,7 +300,8 @@ function loadRig(): Promise<LoadedRig> {
           // the shorts: in the scene, not in the manifest's muscle list. Never a muscle, so it is
           // marked as a garment and keeps the material the file gives it.
           object.userData.anatomy = "garment"
-        } else if (labels.kind === "skin") {
+        } else if (labels.kind === "skin" || object.name === "SkinFitted") {
+          labelledSkin = true
           // the skin shell: a translucent film over the whole figure. Its own material, its own
           // alpha, and never a muscle, so a highlight running over the figure cannot tint it.
           object.userData.anatomy = "skin"
@@ -670,21 +672,48 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
 
   switch (spec.type) {
     case "bar": {
+      // A barbell, not a broomstick: shaft, a thicker sleeve each side, and plates on the sleeves.
+      // Built in a local frame whose +Y is the bar axis, then the whole group is laid between the
+      // two grip joints, so the hands close on the shaft wherever the clip puts them.
       const length = spec.length ?? 2
-      const mesh = cylinder(0.015, MATERIALS.steel, 16)
       const group = new THREE.Group()
-      group.add(mesh)
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, length, 16), MATERIALS.steel)
+      group.add(shaft)
+      const sleeveLength = 0.42
+      const sleeveOffset = length / 2 - sleeveLength / 2
+      for (const side of [-1, 1]) {
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.0245, 0.0245, sleeveLength, 16), MATERIALS.steel)
+        sleeve.position.y = side * sleeveOffset
+        group.add(sleeve)
+        // Two plates a side. A real 45 lb plate is 0.45 m across, which in a side view is a disc
+        // half the height of the body covering the torso, so these are 0.15 m: they read as plates
+        // without hiding the lifter. Sizes are a look, not a load, and that is a deliberate trade.
+        for (const [k, thickness] of [[0, 0.05], [1, 0.03]] as const) {
+          const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, thickness, 24), MATERIALS.plate)
+          plate.position.y = side * (sleeveOffset + 0.02 + k * 0.09)
+          group.add(plate)
+        }
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.05, 12), MATERIALS.steel)
+        collar.position.y = side * (sleeveOffset - 0.12)
+        group.add(collar)
+      }
       return {
         key,
         object: group,
         update(lookup) {
           const p1 = first(lookup, joints[0] ?? null) ?? a
           const p2 = first(lookup, joints[1] ?? null) ?? b
-          if (p1 && p2) orient(mesh, p1, p2)
-          mesh.scale.y = length
+          if (!p1 || !p2) return
+          const direction = new THREE.Vector3().subVectors(p2, p1)
+          if (direction.lengthSq() < 1e-8) return
+          group.position.copy(p1).addScaledVector(direction, 0.5)
+          group.quaternion.setFromUnitVectors(UP, direction.clone().normalize())
         },
         dispose() {
-          mesh.geometry.dispose()
+          group.traverse((child) => {
+            const mesh = child as THREE.Mesh
+            if (mesh.isMesh) mesh.geometry.dispose()
+          })
         },
       }
     }

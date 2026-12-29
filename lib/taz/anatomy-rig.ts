@@ -110,7 +110,7 @@ export function layerForMuscle(id: string | undefined, part: string | null | und
   return MUSCLE_LAYER[id] ?? null
 }
 
-export const MODEL_URL = asset("/anatomy/body.rig.glb")
+export const MODEL_URL = asset("/anatomy/body.fitted.glb")
 export const clipUrl = (slug: string) => asset(`/anatomy/clips/${slug}.glb`)
 
 export type CameraPreset = "front" | "quarter" | "quarter-right" | "back" | "side"
