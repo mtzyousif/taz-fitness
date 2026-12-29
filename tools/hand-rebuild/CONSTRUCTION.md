@@ -1,5 +1,19 @@
 # Hand and grip: construction requirements from two days of measurement
 
+## THE TWO HEADLINE LESSONS, both negative
+
+1. **The grip was never a mesh problem and never a diameter problem.** It was a sign and a placement.
+   The palm normal pointed out of the back of the hand instead of into the palm, so the authored pose
+   curled both hands backwards; and the bar's axis ran through a landmark 19.1 mm inside the palm, so
+   its surface sat 5.1 mm in the flesh. One `negate()` and one offset, and the hands close. Every hour
+   spent on solvers, on the thumb's reach, on handle diameters and on mesh-to-bone offsets was spent on
+   consequences of those two lines. **Check the sign and the placement before believing any geometry
+   problem.**
+2. **A check that passes a wrong pose is worse than no check.** "The thumb tip is past the bar's axis"
+   passed a thumb standing vertically alongside the bar; the authored angles "passed" while the app drew
+   an open hand. A tolerance is only worth having if a wrong result fails it. Prefer a named contact, a
+   pixel comparison or the app's own frame over any scalar that can be satisfied by accident.
+
 Written 29 December 2026 for whoever builds the next body. Every line here is a result we established
 by measurement or by render, written as a requirement for building it correctly rather than as a
 correction to the current file. Each entry says what was measured and how, so it can be re-verified
@@ -115,6 +129,11 @@ avoids them is worth more than the current file is.
 
 ## 8. The mesh-to-bone angle: settled, and it is NOT 80 degrees
 
+- **What this settles and what it does not.** It settles that the skin is not rolled 80 degrees from
+  its bones in a file where the two are in one space. It does **not** settle the app's own file: the
+  measurement below is on `body.step5.glb`, **my own export**, so its vertex space is one I control, and
+  `body.fitted.glb` may carry a mesh-node transform that three.js applies and a naive reader does not.
+  Do not quote 14.7 degrees as a property of the shipped file until the mesh node's matrix is checked.
 - Measured on **body.step5.glb**, where the skin actually sits on the bones (nearest vertex to the wrist
   **7.5 mm**, knuckles **17.9 mm** from the palm's surface): the bone normal (wrist + knuckles 2 and 5)
   against the palm's own vertex plane by PCA is **14.7 degrees, both hands, identical**. A palm is not a
