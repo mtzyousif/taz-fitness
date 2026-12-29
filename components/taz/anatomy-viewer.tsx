@@ -442,6 +442,42 @@ function harmoniseSeamWeights(mesh: THREE.SkinnedMesh, tolerance: number, passes
   console.info(`anatomy viewer: harmonised seam weights on ${touched} vertices`)
 }
 
+
+/**
+ * Push the skin out over the muscles it covers.
+ *
+ * Reads public/anatomy/body-relief.bin - 12 bytes per vertex, an offset in metres, baked by
+ * tools/bake-body-relief.mjs from the anatomy model's muscle meshes - and adds it to the body's
+ * positions, then rebuilds the normals so the new valleys and caps actually shade. A crease that
+ * does not shade is not a crease. The vertex count is untouched, which is what keeps the muscle
+ * mask valid.
+ */
+async function applyMuscleRelief(mesh: THREE.SkinnedMesh): Promise<void> {
+  const geometry = mesh.geometry as THREE.BufferGeometry
+  const position = geometry.getAttribute("position") as THREE.BufferAttribute
+  if (!position) return
+  let buffer: ArrayBuffer
+  try {
+    const response = await fetch(asset("/anatomy/body-relief.bin"))
+    if (!response.ok) return
+    buffer = await response.arrayBuffer()
+  } catch {
+    return
+  }
+  const offsets = new Float32Array(buffer)
+  if (offsets.length !== position.count * 3) {
+    // a bake that does not match this mesh is a bake for another mesh: leave the body alone
+    console.error(`anatomy viewer: body-relief.bin has ${offsets.length / 3} vertices, the body has ${position.count}`)
+    return
+  }
+  for (let i = 0; i < position.count; i += 1) {
+    position.setXYZ(i, position.getX(i) + offsets[i * 3], position.getY(i) + offsets[i * 3 + 1], position.getZ(i) + offsets[i * 3 + 2])
+  }
+  position.needsUpdate = true
+  geometry.computeVertexNormals()
+  geometry.computeBoundingSphere()
+}
+
 /* ------------------------------------------------------------------ loading */
 
 type LoadedRig = { scene: THREE.Group }
@@ -618,6 +654,12 @@ function loadRig(): Promise<LoadedRig> {
       // is a worse defect than an edge that does not read at phone size. If it is ever chased,
       // compare the shoulder silhouette against this commit before and after.
       if (fittedSkin?.isMesh) harmoniseSeamWeights(fittedSkin, 0.004, 3)
+      // The muscle relief: the body ships as one smooth surface with no valley between the pecs and
+      // no cap where the deltoid meets the chest, which is what makes it read as a mannequin. The
+      // offsets were baked from the anatomy model's own 442 muscle meshes (tools/bake-body-relief.mjs)
+      // and are applied here, before the garment is built from this surface, so the shorts follow
+      // the relief too. Positions only: the count stays at 12,010 and the mask keeps lining up.
+      if (fittedSkin?.isMesh) await applyMuscleRelief(fittedSkin)
       if (fittedSkin?.isMesh && fittedSkin.skeleton) {
         const garment = buildShorts(fittedSkin)
         if (garment) scene.add(garment)
