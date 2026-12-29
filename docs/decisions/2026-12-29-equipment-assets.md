@@ -187,9 +187,13 @@ on a bar. Only clips whose palm the measurement showed wrong carry an entry.
 `?grip=off` shoots the before frame and `?wf=`/`?wr=` override the wrist for a sweep. The grip changes
 4,113 pixels in the hand region on the bench press between off and on.
 
-## Rule 13: the harness does not load every prop the app does
+## Rule 13: a prop that looks missing may only be seen end-on
 
-The bench press renders a bar - shaft, sleeves and plates - in the app's own anatomy screen. The
-headless harness used for the grip work does not load that prop for the clip, so a frame shot there
-shows empty hands over an empty bench. Before concluding the app is missing a prop, check the app
-rather than the harness.
+The bench press renders a bar - shaft, sleeves and plates - because the bench-press clip carries its
+own bar prop: 2 m of shaft between the two hands, plus a back-pad slab. The headless harness loads
+that clip, so it loads the bar too. Read from the side camera the bar points at the viewer, collapses
+to a disc at the hands and reads as absent, and the hands sit 2 m apart because they are holding it.
+
+So before concluding that a prop is missing, check two things in this order: the camera the clip is
+read from, and the props the clip itself carries. An earlier version of this rule said the harness
+did not load the prop; that was wrong and it sent the next person to the wrong file.
