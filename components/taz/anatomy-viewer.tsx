@@ -241,7 +241,9 @@ const MATERIALS = {
   frame: equipmentMaterial("frame"),
   /** the plastic surface a foot pushes against, lighter than rubber so it is not a hole */
   footplate: equipmentMaterial("footplate"),
-  band: new THREE.MeshStandardMaterial({ color: "#3ec6dd", roughness: 0.85, metalness: 0.0 }),
+  /** a resistance band: the app's rubber tone, not the accent. Cyan was the brightest thing in
+   *  the card, brighter than the figure doing the work. */
+  band: new THREE.MeshStandardMaterial({ color: "#77c6d4", roughness: 0.9, metalness: 0.0 }),
 } as const
 
 /**
@@ -1103,6 +1105,69 @@ function orient(mesh: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
  * held between the hands, a dumbbell 0.32 m in each hand, a bench a slab, a cable a line from
  * its pulley to the hand. Anything anchored to a joint follows the animation.
  */
+/**
+ * A rounded box, in the app's own material, for the props the clips describe only as a box or a
+ * slab. A plain BoxGeometry has knife edges and a single flat face, which on this near-black stage
+ * reads as a grey plank rather than a bench; two pixels of rounding plus the pad and frame
+ * materials is what makes it read as an object at card size.
+ *
+ * Built from a rounded rectangle extruded along Y. `bevel` rounds the end edges as well, which is
+ * right for a fixed-size box. A slab whose length is only known at update time is built with
+ * bevel off and scaled along Y instead, because a bevel stretched by the length would become a
+ * long taper rather than an edge.
+ */
+function roundedBoxGeometry(width: number, height: number, depth: number, radius: number, bevel = true) {
+  const r = Math.max(0.001, Math.min(radius, width / 2 - 0.001, depth / 2 - 0.001))
+  const w = Math.max(width, 0.002) / 2
+  const d = Math.max(depth, 0.002) / 2
+  const shape = new THREE.Shape()
+  shape.moveTo(-w + r, -d)
+  shape.lineTo(w - r, -d)
+  shape.quadraticCurveTo(w, -d, w, -d + r)
+  shape.lineTo(w, d - r)
+  shape.quadraticCurveTo(w, d, w - r, d)
+  shape.lineTo(-w + r, d)
+  shape.quadraticCurveTo(-w, d, -w, d - r)
+  shape.lineTo(-w, -d + r)
+  shape.quadraticCurveTo(-w, -d, -w + r, -d)
+  const b = bevel ? Math.min(r, height / 2) : 0
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(height - 2 * b, 0.002),
+    bevelEnabled: bevel,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelSegments: 2,
+    curveSegments: 4,
+    steps: 1,
+  })
+  geometry.rotateX(-Math.PI / 2)
+  geometry.center()
+  return geometry
+}
+
+/** A tube frame under a raised pad: two rails and four legs, down to the floor. */
+function benchFrame(size: THREE.Vector3, centre: THREE.Vector3, floorY = 0) {
+  const group = new THREE.Group()
+  const leg = 0.045
+  const railY = centre.y - size.y / 2 - leg / 2
+  const railLength = Math.max(size.z - 0.12, 0.1)
+  const railX = Math.max(size.x / 2 - leg, 0.04)
+  for (const side of [-1, 1]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(leg, leg, railLength), MATERIALS.frame)
+    rail.position.set(centre.x + side * railX, railY, centre.z)
+    group.add(rail)
+  }
+  const legHeight = Math.max(railY - leg / 2 - floorY, 0.05)
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(leg, legHeight, leg), MATERIALS.frame)
+      post.position.set(centre.x + sx * railX, floorY + legHeight / 2, centre.z + sz * (railLength / 2 - leg / 2))
+      group.add(post)
+    }
+  }
+  return group
+}
+
 function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropHandle {
   const a = spec.a ? v3(spec.a) : null
   const b = spec.b ? v3(spec.b) : null
@@ -1116,13 +1181,14 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
    * line. human-muscle-rig calls this anchor palm_along - the axis of a handle runs through it -
    * and the hand joint itself is the wrist, which is not where a hand holds anything.
    */
-  const palmPoint = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3) => {
+  const palmPoint = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3, frac?: number) => {
     const side = name ? (/right/i.test(name) ? "r" : /left/i.test(name) ? "l" : null) : null
     const palm = side ? lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`)) : null
     if (!palm) return fallback
     const along = palm.clone().sub(fallback)
     if (along.lengthSq() < 1e-8) return fallback
-    return fallback.clone().addScaledVector(along.normalize(), 0.055)
+    const length = along.length()
+    return fallback.clone().addScaledVector(along.normalize(), frac === undefined ? 0.055 : length * frac)
   }
 
   switch (spec.type) {
@@ -1232,6 +1298,11 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       Promise.all([loadPiece(DUMBBELL_PIECE)]).then(([template]) => {
         const piece = template.clone(true)
         piece.traverse((child) => { if ((child as THREE.Mesh).isMesh) child.userData.shared = true })
+        // The piece's pivot is at the bottom of the bell, not its middle: measured box is
+        // y 0 to 0.173 with the shaft along x, 0.265 long. Dropped in unshifted it hangs half its
+        // height below the palms, which is what put the bell under the hands instead of in them.
+        const box = new THREE.Box3().setFromObject(piece)
+        piece.position.y -= (box.min.y + box.max.y) / 2
         for (const child of group.children) child.visible = false
         group.add(piece)
       }).catch(() => { /* the primitive dumbbell is a complete dumbbell */ })
@@ -1252,6 +1323,7 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
         update(lookup) {
           const hand = first(lookup, joint) ?? a
           if (!hand) return
+          let laid = false
           const palm = palmName ? lookup(sanitize(palmName)) : null
           if (palm) {
             // sit the bar across the fingers, not on the wrist: half a palm further along the
@@ -1260,15 +1332,28 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
             group.position.copy(hand).addScaledVector(dir, 0.055)
           } else if (/spine|chest|torso/i.test(joint ?? "")) {
             // A goblet weight is authored against the spine because it is held against the chest.
-            // Drawn at the spine it sits inside the ribcage: invisible at the bottom of the rep,
-            // with the hands closing around nothing. Put it between the hands, lifted into the
-            // palms and pushed clear of the sternum.
+            // Drawn at the spine it sits inside the ribcage with the hands closing on nothing. The
+            // fix is the barbell's own mechanism, not a second one: lay the bell between the two
+            // palm points and turn its shaft along them, so it follows the hands through the whole
+            // clip instead of sitting at a fixed offset that happens to look right at one frame.
             const lh = first(lookup, "LeftHand"), rh = first(lookup, "RightHand")
-            if (lh && rh) group.position.copy(lh).add(rh).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.06, 0.045))
-            else group.position.copy(hand)
+            if (lh && rh) {
+              const p1 = palmPoint(lookup, "LeftHand", lh)
+              const p2 = palmPoint(lookup, "RightHand", rh)
+              const direction = new THREE.Vector3().subVectors(p2, p1)
+              if (direction.lengthSq() > 1e-8) {
+                group.position.copy(p1).addScaledVector(direction, 0.5)
+                // the dumbbell's shaft is its local X, where the barbell's is its local Y
+                group.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), direction.clone().normalize())
+                laid = true
+              } else {
+                group.position.copy(lh).add(rh).multiplyScalar(0.5)
+              }
+            } else group.position.copy(hand)
           } else {
             group.position.copy(hand)
           }
+          if (laid) return
           const bone = joint ? lookup.node?.(joint) ?? null : null
           if (bone) {
             bone.getWorldQuaternion(world)
@@ -1309,7 +1394,13 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
     case "towel": {
       const width = spec.width ?? 0.3
       const thickness = spec.thickness ?? 0.06
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 1, thickness), MATERIALS.pad)
+      // unit height so the update step can scale it to the distance between its anchors; the
+      // cross-section is rounded and the ends stay square, because a bevel scaled by the length
+      // would stretch into a taper
+      const mesh = new THREE.Mesh(
+        roundedBoxGeometry(width, 1, thickness, Math.min(0.02, thickness / 3), false),
+        MATERIALS.pad,
+      )
       return {
         key,
         object: mesh,
@@ -1328,12 +1419,26 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       const max = spec.max ? v3(spec.max) : null
       const size = min && max ? max.clone().sub(min) : new THREE.Vector3(0.4, 0.4, 0.4)
       const centre = min && max ? min.clone().add(max).multiplyScalar(0.5) : new THREE.Vector3()
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(Math.max(size.x, 0.02), Math.max(size.y, 0.02), Math.max(size.z, 0.02)),
-        MATERIALS.pad,
-      )
-      mesh.position.copy(centre)
-      return { key, object: mesh, update() {}, dispose: () => mesh.geometry.dispose() }
+      const sx = Math.max(size.x, 0.02)
+      const sy = Math.max(size.y, 0.02)
+      const sz = Math.max(size.z, 0.02)
+      const pad = new THREE.Mesh(roundedBoxGeometry(sx, sy, sz, Math.min(0.022, sy / 2.2)), MATERIALS.pad)
+      pad.position.copy(centre)
+      const group = new THREE.Group()
+      group.add(pad)
+      // A box that floats above the floor is a pad with nothing holding it up, which reads as a
+      // plank hanging in the air. Give it a frame. A box that stands on the floor is a block (a
+      // step, a platform) and needs nothing underneath it.
+      const raised = centre.y - sy / 2 > 0.12
+      if (raised) group.add(benchFrame(new THREE.Vector3(sx, sy, sz), centre))
+      return {
+        key,
+        object: group,
+        update() {},
+        dispose: () => group.traverse((child) => {
+          if ((child as THREE.Mesh).isMesh) (child as THREE.Mesh).geometry.dispose()
+        }),
+      }
     }
     case "cable": {
       const mesh = cylinder(0.006, MATERIALS.steel, 8)
@@ -1350,15 +1455,47 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       }
     }
     case "band": {
-      const radius = Math.max((spec.width ?? 0.035) / 2, 0.006)
-      const mesh = cylinder(radius, MATERIALS.band, 8)
+      const radius = Math.max((spec.width ?? 0.035) / 4, 0.004)
+      // A band is neutral, in the app's own rubber tone. The app's accent is electric cyan and a
+      // cyan band was the loudest thing in the card - brighter than the figure doing the work.
+      // A band is a flat strap, not a cord: an elliptical section reads as webbing and stays
+      // visible from every angle, where a truly flat box would vanish edge-on.
+      const mesh = cylinder(radius, MATERIALS.band, 12)
+      // The band has to end where the hand holds it. A hand joint is the wrist, and a band that
+      // stops at the wrist reads as passing behind the hand; the palm point is half a palm along
+      // the hand, which is where a strap actually sits.
+      // The band's end belongs inside the palm, which is the thing a strap runs under. The clip
+      // names the wrist joint, and the palm point is half a palm along the wrist-to-knuckle line:
+      // in the row's pose that is 55 mm from the wrist and the knuckle is 98 mm, so the palm point
+      // is the one that closes the visible gap without moving the hand.
+      const endAt = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3 | null) => {
+        const joint = first(lookup, name)
+        if (!joint) return fallback
+        if (!/hand/i.test(name ?? "")) return joint
+        // Anchor the strap to the hand that is drawn, not to the joint. drawnHandOffset measures it
+        // once, in the hand bone's frame; the 55 mm is the same palm offset as everywhere else, now
+        // taken from the hand instead of from a joint that no vertex belongs to.
+        const side = /right/i.test(name ?? "") ? "r" : "l"
+        const node = lookup.node?.(name ?? "") ?? null
+        const drawn = node ? drawnHandOffset(node, side) : null
+        const palm = drawn && node ? node.localToWorld(drawn.clone()) : joint
+        const knuckle = lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`))
+        const along = knuckle ? knuckle.clone().sub(joint) : null
+        if (!along || along.lengthSq() < 1e-8) return palm
+        return palm.clone().addScaledVector(along.normalize(), 0.055)
+      }
       return {
         key,
         object: mesh,
         update(lookup) {
-          const p1 = first(lookup, joints[0] ?? null) ?? at[0] ?? a
-          const p2 = first(lookup, joints[1] ?? null) ?? at[1] ?? at[0] ?? b
-          if (p1 && p2) orient(mesh, p1, p2)
+          const p1 = endAt(lookup, joints[0] ?? null, at[0] ?? a)
+          const p2 = endAt(lookup, joints[1] ?? null, at[1] ?? at[0] ?? b)
+          if (p1 && p2) {
+            orient(mesh, p1, p2)
+            // widen across and thin through: a 5 cm webbing strap rather than a rope
+            mesh.scale.x *= 1.6
+            mesh.scale.z *= 0.5
+          }
         },
         dispose() {
           mesh.geometry.dispose()
@@ -1368,6 +1505,32 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
     case "line":
     default: {
       const radius = spec.radius ?? 0.012
+      // A dip bar arrives as one bare line at 1.36 m. On its own it is a stick in the air: the
+      // figure hovers over it. The clip's bars are kept and given what holds them up - an upright
+      // at each end down to the floor and a foot plate under each - which is a dip station without
+      // touching the clip or the hands.
+      if (spec.role === "dip-bar" && a && b) {
+        const group = new THREE.Group()
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.3, radius * 1.3, a.distanceTo(b), 12), MATERIALS.steel)
+        orient(bar, a, b)
+        group.add(bar)
+        for (const end of [a, b]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, Math.max(end.y, 0.1), 10), MATERIALS.frame)
+          post.position.set(end.x, end.y / 2, end.z)
+          group.add(post)
+          const foot = new THREE.Mesh(roundedBoxGeometry(0.2, 0.024, 0.14, 0.008), MATERIALS.frame)
+          foot.position.set(end.x, 0.012, end.z)
+          group.add(foot)
+        }
+        return {
+          key,
+          object: group,
+          update() {},
+          dispose: () => group.traverse((child) => {
+            if ((child as THREE.Mesh).isMesh) (child as THREE.Mesh).geometry.dispose()
+          }),
+        }
+      }
       const mesh = cylinder(radius, MATERIALS.steel, 10)
       if (a && !b) mesh.position.copy(a)
       return {
@@ -1384,6 +1547,84 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       }
     }
   }
+}
+
+/**
+ * Where the hand a clip names actually is, measured from the mesh rather than from the bone.
+ *
+ * The hand joint carries no skin: not one vertex of the fitted body is weighted primarily to
+ * LeftHand or RightHand, and the weights that do build the hand - the metacarpal and phalanx
+ * chain - are smoothed back toward the wrist. So the drawn hand sits inside the bone chain, and
+ * anything anchored to the hand joint lands 30-50 mm short of it, in empty air.
+ *
+ * This skins the hand's own vertices exactly as the shader does, once, and returns their centroid
+ * in that hand bone's local frame. From then on the anchor is one matrix multiply per frame, so a
+ * prop follows the hand through the whole clip at no per-frame cost.
+ */
+const DRAWN_HAND = new WeakMap<THREE.Object3D, THREE.Vector3 | null>()
+function drawnHandOffset(bone: THREE.Object3D, side: "l" | "r"): THREE.Vector3 | null {
+  if (DRAWN_HAND.has(bone)) return DRAWN_HAND.get(bone) ?? null
+  const miss = () => {
+    DRAWN_HAND.set(bone, null)
+    return null
+  }
+  let root: THREE.Object3D = bone
+  while (root.parent) root = root.parent
+  const found: THREE.SkinnedMesh[] = []
+  root.traverse((object) => {
+    const mesh = object as THREE.SkinnedMesh
+    if (found.length === 0 && mesh.isSkinnedMesh && mesh.userData.anatomy === "skin") found.push(mesh)
+  })
+  const skin = found[0]
+  if (!skin) return miss()
+  const skeleton = skin.skeleton
+  const geometry = skin.geometry
+  const index = skeleton.bones.indexOf(bone as THREE.Bone)
+  if (index < 0) return miss()
+  const chain = new Set<number>()
+  const sideOf = new RegExp(`${side}$`)
+  skeleton.bones.forEach((candidate: THREE.Bone, position: number) => {
+    if (sideOf.test(candidate.name) && /hand|metacarpal|phalanx_of_hand/i.test(candidate.name)) chain.add(position)
+  })
+  if (chain.size === 0) return miss()
+  const skinIndex = geometry.getAttribute("skinIndex")
+  const skinWeight = geometry.getAttribute("skinWeight")
+  const position = geometry.getAttribute("position")
+  if (!skinIndex || !skinWeight || !position) return miss()
+  const vertex = new THREE.Vector3()
+  const centroid = new THREE.Vector3()
+  const weighted = new THREE.Vector3()
+  const matrix = new THREE.Matrix4()
+  let counted = 0
+  for (let i = 0; i < skinIndex.count; i++) {
+    let best = -1
+    let bestWeight = 0
+    for (let k = 0; k < 4; k++) {
+      const weight = skinWeight.getComponent(i, k)
+      if (weight > bestWeight) {
+        bestWeight = weight
+        best = skinIndex.getComponent(i, k)
+      }
+    }
+    if (bestWeight <= 0.5 || !chain.has(best)) continue
+    vertex.fromBufferAttribute(position, i).applyMatrix4(skin.bindMatrix)
+    weighted.set(0, 0, 0)
+    for (let k = 0; k < 4; k++) {
+      const weight = skinWeight.getComponent(i, k)
+      if (weight === 0) continue
+      const joint = skinIndex.getComponent(i, k)
+      matrix.multiplyMatrices(skeleton.bones[joint].matrixWorld, skeleton.boneInverses[joint])
+      weighted.addScaledVector(vertex.clone().applyMatrix4(matrix), weight)
+    }
+    weighted.applyMatrix4(skin.bindMatrixInverse)
+    centroid.add(weighted)
+    counted += 1
+  }
+  if (counted === 0) return miss()
+  centroid.multiplyScalar(1 / counted).applyMatrix4(skin.matrixWorld)
+  const local = bone.worldToLocal(centroid.clone())
+  DRAWN_HAND.set(bone, local)
+  return local
 }
 
 function jointLookup(scene: THREE.Object3D): JointLookup {
