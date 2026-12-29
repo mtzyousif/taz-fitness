@@ -1,0 +1,135 @@
+{
+ "purpose": "Where the shipped per-vertex map (shell-muscles.bin) and the map derived here disagree, for the five layers both describe.",
+ "shipped": {
+  "file": "shell-muscles.bin",
+  "format": "12,010 vertices x 6 bytes: three layer ids, three weights; id 0 means no layer; ids 1..22 index shell-layers.json in its own order",
+  "reader": "attachShellMask in anatomy-viewer.tsx"
+ },
+ "derived": {
+  "method": "dominant skin joint plus a position rule; parametric bands for the torso, because the old body's weights are extremity-dominated (Head alone 3,692 of 12,010)"
+ },
+ "verdict": {
+  "shoulders": "the derived map is wrong and the shipped map is right: 65 vertices it calls triceps are lateral-deltoid in the shipped map, 56 posterior-deltoid, 40 it calls biceps are anterior-deltoid. The upper-arm bones dominate the shoulder, so a bone rule cannot separate deltoid from arm; the shipped map can, because it is built from muscle ids.",
+  "serratus": "the shipped serratus is 24 vertices at mean |x| 0.150, y 1.18-1.28, a small lateral patch. The derived band is wider and more medial and overlaps it by one vertex. The shipped map is right.",
+  "biceps_triceps": "the split direction holds: shipped triceps sits at mean z -0.068 against biceps at -0.005, so posterior is triceps, which is what the derived rule assumes. What differs is the boundary and the shoulder, not the principle.",
+  "abs_obliques": "close: 74 abs and 45 obliques agree, with the disagreement concentrated at the waist where the shipped map calls 63 derived-abs vertices obliques.",
+  "summary": "the shipped map is better wherever a muscle boundary is a surface feature rather than a bone. The derived map is an independent check that confirmed the biceps/triceps direction and showed where a bone rule over-claims."
+ },
+ "counts": {
+  "agree": {
+   "triceps": 183,
+   "biceps": 73,
+   "obliques": 45,
+   "abs": 74
+  },
+  "derived_only": {
+   "triceps": 62,
+   "biceps": 2
+  },
+  "shipped_only": {
+   "obliques": 35,
+   "serratus": 21,
+   "biceps": 7,
+   "triceps": 6,
+   "abs": 4
+  },
+  "disagree_top": [
+   {
+    "derived": "triceps",
+    "shipped": "biceps",
+    "vertices": 89,
+    "meanY": 1.189,
+    "meanAbsX": 0.221,
+    "meanZ": -0.016
+   },
+   {
+    "derived": "triceps",
+    "shipped": "lateral-deltoid",
+    "vertices": 65,
+    "meanY": 1.356,
+    "meanAbsX": 0.228,
+    "meanZ": -0.027
+   },
+   {
+    "derived": "abs",
+    "shipped": "obliques",
+    "vertices": 63,
+    "meanY": 1.018,
+    "meanAbsX": 0.037,
+    "meanZ": 0.102
+   },
+   {
+    "derived": "triceps",
+    "shipped": null,
+    "vertices": 62,
+    "meanY": 1.155,
+    "meanAbsX": 0.313,
+    "meanZ": -0.038
+   },
+   {
+    "derived": "triceps",
+    "shipped": "posterior-deltoid",
+    "vertices": 56,
+    "meanY": 1.323,
+    "meanAbsX": 0.221,
+    "meanZ": -0.078
+   },
+   {
+    "derived": "triceps",
+    "shipped": "forearms",
+    "vertices": 41,
+    "meanY": 1.124,
+    "meanAbsX": 0.26,
+    "meanZ": -0.032
+   }
+  ]
+ },
+ "shippedExtents": {
+  "biceps": {
+   "vertices": 170,
+   "y": [
+    1.05,
+    1.3
+   ],
+   "meanAbsX": 0.213,
+   "meanZ": -0.005
+  },
+  "triceps": {
+   "vertices": 189,
+   "y": [
+    1.1,
+    1.28
+   ],
+   "meanAbsX": 0.211,
+   "meanZ": -0.068
+  },
+  "abs": {
+   "vertices": 101,
+   "y": [
+    0.95,
+    1.24
+   ],
+   "meanAbsX": 0.072,
+   "meanZ": 0.072
+  },
+  "obliques": {
+   "vertices": 152,
+   "y": [
+    0.86,
+    1.25
+   ],
+   "meanAbsX": 0.083,
+   "meanZ": 0.066
+  },
+  "serratus": {
+   "vertices": 24,
+   "y": [
+    1.18,
+    1.28
+   ],
+   "meanAbsX": 0.15,
+   "meanZ": 0.0
+  }
+ },
+ "tool": "tools/compare-maps.py"
+}
