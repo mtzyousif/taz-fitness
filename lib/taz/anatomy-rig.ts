@@ -198,7 +198,7 @@ const CLIP_FOR_EXERCISE: Record<string, {
   // is marked approximate and the screen says which movement it is showing.
   "barbellsquat": { clip: "goblet-squat", approximate: true, substitute: "goblet squat", camera: "quarter" },
   "benchdip": { clip: "dips", approximate: true },
-  "benchpress": { clip: "bench-press", camera: "side" },
+  "benchpress": { clip: "bench-press", camera: "quarter" },
   "cablepushdown": { clip: "triceps-pushdown" },
   "cablerow": { clip: "seated-cable-row" },
   "calfraise": { clip: "calf-raise" },
