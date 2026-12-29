@@ -403,6 +403,7 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
   const map = new Map<number, number>()
   const emit = (v: number, extra: number) => {
     const i = pos.length / 3
+    isHem.push(false)
     let ox = smoothNormal[v * 3] * (lift + extra)
     let oy = smoothNormal[v * 3 + 1] * (lift + extra)
     let oz = smoothNormal[v * 3 + 2] * (lift + extra)
@@ -430,6 +431,7 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
     return i
   }
   const flangeVert = new Map<number, number>()
+  const isHem: boolean[] = []
   // The hem is closed against the body, not given a lip that stands off it. A lip extruded further
   // out than the fabric leaves a 12 mm deep slot between the fabric edge and the skin, and at a
   // grazing angle the skin inside that slot is lit and reads as a bright orange outline along every
@@ -439,6 +441,7 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
     let i = flangeVert.get(v)
     if (i === undefined) {
       i = pos.length / 3
+      isHem.push(true)
       pos.push(position.getX(v), position.getY(v), position.getZ(v))
       nor.push(normal.getX(v), normal.getY(v), normal.getZ(v))
       sIdx.push(skinIndex.getX(v), skinIndex.getY(v), skinIndex.getZ(v), skinIndex.getW(v))
@@ -461,6 +464,57 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
     if (!keep[a] || !keep[b]) continue
     const a1 = main(a), b1 = main(b), a2 = lip(a), b2 = lip(b)
     outIndex.push(a1, b1, b2, a1, b2, a2)
+  }
+  // Clearance pass: a constant lift is not enough, because the skin is not flat. Where two of the
+  // body's patches meet at a small angle the surface is a ridge, and a sheet offset along a smoothed
+  // direction cuts the corner across it - the skin then pokes through the fabric in a line along
+  // every patch boundary, which is what the shorts were doing. So measure instead of assuming: for
+  // every garment vertex, find the nearest skin vertex and push out along that direction until the
+  // gap is at least CLEAR. Two passes, because moving one vertex can change which skin vertex is
+  // nearest. The hem ring is exempt: it is meant to sit on the skin.
+  if (outIndex.length) {
+    const CLEAR = 0.008
+    const cell = 0.02
+    const key = (x: number, y: number, z: number) => `${Math.round(x / cell)},${Math.round(y / cell)},${Math.round(z / cell)}`
+    const grid = new Map<string, number[]>()
+    for (let v = 0; v < position.count; v += 1) {
+      const k = key(position.getX(v), position.getY(v), position.getZ(v))
+      const list = grid.get(k)
+      if (list) list.push(v)
+      else grid.set(k, [v])
+    }
+    const garmentCount = pos.length / 3
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (let i = 0; i < garmentCount; i += 1) {
+        if (isHem[i]) continue
+        const gx = pos[i * 3], gy = pos[i * 3 + 1], gz = pos[i * 3 + 2]
+        const cx = Math.round(gx / cell), cy = Math.round(gy / cell), cz = Math.round(gz / cell)
+        let best = -1
+        let bestD2 = Infinity
+        for (let dx = -1; dx <= 1; dx += 1) {
+          for (let dy = -1; dy <= 1; dy += 1) {
+            for (let dz = -1; dz <= 1; dz += 1) {
+              const list = grid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+              if (!list) continue
+              for (const v of list) {
+                const ex = position.getX(v) - gx
+                const ey = position.getY(v) - gy
+                const ez = position.getZ(v) - gz
+                const d2 = ex * ex + ey * ey + ez * ez
+                if (d2 < bestD2) { bestD2 = d2; best = v }
+              }
+            }
+          }
+        }
+        if (best < 0) continue
+        const d = Math.sqrt(bestD2)
+        if (d >= CLEAR || d < 1e-6) continue
+        const k = (CLEAR - d) / d
+        pos[i * 3] += (gx - position.getX(best)) * k
+        pos[i * 3 + 1] += (gy - position.getY(best)) * k
+        pos[i * 3 + 2] += (gz - position.getZ(best)) * k
+      }
+    }
   }
   if (!outIndex.length) return null
   const out = new THREE.BufferGeometry()
