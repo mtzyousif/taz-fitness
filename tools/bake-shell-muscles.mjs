@@ -58,10 +58,25 @@ function positions(ai) {
   return out
 }
 
+function indices(ai) {
+  const a = json.accessors[ai]
+  const { bytes, stride } = accessorBytes(ai)
+  const size = { 5121: 1, 5123: 2, 5125: 4 }[a.componentType]
+  const step = Math.max(stride, size)
+  const view = new DataView(bytes.buffer, bytes.byteOffset)
+  const out = new Uint32Array(a.count)
+  for (let i = 0; i < a.count; i++) {
+    const off = i * step
+    out[i] = size === 1 ? bytes[off] : size === 2 ? view.getUint16(off, true) : view.getUint32(off, true)
+  }
+  return out
+}
+
 // every vertex of every mesh node, tagged with the app layer that node maps to
 const layerNames = [...new Set(Object.values(index.nodes).filter(Boolean))].sort()
 const layerIndex = new Map(layerNames.map((n, i) => [n, i + 1]))
 let shell = null
+let shellIndices = null
 const muscle = [] // { x, y, z, layer }
 for (const node of json.nodes) {
   if (node.mesh === undefined) continue
@@ -70,7 +85,11 @@ for (const node of json.nodes) {
   for (const pr of prims) {
     if (pr.attributes.POSITION === undefined) continue
     const pos = positions(pr.attributes.POSITION)
-    if (node.name === "skin") { shell = pos; continue }
+    if (node.name === "skin") {
+      shell = pos
+      if (pr.indices !== undefined) shellIndices = indices(pr.indices)
+      continue
+    }
     if (!layer) continue
     const li = layerIndex.get(layer)
     for (let i = 0; i < pos.length; i += 3) muscle.push({ x: pos[i], y: pos[i + 1], z: pos[i + 2], l: li })
@@ -93,6 +112,7 @@ for (const m of muscle) {
 const count = shell.length / 3
 const layerOut = new Uint8Array(count)
 let missed = 0
+const distanceHistogram = new Array(10).fill(0)
 
 // pass 1: the nearest muscle's layer for every shell vertex
 for (let i = 0; i < count; i++) {
@@ -112,7 +132,15 @@ for (let i = 0; i < count; i++) {
     if (best !== Infinity && r >= 2) break
   }
   if (best === Infinity) missed++
-  layerOut[i] = bestLayer
+  // A vertex far from every muscle is skin with no muscle under it: the sole of the foot, the
+  // ankle, the palm. Painting it the colour of the nearest calf is what put amber on the feet.
+  // Off for now. The pass-1 nearest search gives up after two hash rings, so its distance is a
+// lower bound, not the true nearest distance: a 20 mm cutoff kept 937 of 74,663 vertices and
+// deleted the calves entirely, and a 30 mm cutoff deleted a whole layer. Any cutoff needs a real
+// nearest-distance first.
+const NEAREST_MUSCLE_CUTOFF_M = Infinity
+  layerOut[i] = best === Infinity || Math.sqrt(best) > NEAREST_MUSCLE_CUTOFF_M ? 0 : bestLayer
+  if (best !== Infinity) { const mm = Math.sqrt(best) * 1000; distanceHistogram[Math.min(9, Math.floor(mm / 10))]++ }
 }
 
 // pass 2: how far each shell vertex is from a vertex of a different layer, in millimetres.
@@ -150,9 +178,79 @@ for (let i = 0; i < count; i++) {
   distOut[i] = best === Infinity ? 255 : Math.min(255, Math.round(Math.sqrt(best) * 1000))
 }
 
-const out = Buffer.alloc(count * 2)
-for (let i = 0; i < count; i++) { out[i * 2] = layerOut[i]; out[i * 2 + 1] = distOut[i] }
+/* ---- majority smoothing over the shell's own one-ring ------------------------------------- */
+
+const ring = Array.from({ length: count }, () => [])
+if (shellIndices) {
+  for (let t = 0; t < shellIndices.length; t += 3) {
+    const a = shellIndices[t], b = shellIndices[t + 1], c = shellIndices[t + 2]
+    ring[a].push(b, c)
+    ring[b].push(a, c)
+    ring[c].push(a, b)
+  }
+}
+
+const SMOOTH_ITERATIONS = 10
+const smoothed = Uint8Array.from(layerOut)
+const flips = []
+for (let pass = 0; pass < SMOOTH_ITERATIONS; pass++) {
+  let changed = 0
+  for (let i = 0; i < count; i++) {
+    const neighbours = ring[i]
+    if (!neighbours.length) continue
+    const votes = new Map()
+    for (const j of neighbours) votes.set(smoothed[j], (votes.get(smoothed[j]) ?? 0) + 1)
+    let bestLayer = smoothed[i], bestVotes = votes.get(smoothed[i]) ?? 0
+    for (const [layer, n] of votes) if (n > bestVotes) { bestVotes = n; bestLayer = layer }
+    // only flip on a clear majority: more than half of the one-ring, so a genuinely narrow strip
+    // of a small muscle is not eaten by the big one next to it
+    if (bestLayer !== smoothed[i] && bestVotes * 2 > neighbours.length) {
+      smoothed[i] = bestLayer
+      changed++
+    }
+  }
+  flips.push(changed)
+  if (!changed) break
+}
+
+const counts = new Map()
+for (let i = 0; i < count; i++) counts.set(layerOut[i], (counts.get(layerOut[i]) ?? 0) + 1)
+const countsAfter = new Map()
+for (let i = 0; i < count; i++) countsAfter.set(smoothed[i], (countsAfter.get(smoothed[i]) ?? 0) + 1)
+console.log("smoothing flips per iteration:", flips.join(", "))
+console.log("layers before:", counts.size, "after:", countsAfter.size)
+console.log("per-layer vertices after smoothing:", [...countsAfter.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${layerNames[k - 1] ?? "none"}=${n}`).join(" "))
+const collapsed = [...counts.keys()].filter((k) => !countsAfter.has(k))
+console.log("layers that vanished entirely:", collapsed.length ? collapsed.join(",") : "none")
+
+/* ---- multi-influence: up to three layers per vertex, weighted ------------------------------- */
+
+const MAX_INFLUENCE = 3
+const topLayers = new Uint8Array(count * MAX_INFLUENCE)
+const topWeights = new Uint8Array(count * MAX_INFLUENCE)
+for (let i = 0; i < count; i++) {
+  const votes = new Map()
+  const bump = (layer, w) => votes.set(layer, (votes.get(layer) ?? 0) + w)
+  bump(smoothed[i], 2) // the vertex's own layer counts double, or a border vertex has no anchor
+  for (const j of ring[i]) bump(smoothed[j], 1)
+  const ranked = [...votes.entries()].filter(([layer]) => layer !== 0).sort((a, b) => b[1] - a[1]).slice(0, MAX_INFLUENCE)
+  if (!ranked.length) { topLayers[i * MAX_INFLUENCE] = smoothed[i]; topWeights[i * MAX_INFLUENCE] = 255; continue }
+  const total = ranked.reduce((sum, [, w]) => sum + w, 0)
+  ranked.forEach(([layer, w], k) => {
+    topLayers[i * MAX_INFLUENCE + k] = layer
+    topWeights[i * MAX_INFLUENCE + k] = Math.round((255 * w) / total)
+  })
+}
+
+const out = Buffer.alloc(count * 6)
+for (let i = 0; i < count; i++) {
+  for (let k = 0; k < 3; k++) {
+    out[i * 6 + k] = topLayers[i * 3 + k]
+    out[i * 6 + 3 + k] = topWeights[i * 3 + k]
+  }
+}
 writeFileSync(ROOT + "public/anatomy/shell-muscles.bin", out)
 writeFileSync(ROOT + "public/anatomy/shell-layers.json", JSON.stringify({ layers: layerNames }, null, 2))
+console.log("nearest-muscle distance histogram, 10mm buckets:", distanceHistogram.join(" "))
 console.log(`shell vertices ${count}, muscle vertices ${muscle.length}, layers ${layerNames.length}, missed ${missed}`)
-console.log(`wrote ${out.length} bytes`)
+console.log(`wrote ${out.length} bytes, ${MAX_INFLUENCE} influences per vertex`)

@@ -60,24 +60,30 @@ type LookTone = {
   exposure: number
 }
 
+/**
+ * The two highlight colours live here and nowhere else. Every variant reads them, so the whole
+ * figure's hue is one line to change.
+ */
+const HIGHLIGHT = { primary: "#d63a2a", secondary: "#e0a83a" }
+
 const LOOK_TONES: Record<LookVariant, LookTone> = {
   1: {
     body: "#c08d6b", bodyRough: 0.62, skinFilm: 0.22,
-    primary: "#d63a2a", secondary: "#e0a83a", primaryGlow: 0.5, secondaryGlow: 0.4,
+    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.5, secondaryGlow: 0.4,
     hemiSky: "#fff1e0", hemiGround: "#2a2119", hemi: 0.72,
     keyPosition: [2.4, 3.2, 3], keyColor: "#fff0dc", key: 1.3,
     fill: 0.42, rim: 0, exposure: 1.0,
   },
   2: {
     body: "#d9d4c9", bodyRough: 0.55, skinFilm: 0,
-    primary: "#d63a2a", secondary: "#e0a83a", primaryGlow: 0.4, secondaryGlow: 0.32,
+    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.4, secondaryGlow: 0.32,
     hemiSky: "#f4f1ea", hemiGround: "#101010", hemi: 0.28,
     keyPosition: [3.1, 2.0, 2.2], keyColor: "#ffffff", key: 1.95,
     fill: 0.14, rim: 0, exposure: 1.05,
   },
   3: {
     body: "#3f3b36", bodyRough: 0.45, skinFilm: 0.35,
-    primary: "#ff2f1a", secondary: "#ffb020", primaryGlow: 0.95, secondaryGlow: 0.7,
+    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.95, secondaryGlow: 0.7,
     hemiSky: "#cfd9ea", hemiGround: "#0b0b0d", hemi: 0.32,
     keyPosition: [2.4, 3.0, 2.6], keyColor: "#ffffff", key: 0.95,
     fill: 0.25, rim: 1.15, exposure: 1.05,
@@ -91,6 +97,12 @@ const LOOK_TONES: Record<LookVariant, LookTone> = {
  * 2 (clinical) and 3 (athletic) are kept as alternates, not deleted: set localStorage["taz.look"]
  * to "2" or "3" to bring one back, and "1" or any other value to return to the chosen look.
  */
+/** Set localStorage["taz.mask"] = "flat" to draw the baked layer map with lighting off, one flat
+ *  colour per layer and no feather. It is the only way to tell a bad classification from bad
+ *  shading: if the flat map is clean the mottling is the shading, and if it is mottled the bake is
+ *  what needs fixing. */
+const MASK_FLAT = typeof window !== "undefined" && window.localStorage.getItem("taz.mask") === "flat"
+
 const LOOK_KEY = "taz.look"
 
 function resolveLook(): LookVariant {
@@ -333,12 +345,7 @@ function loadClip(slug: string): Promise<THREE.AnimationClip> {
  */
 /* ------------------------------------------------------------------ shell colour */
 
-type ShellMask = { layer: Uint8Array; conf: Uint8Array; order: string[] }
-
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
-  return t * t * (3 - 2 * t)
-}
+type ShellMask = { layer: Uint8Array; layers: Uint8Array; weights: Uint8Array; order: string[] }
 
 /**
  * Read the baked mask onto the skin shell: for every shell vertex, which muscle lies under it and
@@ -368,20 +375,48 @@ async function attachShellMask(scene: THREE.Object3D) {
   const shell = found[0]
   if (!shell) return
   const count = (shell.geometry.getAttribute("position") as THREE.BufferAttribute).count
+  // six bytes per vertex: three candidate layers and their weights, 0-255, summing to 255
   const layer = new Uint8Array(count)
-  const conf = new Uint8Array(count)
+  const layers = new Uint8Array(count * 3)
+  const weights = new Uint8Array(count * 3)
   for (let i = 0; i < count; i++) {
-    layer[i] = bytes[i * 2] ?? 0
-    conf[i] = bytes[i * 2 + 1] ?? 0
+    for (let k = 0; k < 3; k++) {
+      layers[i * 3 + k] = bytes[i * 6 + k] ?? 0
+      weights[i * 3 + k] = bytes[i * 6 + 3 + k] ?? 0
+    }
+    layer[i] = layers[i * 3]
   }
   shell.geometry.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(count * 3), 3))
   const material = shell.material as THREE.MeshStandardMaterial
   material.vertexColors = true
   material.color.set("#ffffff")
   material.needsUpdate = true
-  shell.userData.mask = { layer, conf, order: meta.layers } as ShellMask
+  shell.userData.mask = { layer, layers, weights, order: meta.layers } as ShellMask
   scene.userData.shell = shell
+  if (MASK_FLAT) {
+    // unlit, one flat colour per layer, no feather: the classification on its own
+    shell.material = new THREE.MeshBasicMaterial({ vertexColors: true })
+    paintFlatMask(shell)
+    return
+  }
   paintShell(scene, new Set(), new Set())
+}
+
+/** One hue per layer, no lighting, no feather: what the bake actually decided, and nothing else. */
+function paintFlatMask(shell: THREE.Mesh) {
+  const mask = shell.userData.mask as ShellMask
+  const attribute = shell.geometry.getAttribute("color") as THREE.BufferAttribute
+  const array = attribute.array as Float32Array
+  const palette = mask.order.map((_, i) => new THREE.Color().setHSL((i * 0.618) % 1, 0.75, 0.55))
+  const none = new THREE.Color("#101010")
+  for (let i = 0; i < mask.layer.length; i++) {
+    const index = mask.layer[i]
+    const c = index ? palette[index - 1] : none
+    array[i * 3] = c.r
+    array[i * 3 + 1] = c.g
+    array[i * 3 + 2] = c.b
+  }
+  attribute.needsUpdate = true
 }
 
 const SHELL_BODY = new THREE.Color()
@@ -389,6 +424,7 @@ const SHELL_TARGET = new THREE.Color()
 const SHELL_ASSIST = new THREE.Color()
 
 function paintShell(scene: THREE.Object3D, primary: Set<MuscleLayer>, secondary: Set<MuscleLayer>) {
+  if (MASK_FLAT) return
   const shell = scene.userData.shell as THREE.Mesh | undefined
   const mask = shell?.userData.mask as ShellMask | undefined
   if (!shell || !mask) return
@@ -397,28 +433,29 @@ function paintShell(scene: THREE.Object3D, primary: Set<MuscleLayer>, secondary:
   SHELL_BODY.set(TONE.body)
   SHELL_TARGET.set(TONE.primary)
   SHELL_ASSIST.set(TONE.secondary)
-  const { r, g, b } = SHELL_BODY
   for (let i = 0; i < mask.layer.length; i++) {
-    const index = mask.layer[i]
-    const name = index ? mask.order[index - 1] : ""
-    // mask.conf is millimetres to the nearest vertex of a different muscle: zero on a border,
-    // so the colour fades out over the first 18 mm instead of ending on a hard line
-    const weight = smoothstep(0, 18, mask.conf[i])
-    const to = name && primary.has(name as MuscleLayer)
-      ? SHELL_TARGET
-      : name && secondary.has(name as MuscleLayer)
-        ? SHELL_ASSIST
-        : null
-    const at = i * 3
-    if (!to || weight <= 0) {
-      array[at] = r
-      array[at + 1] = g
-      array[at + 2] = b
-      continue
+    // weighted blend over up to three layers, so a border vertex is a mix of the muscles around it
+    // rather than a hard switch. The bake already majority-smoothed the layers, so the blend only
+    // has a few millimetres to cover: no wide feather, and no painted-on ring either.
+    let r = 0, g = 0, b = 0
+    for (let k = 0; k < 3; k++) {
+      const weight = mask.weights[i * 3 + k] / 255
+      if (weight <= 0) continue
+      const index = mask.layers[i * 3 + k]
+      const name = index ? mask.order[index - 1] : ""
+      const to = name && primary.has(name as MuscleLayer)
+        ? SHELL_TARGET
+        : name && secondary.has(name as MuscleLayer)
+          ? SHELL_ASSIST
+          : SHELL_BODY
+      r += to.r * weight
+      g += to.g * weight
+      b += to.b * weight
     }
-    array[at] = r + (to.r - r) * weight
-    array[at + 1] = g + (to.g - g) * weight
-    array[at + 2] = b + (to.b - b) * weight
+    const at = i * 3
+    array[at] = r
+    array[at + 1] = g
+    array[at + 2] = b
   }
   attribute.needsUpdate = true
 }
