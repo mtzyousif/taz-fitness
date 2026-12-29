@@ -53,6 +53,8 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   // 3D when the browser can render it, the SVG figure when it cannot. The stage decides and
   // says which, because drag-to-turn belongs to the SVG and to OrbitControls in 3D.
   const [stageMode, setStageMode] = useState<StageMode>("svg")
+  // What the stage is actually playing: the app must say when a clip is a stand-in.
+  const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; substitute?: string; duration: number } | null>(null)
   const [sets, setSets] = useState(1)
   /** reps are an ACTUAL, opened at the plan's own target so the bar can record a set at once and
    *  edited when the person did fewer or more. 0 still means "nothing to record". */
@@ -251,6 +253,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 slow={slow}
                 className="h-full w-full"
                 onMode={setStageMode}
+                onClip={setClipInfo}
               />
             </div>
             {(shown?.adapted || adaptation?.conflicted) && (
@@ -272,6 +275,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
           <p className="border-t border-border/40 py-1.5 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
         </Card>
 
+        {clipInfo?.approximate && clipInfo.substitute ? (
+          <p className="mt-1.5 px-1 text-[10px] font-semibold text-primary">
+            {`≈ ${clipInfo.substitute} · ${clipInfo.duration.toFixed(1)}s`}
+          </p>
+        ) : null}
         <p className="mt-1.5 px-1 text-[10px] leading-snug text-muted-foreground/80">
           {ui.anatomyCredit}{" "}
           <a className="underline" href={asset("/anatomy/")}>{ui.anatomyCreditsLink}</a>
