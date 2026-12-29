@@ -113,9 +113,9 @@ const MATERIALS = {
   /** everything the movement does not work: the app's idle muscle tone, not the model's grey */
   neutral: new THREE.MeshStandardMaterial({ color: TONE.body, roughness: TONE.bodyRough, metalness: 0.02 }),
   /** the muscle that does the work */
-  primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow }),
+  primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow, depthTest: false }),
   /** the muscles that help */
-  secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow }),
+  secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow, depthTest: false }),
   steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
   rubber: new THREE.MeshStandardMaterial({ color: "#2f3438", roughness: 0.92, metalness: 0.02 }),
   /** a weight plate. At phone size the near-black rubber read as a black disc stuck on the hand,
@@ -264,14 +264,23 @@ function loadRig(): Promise<LoadedRig> {
           mesh.material = GARMENT_MATERIAL
         }
         if (object.userData.anatomy === "skin") {
-          // A blended shell must not write depth: it is drawn after the opaque muscles and the
-          // shorts (three renders transparent materials last), so with depthWrite off it tints
-          // what is behind it instead of hiding it.
+          // ATTEMPT 2: the shell opaque instead of a translucent film.
+          //
+          // Welding the normals across the muscle borders (smoothSeamNormals) did not remove the
+          // seams, because they are geometry - each belly is a closed lump with a crease around it.
+          // The shell is one continuous 74,663-vertex surface over the whole body, so drawing it
+          // opaque hides every seam at once. The cost is that it also hides the muscles, which is
+          // why the highlight materials are drawn with the depth test off so a working muscle
+          // comes through the skin.
           const material = mesh.material as THREE.MeshStandardMaterial
-          material.transparent = true
-          material.depthWrite = false
+          material.transparent = false
+          material.opacity = 1
+          material.depthWrite = true
           material.alphaTest = 0
-          mesh.renderOrder = 2
+          material.color = new THREE.Color("#d9d5cc")
+          material.roughness = 0.62
+          material.metalness = 0.02
+          mesh.renderOrder = 1
         }
         // a skinned mesh bound to 250 joints is never safely frustum-culled
         mesh.frustumCulled = false
@@ -369,6 +378,7 @@ function applyHighlight(
       return
     }
     mesh.visible = true
+    const highlighted = !!layer && (primary.has(layer) || secondary.has(layer))
     mesh.material = !layer
       ? MATERIALS.neutral
       : primary.has(layer)
@@ -376,6 +386,9 @@ function applyHighlight(
         : secondary.has(layer)
           ? MATERIALS.secondary
           : MATERIALS.neutral
+    // ATTEMPT 2: the opaque skin shell renders at order 1, after the body, so a highlighted muscle
+    // has to render after the shell or the skin simply paints over the colour.
+    mesh.renderOrder = highlighted ? 3 : 0
   })
 }
 
