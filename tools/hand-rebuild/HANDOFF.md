@@ -554,3 +554,32 @@ the proximal phalanges sit 3.2 to 21.2 mm off the bar's near side rather than on
 at the crease cuts the eminences however the fingers are posed.
 Caveat: this is a reproduction of the authored pose on the mesh, not the app's render, and the per-side
 sign convention is our reading of grip-pose.js.
+
+### 20:07 THE SENTENCE A NEW AGENT NEEDS FIRST
+**The bar was buried 5.1 mm inside the palm in the shipping build.** buildProp used the palm_along
+anchor as the handle's axis; on this body that anchor sits 19.1 mm behind the palmar surface, so a
+14 mm bar centred on it had its surface 5.1 mm inside the flesh. Every pose therefore looked wrong,
+every solve wanted the bar 3 to 9 mm further out than the app drew it, and we spent the evening
+chasing a solver that was never the problem. After the fix in commit bb06359 the axis sits 14.0 mm
+palmar of the crease plateau and the bar's surface is tangent (0.0 mm inside), and all four fingertips
+pass the axis where only two did before.
+
+### 20:08 Eminence tangent measured: it clears the palm and takes the bar away from the fingers.
+`emin.py`, ridges taken within the palm's own width (|lateral| <= 32 mm), then one radius out from the
+more palmar of the two, axis parallel to the MCP row.
+- thenar ridge, most palmar: **-22.2 mm** along the palm normal at lateral -31.1 mm
+- hypothenar ridge, most palmar: **-16.8 mm** at lateral +27.6 mm
+- the thenar is the more palmar, so the axis goes to **-36.2 mm** - that is **9.4 mm further out** than
+  the crease-tangent axis at -26.8 mm.
+Authored pose against that bar: proximal phalanges **+14.9 to +35.3 mm** off the bar's near side (the
+crease tangent gave +3.5 to +21.2), tips -14.1 to -78.7 well past the axis, thumb tip 8.0 mm inside,
+41 to 47 vertices inside, worst -12.3.
+So the eminence tangent is NOT a free win: pushing the bar out to clear the thenar takes it 9.4 mm away
+from the fingers, and the gaps grow rather than shrink. Tangent to the eminences and reachable by the
+proximal phalanges are in direct conflict with the authored pose, because the thenar ridge stands
+9.4 mm palmar of the crease plateau. Resolving it needs the MCPs to flex further as the bar moves out,
+which is what a real hand does and which the authored pose does not do.
+Caveat: my reproduction of the authored pose on the mesh, per-side sign is our reading of
+grip-pose.js, and one arithmetic slip in this run's print (a distance reported from the plateau
+centroid instead of from the tangent axis) means the sign chain deserves a check against the app's
+render before anyone acts on it.
