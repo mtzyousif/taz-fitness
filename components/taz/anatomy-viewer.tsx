@@ -248,11 +248,29 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
     tri[t * 3 + 1] = index.getX(t * 3 + 1)
     tri[t * 3 + 2] = index.getX(t * 3 + 2)
   }
-  const inside = (v: number) => position.getY(v) >= hem && position.getY(v) <= waist
+  // A height band alone also catches the hands: at rest they hang inside the hip band's height,
+  // and they were being dressed in fabric, which is why they rendered black. A triangle is only
+  // garment if the bone that drives it is a hip or leg bone.
+  const armJoint = new Set<number>()
+  skin.skeleton.bones.forEach((bone, i) => {
+    if (/hand|finger|phalanx|metacarpal|carpal|radius|ulna|humerus|clavicle|thumb/i.test(bone.name)) armJoint.add(i)
+  })
+  const dominantJoint = (v: number) => {
+    let best = 0
+    let bestW = -1
+    for (let k = 0; k < 4; k += 1) {
+      const w = skinWeight.getComponent(v, k)
+      if (w > bestW) { bestW = w; best = skinIndex.getComponent(v, k) }
+    }
+    return best
+  }
   const on = new Uint8Array(triCount)
   for (let t = 0; t < triCount; t += 1) {
-    const cy = (position.getY(tri[t * 3]) + position.getY(tri[t * 3 + 1]) + position.getY(tri[t * 3 + 2])) / 3
-    if (cy >= hem && cy <= waist) on[t] = 1
+    const a = tri[t * 3], b = tri[t * 3 + 1], c = tri[t * 3 + 2]
+    const cy = (position.getY(a) + position.getY(b) + position.getY(c)) / 3
+    if (cy < hem || cy > waist) continue
+    if (armJoint.has(dominantJoint(a)) || armJoint.has(dominantJoint(b)) || armJoint.has(dominantJoint(c))) continue
+    on[t] = 1
   }
   // neighbour table over edges, so the selection can be closed and the boundary found
   const edgeMap = new Map<number, number[]>()
@@ -280,6 +298,7 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
       if (on[t]) continue
       const cy = (position.getY(tri[t * 3]) + position.getY(tri[t * 3 + 1]) + position.getY(tri[t * 3 + 2])) / 3
       if (cy < hem - 0.05 || cy > waist + 0.03) continue
+      if (armJoint.has(dominantJoint(tri[t * 3])) || armJoint.has(dominantJoint(tri[t * 3 + 1])) || armJoint.has(dominantJoint(tri[t * 3 + 2]))) continue
       let shared = 0
       for (const n of neighbours(t)) if (on[n]) shared += 1
       if (shared >= 2) add.push(t)
