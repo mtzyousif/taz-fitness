@@ -154,6 +154,81 @@ function sanitize(name: string): string {
   return name.replace(/\s/g, "_").replace(/[\[\]\.:\/]/g, "")
 }
 
+/**
+ * Smooth the seams between the muscle meshes.
+ *
+ * The model is 191 muscles cut into separate meshes whose borders sit on exactly the same
+ * vertices: 106,419 of 322,598 vertices (33%) lie on a position that another mesh also uses, so the
+ * pieces touch rather than float apart. Each mesh carries its own normals, so every shared border
+ * renders as a hard shading break and the figure reads as a flayed specimen instead of one
+ * continuous body. Averaging the normal at each shared position and writing it back to every copy
+ * removes that break without moving a vertex and without touching UVs, which this model has none
+ * of anyway. The cost is one pass over 322k vertices at load time.
+ */
+function smoothSeamNormals(scene: THREE.Object3D): number {
+  // A numeric key, not a string: 322k vertices through a string-keyed Map costs more memory than
+  // the software renderer on a phone has, and it crashed the tab the first time I tried it.
+  const SCALE = 1000 // 1 mm
+  const OFF = 4096
+  const keyOf = (x: number, y: number, z: number) =>
+    (Math.round(x * SCALE) + OFF) * 16777216 + (Math.round(y * SCALE) + OFF) * 4096 + (Math.round(z * SCALE) + OFF)
+
+  const meshes: THREE.Mesh[] = []
+  scene.traverse((object) => {
+    const mesh = object as THREE.Mesh
+    if (!mesh.isMesh) return
+    // the shorts are scenery with their own material, and welding them into the body would
+    // smooth a garment into the skin
+    if (object.userData.anatomy === "garment") return
+    if (!mesh.geometry.getAttribute("position") || !mesh.geometry.getAttribute("normal")) return
+    meshes.push(mesh)
+  })
+
+  // pass 1: sum the normal at every shared position
+  const sums = new Map<number, { x: number; y: number; z: number; n: number }>()
+  const v = new THREE.Vector3()
+  for (const mesh of meshes) {
+    const pos = mesh.geometry.getAttribute("position") as THREE.BufferAttribute
+    const nor = mesh.geometry.getAttribute("normal") as THREE.BufferAttribute
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i)
+      const key = keyOf(v.x, v.y, v.z)
+      let b = sums.get(key)
+      if (!b) {
+        b = { x: 0, y: 0, z: 0, n: 0 }
+        sums.set(key, b)
+      }
+      b.x += nor.getX(i)
+      b.y += nor.getY(i)
+      b.z += nor.getZ(i)
+      b.n++
+    }
+  }
+
+  // pass 2: write the average back to every copy. No per-vertex bookkeeping is kept between the
+  // passes, which is what keeps this inside a phone's memory.
+  const n = new THREE.Vector3()
+  let welded = 0
+  for (const mesh of meshes) {
+    const pos = mesh.geometry.getAttribute("position") as THREE.BufferAttribute
+    const nor = mesh.geometry.getAttribute("normal") as THREE.BufferAttribute
+    let changed = false
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i)
+      const b = sums.get(keyOf(v.x, v.y, v.z))
+      if (!b || b.n < 2) continue
+      n.set(b.x, b.y, b.z)
+      if (n.lengthSq() < 1e-12) continue
+      n.normalize()
+      nor.setXYZ(i, n.x, n.y, n.z)
+      changed = true
+      welded++
+    }
+    if (changed) nor.needsUpdate = true
+  }
+  return welded
+}
+
 function loadRig(): Promise<LoadedRig> {
   if (!rigPromise) {
     rigPromise = (async () => {
@@ -203,6 +278,7 @@ function loadRig(): Promise<LoadedRig> {
         mesh.castShadow = false
         mesh.receiveShadow = false
       })
+      smoothSeamNormals(scene)
       return { scene }
     })().catch((error) => {
       rigPromise = null
