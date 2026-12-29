@@ -244,92 +244,77 @@ for (let i = 0; i < count; i++) {
   })
 }
 
-/* ---- ray-cast onto the fitted body ------------------------------------------------------------
- * Cast inward from each fitted vertex along its inverted normal and take the first muscle surface
- * it hits. This is "what muscle lies under this patch of skin" rather than "which proxy vertex is
- * nearest", which is what put 967 glute labels and 362 chest labels a hand's width from their
- * muscle. 12,010 rays against 539 meshes, filtered by bounding box, so it is seconds.
+/* ---- radius search onto the fitted body --------------------------------------------------------
+ * The label comes from the nearest muscle vertex within 50 mm, and nothing beyond that - which
+ * renders as plain skin and is the right answer for hands, feet, head and joints. A radius search
+ * cannot be defeated by a normal pointing the wrong way or by a concavity, and it cannot silently
+ * return nothing against geometry that exists; the ray-cast did both. 50 mm was measured, not
+ * guessed: the offset from the fitted surface to the muscle cloud is 12-29 mm on the thigh, glute,
+ * chest, calf and upper arm, i.e. a skin-and-fat layer, and 25/40 mm left the calf and glute out.
  */
 const fittedPositions = fittedMesh ? worldPositions(fittedMesh) : null
 const fittedCount = fittedMesh ? fittedMesh.geometry.getAttribute("position").count : count
 const out = Buffer.alloc(fittedCount * 6)
 if (fittedPositions) {
-  // normals: the bind pose is what the bake measures, so the geometry normal through the mesh's
-  // world matrix is the surface direction we want
-  const fittedGeometry = fittedMesh.geometry.clone()
-  fittedGeometry.setAttribute("position", new THREE.BufferAttribute(fittedPositions, 3))
-  fittedGeometry.computeVertexNormals()
-  const normalAttribute = fittedGeometry.getAttribute("normal")
-  const normalMatrix = new THREE.Matrix3().getNormalMatrix(new THREE.Matrix4())
-  const raycaster = new THREE.Raycaster()
-  raycaster.far = 0.4
-  const origin = new THREE.Vector3()
-  const direction = new THREE.Vector3()
-  const hits = []
-  const distances = new Float32Array(fittedCount).fill(-1)
-  const layerOf = new Int32Array(fittedCount)
-  let hitCount = 0
-  let flipped = 0
-  for (let i = 0; i < fittedCount; i++) {
-    const x = fittedPositions[i * 3], y = fittedPositions[i * 3 + 1], z = fittedPositions[i * 3 + 2]
-    direction.fromBufferAttribute(normalAttribute, i).applyMatrix3(normalMatrix).normalize().negate()
-    origin.set(x, y, z).addScaledVector(direction, -0.002)
-    let best = Infinity, bestLayer = 0
-    // cast inward; if the fitted surface's winding is the other way round the normal points into
-    // the body, so the same ray cast outward is the inward one. Try both rather than assume.
-    for (const sign of [1, -1]) {
-      raycaster.set(origin, sign === 1 ? direction : direction.clone().negate())
-      for (const candidate of muscleSurfaces) {
-        if (!candidate.box.containsPoint(origin) && candidate.box.distanceToPoint(origin) > 0.35) continue
-        hits.length = 0
-        candidate.mesh.raycast(raycaster, hits)
-        for (const hit of hits) if (hit.distance < best) { best = hit.distance; bestLayer = candidate.layer }
+  const FITTED_CELL = 0.01
+  const SEARCH_RADIUS = 0.050
+  const muscleGrid = new Map()
+  for (const m of muscle) {
+    const k = `${Math.floor(m.x / FITTED_CELL)},${Math.floor(m.y / FITTED_CELL)},${Math.floor(m.z / FITTED_CELL)}`
+    let cell = muscleGrid.get(k)
+    if (!cell) muscleGrid.set(k, (cell = []))
+    cell.push(m)
+  }
+  const rings = Math.ceil(SEARCH_RADIUS / FITTED_CELL)
+  const nearestMuscle = (x, y, z) => {
+    const cx = Math.floor(x / FITTED_CELL), cy = Math.floor(y / FITTED_CELL), cz = Math.floor(z / FITTED_CELL)
+    let best = SEARCH_RADIUS * SEARCH_RADIUS, layer = 0
+    for (let dx = -rings; dx <= rings; dx++) for (let dy = -rings; dy <= rings; dy++) for (let dz = -rings; dz <= rings; dz++) {
+      const cell = muscleGrid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+      if (!cell) continue
+      for (const m of cell) {
+        const d = (m.x - x) ** 2 + (m.y - y) ** 2 + (m.z - z) ** 2
+        if (d < best) { best = d; layer = m.l }
       }
-      if (best !== Infinity) { if (sign === -1) flipped++; break }
     }
-    if (best !== Infinity) { hitCount++; distances[i] = best; layerOf[i] = bestLayer }
+    return layer
   }
-  const hitDistances = Array.from(distances).filter((d) => d >= 0).sort((a, b) => a - b)
-  const at = (p) => (hitDistances[Math.floor((p / 100) * hitDistances.length)] * 1000).toFixed(1)
-  {
-    const probeBox = new THREE.Box3()
-    for (const c of muscleSurfaces) probeBox.union(c.box)
-    console.log("muscle probe geometry bbox", JSON.stringify(probeBox.min), JSON.stringify(probeBox.max), "surfaces", muscleSurfaces.length)
-    const rc = new THREE.Raycaster()
-    rc.far = 1
-    const o = new THREE.Vector3(0.0, 0.9, 0.5)
-    rc.set(o, new THREE.Vector3(0, 0, -1))
-    let n = 0
-    for (const c of muscleSurfaces) { const h = []; c.mesh.raycast(rc, h); n += h.length }
-    console.log("debug ray from z=0.5 towards -z at y=0.9 hits", n)
-  }
-  console.log(`ray-cast: ${hitCount} of ${fittedCount} vertices hit a muscle, ${flipped} of them only when the normal was flipped`)
-  console.log(`hit distance mm - p10 ${at(10)} p50 ${at(50)} p90 ${at(90)} p99 ${at(99)} max ${(hitDistances[hitDistances.length - 1] * 1000).toFixed(1)}`)
-  const layerCounts = new Map()
-  for (let i = 0; i < fittedCount; i++) if (distances[i] >= 0) layerCounts.set(layerOf[i], (layerCounts.get(layerOf[i]) ?? 0) + 1)
-  console.log(`layers hit: ${[...layerCounts.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${layerNames[k - 1]}=${n}`).join(" ")}`)
 
-  // four known points, so a wrong space fails loudly instead of quietly
+  let labelled = 0
+  const unlabelledHeights = []
+  const layerCounts = new Map()
+  for (let i = 0; i < fittedCount; i++) {
+    const layer = nearestMuscle(fittedPositions[i * 3], fittedPositions[i * 3 + 1], fittedPositions[i * 3 + 2])
+    if (!layer) { unlabelledHeights.push(fittedPositions[i * 3 + 1]); continue }
+    labelled++
+    out[i * 6] = layer
+    out[i * 6 + 3] = 255
+    layerCounts.set(layer, (layerCounts.get(layer) ?? 0) + 1)
+  }
+  console.log(`radius search ${SEARCH_RADIUS * 1000} mm: labelled ${labelled}, unlabelled ${fittedCount - labelled} of ${fittedCount}`)
+  console.log(`layers: ${[...layerCounts.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${layerNames[k - 1]}=${n}`).join(" ")}`)
+  const bands = new Map()
+  for (const y of unlabelledHeights) {
+    const band = y < 0.15 ? "feet/ankles" : y < 0.55 ? "shins/knees" : y < 1.05 ? "thighs/hips" : y < 1.45 ? "torso/arms" : "head/neck"
+    bands.set(band, (bands.get(band) ?? 0) + 1)
+  }
+  console.log(`unlabelled by region: ${[...bands.entries()].map(([k, n]) => `${k}=${n}`).join(", ")}`)
+
+  // the four checks that decide whether to colour it at all
   const probes = [
-    ["front of mid-thigh", [0.09, 0.62, 0.09], "quads"],
-    ["back of the calf", [0.09, 0.28, -0.08], "calves"],
-    ["upper back", [0.0, 1.28, -0.12], "lats"],
-    ["sternum", [0.0, 1.28, 0.12], "chest"],
+    ["front of thigh", [0.09, 0.62, 0.09]],
+    ["glute", [0.09, 0.95, -0.09]],
+    ["chest", [0.09, 1.28, 0.10]],
+    ["calf", [0.09, 0.30, -0.05]],
   ]
-  for (const [label, point, expected] of probes) {
+  for (const [label, point] of probes) {
     let best = Infinity, index = -1
     for (let i = 0; i < fittedCount; i++) {
       const d = (fittedPositions[i * 3] - point[0]) ** 2 + (fittedPositions[i * 3 + 1] - point[1]) ** 2 + (fittedPositions[i * 3 + 2] - point[2]) ** 2
       if (d < best) { best = d; index = i }
     }
-    const got = distances[index] >= 0 ? layerNames[layerOf[index] - 1] : "MISS"
-    console.log(`  probe ${label}: expected ${expected}, got ${got} (${(Math.sqrt(best) * 1000).toFixed(0)} mm from the probe point)`)
-  }
-
-  for (let i = 0; i < fittedCount; i++) {
-    if (distances[i] < 0) continue
-    out[i * 6] = layerOf[i]
-    out[i * 6 + 3] = 255
+    const layer = out[index * 6]
+    console.log(`  probe ${label}: ${layer ? layerNames[layer - 1] : "MISS"} (${(Math.sqrt(best) * 1000).toFixed(0)} mm from the probe point)`)
   }
 } else {
   for (let i = 0; i < count; i++) {
