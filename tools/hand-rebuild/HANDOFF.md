@@ -1,0 +1,179 @@
+
+## 19:17 CORRECTION, read before rebuilding: the ARM skin is displaced too, not just the hand
+Measured on the original mesh (body.fitted.glb), left side, right within 2 mm:
+- The arm mesh's tube (radius 41-57 mm about its own centre) has its centre 68 mm off the forearm
+  bone axis at the elbow, drifting to 103 mm at the distal end. Radial distance of the 198 forearm
+  vertices to the elbow->wrist line: min 1.1 mm, p10 21.8, median 106.0, max 144.9 mm - the bone axis
+  runs along one edge of the tube, not down its middle.
+- The arm's distal cap centroid is 125.0 mm from the wrist joint (the hand region's wrist centre was
+  122.3 mm from it). So the arm and the hand carry the same displacement, growing distally: the whole
+  distal arm skin is registered to a different armature pose.
+- Anchors that are NOT displaced: elbow joint 4.6 mm from the nearest mesh vertex, knee 5.6 mm,
+  shoulder 27 mm. The offset grows along the forearm toward the wrist.
+So "rebuild the distal forearm taper on the bone axis" is not enough by itself: the arm's centre line
+has to come onto the bones as well, which means a graded registration of the whole arm from the
+armhole (where it must stay welded to the torso) to the wrist, not a taper of the last 10 cm.
+Consequence for the specialist's plan: the fixed reference cannot be "proximal forearm to u = 100 mm
+untouched" if the goal is skin-on-bone, because the proximal forearm is 68 mm off its bone too. Two
+readings, and this needs a decision: (a) skin-on-bone everywhere, so the whole arm is graded onto the
+bones and the armhole takes the shear; or (b) keep the arm where it is and accept a skin that is off
+its bones by 68-103 mm, which is only visible where the skin must contact something (the hands on the
+bar, which is the actual complaint).
+
+### Two rebuild attempts, both measured, neither accepted
+- step2b v1 (sections re-laid on the bone axis, radii rescaled): axis 0.98 deg, ulna distance preserved
+  3.3 mm, but the radius scaling was driven by a mean radius of 96.9 mm (the band included outliers),
+  so band volumes collapsed to 0.09-0.28 of the original. Rejected.
+- step2b v2 (one graded translation per side, weight 0 at the arm's proximal end and 1 at the cap,
+  D = 100.9 mm): axis 3.04 deg (target <= 15), but the sleeve/arm overlap opened from min 0.00 /
+  mean 41.88 mm to min 6.63 / mean 45.99 mm, the ulna surface distance went 3.3 -> 9.87 mm, and the
+  last band's volume ratio blew up to 2.95 because the falloff shears the cap. Rejected.
+- What v2 shows is the shape of the right answer: a graded translation, no rotation, with a FLAT top
+  over the distal 6-8 cm so the cap translates rigidly (that is what preserved the seam exactly in
+  step 2), decaying to zero at the armhole. Neither attempt is committed as a body; only the numbers.
+- Scripts: `step2b.py` (v2 as described), `body.step2b.glb` is the v2 export and is NOT accepted.
+
+## 19:23 step 2c (route (a), the specialist's method) and a structural finding that stops it
+`step2c.py` builds the graded transverse field from the measured per-station offset between the
+skin's centreline and the bone axis (not one global vector), transverse only, constant over the
+distal 75 mm, weights welded as before. Results on the left (right within 1 mm):
+- forearm centreline offset from the bone axis after the field: 5.9, 3.4, 2.9, 7.2, 7.6, 1.2, 5.0,
+  then 63.9 and 75.6 mm in the last two stations. Band volume ratios 0.99-1.04 (target 0.95-1.05).
+- centreline vs bone axis: 20.97 deg (target 5). Cap not rigid: 23 of its 28 vertices did not move.
+  Ulna surface distance 3.3 -> 14.65 mm. Sleeve overlap min 0.00 -> 12.23 mm.
+- With a geodesic weight from the armhole instead of u, the armhole pins perfectly (0.000 mm) but the
+  cap stops moving entirely: 23 of 28 cap vertices sit ON the armhole loop.
+WHY: **the arm component has no armhole.** Its only boundary loop is 80 vertices spanning u = -233 to
++167 mm, the whole length of the arm (400 mm), 27 of them in the cap region, bounding the shell from
+the shoulder right down to the wrist. It is an open shell with a slit down its length, not a tube with
+a ring at the shoulder. So "zero at the armhole" cannot be expressed as a distance from a loop, and
+pinning the loop pins a line down the entire arm.
+What the next run should do, in order of preference:
+1. Close or re-stitch the arm shell first (the slit is an existing defect; the torso presumably has
+   the matching edge) so there is a real armhole loop, then apply the specialist's field as written.
+2. Or keep the u-based field but pin the loop's vertices that lie in the proximal 60 mm only, and
+   let the rest of the loop move with the field - which leaves the slit as it is today.
+3. Either way, verify the cap moves as one rigid block (pairwise distances unchanged) before anything
+   else, because that is what keeps the sleeve overlap intact.
+
+## 19:34 STEP 3: the arm is on its bones (body.step4.glb). Read this before touching the arm again.
+Run 2 of the arm work. Fresh workspace: the previous /workspace/handfit was NOT visible, so the
+scripts were recovered from the run-1 transcript and step 1 was re-run from scratch. It reproduces
+exactly: left flip -1 roll 180, 101.8 deg, cost 14.59 mm; right flip +1 roll 0, 101.9 deg, 14.57 mm;
+hand 195.8 mm against the rig's 188.9; rest-skin err 0.0005 mm. `body.step1.glb` is byte-equivalent in
+geometry to the accepted one, and `step1_T.json` now carries the per-side (R, t) so nothing needs
+re-fitting.
+
+### STEP 1 ANSWER: stitching the arm shell is unnecessary AND impossible as specified
+The arm component's single 80-vertex boundary loop is a lengthwise SLIT, and the two sides of the
+slit are duplicate coincident vertices: 42 of the 80 loop vertices have another loop vertex within
+0.05 mm (the loop is, in order: one side of the slit u -18..-233, around the proximal rim, back up the
+other side u -231..+167, around the distal opening u 149..167, then down a third coincident edge
+u 154..-3). The distal end is an OPEN ring, not a closed cap (visible in renders: you can see into
+the tube).
+- Consequence: a field that is a function of the axial coordinate u moves both sides of the slit by
+  the same amount, so the slit cannot tear. "Zero at the armhole" only ever needed to mean "zero over
+  the arm's proximal 60-70 mm", which is where the arm is buried inside the deltoid shell (comp 33/10,
+  y 1.112-1.453). Pinning that region, not a loop, is what the field needs.
+- Stitching would mean re-indexing one side of the slit onto the other, which changes `indices` and
+  leaves orphan vertices: not allowed, and not needed. Nothing was stitched. The loop count and size
+  are unchanged (1 loop, 80 vertices) after the correction, so no new boundary and no detached
+  vertices.
+
+### THE DECISION THAT MATTERS: the arm must NOT be twisted, and this is why
+Applying the step-1 rigid transform graded over the arm (route (a) as written) closes the seam
+exactly - ring to rim min 0.00 / p50 0.00 - but it is wrong for two independent reasons:
+1. **It is a twist.** T's rotation is 101.84 deg about an axis 0.927 along the forearm axis, i.e. a
+   pronation, not a re-orientation. Measured against the rig's own anatomy: the radius-ulna (coronal)
+   axis is 42.5 deg in the transverse frame, and the arm's cross-section major axis is 53-58 deg in
+   the forearm - consistent, 11-15 deg. After the twist it is 125-132 deg, i.e. 80 deg away from the
+   coronal plane. The forearm would be rotated a quarter turn off its bones.
+2. **Linear interpolation of a rotation contracts.** p -> p + w(Rp + t - p) is a scaled rotation for
+   w<1: at w=0.5 and 101.8 deg the shrink factor is 0.64. Measured on the upper arm (fixed vertex
+   sets): band sd 29.6/42.7 mm -> 18.7/27.7 mm, a 35 per cent crush, and edge strain down to 0.38.
+   Per-band rigid residual peaked at 17.7 mm rms. That is what the earlier attempts were seeing as
+   "band volumes collapsed".
+So route (a) is rejected. `body.step3.glb` is that attempt, kept as evidence only.
+
+### What body.step4.glb does (`step4.py`)
+Per side, a pure per-station translation, no rotation anywhere:
+- Each cross-section's centre is moved onto the bone axis: target offset 0 for the upper arm, ramping
+  to the sleeve's own 27.8 mm offset over the distal forearm (u 20 -> 87 mm), then a single constant
+  translation over the distal 75 mm (u >= 87 mm, 100 vertices a side) so the cap is rigid by
+  construction - pairwise distances exactly unchanged, not approximately.
+- Zero at the arm's proximal end (smoothstep from u = -233 mm), so the deltoid junction does not move:
+  the arm's proximal 60 mm stays where it was, which is what the shoulder needs (the shoulder joint is
+  a recorded skeleton limit, 27 mm, not fixed here).
+- Offsets are measured per 20 mm band with a bounding-box centre (the vertex centroid is unusable: it
+  swings 40 mm between adjacent 10 mm bands because the sampling is uneven and the slit duplicates
+  vertices), smoothed with a 3-band moving average and interpolated.
+- Weights welded on both sides of the seam (arm side: wrist bone by smoothstep over the last 60 mm;
+  hand side: to the 54-vertex rim, smoothstep over 30 mm), so the seam rides the wrist frame. Geometry
+  of the hand region untouched; only JOINTS_0/WEIGHTS_0 changed there.
+- Only POSITION, NORMAL (recomputed for moved vertices only), JOINTS_0 and WEIGHTS_0 written. Vertex
+  count 12010, triangles 21160, indices, ordering, bone names and IBMs unchanged; rest-skin err
+  0.0005 mm; weight sums to 1.3e-7.
+
+### Numbers, left side (right within 1 mm)
+Centreline offset from the forearm bone axis, 40 mm bands, u in mm from the elbow (wrist at 246.6):
+| u band | -240 | -200 | -160 | -120 | -80 | -40 | 0 | 40 | 80 | 120 | 160 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| original | 44.2 | 30.0 | 24.0 | 26.9 | 44.1 | 58.4 | 71.5 | 75.1 | 78.4 | 85.5 | 84.2 |
+| step 4 | 43.5 | 27.8 | 20.1 | 15.2 | 17.6 | 13.2 | **7.9** | 21.2 | 27.1 | 31.6 | 40.0 |
+Elbow 71.5 -> 7.9 mm. The distal 40 mm sits at 32-40 mm on purpose: it is heading for the sleeve's
+27.8 mm, and the last 75 mm is one rigid block.
+
+Shape is preserved, unlike every previous attempt: per-band rigid residual <= 2.9 mm rms (variant A:
+17.7 mm), edge strain p50 1.000 / p95 1.19 / max 1.33 / min 0.76, band areas within 3 per cent of the
+original along the whole arm.
+
+Seam, measured the way it should be - distance from the 54 sleeve-rim vertices to the arm's SURFACE
+(point-to-triangle, not vertex-to-vertex; the old ring-to-nearest-arm-vertex number was meaningless):
+| body | min | p50 | p90 | max |
+|---|---|---|---|---|
+| original | 0.00 | 0.27 | 1.86 | 4.83 |
+| step 1 (accepted hand alone) | 0.01 | 1.37 | 6.91 | 12.02 |
+| step 3A (twist) | 0.00 | 0.23 | 1.86 | 12.16 |
+| **step 4** | **0.03** | **1.09** | **4.29** | **8.25** |
+So the sleeve junction is back within a few millimetres of what was authored, without twisting the arm.
+
+### Two acceptance criteria that cannot be met, and why - put these to the specialist
+1. **"ulna surface distance back to about 3.3 mm" is impossible for a correct arm.** Ulna.l sits 1.4 mm
+   from the forearm axis, i.e. the ulna origin IS the elbow joint. The original's 3.3 mm therefore
+   means the elbow joint is 3.3 mm from the skin surface - the bone is poking out of the arm, because
+   the skin was 68 mm off the axis. Once the skin is centred on the bone the ulna is ~40 mm from the
+   surface, which is what a correct arm gives: step 4 measures Ulna 26.7 mm, Radius 29.2 mm,
+   Offset.l 9.5 mm. Keeping 3.3 mm would mean keeping the defect.
+2. **"forearm axis within 5 degrees" and "the ring on the sleeve rim" pull against each other.** The
+   sleeve rim is 27.8 mm off the bone axis and twisted ~101.8 deg relative to the arm's cross-section,
+   both residuals of the accepted hand registration. Meeting the rim exactly needs the arm twisted,
+   which fails the anatomy; centring the arm on the bone leaves the sleeve 27.8 mm out. Step 4 splits
+   it: on the bone to u = 87 mm, blended to the sleeve over the distal 75 mm. If the specialist wants a
+   true 5-degree forearm axis, the sleeve has to be un-twisted by ~102 deg about the limb axis (it is
+   a nearly cylindrical cuff, so that would barely change its appearance, but it is inside the
+   accepted hand region, so it is not ours to do without a decision).
+
+### What is NOT done yet, in order
+1. **The 55-clip seam metric.** Not run in this workspace yet. `three@0.188.0` is now installed in
+   `/workspace/taz-fitness/node_modules` (the clips are EXT_meshopt, so they must be decoded by
+   three.js; glbio.py cannot read them). `seam_measure.mjs` from run 1 is not in this workspace - it
+   has to be rewritten: load a body, play each of the 55 clips at 30 fps, skin the seam vertex sets
+   with `applyBoneTransform`, and compare each to where the wrist bone's own transform carries its
+   rest position. Baselines to reproduce before trusting it: body.fitted mean 14.90/17.36, p95
+   48.15/57.06, max 183.9/222.0; body.step1 11.09/12.28, 29.76/32.59, 183.9/181.7; step 2 was
+   0.0001/0.0001. Thresholds mean <= 1, p95 <= 2, max <= 3 mm.
+2. **Deformation poses**: elbow flex/ext, pronation/supination, wrist flex/ext, radial/ulnar
+   deviation, finger closure, wrist rotation with closure - checking the distal radius/ulna surface
+   distance under pronation, and band volumes per pose. Then the shoulder across the exercise range.
+3. The axis measure needs a better estimator than a line fit through band centroids (it is
+   noise-dominated at 10 mm bands); use the 40 mm band centres above, or a cylinder fit.
+4. Nothing pushed. No GitHub credential on the machine (unchanged).
+
+### Files
+`step1b.py` (re-fit + dump step1_T.json), `step4.py` (the field + export, `build()` takes U1/U0/UT0),
+`meas.py`/`runmeas.py` (seam, sleeve overlap, band areas, ulna/radius, weights), `shape.py` (edge
+strain, per-band rigid residual), `surfdist.py` (rim -> arm surface point-to-triangle), `gaps.py` (every
+component's rim -> arm surface, the "no new gap" check), `m7.py`/`m8.py`/`m9.py` (band shape, ellipse
+vs coronal axis, robust centreline), `rarm.py`/`rwrist.py`/`rbody.py` (renders). Bodies:
+`body.step1.glb` (accepted hand, arm untouched), `body.step3.glb` (twist variant, evidence only),
+`body.step4.glb` (this step). Renders in `tools/hand-rebuild/renders/`.
