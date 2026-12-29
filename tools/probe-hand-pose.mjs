@@ -23,7 +23,7 @@ const parse = (buf, path) => new Promise((res, rej) => loader.parse(buf.buffer.s
 const rig = await parse(readFileSync(ROOT + "public/anatomy/body.rig.glb"), ROOT + "public/anatomy/")
 const scene = rig.scene
 
-const clips = ["back-squat", "goblet-squat", "bodyweight-squat", "split-squat"]
+const clips = ["deadlift", "romanian-deadlift", "barbell-row", "back-squat"]
 const deg = (r) => (r * 180) / Math.PI
 
 for (const slug of clips) {

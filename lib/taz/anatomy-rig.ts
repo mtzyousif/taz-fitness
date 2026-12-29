@@ -185,7 +185,7 @@ const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean; c
     // the side view is the textbook angle for depth, but it hides one thigh entirely behind the
   // other and shows the bar end-on as a plate over the shoulder. Three-quarter keeps the depth
   // readable and lets both the bar and the working legs be seen.
-  "barbellsquat": { clip: "back-squat", camera: "quarter" },
+  "barbellsquat": { clip: "goblet-squat", camera: "quarter" },
   "benchdip": { clip: "dips", approximate: true },
   "benchpress": { clip: "bench-press", camera: "side" },
   "cablepushdown": { clip: "triceps-pushdown" },

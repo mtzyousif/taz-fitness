@@ -181,7 +181,7 @@ const MATERIALS = {
   /** the muscles that help */
   secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow, depthTest: false }),
   steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
-  rubber: new THREE.MeshStandardMaterial({ color: "#2f3438", roughness: 0.92, metalness: 0.02 }),
+  rubber: new THREE.MeshStandardMaterial({ color: "#4a5055", roughness: 0.58, metalness: 0.04 }),
   /** a weight plate. At phone size the near-black rubber read as a black disc stuck on the hand,
    *  so a plate is mid-grey metal: still a weight, but a shape the eye can name. */
   plate: new THREE.MeshStandardMaterial({ color: "#8d8981", roughness: 0.42, metalness: 0.6 }),
@@ -769,16 +769,22 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       // fixed in world space while the hand rotated through it, which is what made the weight look
       // detached and float beside the hand instead of sitting in it.
       const grip = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0))
-      const shaft = cylinder(0.017, MATERIALS.steel, 10)
+      // real proportions: a 0.35 m dumbbell with 0.15 m ends on a 1.75 m man is 0.31 m with
+      // 0.134 m ends on this 1.567 m figure. The handle has to be long enough that two hands sit
+      // on it, not on the ends - that is what makes it read as a dumbbell at phone size.
+      const endThickness = 0.06
+      const shaft = cylinder(0.016, MATERIALS.steel, 10)
       shaft.rotation.z = Math.PI / 2
-      shaft.scale.set(1, length * 0.6, 1)
-      const plate = new THREE.CylinderGeometry(0.05, 0.05, 0.045, 16)
-      const plateA = new THREE.Mesh(plate, MATERIALS.plate)
-      const plateB = new THREE.Mesh(plate, MATERIALS.plate)
+      shaft.scale.set(1, length - endThickness * 2, 1)
+      const plate = new THREE.CylinderGeometry(0.067, 0.067, endThickness, 24)
+      // rubber ends, polished shaft: a dumbbell has to read as two materials or it is one grey
+      // blob at phone size, which is exactly how it read before
+      const plateA = new THREE.Mesh(plate, MATERIALS.rubber)
+      const plateB = new THREE.Mesh(plate, MATERIALS.rubber)
       plateA.rotation.z = Math.PI / 2
       plateB.rotation.z = Math.PI / 2
-      plateA.position.x = length / 2 - 0.025
-      plateB.position.x = -(length / 2 - 0.025)
+      plateA.position.x = length / 2 - endThickness / 2
+      plateB.position.x = -(length / 2 - endThickness / 2)
       group.add(shaft, plateA, plateB)
       const world = new THREE.Quaternion()
       // The hand joint is the wrist, not the grip: a weight placed there sits on the forearm.
@@ -803,6 +809,14 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
             // hand's own wrist-to-knuckle direction
             const dir = palm.clone().sub(hand).normalize()
             group.position.copy(hand).addScaledVector(dir, 0.055)
+          } else if (/spine|chest|torso/i.test(joint ?? "")) {
+            // A goblet weight is authored against the spine because it is held against the chest.
+            // Drawn at the spine it sits inside the ribcage: invisible at the bottom of the rep,
+            // with the hands closing around nothing. Put it between the hands, lifted into the
+            // palms and pushed clear of the sternum.
+            const lh = first(lookup, "LeftHand"), rh = first(lookup, "RightHand")
+            if (lh && rh) group.position.copy(lh).add(rh).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.06, 0.045))
+            else group.position.copy(hand)
           } else {
             group.position.copy(hand)
           }
