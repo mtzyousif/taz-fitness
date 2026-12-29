@@ -43,17 +43,104 @@ function accessorBytes(ai) {
   return { bytes: glb.subarray(BIN + (bv.byteOffset || 0) + (a.byteOffset || 0)), stride, count: a.count }
 }
 
-function positions(ai) {
-  const { bytes, count } = accessorBytes(ai)
-  const stride = Math.max(accessorBytes(ai).stride, 12)
+/* ---- node transforms -------------------------------------------------------------------------
+ * gltfpack quantises positions to int16 and puts the real size back in the node's scale, so a
+ * position is only a position once its node transform is applied. Reading every accessor as
+ * float32 - what this file used to do - produced 54,154 muscle vertices with coordinates past
+ * plus or minus 10, and a cloud whose bounding box ran to 1e38. Nearly half the "nearest muscle"
+ * answers were phantom points, which is what put a calf on the ankle and bands on the shin.
+ */
+const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+
+function mat4Multiply(a, b) {
+  const out = new Array(16).fill(0)
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let sum = 0
+    for (let k = 0; k < 4; k++) sum += a[k * 4 + r] * b[c * 4 + k]
+    out[c * 4 + r] = sum
+  }
+  return out
+}
+
+function localMatrix(node) {
+  if (node.matrix) return node.matrix.slice()
+  const [tx, ty, tz] = node.translation ?? [0, 0, 0]
+  const [qx, qy, qz, qw] = node.rotation ?? [0, 0, 0, 1]
+  const [sx, sy, sz] = node.scale ?? [1, 1, 1]
+  const x2 = qx + qx, y2 = qy + qy, z2 = qz + qz
+  const xx = qx * x2, xy = qx * y2, xz = qx * z2
+  const yy = qy * y2, yz = qy * z2, zz = qz * z2
+  const wx = qw * x2, wy = qw * y2, wz = qw * z2
+  return [
+    (1 - (yy + zz)) * sx, (xy + wz) * sx, (xz - wy) * sx, 0,
+    (xy - wz) * sy, (1 - (xx + zz)) * sy, (yz + wx) * sy, 0,
+    (xz + wy) * sz, (yz - wx) * sz, (1 - (xx + yy)) * sz, 0,
+    tx, ty, tz, 1,
+  ]
+}
+
+// world matrix per node, walked from every scene root (a skinned mesh is usually a child of a
+// transform node, so a node's own matrix alone is not enough)
+const worldMatrix = new Map()
+function walk(nodeIndex, parentMatrix) {
+  const node = json.nodes[nodeIndex]
+  if (!node) return
+  const world = mat4Multiply(parentMatrix, localMatrix(node))
+  worldMatrix.set(nodeIndex, world)
+  for (const child of node.children ?? []) walk(child, world)
+}
+for (const scene of json.scenes ?? []) for (const root of scene.nodes ?? []) walk(root, IDENTITY)
+// a node the scene walk never reached (no scene, or a detached branch) still needs its transform,
+// so compose it from its parents upward rather than falling back to identity
+const parentOf = new Map()
+json.nodes.forEach((node, i) => { for (const child of node.children ?? []) parentOf.set(child, i) })
+const matrixFor = (nodeIndex) => {
+  if (worldMatrix.has(nodeIndex)) return worldMatrix.get(nodeIndex)
+  const chain = []
+  let cursor = nodeIndex
+  while (cursor !== undefined && !worldMatrix.has(cursor)) {
+    chain.unshift(cursor)
+    cursor = parentOf.get(cursor)
+  }
+  let matrix = cursor === undefined ? IDENTITY : worldMatrix.get(cursor)
+  for (const index of chain) {
+    matrix = mat4Multiply(matrix, localMatrix(json.nodes[index]))
+    worldMatrix.set(index, matrix)
+  }
+  return matrix
+}
+
+function positions(ai, matrix) {
+  const a = json.accessors[ai]
+  const { bytes, stride } = accessorBytes(ai)
+  const csize = { 5120: 1, 5121: 1, 5123: 2, 5125: 4, 5126: 4 }[a.componentType]
+  const step = Math.max(stride, csize * 3)
   const view = new DataView(bytes.buffer, bytes.byteOffset)
-  const n = Math.max(0, Math.min(count, Math.floor((bytes.length - 12) / stride) + 1))
-  const out = new Float32Array(n * 3)
-  for (let i = 0; i < n; i++) {
-    const off = i * stride
-    out[i * 3] = view.getFloat32(off, true)
-    out[i * 3 + 1] = view.getFloat32(off + 4, true)
-    out[i * 3 + 2] = view.getFloat32(off + 8, true)
+  const normalise = a.normalized
+    ? a.componentType === 5122 ? 1 / 32767 : a.componentType === 5120 ? 1 / 127 : a.componentType === 5121 ? 1 / 255 : a.componentType === 5123 ? 1 / 65535 : 1
+    : 1
+  const read = (off) => {
+    switch (a.componentType) {
+      case 5126: return view.getFloat32(off, true)
+      case 5122: return view.getInt16(off, true) * normalise
+      case 5120: return view.getInt8(off) * normalise
+      case 5121: return view.getUint8(off) * normalise
+      case 5123: return view.getUint16(off, true) * normalise
+      case 5125: return view.getUint32(off, true) * normalise
+      default: return 0
+    }
+  }
+  const out = new Float32Array(a.count * 3)
+  for (let i = 0; i < a.count; i++) {
+    const off = i * step
+    const x = read(off), y = read(off + csize), z = read(off + 2 * csize)
+    if (matrix) {
+      out[i * 3] = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12]
+      out[i * 3 + 1] = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13]
+      out[i * 3 + 2] = matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14]
+    } else {
+      out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z
+    }
   }
   return out
 }
@@ -77,14 +164,17 @@ const layerNames = [...new Set(Object.values(index.nodes).filter(Boolean))].sort
 const layerIndex = new Map(layerNames.map((n, i) => [n, i + 1]))
 let shell = null
 let shellIndices = null
+const componentTypes = new Set()
 const muscle = [] // { x, y, z, layer }
-for (const node of json.nodes) {
+for (let nodeIndex = 0; nodeIndex < json.nodes.length; nodeIndex++) {
+  const node = json.nodes[nodeIndex]
   if (node.mesh === undefined) continue
   const layer = index.nodes[node.name]
   const prims = json.meshes[node.mesh].primitives
   for (const pr of prims) {
     if (pr.attributes.POSITION === undefined) continue
-    const pos = positions(pr.attributes.POSITION)
+    const pos = positions(pr.attributes.POSITION, matrixFor(nodeIndex))
+    componentTypes.add(`${json.accessors[pr.attributes.POSITION].componentType}/${json.accessors[pr.attributes.POSITION].normalized ? "n" : "-"}/${json.bufferViews[json.accessors[pr.attributes.POSITION].bufferView]?.byteStride ?? 0}`)
     if (node.name === "skin") {
       shell = pos
       if (pr.indices !== undefined) shellIndices = indices(pr.indices)
@@ -109,6 +199,27 @@ for (const m of muscle) {
   cell.push(m)
 }
 
+const bbox = (arr) => {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]
+  for (let i = 0; i < arr.length; i += 3) for (let k = 0; k < 3; k++) {
+    const v = arr[i + k]
+    if (v < lo[k]) lo[k] = v
+    if (v > hi[k]) hi[k] = v
+  }
+  return { lo: lo.map((v) => +v.toFixed(3)), hi: hi.map((v) => +v.toFixed(3)), size: hi.map((v, k) => +(v - lo[k]).toFixed(3)) }
+}
+{
+  const shellPos = shell
+  const musclePos = new Float32Array(muscle.length * 3)
+  muscle.forEach((m, i) => { musclePos[i * 3] = m.x; musclePos[i * 3 + 1] = m.y; musclePos[i * 3 + 2] = m.z })
+  let bad = 0, total = 0
+for (const m of muscle) { total++; if (Math.abs(m.x) > 10 || Math.abs(m.y) > 10 || Math.abs(m.z) > 10) bad++ }
+console.log("muscle verts with |coord|>10:", bad, "of", total)
+console.log("componentTypes seen:", JSON.stringify(componentTypes))
+console.log("shell bbox", JSON.stringify(bbox(shellPos)))
+  console.log("muscle bbox", JSON.stringify(bbox(musclePos)))
+}
+
 const count = shell.length / 3
 const layerOut = new Uint8Array(count)
 let missed = 0
@@ -129,7 +240,10 @@ for (let i = 0; i < count; i++) {
         if (d < best) { best = d; bestLayer = m.l }
       }
     }
-    if (best !== Infinity && r >= 2) break
+    // stop only when the next ring cannot contain anything closer: every cell at radius r+1 is at
+    // least r*CELL away. The old "stop at ring 2" made the distance a lower bound and made every
+    // distance-based decision after it meaningless.
+    if (best !== Infinity && Math.sqrt(best) <= r * CELL) break
   }
   if (best === Infinity) missed++
   // A vertex far from every muscle is skin with no muscle under it: the sole of the foot, the
