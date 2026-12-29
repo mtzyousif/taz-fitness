@@ -56,3 +56,21 @@ equipment tiering, alternatives and prescriptions.
 ==============================================================================
 
 Geist, by Vercel, under the SIL Open Font License 1.1 (package: geist).
+
+==============================================================================
+3. Finger grip solver: khelevaster-ship-it/MeshGrip
+==============================================================================
+
+lib/anatomy/meshgrip/ is MeshGrip, from
+https://github.com/khelevaster-ship-it/MeshGrip, under the MIT licence
+reproduced in lib/anatomy/meshgrip/LICENSE.
+
+  MIT License
+
+  Copyright (c) 2026 khelevaster-ship-it
+
+It is vendored unmodified. It solves finger closure on a prop: each finger
+bone is a capsule, the joints close knuckle-first from the palm outward, and
+each joint stops on contact with the prop's faces rather than at a fixed curl.
+Taz Fitness calls one entry point, poseHand, at runtime, and reads its
+per-joint local quaternions. The app credits MeshGrip on the credits screen.

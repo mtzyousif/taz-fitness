@@ -1,0 +1,279 @@
+{
+ "about": "MeshGrip's grip table: one recipe per grip, for the right hand (the left is its mirror). Bends are in degrees against the hand's own shape (0 = straight). Every number names its source; tools/make_grip_table.py fills in the numbers from grips/reference/ and refuses a number without one.",
+ "limits": {
+  "rule": "each joint may bend as far as the larger of the clinical active range and what real hands do round real objects",
+  "from": [
+   "active_range",
+   "contactpose_p95"
+  ]
+ },
+ "recipes": [
+  {
+   "id": "open",
+   "label": "Open",
+   "hands": 1,
+   "stage": 3,
+   "shape": "Flat hand: every finger and thumb joint straight.",
+   "bend": {
+    "all": 0
+   },
+   "source": "aaos_hendriks_2020 (extension 0 at every finger joint)"
+  },
+  {
+   "id": "relaxed",
+   "label": "Relaxed",
+   "hands": 1,
+   "stage": 3,
+   "shape": "The resting hand with the arm hanging.",
+   "bend": {
+    "from": "resting"
+   },
+   "source": "lee_jung_2014"
+  },
+  {
+   "id": "fist",
+   "label": "Fist",
+   "hands": 1,
+   "stage": 3,
+   "shape": "Closed until the fingers meet the palm and each other, or reach their limit. Each finger shares its curl over its joints as its range allows; the thumb closes last, over the fingers.",
+   "bend": {
+    "toward": "limits",
+    "thumb": "contactpose_max_p95",
+    "thumb_base": "contactpose_folded",
+    "stops": [
+     "palm",
+     "neighbour",
+     "self"
+    ]
+   },
+   "source": "limits (the fingers close to their limits, the larger of aaos_hendriks_2020 and contactpose_p95, for a tight fist: the owner, 4 Dec, the active range alone left the fist loose); contactpose_p95 (the thumb only as far as the measured grasps bend it, the owner, 4 Dec: the textbook 80 degrees stretched the thumb skin); contactpose_thumb_base (the thumb's base folds it over the fingers' knuckles, as far as measured hands fold it; the owner, 4 Dec: in a fist the fingertips touch the palm and the thumb bends down over the finger knuckles); the stops are measured on the figure's own skin"
+  },
+  {
+   "id": "sword",
+   "label": "Sword",
+   "hands": 1,
+   "stage": 6,
+   "labels": [
+    "Sword",
+    "Axe",
+    "Mace",
+    "Hammer",
+    "Mallet",
+    "Club"
+   ],
+   "reference": [
+    "use/knife",
+    "use/hammer",
+    "use/flashlight",
+    "use/pan"
+   ],
+   "source": "contactpose",
+   "seat": {
+    "from": [
+     "hammer"
+    ],
+    "end": "thumb",
+    "why": "a hammer handle, held for use: its line across the palm and where the hand holds it",
+    "fist": true,
+    "roll": "edge"
+   },
+   "bend": {
+    "toward": "limits",
+    "thumb": "contactpose_max_p95",
+    "thumb_base": "contactpose_folded",
+    "stops": [
+     "prop",
+     "palm",
+     "neighbour",
+     "self"
+    ]
+   },
+   "shape": ""
+  },
+  {
+   "id": "dagger",
+   "label": "Dagger",
+   "hands": 1,
+   "stage": 6,
+   "labels": [
+    "Dagger",
+    "Knife"
+   ],
+   "reference": [
+    "use/knife",
+    "use/toothbrush"
+   ],
+   "source": "contactpose",
+   "seat": {
+    "from": [
+     "knife"
+    ],
+    "end": "thumb",
+    "why": "a knife, held for use",
+    "fist": true,
+    "roll": "edge"
+   },
+   "bend": {
+    "toward": "limits",
+    "thumb": "contactpose_max_p95",
+    "thumb_base": "contactpose_folded",
+    "stops": [
+     "prop",
+     "palm",
+     "neighbour",
+     "self"
+    ]
+   },
+   "shape": ""
+  },
+  {
+   "id": "wrap",
+   "label": "Wrap",
+   "hands": 1,
+   "stage": 6,
+   "labels": [
+    "Cup",
+    "Torch",
+    "Bottle"
+   ],
+   "reference": [
+    "use/water_bottle",
+    "use/mug",
+    "use/flashlight",
+    "use/cup"
+   ],
+   "source": "contactpose",
+   "seat": {
+    "from": [
+     "cup"
+    ],
+    "end": "either",
+    "why": "a cup round its body"
+   },
+   "bend": {
+    "toward": "limits",
+    "thumb": "contactpose_max_p95",
+    "thumb_base": "contactpose_folded",
+    "stops": [
+     "prop",
+     "palm",
+     "neighbour",
+     "self"
+    ]
+   },
+   "shape": ""
+  },
+  {
+   "id": "staff",
+   "label": "Staff",
+   "hands": 2,
+   "stage": 6,
+   "labels": [
+    "Staff",
+    "Spear",
+    "Hoe"
+   ],
+   "reference": [
+    "use/pan",
+    "use/hammer"
+   ],
+   "source": "contactpose (each hand round a long handle)",
+   "seat": {
+    "from": [
+     "hammer"
+    ],
+    "end": "thumb",
+    "carry": true,
+    "why": "carried in one hand round the shaft like a handle (the owner, 4 Dec: one hand to carry, two to use); the two-hand use grip is stage 8",
+    "fist": true
+   },
+   "bend": {
+    "toward": "limits",
+    "thumb": "contactpose_max_p95",
+    "thumb_base": "contactpose_folded",
+    "stops": [
+     "prop",
+     "palm",
+     "neighbour",
+     "self"
+    ]
+   },
+   "shape": ""
+  },
+  {
+   "id": "pistol",
+   "label": "Pistol",
+   "hands": 1,
+   "stage": 7,
+   "labels": [
+    "Pistol"
+   ],
+   "reference": [
+    "use/hammer",
+    "use/flashlight"
+   ],
+   "source": "contactpose",
+   "seat": {
+    "from": [
+     "hammer"
+    ],
+    "end": "thumb",
+    "roll": "index",
+    "why": "the grip held in the palm as measured hands hold a handle (a hammer's); the frame and barrel turned to point where the index finger points"
+   },
+   "bend": {
+    "toward": "limits",
+    "thumb": "contactpose_max_p95",
+    "stops": [
+     "prop",
+     "palm",
+     "neighbour",
+     "self"
+    ]
+   },
+   "out": {
+    "index": {
+     "source": "nra_rule2",
+     "why": "the index finger lies straight along the side of the frame, off the trigger"
+    }
+   },
+   "shape": "Grip deep in the palm, the middle, ring and little fingers round it below the trigger guard; the index finger straight along the frame; the thumb high on the other side, not folded over the fingers."
+  },
+  {
+   "id": "shield",
+   "label": "Shield",
+   "hands": 1,
+   "stage": 7,
+   "labels": [
+    "Shield"
+   ],
+   "reference": [
+    "use/hammer",
+    "use/pan"
+   ],
+   "source": "contactpose",
+   "seat": {
+    "from": [
+     "hammer"
+    ],
+    "end": "either",
+    "roll": "forearm",
+    "guard": false,
+    "depthOn": "handle",
+    "why": "the handle in the fist as measured hands hold a handle; the shield turned so its back lies along the forearm (a handle at the middle, a buckler: square to the forearm, in front of the fist)"
+   },
+   "bend": {
+    "toward": "limits",
+    "thumb": "contactpose_max_p95",
+    "thumb_base": "contactpose_folded",
+    "stops": [
+     "prop",
+     "palm",
+     "neighbour",
+     "self"
+    ]
+   },
+   "shape": "The handle in the fist; the shield's back along the forearm with a small gap, its face away from the body."
+  }
+ ]
+}
