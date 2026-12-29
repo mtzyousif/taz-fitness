@@ -491,3 +491,27 @@ through the bar: there is not enough room for the thumb to go around a 28 mm bar
 middle phalanx from this hand's thumb base.
 That is the number for the ruling. It is not a tolerance question and not a solve that needs more
 iterations.
+
+### 20:04 THE APP ALREADY SHIPS A GRIP, AND IT IS AUTHORED, NOT SOLVED.
+The one thing never checked tonight: what the product actually does. `lib/taz/grip-poses.json` and
+`lib/taz/grip-pose.js`, used by `components/taz/anatomy-viewer.tsx` on the shipping path.
+- **Handle diameter: 28 mm** (`barbell.handleDiameter = 0.028`). The fallback primitive mesh draws a
+  shaft of radius 0.0145, i.e. **29 mm** - the app's own two numbers disagree by 1 mm. The real bar
+  arrives as a GLB (`BAR_PIECE`) and replaces the primitives when it loads.
+- **The pose is authored**: proximal 88, middle 100, distal 65 for every finger; thumb abduction 40
+  degrees about the palm normal on the CMC, then flexion 25 / 35 / 30.
+- The file's own provenance note: *the vendored solver cannot close the index or middle finger on a
+  28 mm handle, 2 of 5 digits at best over five handle offsets, so the solver is retired from the
+  shipping path and this file is the single thing that decides where a hand goes.* That is the same
+  failure reproduced all evening, recorded independently by whoever wrote the file.
+- **The bar follows the hands, not the other way round.** `buildProp` lays the bar's axis through
+  each palm's `palm_along` anchor - halfway between the wrist and the index knuckle - so the hands
+  close on the shaft wherever the clip puts them. Solving a hand onto a bar placed at the palmar
+  crease is the inverse of the shipping pipeline.
+- **The thumb's spare joint exists and the app uses it**: `LeftThumb` is the CMC, and grip-pose.js
+  rotates it by the abduction angle about the palm normal before any flexion. Our solve used the same
+  bone as a single swing axis. That is the missing reach, and it was already in the product.
+Measured anyway, with each phalanx's own axis (bone direction x palm normal) as grip-pose.js does and
+the bar at the crease: fingers close far past the bar (tips -65.1 / -33.7 / -70.5 / -8.8 mm), the
+proximal phalanges stand 6.2 to 20.6 mm off it, 37 vertices penetrate, worst -9.26 mm. The authored
+pose is not wrong; it is authored for a bar placed between the palms, which is where the app puts it.
