@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>hmr stage</title>
+<style>
+  html,body{margin:0;padding:0;background:#0b0b0c;}
+  #stage{position:relative;overflow:hidden;margin:0;}
+  #stage canvas{display:block;}
+  .bg-app{background:
+      radial-gradient(120% 80% at 15% 0%, oklch(0.32 0.05 85 / 0.7), transparent 60%),
+      radial-gradient(120% 80% at 90% 10%, oklch(0.34 0.06 220 / 0.55), transparent 60%),
+      oklch(0.235 0.007 70);}
+  .bg-white{background:#f2f2ef;}
+  .bg-dark{background:#141416;}
+  .bg-none{background:transparent;}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"./node_modules/three/build/three.module.js",
+  "three/addons/":"./node_modules/three/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="stage" class="bg-app"></div>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>
