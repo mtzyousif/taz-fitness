@@ -19,6 +19,7 @@ import { CATALOGUE_EXERCISES } from "@/lib/taz/exercises-catalogue"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
 import * as THREE from "three"
+import { asset } from "@/lib/site"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
 import {
@@ -199,13 +200,73 @@ const MATERIALS = {
  * the figure stay exactly where they were.
  */
 const GARMENT_MATERIAL = new THREE.MeshStandardMaterial({
-  color: "#26241f",
-  roughness: 0.9,
+  // Against this dark stage a near-black fabric read as nothing at all: the figure looked nude
+  // from the waist down. A mid slate catches the key light and the rim, so the shorts read as
+  // clothing at a glance instead of needing to be looked for.
+  color: "#4d5560",
+  roughness: 0.78,
   metalness: 0.0,
   polygonOffset: true,
   polygonOffsetFactor: -2,
   polygonOffsetUnits: -2,
 })
+
+
+/**
+ * Shorts, made from the body's own hip band.
+ *
+ * The fitted body has no garment at all, so the figure read as nude from the waist down against
+ * this stage. Rather than graft another file's garment onto a body it was not cut for, take the
+ * shell's own triangles in the hip band, push them out along the normals, and skin them with the
+ * same indices and weights the skin already carries. They fit the body because they are the body.
+ */
+function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
+  const geometry = skin.geometry as THREE.BufferGeometry
+  const position = geometry.getAttribute("position")
+  const normal = geometry.getAttribute("normal")
+  const index = geometry.getIndex()
+  const skinIndex = geometry.getAttribute("skinIndex")
+  const skinWeight = geometry.getAttribute("skinWeight")
+  if (!position || !normal || !index || !skinIndex || !skinWeight) return null
+  // the hip band, in the model's own metres: waist just above the iliac crest, hem mid-thigh
+  const waist = 1.02
+  const hem = 0.64
+  const lift = 0.009
+  const keep = new Set<number>()
+  for (let v = 0; v < position.count; v += 1) {
+    const y = position.getY(v)
+    if (y >= hem && y <= waist) keep.add(v)
+  }
+  const outIndex: number[] = []
+  for (let t = 0; t < index.count; t += 3) {
+    const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2)
+    if (keep.has(a) && keep.has(b) && keep.has(c)) outIndex.push(a, b, c)
+  }
+  if (!outIndex.length) return null
+  const out = new THREE.BufferGeometry()
+  const pos = new Float32Array(position.count * 3)
+  const nor = new Float32Array(position.count * 3)
+  for (let v = 0; v < position.count; v += 1) {
+    pos[v * 3] = position.getX(v) + normal.getX(v) * lift
+    pos[v * 3 + 1] = position.getY(v) + normal.getY(v) * lift
+    pos[v * 3 + 2] = position.getZ(v) + normal.getZ(v) * lift
+    nor[v * 3] = normal.getX(v)
+    nor[v * 3 + 1] = normal.getY(v)
+    nor[v * 3 + 2] = normal.getZ(v)
+  }
+  out.setAttribute("position", new THREE.BufferAttribute(pos, 3))
+  out.setAttribute("normal", new THREE.BufferAttribute(nor, 3))
+  out.setAttribute("skinIndex", skinIndex.clone())
+  out.setAttribute("skinWeight", skinWeight.clone())
+  out.setIndex(outIndex)
+  const mesh = new THREE.SkinnedMesh(out, GARMENT_MATERIAL)
+  mesh.name = "shorts"
+  mesh.bind(skin.skeleton, skin.bindMatrix)
+  mesh.frustumCulled = false
+  mesh.renderOrder = 2
+  mesh.userData.anatomy = "garment"
+  return mesh
+}
 
 /* ------------------------------------------------------------------ loading */
 
@@ -298,7 +359,14 @@ function loadRig(): Promise<LoadedRig> {
     rigPromise = (async () => {
       const loader = new GLTFLoader()
       loader.setMeshoptDecoder(MeshoptDecoder)
-      const gltf = await loader.loadAsync(MODEL_URL)
+      // The fitted body ships one mesh and no garment at all, so the figure read as nude from the
+      // waist down against this stage - the darkest thing in the frame was skin. The rig carries
+      // the shorts and shares the skeleton, so the garment is rebuilt against the fitted body's own
+      // bones and follows the animation like the body does.
+      const [gltf, rigGltf] = await Promise.all([
+        loader.loadAsync(MODEL_URL),
+        loader.loadAsync(asset("/anatomy/body.rig.glb")).catch(() => null),
+      ])
       const scene = gltf.scene
       let labelledSkin = false
       let skinMesh: THREE.Mesh | null = null
@@ -358,6 +426,16 @@ function loadRig(): Promise<LoadedRig> {
         mesh.castShadow = false
         mesh.receiveShadow = false
       })
+      // The fitted body ships one mesh and no garment, and the rig's shorts do not fit it: grafted
+      // on, the fabric tore into scraps with skin showing through the gaps. So the shorts are made
+      // from the body's own surface instead - the hip band of the fitted shell, offset along its
+      // normals and skinned with the same weights, which means they fit by construction and follow
+      // the animation exactly as the skin does.
+      const fittedSkin = scene.getObjectByName("SkinFitted") as THREE.SkinnedMesh | null
+      if (fittedSkin?.isMesh && fittedSkin.skeleton) {
+        const garment = buildShorts(fittedSkin)
+        if (garment) scene.add(garment)
+      }
       smoothSeamNormals(scene)
       await attachShellMask(scene, skinMesh)
       return { scene }
