@@ -59,3 +59,48 @@ render that can be run again; the script is named where there is one.
   pixels wide).
 - What survives: the lines are not holes (the body has none) and not the fabric's own normals. The
   remaining candidate is the skin's own crease at a patch boundary standing outside the fabric.
+
+## Barbell anchors: where a prop is placed, and what a correct implementation must guarantee
+
+Written to survive a body swap. The names below are this repo's, but the guarantees are about roles,
+not names.
+
+**What the data says.** A clip's `props[]` entry of type `bar` names the two ends of the shaft:
+`joints: ["LeftHand", "RightHand"]`. A one-handed weight names a single `joint` (the goblet's
+dumbbell is anchored to `Spine1`) or explicit `at` points.
+
+**How the renderer resolves it.** `buildProp` sanitises the manifest's name (`sanitize`: spaces to
+underscores, `[] . : /` dropped, because three rewrites node names on load), then `jointLookup` calls
+`scene.getObjectByName` and returns that node's world position. The bar's `update` computes
+`p1 = joints[0]`, `p2 = joints[1]`, and places the shaft at the midpoint oriented along `p2 - p1`.
+
+**Where it stops being placed.** If either end fails to resolve and the spec carries no `at`
+fallback, `update` returns before touching the group, so the prop stays at the scene origin with an
+identity rotation - built, added to the scene, and invisible in practice. Observed on the body that
+ships: `romanian-deadlift` at 30% through the clip and `deadlift` at 30% both render with no bar
+anywhere in frame, while the manifest defines a bar for both. A man closing his hands on nothing.
+
+**What a correct implementation must guarantee, on any skeleton:**
+
+1. Resolve each end by **role**, not by exact bone name: side (left/right) plus the hand/wrist role,
+   through a role map, so a renamed or retargeted skeleton still resolves.
+2. Place the shaft between the **palm centres** (the midpoint of wrist and knuckles), not between the
+   wrists. A bar sits in the hand; anchored at the wrist it floats on the forearm.
+3. If exactly one end resolves, place the bar at that hand along a documented default axis and mark
+   the prop approximate, so it is visibly a fallback rather than a silent guess.
+4. If neither end resolves, **do not leave an unplaced prop in the scene**. Fall back to the clip's
+   authored `at` points; if there are none, drop the prop and record it on the clip so the missing
+   equipment is a visible fact rather than an invisible object at the origin. Refusing the clip is the
+   wrong answer: an exercise with a missing prop is still a usable animation, and a silently empty
+   hand is the only genuinely unacceptable outcome.
+5. A prop that is built but never positioned should be a development-time error, so this class of
+   fault cannot ship again.
+
+## Hand symmetry
+
+The rest pose of this body is exactly mirror-symmetric across the sagittal plane. Measured on
+`body.fitted.glb` for `Hand`, `FingerBase` and `Thumb` on both sides: mirrored position gap
+**0.0 mm**, mirrored rotation gap **0.0°**, scale 1.000 on both. `tools/probe-hand-symmetry.mjs`.
+
+So the goblet's bell sitting up and to one side is the **pose**, not the rig: the clip's arms are not
+symmetric at that frame. Nothing about that asymmetry follows us into another body.
