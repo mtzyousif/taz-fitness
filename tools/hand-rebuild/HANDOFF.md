@@ -657,3 +657,20 @@ Hard stop after the calibration plus ONE authoring attempt. The grip todo closes
    stops reading zero), the sleeve cross-section measurement, the rebase onto e5bf40c.
 Deadline context: six days to submission, which also needs a demo video, a muscle map, equipment and a
 publish. The grip is one element, not the project.
+
+### 20:16 ACCEPTANCE NUMBERS for the thumb pose, ruled by the workshop. Use these, not "zero".
+- **Pad-to-phalanx gap: target 0 to 2 mm, acceptance tolerance 3 mm, reject beyond 5 mm.**
+- At 380 px the scale is 0.22 px per mm, so 3 mm is 0.66 px and 5 mm is 1.1 px: a gap of 3 mm or less
+  reads as contact at that resolution **provided the pad is correctly oriented and visibly pressing**.
+  So the target is under 3 mm with the pad pressed, not zero. Report the gap in mm AND in px.
+- **Author it offline into `lib/taz/grip-poses.json`.** No runtime solve: the grip does not change
+  during a rep, the diameters are finite and known, and the four-finger pose is already correct.
+  Keep the four fingers untouched and change only thumbProximal / thumbMiddle / thumbDistal - the
+  smallest change that works is the one that ships. (Abduction only if it is genuinely needed, and say
+  so.)
+- **It does not ship without the user's eyes.** The render comes to main; if it passes main's eye it
+  goes to the user as ONE image - the same frame, old thumb beside new, with the measured gap in mm and
+  px - before it touches a shipping branch. **Do not merge, do not push, do not put it on release.**
+  Author on `fix/hand-rebuild`, render, report, stop.
+- **The check is the APP's render, not this reproduction.** Three diagnoses in a row were right in the
+  numbers and wrong on screen. The integration agent produces the review-build render.
