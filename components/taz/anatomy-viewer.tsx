@@ -65,7 +65,7 @@ type LookTone = {
  * The two highlight colours live here and nowhere else. Every variant reads them, so the whole
  * figure's hue is one line to change.
  */
-const HIGHLIGHT = { primary: "#d63a2a", secondary: "#e0a83a" }
+const HIGHLIGHT = { primary: "#d9704c", secondary: "#d18b5c" }
 
 /**
  * The exercise's own per-muscle weights, read straight from the catalogue the card's buttons read
@@ -86,7 +86,12 @@ let EXERCISE_WEIGHTS: Record<string, number> = {}
  */
 // One setting, measured: narrow (1) and wide (5) differ by 0.11% of the picture, damping by 0.43%,
 // so they are not a choice a person can see. Kept as one constant so the numbers stay in reach.
-const FEATHER_PASSES = 1
+// The colour has to travel: a one-ring feather still leaves a line you can point at, which is what
+// makes a highlight read as a decal. Five rings is roughly 40 mm of body on a 12k shell.
+const FEATHER_PASSES = 3
+// A muscle working hard goes pink, not red. The blend is capped well short of the target colour so
+// no vertex is ever fully painted, and the shape is carried by the mask's falloff instead.
+const MAX_TINT = 0.85
 
 /** Diagnostic: taz.garment=off hides the shorts, to tell a garment edge from a shell defect. */
 /**
@@ -108,6 +113,7 @@ const HIDE_GARMENT = typeof window !== "undefined" && window.localStorage.getIte
  * Fitted body only for now: the 74k shell keeps the linear ramp so the two stay comparable.
  */
 const RAMP_GAMMA = 0.6
+const MASK_GREEN = false
 const dampAssist = (weight: number) => (weight > 0 ? Math.pow(weight, RAMP_GAMMA) : 0)
 
 const LOOK_TONES: Record<LookVariant, LookTone> = {
@@ -293,6 +299,7 @@ function loadRig(): Promise<LoadedRig> {
       const gltf = await loader.loadAsync(MODEL_URL)
       const scene = gltf.scene
       let labelledSkin = false
+      let skinMesh: THREE.Mesh | null = null
       scene.traverse((object) => {
         // The model labels every node in glTF extras (kind, id, part, side, tissue layer), and
         // three copies those to userData untouched even though it rewrites node names. That is
@@ -309,6 +316,9 @@ function loadRig(): Promise<LoadedRig> {
           object.userData.anatomy = "garment"
         } else if (labels.kind === "skin" || object.name === "SkinFitted") {
           labelledSkin = true
+          // hold the mesh itself: the mask goes on this object, not on whatever a later traversal
+          // happens to find by name
+          if ((object as THREE.Mesh).isMesh) skinMesh = object as THREE.Mesh
           // the skin shell: a translucent film over the whole figure. Its own material, its own
           // alpha, and never a muscle, so a highlight running over the figure cannot tint it.
           object.userData.anatomy = "skin"
@@ -347,7 +357,7 @@ function loadRig(): Promise<LoadedRig> {
         mesh.receiveShadow = false
       })
       smoothSeamNormals(scene)
-      await attachShellMask(scene)
+      await attachShellMask(scene, skinMesh)
       return { scene }
     })().catch((error) => {
       rigPromise = null
@@ -401,7 +411,7 @@ type ShellMask = { layer: Uint8Array; layers: Uint8Array; weights: Uint8Array; o
  * The bake is tools/bake-shell-muscles.mjs: 74,663 vertices, two bytes each, 149 KB shipped as a
  * static file, no UVs and no new asset geometry.
  */
-async function attachShellMask(scene: THREE.Object3D) {
+async function attachShellMask(scene: THREE.Object3D, skinMesh: THREE.Mesh | null = null) {
   const [bin, meta] = await Promise.all([
     fetch("/anatomy/shell-muscles.bin").then((r) => r.arrayBuffer()),
     fetch("/anatomy/shell-layers.json").then((r) => r.json() as Promise<{ layers: string[] }>),
@@ -411,16 +421,24 @@ async function attachShellMask(scene: THREE.Object3D) {
   // so look at the node's meshes rather than at the node. My first version tested the node itself
   // for isMesh, found nothing, returned silently, and painted no colour at all.
   const found: THREE.Mesh[] = []
-  scene.traverse((object) => {
-    if (object.userData.anatomy !== "skin") return
-    object.traverse((child) => {
-      const mesh = child as THREE.Mesh
-      if (mesh.isMesh) found.push(mesh)
+  if (skinMesh) found.push(skinMesh)
+  else {
+    scene.traverse((object) => {
+      if (object.userData.anatomy !== "skin") return
+      object.traverse((child) => {
+        const mesh = child as THREE.Mesh
+        if (mesh.isMesh) found.push(mesh)
+      })
     })
-  })
+  }
   const shell = found[0]
-  if (!shell) return
+  if (!shell) throw new Error("shell mask: no skin mesh to attach to")
   const count = (shell.geometry.getAttribute("position") as THREE.BufferAttribute).count
+  // A silent return when the counts disagree is how a 72 KB bin of correct data renders as a black
+  // silhouette with nobody knowing why. Fail at load, loudly, with both numbers.
+  if (bytes.length !== count * 6) {
+    throw new Error(`shell mask: bin has ${bytes.length} bytes for ${count} vertices (expected ${count * 6})`)
+  }
   // six bytes per vertex: three candidate layers and their weights, 0-255, summing to 255
   const layer = new Uint8Array(count)
   const layers = new Uint8Array(count * 3)
@@ -499,8 +517,11 @@ function paintShell(
   const attribute = shell.geometry.getAttribute("color") as THREE.BufferAttribute
   const array = attribute.array as Float32Array
   SHELL_BODY.set(TONE.body)
-  SHELL_TARGET.set(TONE.primary)
-  SHELL_ASSIST.set(TONE.secondary)
+  // DIAGNOSTIC: every tint the ramp produces is pure green, so a frame answers one question - does
+  // the vertex-colour path paint the thigh at all? Green thigh = yes, this is the lever.
+  // Red thigh surviving under a green ramp = the colour comes from the material, not the ramp.
+  SHELL_TARGET.set(MASK_GREEN ? "#00ff00" : TONE.primary)
+  SHELL_ASSIST.set(MASK_GREEN ? "#00ff00" : TONE.secondary)
   const { r, g, b } = SHELL_BODY
   const count = mask.layer.length
   const targetField = new Float32Array(count)
@@ -518,7 +539,10 @@ function paintShell(
       const name = index ? mask.order[index - 1] : ""
       if (!name) continue
       const exerciseWeight = weights[name] ?? 0
-      if (primary.has(name as MuscleLayer)) target += influence * exerciseWeight
+      // the gamma belongs on BOTH fields. It was on the assist field only, so the movement's own
+      // target muscles - quads, hamstrings and calves all sit at 0.4 in the squat - were painted
+      // straight off the raw weight and the ramp change never reached the thigh at all.
+      if (primary.has(name as MuscleLayer)) target += influence * dampAssist(exerciseWeight)
       else if (secondary.has(name as MuscleLayer)) assist += influence * dampAssist(exerciseWeight)
     }
     targetField[i] = Math.min(1, target)
@@ -543,11 +567,16 @@ function paintShell(
     }
   }
 
+  // a smoothstep over the feathered field: the tint eases in from nothing, so the boundary between
+  // working and idle skin is a gradient rather than an edge, and the cap keeps the peak a flush
+  const shape = (v: number) => { const x = Math.min(1, Math.max(0, v)); return MAX_TINT * x * x * (3 - 2 * x) }
   for (let i = 0; i < count; i++) {
     const at = i * 3
-    array[at] = r + (SHELL_TARGET.r - r) * targetField[i] + (SHELL_ASSIST.r - r) * assistField[i]
-    array[at + 1] = g + (SHELL_TARGET.g - g) * targetField[i] + (SHELL_ASSIST.g - g) * assistField[i]
-    array[at + 2] = b + (SHELL_TARGET.b - b) * targetField[i] + (SHELL_ASSIST.b - b) * assistField[i]
+    const t = shape(targetField[i])
+    const a = shape(assistField[i])
+    array[at] = r + (SHELL_TARGET.r - r) * t + (SHELL_ASSIST.r - r) * a
+    array[at + 1] = g + (SHELL_TARGET.g - g) * t + (SHELL_ASSIST.g - g) * a
+    array[at + 2] = b + (SHELL_TARGET.b - b) * t + (SHELL_ASSIST.b - b) * a
   }
   attribute.needsUpdate = true
 }
@@ -1033,6 +1062,7 @@ function measureEnvelope(
 
 type RigSceneProps = {
   scene: THREE.Object3D
+  view: CameraPreset
   clipSlug: string | null
   startAt?: number
   playing: boolean
@@ -1048,7 +1078,7 @@ type RigSceneProps = {
 }
 
 function RigScene({
-  scene, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, skinOpacity, onClip, onClipError, onFraming, progressRef,
+  scene, view, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, skinOpacity, onClip, onClipError, onFraming, progressRef,
 }: RigSceneProps) {
   const mixer = React.useMemo(() => new THREE.AnimationMixer(scene), [scene])
   const action = React.useRef<THREE.AnimationAction | null>(null)
@@ -1140,6 +1170,9 @@ function RigScene({
     }
   })
 
+  // a barbell seen end-on is a plate the size of the torso, sitting on the shoulder like a hole in
+  // the figure. In the side camera the equipment simply does not exist.
+  if (view === "side") return null
   return <Equipment scene={scene} props={props} />
 }
 
@@ -1278,6 +1311,9 @@ export function AnatomyViewer({
       .catch((error: unknown) => {
         if (!alive) return
         const message = error instanceof Error ? error.message : String(error)
+        // the stage swaps in the flat SVG on failure, so the reason must reach the console or it
+        // disappears into a fallback nobody can explain
+        console.error("anatomy viewer: 3D stage failed:", message)
         setFailure(message)
         onErrorRef.current?.(message)
       })
@@ -1327,6 +1363,7 @@ export function AnatomyViewer({
         {scene && (
           <RigScene
             scene={scene}
+            view={view}
             clipSlug={clip?.slug ?? null}
             startAt={startAt}
             playing={playing}
