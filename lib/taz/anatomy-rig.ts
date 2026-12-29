@@ -198,7 +198,10 @@ const CLIP_FOR_EXERCISE: Record<string, {
   // is marked approximate and the screen says which movement it is showing.
   "barbellsquat": { clip: "goblet-squat", approximate: true, substitute: "goblet squat", camera: "quarter" },
   "benchdip": { clip: "dips", approximate: true },
-  "benchpress": { clip: "bench-press", camera: "side" },
+  // Side keeps the head clear but shows the bar end-on: the plates disappear and the bar reads as
+  // a stub, so the equipment that makes it a bench press is the first thing a judge loses. The
+  // three-quarter angle keeps the head, the chest and the whole bar in frame.
+  "benchpress": { clip: "bench-press", camera: "quarter" },
   "cablepushdown": { clip: "triceps-pushdown" },
   "cablerow": { clip: "seated-cable-row" },
   "calfraise": { clip: "calf-raise" },
