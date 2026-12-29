@@ -113,9 +113,9 @@ const MATERIALS = {
   /** everything the movement does not work: the app's idle muscle tone, not the model's grey */
   neutral: new THREE.MeshStandardMaterial({ color: TONE.body, roughness: TONE.bodyRough, metalness: 0.02 }),
   /** the muscle that does the work */
-  primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow }),
+  primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow, depthTest: false }),
   /** the muscles that help */
-  secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow }),
+  secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow, depthTest: false }),
   steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
   rubber: new THREE.MeshStandardMaterial({ color: "#2f3438", roughness: 0.92, metalness: 0.02 }),
   /** a weight plate. At phone size the near-black rubber read as a black disc stuck on the hand,
@@ -282,25 +282,7 @@ function loadRig(): Promise<LoadedRig> {
           material.metalness = 0.02
           mesh.renderOrder = 1
         }
-        if (object.userData.anatomy === "muscle") {
-          // The highlight is poked through the opaque shell along its normals instead of switching
-          // the depth test off, so the body around it still occludes it. That needs the rest
-          // positions kept, so the poke can be undone when the highlight moves.
-          const position = mesh.geometry.getAttribute("position") as THREE.BufferAttribute | undefined
-          if (position) {
-            // Read through the accessor, never through .array: gltfpack interleaves the attributes,
-            // so the backing buffer holds every attribute at once and writing raw offsets there
-            // scrambles the neighbouring ones. The first version of this did exactly that and put a
-            // red spike through the hip.
-            const rest = new Float32Array(position.count * 3)
-            for (let i = 0; i < position.count; i++) {
-              rest[i * 3] = position.getX(i)
-              rest[i * 3 + 1] = position.getY(i)
-              rest[i * 3 + 2] = position.getZ(i)
-            }
-            mesh.userData.restPositions = rest
-          }
-        }
+
         // a skinned mesh bound to 250 joints is never safely frustum-culled
         mesh.frustumCulled = false
         mesh.castShadow = false
@@ -409,44 +391,7 @@ function applyHighlight(
           ? MATERIALS.secondary
           : MATERIALS.neutral
     mesh.renderOrder = highlighted ? 3 : 0
-    pokeHighlight(mesh, highlighted)
   })
-}
-
-/**
- * Push a highlighted muscle out along its normals so it comes through the opaque skin shell.
- *
- * Turning the depth test off was the first version: it drew the whole muscle, far side included,
- * so the colour did not respect the body's outline and read as a sticker. Moving the geometry a
- * few millimetres along its own normals instead keeps the depth test on, so the shell and the
- * surrounding body still occlude it the way they occlude anything else.
- *
- * 3 mm is the value: at 1 mm the muscle stayed under the skin and z-fought it, at 6 mm it started
- * to read as a raised panel with its own edge shadow.
- */
-const HIGHLIGHT_POKE = 0.003
-
-function pokeHighlight(mesh: THREE.Mesh, on: boolean) {
-  const rest = mesh.userData.restPositions as Float32Array | undefined
-  if (!rest) return
-  if (on === !!mesh.userData.poked) return
-  const position = mesh.geometry.getAttribute("position") as THREE.BufferAttribute
-  const normal = mesh.geometry.getAttribute("normal") as THREE.BufferAttribute
-  for (let i = 0; i < position.count; i++) {
-    const base = i * 3
-    if (on) {
-      position.setXYZ(
-        i,
-        rest[base] + normal.getX(i) * HIGHLIGHT_POKE,
-        rest[base + 1] + normal.getY(i) * HIGHLIGHT_POKE,
-        rest[base + 2] + normal.getZ(i) * HIGHLIGHT_POKE,
-      )
-    } else {
-      position.setXYZ(i, rest[base], rest[base + 1], rest[base + 2])
-    }
-  }
-  mesh.userData.poked = on
-  position.needsUpdate = true
 }
 
 /* ------------------------------------------------------------------ equipment */
