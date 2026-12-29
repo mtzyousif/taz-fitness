@@ -289,6 +289,7 @@ function loadRig(): Promise<LoadedRig> {
         mesh.receiveShadow = false
       })
       smoothSeamNormals(scene)
+      await attachShellMask(scene)
       return { scene }
     })().catch((error) => {
       rigPromise = null
@@ -330,6 +331,98 @@ function loadClip(slug: string): Promise<THREE.AnimationClip> {
  * inherit the muscle's layer. Bones inherit their hidden state the same way, which is why the
  * skeleton can be switched off without walking its hierarchy.
  */
+/* ------------------------------------------------------------------ shell colour */
+
+type ShellMask = { layer: Uint8Array; conf: Uint8Array; order: string[] }
+
+const smoothstep = (edge0: number, edge1: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Read the baked mask onto the skin shell: for every shell vertex, which muscle lies under it and
+ * how sure the bake is (low confidence = the vertex sits on a border between two muscles, which is
+ * what feathers the colour there).
+ *
+ * The bake is tools/bake-shell-muscles.mjs: 74,663 vertices, two bytes each, 149 KB shipped as a
+ * static file, no UVs and no new asset geometry.
+ */
+async function attachShellMask(scene: THREE.Object3D) {
+  const [bin, meta] = await Promise.all([
+    fetch("/anatomy/shell-muscles.bin").then((r) => r.arrayBuffer()),
+    fetch("/anatomy/shell-layers.json").then((r) => r.json() as Promise<{ layers: string[] }>),
+  ])
+  const bytes = new Uint8Array(bin)
+  // The label sits on the glTF node, which is a Group when the node has more than one primitive,
+  // so look at the node's meshes rather than at the node. My first version tested the node itself
+  // for isMesh, found nothing, returned silently, and painted no colour at all.
+  const found: THREE.Mesh[] = []
+  scene.traverse((object) => {
+    if (object.userData.anatomy !== "skin") return
+    object.traverse((child) => {
+      const mesh = child as THREE.Mesh
+      if (mesh.isMesh) found.push(mesh)
+    })
+  })
+  const shell = found[0]
+  if (!shell) return
+  const count = (shell.geometry.getAttribute("position") as THREE.BufferAttribute).count
+  const layer = new Uint8Array(count)
+  const conf = new Uint8Array(count)
+  for (let i = 0; i < count; i++) {
+    layer[i] = bytes[i * 2] ?? 0
+    conf[i] = bytes[i * 2 + 1] ?? 0
+  }
+  shell.geometry.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(count * 3), 3))
+  const material = shell.material as THREE.MeshStandardMaterial
+  material.vertexColors = true
+  material.color.set("#ffffff")
+  material.needsUpdate = true
+  shell.userData.mask = { layer, conf, order: meta.layers } as ShellMask
+  scene.userData.shell = shell
+  paintShell(scene, new Set(), new Set())
+}
+
+const SHELL_BODY = new THREE.Color()
+const SHELL_TARGET = new THREE.Color()
+const SHELL_ASSIST = new THREE.Color()
+
+function paintShell(scene: THREE.Object3D, primary: Set<MuscleLayer>, secondary: Set<MuscleLayer>) {
+  const shell = scene.userData.shell as THREE.Mesh | undefined
+  const mask = shell?.userData.mask as ShellMask | undefined
+  if (!shell || !mask) return
+  const attribute = shell.geometry.getAttribute("color") as THREE.BufferAttribute
+  const array = attribute.array as Float32Array
+  SHELL_BODY.set(TONE.body)
+  SHELL_TARGET.set(TONE.primary)
+  SHELL_ASSIST.set(TONE.secondary)
+  const { r, g, b } = SHELL_BODY
+  for (let i = 0; i < mask.layer.length; i++) {
+    const index = mask.layer[i]
+    const name = index ? mask.order[index - 1] : ""
+    // mask.conf is millimetres to the nearest vertex of a different muscle: zero on a border,
+    // so the colour fades out over the first 18 mm instead of ending on a hard line
+    const weight = smoothstep(0, 18, mask.conf[i])
+    const to = name && primary.has(name as MuscleLayer)
+      ? SHELL_TARGET
+      : name && secondary.has(name as MuscleLayer)
+        ? SHELL_ASSIST
+        : null
+    const at = i * 3
+    if (!to || weight <= 0) {
+      array[at] = r
+      array[at + 1] = g
+      array[at + 2] = b
+      continue
+    }
+    array[at] = r + (to.r - r) * weight
+    array[at + 1] = g + (to.g - g) * weight
+    array[at + 2] = b + (to.b - b) * weight
+  }
+  attribute.needsUpdate = true
+}
+
 function applyHighlight(
   scene: THREE.Object3D,
   primary: Set<MuscleLayer>,
@@ -378,20 +471,13 @@ function applyHighlight(
       mesh.visible = false
       return
     }
-    const highlighted = !!layer && (primary.has(layer) || secondary.has(layer))
-    // With the shell opaque, every muscle that is not highlighted is invisible work: the skin
-    // covers it. Hiding them leaves the body as one 74k-vertex shell plus a handful of highlighted
-    // muscles instead of 191 skinned meshes every frame.
-    mesh.visible = highlighted
-    mesh.material = !layer
-      ? MATERIALS.neutral
-      : primary.has(layer)
-        ? MATERIALS.primary
-        : secondary.has(layer)
-          ? MATERIALS.secondary
-          : MATERIALS.neutral
-    mesh.renderOrder = highlighted ? 3 : 0
+    // No muscle mesh is drawn at all any more. Drawing one, even in the highlight colour, shows
+    // its own creases and its own lumpy outline, which is the flayed-specimen read the user
+    // rejected. The colour goes on the shell instead, a few lines below.
+    mesh.visible = false
   })
+
+  paintShell(scene, primary, secondary)
 }
 
 /* ------------------------------------------------------------------ equipment */

@@ -1,0 +1,26 @@
+{
+  "layers": [
+    "abs",
+    "adductors",
+    "anterior-deltoid",
+    "biceps",
+    "calves",
+    "chest",
+    "forearms",
+    "glutes",
+    "hamstrings",
+    "hip-flexors",
+    "lateral-deltoid",
+    "lats",
+    "lower-back",
+    "neck",
+    "obliques",
+    "posterior-deltoid",
+    "quads",
+    "rhomboids",
+    "serratus",
+    "shins",
+    "traps",
+    "triceps"
+  ]
+}

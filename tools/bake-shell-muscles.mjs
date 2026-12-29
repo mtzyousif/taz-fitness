@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+/**
+ * Bake which muscle lies under every vertex of the body's skin shell.
+ *
+ * The figure reads as a flayed specimen because the 191 muscle meshes are drawn: you see each
+ * belly's own creases and its own lumpy outline. Colouring the shell instead - the one continuous
+ * 74,663-vertex surface the model already ships - puts the colour on the body's own surface, so it
+ * follows the silhouette by definition and shows no muscle geometry at all.
+ *
+ * For each shell vertex this writes the nearest muscle's app layer and a confidence: how much
+ * closer the nearest muscle is than the nearest muscle of a different layer. Confidence is low
+ * exactly at the border between two muscles, which is what feathers the colour there without any
+ * blur pass.
+ *
+ *   node tools/bake-shell-muscles.mjs
+ *   -> public/anatomy/shell-muscles.bin   2 bytes per shell vertex: layer index, confidence
+ *   -> public/anatomy/shell-layers.json   the layer order the indices refer to
+ */
+import { readFileSync, writeFileSync } from "node:fs"
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
+
+await MeshoptDecoder.ready
+const ROOT = new URL("..", import.meta.url).pathname
+const glb = readFileSync(ROOT + "public/anatomy/body.rig.glb")
+const clen = glb.readUInt32LE(12)
+const json = JSON.parse(glb.subarray(20, 20 + clen).toString("utf8"))
+const BIN = 20 + clen + 8
+const index = JSON.parse(readFileSync(ROOT + "lib/taz/anatomy-rig-index.json", "utf8"))
+
+function accessorBytes(ai) {
+  const a = json.accessors[ai], bv = json.bufferViews[a.bufferView]
+  const comps = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type]
+  const csize = { 5120: 1, 5121: 1, 5123: 2, 5125: 4, 5126: 4 }[a.componentType]
+  const ext = bv.extensions && bv.extensions.EXT_meshopt_compression
+  if (ext) {
+    const src = glb.subarray(BIN + (ext.byteOffset || 0), BIN + (ext.byteOffset || 0) + ext.byteLength)
+    const stride = ext.byteStride
+    const target = new Uint8Array(ext.count * stride)
+    MeshoptDecoder.decodeGltfBuffer(target, ext.count, stride, src, ext.mode, ext.filter)
+    return { bytes: target, stride, count: ext.count }
+  }
+  const stride = bv.byteStride || comps * csize
+  return { bytes: glb.subarray(BIN + (bv.byteOffset || 0) + (a.byteOffset || 0)), stride, count: a.count }
+}
+
+function positions(ai) {
+  const { bytes, count } = accessorBytes(ai)
+  const stride = Math.max(accessorBytes(ai).stride, 12)
+  const view = new DataView(bytes.buffer, bytes.byteOffset)
+  const n = Math.max(0, Math.min(count, Math.floor((bytes.length - 12) / stride) + 1))
+  const out = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) {
+    const off = i * stride
+    out[i * 3] = view.getFloat32(off, true)
+    out[i * 3 + 1] = view.getFloat32(off + 4, true)
+    out[i * 3 + 2] = view.getFloat32(off + 8, true)
+  }
+  return out
+}
+
+// every vertex of every mesh node, tagged with the app layer that node maps to
+const layerNames = [...new Set(Object.values(index.nodes).filter(Boolean))].sort()
+const layerIndex = new Map(layerNames.map((n, i) => [n, i + 1]))
+let shell = null
+const muscle = [] // { x, y, z, layer }
+for (const node of json.nodes) {
+  if (node.mesh === undefined) continue
+  const layer = index.nodes[node.name]
+  const prims = json.meshes[node.mesh].primitives
+  for (const pr of prims) {
+    if (pr.attributes.POSITION === undefined) continue
+    const pos = positions(pr.attributes.POSITION)
+    if (node.name === "skin") { shell = pos; continue }
+    if (!layer) continue
+    const li = layerIndex.get(layer)
+    for (let i = 0; i < pos.length; i += 3) muscle.push({ x: pos[i], y: pos[i + 1], z: pos[i + 2], l: li })
+  }
+}
+if (!shell) throw new Error("no skin shell found")
+
+// a 2 cm grid over the muscle vertices: a shell vertex only has to look at its own cell and the
+// 26 around it, which is what makes 74,663 x 322,598 tractable
+const CELL = 0.02
+const grid = new Map()
+const key = (x, y, z) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)},${Math.floor(z / CELL)}`
+for (const m of muscle) {
+  const k = key(m.x, m.y, m.z)
+  let cell = grid.get(k)
+  if (!cell) grid.set(k, (cell = []))
+  cell.push(m)
+}
+
+const count = shell.length / 3
+const layerOut = new Uint8Array(count)
+let missed = 0
+
+// pass 1: the nearest muscle's layer for every shell vertex
+for (let i = 0; i < count; i++) {
+  const x = shell[i * 3], y = shell[i * 3 + 1], z = shell[i * 3 + 2]
+  let best = Infinity, bestLayer = 0
+  const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), cz = Math.floor(z / CELL)
+  for (let r = 0; r <= 8; r++) {
+    for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) for (let dz = -r; dz <= r; dz++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) !== r) continue
+      const cell = grid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+      if (!cell) continue
+      for (const m of cell) {
+        const d = (m.x - x) ** 2 + (m.y - y) ** 2 + (m.z - z) ** 2
+        if (d < best) { best = d; bestLayer = m.l }
+      }
+    }
+    if (best !== Infinity && r >= 2) break
+  }
+  if (best === Infinity) missed++
+  layerOut[i] = bestLayer
+}
+
+// pass 2: how far each shell vertex is from a vertex of a different layer, in millimetres.
+// That distance is the feather: it is zero on a border and grows towards the middle of a muscle,
+// so the colour fades out across the border instead of ending on a hard line. A ratio of
+// nearest-to-second-nearest distances does not work here - the 126k muscle vertices are packed so
+// densely that the two are always within a millimetre of each other, and every confidence came
+// out at zero.
+const shellGrid = new Map()
+for (let i = 0; i < count; i++) {
+  const k = key(shell[i * 3], shell[i * 3 + 1], shell[i * 3 + 2])
+  let cell = shellGrid.get(k)
+  if (!cell) shellGrid.set(k, (cell = []))
+  cell.push(i)
+}
+const distOut = new Uint8Array(count)
+for (let i = 0; i < count; i++) {
+  const x = shell[i * 3], y = shell[i * 3 + 1], z = shell[i * 3 + 2]
+  const mine = layerOut[i]
+  let best = Infinity
+  const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), cz = Math.floor(z / CELL)
+  for (let r = 0; r <= 6 && r * CELL * 1000 <= 40; r++) {
+    for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) for (let dz = -r; dz <= r; dz++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) !== r) continue
+      const cell = shellGrid.get(`${cx + dx},${cy + dy},${cz + dz}`)
+      if (!cell) continue
+      for (const j of cell) {
+        if (layerOut[j] === mine) continue
+        const d = (shell[j * 3] - x) ** 2 + (shell[j * 3 + 1] - y) ** 2 + (shell[j * 3 + 2] - z) ** 2
+        if (d < best) best = d
+      }
+    }
+    if (best !== Infinity && r >= 1) break
+  }
+  distOut[i] = best === Infinity ? 255 : Math.min(255, Math.round(Math.sqrt(best) * 1000))
+}
+
+const out = Buffer.alloc(count * 2)
+for (let i = 0; i < count; i++) { out[i * 2] = layerOut[i]; out[i * 2 + 1] = distOut[i] }
+writeFileSync(ROOT + "public/anatomy/shell-muscles.bin", out)
+writeFileSync(ROOT + "public/anatomy/shell-layers.json", JSON.stringify({ layers: layerNames }, null, 2))
+console.log(`shell vertices ${count}, muscle vertices ${muscle.length}, layers ${layerNames.length}, missed ${missed}`)
+console.log(`wrote ${out.length} bytes`)
