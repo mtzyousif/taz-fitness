@@ -248,3 +248,29 @@ as fingertip distance to the handle's shaft in mm, 2nd/3rd/4th/5th fingers, at t
 The one-shot axis closes the hand more on both clips, so the cache in `grip-pose.js` stays and a
 per-pose rebuild must not be added to it. A per-pose table of grip entries would be a table of
 values that are each worse than the one value it replaces.
+
+## Rule 18: a primitive prop is furniture, not a shape
+
+A clip describes its equipment as a box, a slab, a line or a band, and drawn literally those are a
+grey plank, a floating stick and a cyan cord. The standard is the mat: one honest object in the
+app's own two materials. So a primitive prop gets, in this order of importance:
+
+1. Something under it. A pad at 0.29 to 0.35 m with nothing holding it up reads as a plank in the
+   air; two rails and four legs down to the floor is what makes it furniture. The rule: a box that
+   floats more than 120 mm above the floor gets a frame, a box that stands on the floor is a block
+   (a step, a platform) and gets no legs, because a step on legs is worse than a step.
+2. Rounded edges. A rounded rectangle extruded with a 22 mm bevel, so every edge catches the key
+   light. A plain box has knife edges and one flat face, which is what read as a grey slab.
+3. The app's own two materials: pad (#5f5b55) for the pad, frame (#6f6b66) for rails, legs and
+   uprights. Nothing new enters the palette for a primitive.
+
+Per prop: a dip bar arrives as a bare line at 1.36 m and gets an upright and a foot plate at each
+end, which is a dip station without touching the clip or the hands. A band is a flat strap - an
+elliptical section, not a cord, because a truly flat box disappears edge-on - in the neutral rubber
+tone rather than the accent, because the accent in this app is cyan and a cyan band was the
+brightest thing in the card, brighter than the figure doing the work. Its end is the hand's 2nd
+knuckle: a strap is held across the knuckles, the named hand joint is the wrist, and in the row's
+pose the knuckle is 98 mm from it.
+
+What this does not fix: `band-row` has no grip entry, so the fingers stay open. Adding one closes
+them slightly and changes nothing visible at 390, so it was not shipped - the grip is final.

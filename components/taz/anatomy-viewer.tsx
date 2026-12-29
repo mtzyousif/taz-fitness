@@ -210,7 +210,9 @@ const MATERIALS = {
   frame: equipmentMaterial("frame"),
   /** the plastic surface a foot pushes against, lighter than rubber so it is not a hole */
   footplate: equipmentMaterial("footplate"),
-  band: new THREE.MeshStandardMaterial({ color: "#3ec6dd", roughness: 0.85, metalness: 0.0 }),
+  /** a resistance band: the app's rubber tone, not the accent. Cyan was the brightest thing in
+   *  the card, brighter than the figure doing the work. */
+  band: new THREE.MeshStandardMaterial({ color: "#6a6f66", roughness: 0.9, metalness: 0.0 }),
 } as const
 
 /**
@@ -1062,6 +1064,69 @@ function orient(mesh: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
  * held between the hands, a dumbbell 0.32 m in each hand, a bench a slab, a cable a line from
  * its pulley to the hand. Anything anchored to a joint follows the animation.
  */
+/**
+ * A rounded box, in the app's own material, for the props the clips describe only as a box or a
+ * slab. A plain BoxGeometry has knife edges and a single flat face, which on this near-black stage
+ * reads as a grey plank rather than a bench; two pixels of rounding plus the pad and frame
+ * materials is what makes it read as an object at card size.
+ *
+ * Built from a rounded rectangle extruded along Y. `bevel` rounds the end edges as well, which is
+ * right for a fixed-size box. A slab whose length is only known at update time is built with
+ * bevel off and scaled along Y instead, because a bevel stretched by the length would become a
+ * long taper rather than an edge.
+ */
+function roundedBoxGeometry(width: number, height: number, depth: number, radius: number, bevel = true) {
+  const r = Math.max(0.001, Math.min(radius, width / 2 - 0.001, depth / 2 - 0.001))
+  const w = Math.max(width, 0.002) / 2
+  const d = Math.max(depth, 0.002) / 2
+  const shape = new THREE.Shape()
+  shape.moveTo(-w + r, -d)
+  shape.lineTo(w - r, -d)
+  shape.quadraticCurveTo(w, -d, w, -d + r)
+  shape.lineTo(w, d - r)
+  shape.quadraticCurveTo(w, d, w - r, d)
+  shape.lineTo(-w + r, d)
+  shape.quadraticCurveTo(-w, d, -w, d - r)
+  shape.lineTo(-w, -d + r)
+  shape.quadraticCurveTo(-w, -d, -w + r, -d)
+  const b = bevel ? Math.min(r, height / 2) : 0
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(height - 2 * b, 0.002),
+    bevelEnabled: bevel,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelSegments: 2,
+    curveSegments: 4,
+    steps: 1,
+  })
+  geometry.rotateX(-Math.PI / 2)
+  geometry.center()
+  return geometry
+}
+
+/** A tube frame under a raised pad: two rails and four legs, down to the floor. */
+function benchFrame(size: THREE.Vector3, centre: THREE.Vector3, floorY = 0) {
+  const group = new THREE.Group()
+  const leg = 0.045
+  const railY = centre.y - size.y / 2 - leg / 2
+  const railLength = Math.max(size.z - 0.12, 0.1)
+  const railX = Math.max(size.x / 2 - leg, 0.04)
+  for (const side of [-1, 1]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(leg, leg, railLength), MATERIALS.frame)
+    rail.position.set(centre.x + side * railX, railY, centre.z)
+    group.add(rail)
+  }
+  const legHeight = Math.max(railY - leg / 2 - floorY, 0.05)
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(leg, legHeight, leg), MATERIALS.frame)
+      post.position.set(centre.x + sx * railX, floorY + legHeight / 2, centre.z + sz * (railLength / 2 - leg / 2))
+      group.add(post)
+    }
+  }
+  return group
+}
+
 function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropHandle {
   const a = spec.a ? v3(spec.a) : null
   const b = spec.b ? v3(spec.b) : null
@@ -1287,7 +1352,13 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
     case "towel": {
       const width = spec.width ?? 0.3
       const thickness = spec.thickness ?? 0.06
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, 1, thickness), MATERIALS.pad)
+      // unit height so the update step can scale it to the distance between its anchors; the
+      // cross-section is rounded and the ends stay square, because a bevel scaled by the length
+      // would stretch into a taper
+      const mesh = new THREE.Mesh(
+        roundedBoxGeometry(width, 1, thickness, Math.min(0.02, thickness / 3), false),
+        MATERIALS.pad,
+      )
       return {
         key,
         object: mesh,
@@ -1306,12 +1377,26 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       const max = spec.max ? v3(spec.max) : null
       const size = min && max ? max.clone().sub(min) : new THREE.Vector3(0.4, 0.4, 0.4)
       const centre = min && max ? min.clone().add(max).multiplyScalar(0.5) : new THREE.Vector3()
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(Math.max(size.x, 0.02), Math.max(size.y, 0.02), Math.max(size.z, 0.02)),
-        MATERIALS.pad,
-      )
-      mesh.position.copy(centre)
-      return { key, object: mesh, update() {}, dispose: () => mesh.geometry.dispose() }
+      const sx = Math.max(size.x, 0.02)
+      const sy = Math.max(size.y, 0.02)
+      const sz = Math.max(size.z, 0.02)
+      const pad = new THREE.Mesh(roundedBoxGeometry(sx, sy, sz, Math.min(0.022, sy / 2.2)), MATERIALS.pad)
+      pad.position.copy(centre)
+      const group = new THREE.Group()
+      group.add(pad)
+      // A box that floats above the floor is a pad with nothing holding it up, which reads as a
+      // plank hanging in the air. Give it a frame. A box that stands on the floor is a block (a
+      // step, a platform) and needs nothing underneath it.
+      const raised = centre.y - sy / 2 > 0.12
+      if (raised) group.add(benchFrame(new THREE.Vector3(sx, sy, sz), centre))
+      return {
+        key,
+        object: group,
+        update() {},
+        dispose: () => group.traverse((child) => {
+          if ((child as THREE.Mesh).isMesh) (child as THREE.Mesh).geometry.dispose()
+        }),
+      }
     }
     case "cable": {
       const mesh = cylinder(0.006, MATERIALS.steel, 8)
@@ -1329,14 +1414,37 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
     }
     case "band": {
       const radius = Math.max((spec.width ?? 0.035) / 2, 0.006)
-      const mesh = cylinder(radius, MATERIALS.band, 8)
+      // A band is neutral, in the app's own rubber tone. The app's accent is electric cyan and a
+      // cyan band was the loudest thing in the card - brighter than the figure doing the work.
+      // A band is a flat strap, not a cord: an elliptical section reads as webbing and stays
+      // visible from every angle, where a truly flat box would vanish edge-on.
+      const mesh = cylinder(radius, MATERIALS.band, 12)
+      // The band has to end where the hand holds it. A hand joint is the wrist, and a band that
+      // stops at the wrist reads as passing behind the hand; the palm point is half a palm along
+      // the hand, which is where a strap actually sits.
+      // A strap is held across the knuckles, so the band's end is the 2nd finger's knuckle, not the
+      // wrist joint the clip names and not the palm point either - the palm point is half a palm
+      // along the wrist line and in a hands-apart pose that still sits below the hand.
+      const endAt = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3 | null) => {
+        const joint = first(lookup, name)
+        if (!joint) return fallback
+        if (!/hand/i.test(name ?? "")) return joint
+        const side = /right/i.test(name ?? "") ? "r" : "l"
+        const knuckle = lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`))
+        return knuckle ?? palmPoint(lookup, name, joint)
+      }
       return {
         key,
         object: mesh,
         update(lookup) {
-          const p1 = first(lookup, joints[0] ?? null) ?? at[0] ?? a
-          const p2 = first(lookup, joints[1] ?? null) ?? at[1] ?? at[0] ?? b
-          if (p1 && p2) orient(mesh, p1, p2)
+          const p1 = endAt(lookup, joints[0] ?? null, at[0] ?? a)
+          const p2 = endAt(lookup, joints[1] ?? null, at[1] ?? at[0] ?? b)
+          if (p1 && p2) {
+            orient(mesh, p1, p2)
+            // widen across and thin through: a 5 cm webbing strap rather than a rope
+            mesh.scale.x *= 1.6
+            mesh.scale.z *= 0.5
+          }
         },
         dispose() {
           mesh.geometry.dispose()
@@ -1346,6 +1454,32 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
     case "line":
     default: {
       const radius = spec.radius ?? 0.012
+      // A dip bar arrives as one bare line at 1.36 m. On its own it is a stick in the air: the
+      // figure hovers over it. The clip's bars are kept and given what holds them up - an upright
+      // at each end down to the floor and a foot plate under each - which is a dip station without
+      // touching the clip or the hands.
+      if (spec.role === "dip-bar" && a && b) {
+        const group = new THREE.Group()
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.3, radius * 1.3, a.distanceTo(b), 12), MATERIALS.steel)
+        orient(bar, a, b)
+        group.add(bar)
+        for (const end of [a, b]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, Math.max(end.y, 0.1), 10), MATERIALS.frame)
+          post.position.set(end.x, end.y / 2, end.z)
+          group.add(post)
+          const foot = new THREE.Mesh(roundedBoxGeometry(0.2, 0.024, 0.14, 0.008), MATERIALS.frame)
+          foot.position.set(end.x, 0.012, end.z)
+          group.add(foot)
+        }
+        return {
+          key,
+          object: group,
+          update() {},
+          dispose: () => group.traverse((child) => {
+            if ((child as THREE.Mesh).isMesh) (child as THREE.Mesh).geometry.dispose()
+          }),
+        }
+      }
       const mesh = cylinder(radius, MATERIALS.steel, 10)
       if (a && !b) mesh.position.copy(a)
       return {
