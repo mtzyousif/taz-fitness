@@ -160,3 +160,42 @@ through every deformation. Fixed vertex indices are acceptable while topology an
 unchanged. A fresh nearest-surface projection is validation only and must never overwrite the tracked
 landmark. This is why a fresh radiale projection reads 345.9 mm: it is a different landmark, not a
 longer arm. The table tracks vertices 4707 and 3285 as the original measurement did.
+
+## Authored-clip deformation test
+
+The deformation test uses the app's own 55 exercise clips, sampled from each clip's animation data and
+posed on the rig (`tools/body-corrections/analyze_clips.py`, `render_clips.py`, `ring_at_clips.py`;
+the track export is `export-clips.mjs`, which needs three.js because the clips are meshopt-compressed).
+
+**Maximum shoulder abduction reached by a shipped clip: 175.0 degrees** (dumbbell-pullover at t 2.25),
+then overhead-triceps-extension 170.8, dumbbell-shoulder-press 169.3, dead-bug 168.9,
+side-lying-hip-abduction 167.5, chin-up 165.7, neck-side-stretch 164.0, pull-up 159.7,
+jumping-jack 159.5 at t 0.82, lat-pulldown 147.7, shoulder-press-machine 136.3, lateral-raise 96.6,
+front-raise 95.6. **Maximum elbow flexion: 149.1** (hammer-curl).
+
+Abduction is the upper arm axis (RightArm head to Radius.r head) against the torso axis (Neck1 head to
+Hips head). Elbow is that upper arm axis against the Radius.r to RightHand axis. The elbow joint is
+Radius.r, not RightForeArm: RightForeArm is a leaf marker with no children, while the forearm runs
+RightArm -> Radius.r -> RightHand. The hip measure is unresolved: it reads RightUpLeg head to Knee.r
+head, which is the right chain, but it reports 138.7 degrees for wrist-curl, so some clip animates a
+bone that measure reads as a leg. Do not trust a hip number until that is traced.
+
+### The armhole ring does not separate in any shipped clip either
+
+| Frame | min | mean | max | vertices over 1 mm |
+|---|---|---|---|---|
+| jumping-jack t 0.79 | 0.00 | 0.16 | 0.71 | 0 of 80 |
+| lateral-raise t 1.29 | 0.00 | 0.25 | 1.56 | 2 of 80 |
+| shoulder-press-machine t 1.44 | 0.00 | 0.20 | 0.85 | 0 of 80 |
+| back-squat t 1.65 | 0.01 | 0.23 | 1.18 | 1 of 80 |
+| russian-twist t 3.00 | 0.00 | 0.14 | 0.70 | 0 of 80 |
+
+So the web visible at lateral-raise and jumping-jack is stretched skin inside the arm shell where the
+weights blend, not the armhole boundary pulling away. It is a weight-painting job on the arm-to-torso
+band, not the coordinated boundary field, because nothing separates.
+
+Six frames are in `docs/renders/body-2026-12-29/clip-*.png`, rendered in look 1 from the app's
+LOOK_TONES. The three non-standing clips (seated shoulder-press-machine, back-squat, russian-twist) are
+not yet trustworthy as evidence about the mesh: the head and neck placement in them is more likely the
+hand-built clip player than the body, most probably the same fragmented cervical chain, and the player
+needs checking against the app's viewer before those frames are used to judge anything.
