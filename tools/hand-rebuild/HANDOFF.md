@@ -691,3 +691,20 @@ Two claims that were tested tonight and are settled - do not spend time on them 
    inverted sign was tested and is wrong.
 So if the grip IS being applied and the hand still looks open, the defect is in the axes or the bone
 resolution, not in the angles and not in the sign.
+
+### 20:37 The palm normal is DORSAL, and the placement error is not where it looked.
+- **`palmNormal` in grip-pose.js comes out DORSAL on this body.** `cross(b-a, c-a)` from the proximal
+  heads of digits 2, 3 and 5 equals the mesh's dorsal normal to three decimals (dot +1.000). The flip
+  (one `.negate()`) is the direction fix: rendered, it curls both hands correctly for the first time.
+  **Do not ship it without main's eye and then the user's** - it is a shipping-file change.
+- The comment there says only "the plane through the three knuckles, which holds for every pose". It
+  names a plane and never says which side is out, which is how the direction got assumed. When the fix
+  lands, that comment states the side explicitly.
+- **Placement, measured along the hand** (`place.py`): wrist to index knuckle 84.2 mm; the crease
+  plateau centroid sits 63.4 mm along that line; `buildProp`'s palm_along anchor is a fixed 55.0 mm, so
+  the anchor is 8.4 mm proximal of the crease, and after the bb06359 offset the bar's axis ends up
+  **3.2 mm proximal of the crease and 14.0 mm palmar of it** - depth right, position within 3 mm.
+- So the bar sitting "a hand's thickness too high" in the frame is probably **not** an anchor position
+  error. The likely remainder is the wrist override: `grip-poses.json`'s `wrist["bench-press"]` carries
+  `roll: 90`, and a 90 degree pronation turns the closed fist's hook away from the bar's axis. Measure
+  the direction the fist's hook opens against the bar's axis before moving any constant.
