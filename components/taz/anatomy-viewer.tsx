@@ -1140,13 +1140,14 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
    * line. human-muscle-rig calls this anchor palm_along - the axis of a handle runs through it -
    * and the hand joint itself is the wrist, which is not where a hand holds anything.
    */
-  const palmPoint = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3) => {
+  const palmPoint = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3, frac?: number) => {
     const side = name ? (/right/i.test(name) ? "r" : /left/i.test(name) ? "l" : null) : null
     const palm = side ? lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`)) : null
     if (!palm) return fallback
     const along = palm.clone().sub(fallback)
     if (along.lengthSq() < 1e-8) return fallback
-    return fallback.clone().addScaledVector(along.normalize(), 0.055)
+    const length = along.length()
+    return fallback.clone().addScaledVector(along.normalize(), frac === undefined ? 0.055 : length * frac)
   }
 
   switch (spec.type) {
@@ -1429,7 +1430,18 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       const endAt = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3 | null) => {
         const joint = first(lookup, name)
         if (!joint) return fallback
-        return /hand/i.test(name ?? "") ? palmPoint(lookup, name, joint) : joint
+        if (!/hand/i.test(name ?? "")) return joint
+        // Anchor the strap to the hand that is drawn, not to the joint. drawnHandOffset measures it
+        // once, in the hand bone's frame; the 55 mm is the same palm offset as everywhere else, now
+        // taken from the hand instead of from a joint that no vertex belongs to.
+        const side = /right/i.test(name ?? "") ? "r" : "l"
+        const node = lookup.node?.(name ?? "") ?? null
+        const drawn = node ? drawnHandOffset(node, side) : null
+        const palm = drawn && node ? node.localToWorld(drawn.clone()) : joint
+        const knuckle = lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`))
+        const along = knuckle ? knuckle.clone().sub(joint) : null
+        if (!along || along.lengthSq() < 1e-8) return palm
+        return palm.clone().addScaledVector(along.normalize(), 0.055)
       }
       return {
         key,
@@ -1494,6 +1506,84 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       }
     }
   }
+}
+
+/**
+ * Where the hand a clip names actually is, measured from the mesh rather than from the bone.
+ *
+ * The hand joint carries no skin: not one vertex of the fitted body is weighted primarily to
+ * LeftHand or RightHand, and the weights that do build the hand - the metacarpal and phalanx
+ * chain - are smoothed back toward the wrist. So the drawn hand sits inside the bone chain, and
+ * anything anchored to the hand joint lands 30-50 mm short of it, in empty air.
+ *
+ * This skins the hand's own vertices exactly as the shader does, once, and returns their centroid
+ * in that hand bone's local frame. From then on the anchor is one matrix multiply per frame, so a
+ * prop follows the hand through the whole clip at no per-frame cost.
+ */
+const DRAWN_HAND = new WeakMap<THREE.Object3D, THREE.Vector3 | null>()
+function drawnHandOffset(bone: THREE.Object3D, side: "l" | "r"): THREE.Vector3 | null {
+  if (DRAWN_HAND.has(bone)) return DRAWN_HAND.get(bone) ?? null
+  const miss = () => {
+    DRAWN_HAND.set(bone, null)
+    return null
+  }
+  let root: THREE.Object3D = bone
+  while (root.parent) root = root.parent
+  const found: THREE.SkinnedMesh[] = []
+  root.traverse((object) => {
+    const mesh = object as THREE.SkinnedMesh
+    if (found.length === 0 && mesh.isSkinnedMesh && mesh.userData.anatomy === "skin") found.push(mesh)
+  })
+  const skin = found[0]
+  if (!skin) return miss()
+  const skeleton = skin.skeleton
+  const geometry = skin.geometry
+  const index = skeleton.bones.indexOf(bone as THREE.Bone)
+  if (index < 0) return miss()
+  const chain = new Set<number>()
+  const sideOf = new RegExp(`${side}$`)
+  skeleton.bones.forEach((candidate: THREE.Bone, position: number) => {
+    if (sideOf.test(candidate.name) && /hand|metacarpal|phalanx_of_hand/i.test(candidate.name)) chain.add(position)
+  })
+  if (chain.size === 0) return miss()
+  const skinIndex = geometry.getAttribute("skinIndex")
+  const skinWeight = geometry.getAttribute("skinWeight")
+  const position = geometry.getAttribute("position")
+  if (!skinIndex || !skinWeight || !position) return miss()
+  const vertex = new THREE.Vector3()
+  const centroid = new THREE.Vector3()
+  const weighted = new THREE.Vector3()
+  const matrix = new THREE.Matrix4()
+  let counted = 0
+  for (let i = 0; i < skinIndex.count; i++) {
+    let best = -1
+    let bestWeight = 0
+    for (let k = 0; k < 4; k++) {
+      const weight = skinWeight.getComponent(i, k)
+      if (weight > bestWeight) {
+        bestWeight = weight
+        best = skinIndex.getComponent(i, k)
+      }
+    }
+    if (bestWeight <= 0.5 || !chain.has(best)) continue
+    vertex.fromBufferAttribute(position, i).applyMatrix4(skin.bindMatrix)
+    weighted.set(0, 0, 0)
+    for (let k = 0; k < 4; k++) {
+      const weight = skinWeight.getComponent(i, k)
+      if (weight === 0) continue
+      const joint = skinIndex.getComponent(i, k)
+      matrix.multiplyMatrices(skeleton.bones[joint].matrixWorld, skeleton.boneInverses[joint])
+      weighted.addScaledVector(vertex.clone().applyMatrix4(matrix), weight)
+    }
+    weighted.applyMatrix4(skin.bindMatrixInverse)
+    centroid.add(weighted)
+    counted += 1
+  }
+  if (counted === 0) return miss()
+  centroid.multiplyScalar(1 / counted).applyMatrix4(skin.matrixWorld)
+  const local = bone.worldToLocal(centroid.clone())
+  DRAWN_HAND.set(bone, local)
+  return local
 }
 
 function jointLookup(scene: THREE.Object3D): JointLookup {
