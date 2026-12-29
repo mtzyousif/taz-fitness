@@ -13,7 +13,7 @@ import * as React from "react"
 import dynamic from "next/dynamic"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { webglAvailable } from "@/lib/taz/webgl"
-import type { CameraPreset } from "@/lib/taz/anatomy-rig"
+import { clipForExercise, type CameraPreset } from "@/lib/taz/anatomy-rig"
 import type { MuscleLayer } from "@/lib/taz/muscles"
 import type { RegionId } from "@/lib/taz/data"
 
@@ -61,14 +61,20 @@ export function AnatomyStage({
     onMode?.(mode, reason ?? undefined)
   }, [mode, reason, onMode])
 
+  // A movement with no clip has nothing to play. Mounting the viewer anyway leaves the body in its
+  // rest pose, which looks like the exercise and is not: a still man labelled Superman. The SVG
+  // figure is the honest surface for those movements, so the 3D stage does not mount at all.
+  const hasClip = React.useMemo(() => clipForExercise(exerciseId) !== null, [exerciseId])
+
   const fallBack = React.useCallback((message: string) => {
     setReason(`The 3D model could not load (${message}), so the figure is drawn instead.`)
     setMode("svg")
   }, [])
 
-  if (mode === "svg") {
+  if (!hasClip || mode === "svg") {
+    const why = hasClip ? reason : "This movement has no 3D clip, so the figure is drawn instead."
     return (
-      <div className={className}>
+      <div className={`relative h-full w-full ${className ?? ""}`}>
         <BodyFigure
           view={view === "back" ? "back" : "front"}
           heat={heat}
@@ -77,8 +83,11 @@ export function AnatomyStage({
           primary={primary}
           secondary={secondary}
         />
-        {reason ? (
-          <p className="mt-1 px-2 text-center text-[10px] leading-snug text-muted-foreground">{reason}</p>
+        {/* The card clips whatever sits below the figure, so the reason rides on the figure itself. */}
+        {why ? (
+          <p className="pointer-events-none absolute inset-x-2 top-1 rounded-lg border border-border/60 bg-background/95 px-2 py-1 text-center text-[10px] font-semibold leading-snug text-foreground/80">
+            {why}
+          </p>
         ) : null}
       </div>
     )
