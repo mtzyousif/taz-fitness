@@ -196,6 +196,15 @@ const LOOK_KEY = "taz.look"
 
 function resolveLook(): LookVariant {
   if (typeof window === "undefined") return 1
+  // A link can name the look, the way it already names the exercise, the camera and the time:
+  // ?look=1|2|3. It selects one of LOOK_TONES and changes no value, which is what makes a
+  // render reproducible - see tools/look-render.mjs.
+  try {
+    const asked = new URLSearchParams(window.location.search).get("look")
+    if (asked === "1" || asked === "2" || asked === "3") return Number(asked) as LookVariant
+  } catch {
+    /* no window.location is not a reason to fail: fall through to the stored choice */
+  }
   try {
     const kept = window.localStorage.getItem(LOOK_KEY)
     if (kept === "2" || kept === "3") return Number(kept) as LookVariant
