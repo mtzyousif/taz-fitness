@@ -38,6 +38,11 @@ const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.ski
 const n = mesh.geometry.attributes.position.count;
 const MAP = q.get('map') || 'derived';
 const SHOW = (q.get('show') || 'biceps,triceps,abs,obliques,serratus').split(',');
+// palette experiment: the app's own tokens against a muted alternative, on the same body
+const TINT1 = q.get('tint1'), TINT2 = q.get('tint2');
+const PRIM = (q.get('primary') || 'quads').split(',').filter(Boolean);
+const SEC = (q.get('secondary') || '').split(',').filter(Boolean);
+const hexRGB = (h) => [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
 const PALETTE = { 'anterior-deltoid': [0.95, 0.55, 0.15], 'lateral-deltoid': [0.95, 0.8, 0.15], 'posterior-deltoid': [0.6, 0.4, 0.9], biceps: [0.92, 0.36, 0.16], triceps: [0.16, 0.45, 0.92], abs: [0.95, 0.78, 0.15], obliques: [0.75, 0.35, 0.85], serratus: [0.2, 0.8, 0.45], forearms: [0.4, 0.7, 0.5], lats: [0.3, 0.6, 0.9] };
 let shipped = null;
 if (MAP === 'bin') {
@@ -68,7 +73,10 @@ for (let i = 0; i < n; i++) {
   const name = best >= 0 ? names[best] : '';
   col[i * 3] = 0.86; col[i * 3 + 1] = 0.85; col[i * 3 + 2] = 0.82;
   vv.fromBufferAttribute(posA, i).applyMatrix4(mesh.matrixWorld);
-  const paint = (layer) => { const c = PALETTE[layer] || COLORS[layer]; if (!c || !SHOW.includes(layer)) return; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; counts[layer] = (counts[layer] || 0) + 1; };
+  const paint = (layer) => {
+    let c = PALETTE[layer] || COLORS[layer];
+    if (TINT1 && PRIM.includes(layer)) c = hexRGB(TINT1);
+    else if (TINT2 && SEC.includes(layer)) c = hexRGB(TINT2); if (!c || !SHOW.includes(layer)) return; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; counts[layer] = (counts[layer] || 0) + 1; };
   if (shipped) { const s = shipped[i]; if (s) paint(s); }
   else {
     if (ARMS.includes(name) && boneAt[name]) {

@@ -1,0 +1,5 @@
+[
+ {"name":"pal-tokens","url":"http://127.0.0.1:8099/oldbody.html?map=bin&show=quads,glutes&primary=quads&secondary=glutes&tint1=%23e02318&tint2=%2338a3ff&az=22&el=7","dpr":3},
+ {"name":"pal-muted","url":"http://127.0.0.1:8099/oldbody.html?map=bin&show=quads,glutes&primary=quads&secondary=glutes&tint1=%23d9704c&tint2=%234f6f92&az=22&el=7","dpr":3},
+ {"name":"pal-current","url":"http://127.0.0.1:8099/oldbody.html?map=bin&show=quads,glutes&primary=quads&secondary=glutes&tint1=%23d9704c&tint2=%23d18b5c&az=22&el=7","dpr":3}
+]
