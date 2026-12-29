@@ -1609,7 +1609,7 @@ export type AnatomyViewerProps = {
   /** the skin shell's alpha; the file's own default is 0.55 */
   skinOpacity?: number
   onError?: (message: string) => void
-  onClip?: (info: { slug: string; approximate: boolean; substitute?: string; duration: number } | null) => void
+  onClip?: (info: { slug: string; approximate: boolean; substitute?: string; substituteId?: string; duration: number } | null) => void
   className?: string
 }
 
@@ -1619,7 +1619,7 @@ export function AnatomyViewer({
 }: AnatomyViewerProps) {
   const [scene, setScene] = React.useState<THREE.Object3D | null>(null)
   const [failure, setFailure] = React.useState<string | null>(null)
-  const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; substitute?: string; duration: number } | null>(null)
+  const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; substitute?: string; substituteId?: string; duration: number } | null>(null)
   const [framing, setFraming] = React.useState<Framing | null>(null)
   const [clipError, setClipError] = React.useState<string | null>(null)
   const controls = React.useRef<any>(null)
@@ -1657,7 +1657,7 @@ export function AnatomyViewer({
   }, [])
 
   const handleClip = React.useCallback((spec: ClipSpec | null) => {
-    const info = spec && clip ? { slug: clip.slug, approximate: clip.approximate, substitute: clip.substitute, duration: spec.duration } : null
+    const info = spec && clip ? { slug: clip.slug, approximate: clip.approximate, substitute: clip.substitute, substituteId: clip.substituteId, duration: spec.duration } : null
     setClipInfo(info)
     setClipError(null)
     onClipRef.current?.(info)

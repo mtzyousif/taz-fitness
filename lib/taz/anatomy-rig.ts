@@ -170,6 +170,8 @@ const CLIP_FOR_EXERCISE: Record<string, {
   approximate?: boolean
   /** the movement the clip actually shows, when it is not the one the app names */
   substitute?: string
+  /** the app's exercise id for the movement the clip shows, so the note localises */
+  substituteId?: string
   camera?: CameraPreset
 }> = {
   "backextension": { clip: "back-extension" },
@@ -196,7 +198,7 @@ const CLIP_FOR_EXERCISE: Record<string, {
   // tore the armpit open. The goblet clip grips a weight the hands can actually hold, so it is what
   // plays - and because that is a different movement from the barbell back squat the app names, it
   // is marked approximate and the screen says which movement it is showing.
-  "barbellsquat": { clip: "goblet-squat", approximate: true, substitute: "goblet squat", camera: "quarter" },
+  "barbellsquat": { clip: "goblet-squat", approximate: true, substitute: "goblet squat", substituteId: "gobletsquat", camera: "quarter" },
   "benchdip": { clip: "dips", approximate: true },
   // Side keeps the head clear but shows the bar end-on: the plates disappear and the bar reads as
   // a stub, so the equipment that makes it a bench press is the first thing a judge loses. The
@@ -207,7 +209,7 @@ const CLIP_FOR_EXERCISE: Record<string, {
   "calfraise": { clip: "calf-raise" },
   "chairdip": { clip: "dips", approximate: true },
   "chinup": { clip: "chin-up" },
-  "closegrippushup": { clip: "push-up", approximate: true },
+  "closegrippushup": { clip: "push-up", approximate: true, substituteId: "pushup" },
   "dbbenchpress": { clip: "dumbbell-bench-press" },
   "dbcalfraise": { clip: "calf-raise" },
   "dbcurl": { clip: "biceps-curl" },
@@ -261,13 +263,14 @@ const CLIP_FOR_EXERCISE: Record<string, {
   "squat": { clip: "bodyweight-squat" },
   "stepup": { clip: "step-up" },}
 
-export type ExerciseClip = { slug: string; approximate: boolean; substitute?: string }
+export type ExerciseClip = { slug: string; approximate: boolean; substitute?: string; substituteId?: string }
 
 export function clipForExercise(id: string): ExerciseClip | null {
   const entry = CLIP_FOR_EXERCISE[id]
   if (!entry) return null
   return {
     slug: entry.clip,
+    substituteId: entry.substituteId,
     approximate: entry.approximate === true,
     substitute: entry.substitute,
   }

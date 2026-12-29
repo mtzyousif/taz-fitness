@@ -3,9 +3,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions,
+  exName, getExercise, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions,
   loadInputFrom, weeksTraining, type Exercise,
 } from "@/lib/taz/data"
+import type { Dict } from "@/lib/taz/i18n"
 import { AnatomyStage, type StageMode } from "@/components/taz/anatomy-stage"
 import { cameraForExercise, type CameraPreset } from "@/lib/taz/anatomy-rig"
 import { layerNoteForMuscles, muscleLabel, musclesByIntensity, WHOLE_BODY_NOTE } from "@/lib/taz/muscles"
@@ -35,6 +36,20 @@ const OTHER_NAME: Record<Lang, Lang> = { en: "ar", ar: "en", zh: "en", es: "en",
  * movement is called in both languages, what it needs, which muscles are lit and in which state,
  * what to do, and one bar that logs the set and drives the figure.
  */
+/** The movement a stand-in clip actually shows, in the reader's language. */
+function standInName(
+  info: { slug: string; substitute?: string; substituteId?: string },
+  lang: Lang,
+  dict: Dict,
+): string {
+  if (info.substituteId) {
+    const movement = getExercise(info.substituteId)
+    if (movement) return exName(movement, lang)
+  }
+  if (info.substitute) return info.substitute
+  return info.slug === "dips" ? dict.clipDips : info.slug
+}
+
 export function ExerciseViewer({ exercise, open, onClose }: {
   exercise: Exercise | null
   open: boolean
@@ -54,7 +69,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   // says which, because drag-to-turn belongs to the SVG and to OrbitControls in 3D.
   const [stageMode, setStageMode] = useState<StageMode>("svg")
   // What the stage is actually playing: the app must say when a clip is a stand-in.
-  const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; substitute?: string; duration: number } | null>(null)
+  const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; substitute?: string; substituteId?: string; duration: number } | null>(null)
   const [sets, setSets] = useState(1)
   /** reps are an ACTUAL, opened at the plan's own target so the bar can record a set at once and
    *  edited when the person did fewer or more. 0 still means "nothing to record". */
@@ -275,9 +290,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
           <p className="border-t border-border/40 py-1.5 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
         </Card>
 
-        {clipInfo?.approximate && clipInfo.substitute ? (
+        {clipInfo?.approximate ? (
           <p className="mt-1.5 px-1 text-[10px] font-semibold text-primary">
-            {`≈ ${clipInfo.substitute} · ${clipInfo.duration.toFixed(1)}s`}
+            {`≈ ${dict.closestClip}: ${standInName(clipInfo, lang, dict)} · ${clipInfo.duration.toFixed(1)}s`}
           </p>
         ) : null}
         <p className="mt-1.5 px-1 text-[10px] leading-snug text-muted-foreground/80">

@@ -162,6 +162,10 @@ export interface Dict {
   wFront: string
   wBack: string
   wRotate: string
+  /** prefix for a clip that stands in for the movement, e.g. "closest clip" */
+  closestClip: string
+  /** the movement a stand-in clip shows, where the app has no exercise record for it */
+  clipDips: string
   wPlay: string
   wSlowMo: string
   wZoom: string
@@ -247,7 +251,7 @@ const en: Dict = {
   hTotalReps: "Total reps", hWorkouts: "Workouts", wHub: "Workout hub", wHubBody: "Every exercise shows the muscles it loads, on the side of the body that shows them.",
   wHomeMode: "Home", wGymMode: "Gym",
   wHeatmap: "Muscle map", wFront: "Front", wBack: "Back",
-  wRotate: "Rotate", wPlay: "Play", wSlowMo: "Slow-mo", wZoom: "Zoom",
+  wRotate: "Rotate", wPlay: "Play", wSlowMo: "Slow-mo", wZoom: "Zoom", closestClip: "closest clip", clipDips: "dips",
   wLow: "Low", wHigh: "High",
   wInstructions: "Instructions", wMuscles: "Muscles worked", wSets: "Sets", wReps: "Reps", wLogSet: "Log set", wSetLogged: "Set logged", wCompleteExercise: "Complete exercise", wExerciseDone: "Done", wAdaptedNote: "Adapted to protect your injuries",
   w1rm: "1RM estimator", w1rmDesc: "Estimate your one-rep max from a sub-max set.",
@@ -295,7 +299,7 @@ const ar: Dict = {
   hTotalReps: "إجمالي التكرارات", hWorkouts: "التمارين", wHub: "مركز التمارين", wHubBody: "كل تمرين بيوضّح العضلات اللي بيحمّلها، على وش الجسم اللي بيبان فيه.",
   wHomeMode: "المنزل", wGymMode: "النادي",
   wHeatmap: "خريطة العضلات", wFront: "أمام", wBack: "خلف",
-  wRotate: "تدوير", wPlay: "تشغيل", wSlowMo: "بطيء", wZoom: "تكبير",
+  wRotate: "تدوير", wPlay: "تشغيل", wSlowMo: "بطيء", wZoom: "تكبير", closestClip: "أقرب مقطع", clipDips: "غطس",
   wLow: "منخفض", wHigh: "مرتفع",
   wInstructions: "التعليمات", wMuscles: "العضلات العاملة", wSets: "المجموعات", wReps: "التكرارات", wLogSet: "سجّل المجموعة", wSetLogged: "تم التسجيل", wCompleteExercise: "أكمل التمرين", wExerciseDone: "تم", wAdaptedNote: "مُعدّل لحماية إصاباتك",
   w1rm: "حاسبة أقصى تكرار", w1rmDesc: "قدّر أقصى وزن لتكرار واحد من مجموعة أقل من الأقصى.",
@@ -343,7 +347,7 @@ const zh: Dict = {
   hTotalReps: "总次数", hWorkouts: "训练次数", wHub: "训练中心", wHubBody: "每个动作都显示它练到的肌肉，并切换到能看清的那一面。",
   wHomeMode: "居家", wGymMode: "健身房",
   wHeatmap: "肌肉图", wFront: "正面", wBack: "背面",
-  wRotate: "旋转", wPlay: "播放", wSlowMo: "慢动作", wZoom: "缩放",
+  wRotate: "旋转", wPlay: "播放", wSlowMo: "慢动作", wZoom: "缩放", closestClip: "最接近的片段", clipDips: "臂屈伸",
   wLow: "低", wHigh: "高",
   wInstructions: "说明", wMuscles: "参与肌肉", wSets: "组数", wReps: "次数", wLogSet: "记录组", wSetLogged: "已记录", wCompleteExercise: "完成动作", wExerciseDone: "完成", wAdaptedNote: "已调整以保护伤病",
   w1rm: "1RM 估算", w1rmDesc: "从次极限组估算你的单次最大重量。",
@@ -391,7 +395,7 @@ const es: Dict = {
   hTotalReps: "Reps totales", hWorkouts: "Rutinas", wHub: "Centro de rutinas", wHubBody: "Cada ejercicio muestra los músculos que carga, en el lado del cuerpo donde se ven.",
   wHomeMode: "Casa", wGymMode: "Gimnasio",
   wHeatmap: "Mapa muscular", wFront: "Frente", wBack: "Espalda",
-  wRotate: "Girar", wPlay: "Reproducir", wSlowMo: "Lento", wZoom: "Zoom",
+  wRotate: "Girar", wPlay: "Reproducir", wSlowMo: "Lento", wZoom: "Zoom", closestClip: "clip más cercano", clipDips: "fondos",
   wLow: "Baja", wHigh: "Alta",
   wInstructions: "Instrucciones", wMuscles: "Músculos trabajados", wSets: "Series", wReps: "Reps", wLogSet: "Registrar serie", wSetLogged: "Serie registrada", wCompleteExercise: "Completar ejercicio", wExerciseDone: "Hecho", wAdaptedNote: "Adaptado para proteger tus lesiones",
   w1rm: "Estimador 1RM", w1rmDesc: "Estima tu máximo de una repetición desde una serie submáxima.",
@@ -439,7 +443,7 @@ const hi: Dict = {
   hTotalReps: "कुल रेप्स", hWorkouts: "वर्कआउट", wHub: "वर्कआउट हब", wHubBody: "हर व्यायाम दिखाता है कौन-सी मांसपेशियाँ काम करती हैं, शरीर के उस हिस्से पर जहाँ वे दिखती हैं।",
   wHomeMode: "घर", wGymMode: "जिम",
   wHeatmap: "मसल हीटमैप", wFront: "आगे", wBack: "पीछे",
-  wRotate: "घुमाएँ", wPlay: "चलाएँ", wSlowMo: "धीमा", wZoom: "ज़ूम",
+  wRotate: "घुमाएँ", wPlay: "चलाएँ", wSlowMo: "धीमा", wZoom: "ज़ूम", closestClip: "सबसे नज़दीकी क्लिप", clipDips: "डिप्स",
   wLow: "कम", wHigh: "अधिक",
   wInstructions: "निर्देश", wMuscles: "काम करने वाली मांसपेशियाँ", wSets: "सेट", wReps: "रेप्स", wLogSet: "सेट लॉग करें", wSetLogged: "सेट लॉग हुआ", wCompleteExercise: "व्यायाम पूरा करें", wExerciseDone: "हो गया", wAdaptedNote: "आपकी चोटों की सुरक्षा हेतु ढाला गया",
   w1rm: "1RM अनुमानक", w1rmDesc: "सब-मैक्स सेट से अपना वन-रेप मैक्स अनुमान लगाएँ।",
@@ -487,7 +491,7 @@ const fr: Dict = {
   hTotalReps: "Reps totales", hWorkouts: "Séances", wHub: "Hub d'entraînement", wHubBody: "Chaque exercice montre les muscles sollicités, du côté du corps où ils se voient.",
   wHomeMode: "Maison", wGymMode: "Salle",
   wHeatmap: "Carte musculaire", wFront: "Face", wBack: "Dos",
-  wRotate: "Pivoter", wPlay: "Lecture", wSlowMo: "Ralenti", wZoom: "Zoom",
+  wRotate: "Pivoter", wPlay: "Lecture", wSlowMo: "Ralenti", wZoom: "Zoom", closestClip: "clip le plus proche", clipDips: "dips",
   wLow: "Faible", wHigh: "Élevée",
   wInstructions: "Instructions", wMuscles: "Muscles sollicités", wSets: "Séries", wReps: "Reps", wLogSet: "Valider la série", wSetLogged: "Série validée", wCompleteExercise: "Terminer l'exercice", wExerciseDone: "Terminé", wAdaptedNote: "Adapté pour protéger vos blessures",
   w1rm: "Estimateur 1RM", w1rmDesc: "Estimez votre max sur une rép à partir d'une série sous-maximale.",
