@@ -45,33 +45,53 @@ const headOf = (bone) => new THREE.Vector3().setFromMatrixPosition(bone.matrixWo
 
 /**
  * The palm's normal, and WHICH SIDE IT POINTS TO: this vector points INTO the palm, out through the
- * palm's surface. Every use of it depends on that - the flexion axes are bone direction crossed with
- * it, so the side decides whether a positive angle curls or extends.
+ * palm's surface. Every use depends on that - the flexion axes are bone direction crossed with it.
  *
- * Built from the WRIST and knuckles 2 and 5, not from knuckles 2, 3 and 5: three nearly collinear
- * knuckles give a normal that is numerically unstable even when its sign is right, and this hand's
- * knuckle row is close to straight.
+ * THREE guards, all of which the first attempt at this lacked, and the hand shattered without them:
  *
- * The previous version returned the DORSAL side (out of the back of the hand) and its comment said
- * only "the plane through the three knuckles, which holds for every pose" - it named a plane and never
- * said which side was out, so the direction was assumed. With the dorsal normal the app curled both
- * hands backwards; with this one it curls them into a fist with the thumb opposing. Proven in the
- * app's own render, not by arithmetic.
- *
- * Behavioural proof if this is ever doubted: flex the fingers and check that the fingertips move along
- * this vector, and that dot(barCentre - crease, palmar) comes out POSITIVE (one radius, +14 mm for a
- * 28 mm bar), not negative.
+ * 1. THE WRIST COMES FROM THE SAME PATH AS THE KNUCKLES. Walk up the parent chain from the index
+ *    proximal phalanx to the hand node; never look the wrist up separately. A scene can carry more than
+ *    one copy of a skeleton (this app loads body.fitted.glb and body.rig.glb, and the rig shares the
+ *    fitted body's bones), and two lookups by different routes can land on different copies, i.e. in two
+ *    different vertex spaces. A normal built from points in two spaces is garbage, and a garbage axis
+ *    carrying 88 degrees tears a hand into shards rather than bending it.
+ * 2. THE MAGNITUDE IS CHECKED BEFORE IT IS USED. sin(angle) between the two arms is the length of the
+ *    normalised cross product; below FALLBACK_SIN the wrist construction is abandoned for the
+ *    three-knuckle one, which stays stable when a curled hand brings the wrist-to-knuckle arms together.
+ * 3. ONE SIGNED NORMAL FOR EVERYTHING: the flexion axes and the thumb's abduction axis both come from
+ *    it, so they cannot disagree.
  */
+const FALLBACK_SIN = 0.25
+
+function handNodeOf(bone) {
+  let node = bone
+  for (let i = 0; i < 6 && node; i += 1) {
+    if (/Hand$/.test(node.name)) return node
+    node = node.parent
+  }
+  return null
+}
+
 function palmNormal(root, side) {
-  const wrist = root.getObjectByName(side === "l" ? "LeftHand" : "RightHand")
   const a = resolve(root, "proximal", "2", side)
+  const b = resolve(root, "proximal", "3", side)
   const c = resolve(root, "proximal", "5", side)
-  if (!wrist || !a || !c) return null
-  const ab = headOf(a).sub(headOf(wrist))
-  const ac = headOf(c).sub(headOf(wrist))
-  const n = new THREE.Vector3().crossVectors(ab, ac)
-  if (n.lengthSq() < 1e-12) return null
-  return n.normalize().negate() // cross(wrist->index, wrist->little) comes out dorsal on this rig
+  if (!a || !b || !c) return null
+  const wrist = handNodeOf(a)
+  const out = new THREE.Vector3()
+  if (wrist) {
+    const ab = headOf(a).sub(headOf(wrist))
+    const ac = headOf(c).sub(headOf(wrist))
+    const cross = new THREE.Vector3().crossVectors(ab, ac)
+    const sin = cross.length() / Math.max(ab.length() * ac.length(), 1e-12)
+    if (sin >= FALLBACK_SIN) out.copy(cross.normalize())
+  }
+  if (out.lengthSq() === 0) {
+    out.crossVectors(headOf(b).sub(headOf(a)), headOf(c).sub(headOf(a)))
+    if (out.lengthSq() < 1e-12) return null
+    out.normalize()
+  }
+  return out.negate() // both constructions come out dorsal on this rig; the palm is the other side
 }
 
 /** Local flexion axis per phalanx, from the bone's direction crossed with the palm normal. */
