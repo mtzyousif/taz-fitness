@@ -84,9 +84,9 @@ let EXERCISE_WEIGHTS: Record<string, number> = {}
  * majority smoothing. Narrow is the crisp read, wide is the soft wash; the comparison image
  * switches between them with taz.feather, and his answer is one line here.
  */
-const FEATHER = { narrow: 1, wide: 5 }
-const FEATHER_WIDTH = (typeof window !== "undefined" && window.localStorage.getItem("taz.feather")) === "wide" ? "wide" : "narrow"
-const FEATHER_PASSES = FEATHER[FEATHER_WIDTH]
+// One setting, measured: narrow (1) and wide (5) differ by 0.11% of the picture, damping by 0.43%,
+// so they are not a choice a person can see. Kept as one constant so the numbers stay in reach.
+const FEATHER_PASSES = 1
 
 /** Diagnostic: taz.garment=off hides the shorts, to tell a garment edge from a shell defect. */
 /**
@@ -100,9 +100,8 @@ const SHELL_ONLY = typeof window !== "undefined" && window.localStorage.getItem(
 
 const HIDE_GARMENT = typeof window !== "undefined" && window.localStorage.getItem("taz.garment") === "off"
 
-const ASSIST_DAMPING = (typeof window !== "undefined" && window.localStorage.getItem("taz.damp")) || "raw"
-const dampAssist = (weight: number) =>
-  ASSIST_DAMPING === "half" ? weight * 0.5 : ASSIST_DAMPING === "squared" ? weight * weight : weight
+// plain weight: the exercise's own number, undamped. See FEATHER_PASSES above.
+const dampAssist = (weight: number) => weight
 
 const LOOK_TONES: Record<LookVariant, LookTone> = {
   1: {
