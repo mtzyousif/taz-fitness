@@ -19,6 +19,7 @@
 import * as React from "react"
 import { CATALOGUE_EXERCISES } from "@/lib/taz/exercises-catalogue"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
+import { applyGripPose } from "@/lib/taz/grip-pose"
 import { OrbitControls } from "@react-three/drei"
 import * as THREE from "three"
 import { asset } from "@/lib/site"
@@ -29,6 +30,8 @@ import {
   type CameraPreset, type ClipSpec, type PropSpec,
 } from "@/lib/taz/anatomy-rig"
 import type { MuscleLayer } from "@/lib/taz/muscles"
+import { EQUIPMENT_BUCKETS } from "@/lib/taz/equipment-materials"
+import { BAR_PIECE, PLATE_PIECE, DUMBBELL_PIECE, machineForExercise } from "@/lib/taz/equipment-set"
 
 /* ------------------------------------------------------------------ look */
 
@@ -176,6 +179,17 @@ const TONE = LOOK_TONES[LOOK]
 
 /* ------------------------------------------------------------------ materials */
 
+/**
+ * One THREE material per palette bucket, built from the table the exporter also uses
+ * (lib/taz/equipment-materials.js). The GLB already carries these colours; the stage overrides
+ * them with these instances anyway, so a piece and the app's own primitive props cannot drift
+ * apart, and a palette change is one edit rather than a re-export.
+ */
+function equipmentMaterial(bucket: keyof typeof EQUIPMENT_BUCKETS) {
+  const spec = EQUIPMENT_BUCKETS[bucket]
+  return new THREE.MeshStandardMaterial({ color: spec.color, roughness: spec.roughness, metalness: spec.metalness })
+}
+
 const MATERIALS = {
   /** everything the movement does not work: the app's idle muscle tone, not the model's grey */
   neutral: new THREE.MeshStandardMaterial({ color: TONE.body, roughness: TONE.bodyRough, metalness: 0.02 }),
@@ -183,13 +197,19 @@ const MATERIALS = {
   primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow, depthTest: false }),
   /** the muscles that help */
   secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow, depthTest: false }),
-  steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
-  rubber: new THREE.MeshStandardMaterial({ color: "#4a5055", roughness: 0.58, metalness: 0.04 }),
+  // LOCAL TEST PATCH: the stage has no environment map, so metalness 0.8 had nothing to reflect
+  // and every steel prop rendered as flat near-black. 0.25 with a lighter base reads as metal.
+  steel: equipmentMaterial("steel"),
+  rubber: equipmentMaterial("rubber"),
   /** a weight plate. At phone size the near-black rubber read as a black disc stuck on the hand,
    *  so a plate is mid-grey metal: still a weight, but a shape the eye can name. */
-  plate: new THREE.MeshStandardMaterial({ color: "#8d8981", roughness: 0.42, metalness: 0.6 }),
+  plate: new THREE.MeshStandardMaterial({ color: "#a5a099", roughness: 0.5, metalness: 0.2 }),
   /** a bench pad or a foot plate: dark grey fabric instead of a hole in the stage */
-  pad: new THREE.MeshStandardMaterial({ color: "#5f5b55", roughness: 0.88, metalness: 0.03 }),
+  pad: equipmentMaterial("pad"),
+  /** the painted tube frame of a machine */
+  frame: equipmentMaterial("frame"),
+  /** the plastic surface a foot pushes against, lighter than rubber so it is not a hole */
+  footplate: equipmentMaterial("footplate"),
   band: new THREE.MeshStandardMaterial({ color: "#3ec6dd", roughness: 0.85, metalness: 0.0 }),
 } as const
 
@@ -654,6 +674,85 @@ function loadClip(slug: string): Promise<THREE.AnimationClip> {
   return promise
 }
 
+/* ------------------------------------------------------------------ equipment pieces */
+
+/**
+ * The equipment GLBs, loaded once each and cloned per use.
+ *
+ * They are separate files on purpose: a piece is built, licensed and replaced on its own, and the
+ * body file never changes when a machine does. Loading follows the clip - only the piece the
+ * movement needs is fetched, and the next movement that needs it gets the cached one.
+ */
+const piecePromises = new Map<string, Promise<THREE.Object3D>>()
+
+function loadPiece(id: string): Promise<THREE.Object3D> {
+  let promise = piecePromises.get(id)
+  if (!promise) {
+    promise = (async () => {
+      const loader = new GLTFLoader()
+      loader.setMeshoptDecoder(MeshoptDecoder)
+      const gltf = await loader.loadAsync(asset(`/equipment/${id}.glb`))
+      const root = gltf.scene
+      // the file carries the palette by bucket name; the stage's own instances win, so the props
+      // and the app's primitive equipment are the same materials rather than two greys
+      root.traverse((object) => {
+        const mesh = object as THREE.Mesh
+        if (!mesh.isMesh) return
+        const bucket = (mesh.material as THREE.Material | undefined)?.name as keyof typeof MATERIALS | undefined
+        if (bucket && MATERIALS[bucket]) mesh.material = MATERIALS[bucket]
+      })
+      return root
+    })().catch((error) => {
+      piecePromises.delete(id)
+      throw error
+    })
+    piecePromises.set(id, promise)
+  }
+  return promise
+}
+
+/**
+ * Turn a disc-shaped piece so the axis it spins on stands along +Y, centred on its own origin.
+ * A plate is modelled lying flat; on a bar its thin axis is the one the sleeve passes through.
+ */
+function alignThinAxis(object: THREE.Object3D): THREE.Object3D {
+  object.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(object)
+  const size = box.getSize(new THREE.Vector3())
+  const centre = box.getCenter(new THREE.Vector3())
+  const extents: ["x" | "y" | "z", number][] = [["x", size.x], ["y", size.y], ["z", size.z]]
+  extents.sort((a, b) => a[1] - b[1])
+  const thin = extents[0][0]
+  const holder = new THREE.Group()
+  object.position.copy(centre).multiplyScalar(-1)
+  holder.add(object)
+  if (thin === "x") holder.rotation.z = Math.PI / 2
+  else if (thin === "z") holder.rotation.x = Math.PI / 2
+  return holder
+}
+
+/**
+ * The loaded barbell, assembled once: the bar plus four plates on its sleeves, in the group's own
+ * frame where +Y is the shaft. It replaces the primitive bar when it arrives, and the primitive
+ * stays on screen until then so a slow phone never shows an empty-handed figure.
+ */
+function assembleBarbell(bar: THREE.Object3D, plate: THREE.Object3D): THREE.Group {
+  const assembly = new THREE.Group()
+  const shaft = bar.clone(true)
+  // GYM3D models the bar along +X; the prop group's own axis is +Y
+  shaft.rotation.z = Math.PI / 2
+  assembly.add(shaft)
+  // two plates a side, where a lifter loads them: on the sleeve, outboard of the collar
+  for (const side of [-1, 1]) {
+    for (const offset of [0.72, 0.775]) {
+      const disc = alignThinAxis(plate.clone(true))
+      disc.position.y = side * offset
+      assembly.add(disc)
+    }
+  }
+  return assembly
+}
+
 /* ------------------------------------------------------------------ highlight */
 
 /**
@@ -971,6 +1070,19 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
   const joint = spec.joint ? sanitize(spec.joint) : null
   const joints = (spec.joints ?? []).map(sanitize)
   const first = (lookup: JointLookup, name: string | null) => (name ? lookup(name) : null)
+  /**
+   * The palm point of the hand a joint names: half a palm along that hand's own wrist-to-knuckle
+   * line. human-muscle-rig calls this anchor palm_along - the axis of a handle runs through it -
+   * and the hand joint itself is the wrist, which is not where a hand holds anything.
+   */
+  const palmPoint = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3) => {
+    const side = name ? (/right/i.test(name) ? "r" : /left/i.test(name) ? "l" : null) : null
+    const palm = side ? lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`)) : null
+    if (!palm) return fallback
+    const along = palm.clone().sub(fallback)
+    if (along.lengthSq() < 1e-8) return fallback
+    return fallback.clone().addScaledVector(along.normalize(), 0.055)
+  }
 
   switch (spec.type) {
     case "bar": {
@@ -999,13 +1111,36 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
         collar.position.y = side * (sleeveOffset - 0.14)
         group.add(collar)
       }
+      // The real barbell, in the app's palette, replaces the primitives as soon as its two files
+      // arrive. The primitives stay underneath until then, so a slow phone never shows an
+      // empty-handed figure, and they are only hidden, never removed: the fallback is one line
+      // away if a piece fails to load.
+      Promise.all([loadPiece(BAR_PIECE), loadPiece(PLATE_PIECE)])
+        .then(([bar, plate]) => {
+          const assembly = assembleBarbell(bar, plate)
+          assembly.traverse((child) => {
+            // cloned from the cached template: the geometry is shared, so this group must never
+            // dispose it or the next movement would draw nothing
+            if ((child as THREE.Mesh).isMesh) child.userData.shared = true
+          })
+          for (const child of group.children) child.visible = false
+          group.add(assembly)
+        })
+        .catch(() => {
+          // the primitive bar is a complete barbell; a missing piece is not worth a broken stage
+        })
       return {
         key,
         object: group,
         update(lookup) {
-          const p1 = first(lookup, joints[0] ?? null) ?? a
-          const p2 = first(lookup, joints[1] ?? null) ?? b
-          if (!p1 || !p2) return
+          const handA = first(lookup, joints[0] ?? null) ?? a
+          const handB = first(lookup, joints[1] ?? null) ?? b
+          if (!handA || !handB) return
+          // A bar drawn between the wrist joints sits behind the hand and reads as passing through
+          // it. Both ends move to the palm points, so the shaft runs through the two palms - the
+          // palm_along anchor - and the fingers close over the near side of it.
+          const p1 = palmPoint(lookup, joints[0] ?? null, handA)
+          const p2 = palmPoint(lookup, joints[1] ?? null, handB)
           const direction = new THREE.Vector3().subVectors(p2, p1)
           if (direction.lengthSq() < 1e-8) return
           group.position.copy(p1).addScaledVector(direction, 0.5)
@@ -1019,7 +1154,7 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
         dispose() {
           group.traverse((child) => {
             const mesh = child as THREE.Mesh
-            if (mesh.isMesh) mesh.geometry.dispose()
+            if (mesh.isMesh && !mesh.userData.shared) mesh.geometry.dispose()
           })
         },
       }
@@ -1052,6 +1187,13 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       plateA.position.x = length / 2 - endThickness / 2
       plateB.position.x = -(length / 2 - endThickness / 2)
       group.add(shaft, plateA, plateB)
+      // the real dumbbell, in the app's palette, replaces the primitives once it arrives
+      Promise.all([loadPiece(DUMBBELL_PIECE)]).then(([template]) => {
+        const piece = template.clone(true)
+        piece.traverse((child) => { if ((child as THREE.Mesh).isMesh) child.userData.shared = true })
+        for (const child of group.children) child.visible = false
+        group.add(piece)
+      }).catch(() => { /* the primitive dumbbell is a complete dumbbell */ })
       const world = new THREE.Quaternion()
       // The hand joint is the wrist, not the grip: a weight placed there sits on the forearm.
       // The grip point is the palm, halfway between the wrist and the base of the index finger.
@@ -1237,6 +1379,51 @@ function Equipment({ scene, props, clipSlug }: { scene: THREE.Object3D; props: P
   return <>{handles.map((handle) => <primitive key={handle.key} object={handle.object} />)}</>
 }
 
+/**
+ * The machine a movement is performed on, standing where lib/taz/equipment-set.js puts it, and
+ * reporting its world box upward so the camera can fit it.
+ */
+function MachinePiece({
+  piece, onBox,
+}: {
+  piece: { id: string; placement: { position: number[]; yaw: number } }
+  onBox: (box: THREE.Box3 | null) => void
+}) {
+  const [object, setObject] = React.useState<THREE.Object3D | null>(null)
+
+  React.useEffect(() => {
+    let alive = true
+    loadPiece(piece.id)
+      .then((template) => {
+        if (!alive) return
+        const instance = template.clone(true)
+        const [x, y, z] = piece.placement.position
+        instance.position.set(x, y, z)
+        instance.rotation.y = piece.placement.yaw
+        instance.updateMatrixWorld(true)
+        setObject(instance)
+      })
+      .catch((error: unknown) => {
+        // a missing machine must never take the figure down with it: the movement still plays
+        console.error(`anatomy viewer: equipment ${piece.id} failed to load:`, error)
+      })
+    return () => {
+      alive = false
+    }
+  }, [piece.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  React.useEffect(() => {
+    if (!object) {
+      onBox(null)
+      return
+    }
+    onBox(new THREE.Box3().setFromObject(object))
+    return () => onBox(null)
+  }, [object]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return object ? <primitive object={object} /> : null
+}
+
 /* ------------------------------------------------------------------ scene */
 
 export type Framing = { center: [number, number, number]; radius: number; top: number; bottom: number; halfWidth: number; minX: number; maxX: number; minZ: number; maxZ: number }
@@ -1286,6 +1473,7 @@ function measureEnvelope(
   duration: number,
   props: PropSpec[] | undefined,
   floor: Framing | null,
+  machine: THREE.Box3 | null = null,
 ): Framing | null {
   const box = new THREE.Box3()
   const point = new THREE.Vector3()
@@ -1327,18 +1515,17 @@ function measureEnvelope(
   }
   const boneHeight = Math.max(box.max.y - box.min.y, 0.2)
   box.max.y += boneHeight * 0.1
+  // The machine profile. A leg press is 1.78 x 2.42 m against a 1.75 m figure: framed on the figure
+  // alone, only 0.7 m of the machine falls inside the card and it reads as floating bars; framed on
+  // the machine, the figure drops to 133 px of a 269 px stage but the movement is legible. So the
+  // whole machine is fitted on machine movements only, and free weights keep the figure's size.
+  if (machine && !machine.isEmpty()) box.union(machine)
   // the equipment: a bar reaches half its length past the hands, a dumbbell half its own length,
   // a bench is a slab under the body
-  let pad = 0
-  for (const spec of props ?? []) {
-    if (spec.type === "bar") pad = Math.max(pad, (spec.length ?? 2) / 2)
-    else if (spec.type === "dumbbell" || spec.type === "kettlebell") pad = Math.max(pad, (spec.length ?? 0.32) / 2)
-    else if (spec.type === "box" || spec.type === "slab") pad = Math.max(pad, 0.3)
-  }
-  box.min.x -= pad * 0.5
-  box.max.x += pad * 0.5
-  box.min.z -= pad * 0.5
-  box.max.z += pad * 0.5
+  // LOCAL TEST PATCH (not for commit): the frame fits the figure, and the equipment is allowed to
+  // run past the edge of the stage. A 2.2 m bar is wider than the phone stage and should be: the
+  // exercise is the figure, not the object. Framing the bar cost the figure a third of its height
+  // (159 px against 236 px on a 269 px stage, measured 29 Dec).
   const sphere = box.getBoundingSphere(new THREE.Sphere())
   return {
     center: [sphere.center.x, sphere.center.y, sphere.center.z],
@@ -1361,6 +1548,10 @@ type RigSceneProps = {
   secondary: MuscleLayer[]
   showSkeleton: boolean
   skinOpacity: number
+  /** the machine this movement is performed on, in world space, once it has loaded */
+  machine?: THREE.Box3 | null
+  /** a machine carries its own bar, cable and stack, so the clip's primitive props stand down */
+  hideProps?: boolean
   onClip?: (spec: ClipSpec | null) => void
   onClipError?: (message: string) => void
   onFraming?: (framing: Framing) => void
@@ -1368,7 +1559,7 @@ type RigSceneProps = {
 }
 
 function RigScene({
-  scene, view, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, skinOpacity, onClip, onClipError, onFraming, progressRef,
+  scene, view, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, skinOpacity, machine = null, hideProps = false, onClip, onClipError, onFraming, progressRef,
 }: RigSceneProps) {
   const mixer = React.useMemo(() => new THREE.AnimationMixer(scene), [scene])
   const action = React.useRef<THREE.AnimationAction | null>(null)
@@ -1376,6 +1567,20 @@ function RigScene({
   // measured once, before any clip is applied, so it is the body's own extent
   const restRef = React.useRef<Framing | null>(null)
   const lastReported = React.useRef(-1)
+  const gripDirty = React.useRef(true)
+  // ?grip=off shoots the before frame: the same clip with the hands exactly as the animation made them
+  const GRIP_ON = React.useMemo(() => {
+    if (typeof window === "undefined") return true
+    return new URLSearchParams(window.location.search).get("grip") !== "off"
+  }, [])
+  // ?wf=<deg>&wr=<deg> overrides the authored wrist for a test sweep; nothing else reads it
+  const GRIP_OVERRIDE = React.useMemo<{ flex: number; roll: number } | null>(() => {
+    if (typeof window === "undefined") return null
+    const q = new URLSearchParams(window.location.search)
+    const f = q.get("wf")
+    if (f === null) return null
+    return { flex: Number(f), roll: Number(q.get("wr") ?? 0) }
+  }, [])
   const [props, setProps] = React.useState<PropSpec[] | undefined>(undefined)
 
   const primaryKey = primary.join(",")
@@ -1426,7 +1631,8 @@ function RigScene({
         setProps(clipSpec.props)
         onClip?.(clipSpec)
         mixer.update(0)
-        const framing = measureEnvelope(scene, mixer, next, duration.current, clipSpec.props, restRef.current)
+        gripDirty.current = true
+        const framing = measureEnvelope(scene, mixer, next, duration.current, clipSpec.props, restRef.current, machine)
           ?? measureFraming(scene)
         if (framing) onFraming?.(framing)
       })
@@ -1441,12 +1647,30 @@ function RigScene({
     }
   }, [mixer, clipSlug, startAt]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The machine arrives after the clip does, so the envelope is measured again when it lands - and
+  // only then: re-running the clip effect would restart the animation under the user.
+  React.useEffect(() => {
+    const current = action.current
+    if (!current || !machine || machine.isEmpty()) return
+    const framing = measureEnvelope(scene, mixer, current, duration.current, props, restRef.current, machine)
+    if (framing) onFraming?.(framing)
+  }, [machine, mixer, scene]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useFrame((_, delta) => {
     const current = action.current
     if (!current) return
     // software rendering can hand us a very long frame; never let the clip jump
     const step = Math.min(delta, 0.05) * (playing ? (slow ? 0.5 : 1) : 0)
-    if (step > 0) mixer.update(step)
+    if (step > 0) {
+      mixer.update(step)
+      gripDirty.current = true
+    }
+    // The grip is a static pose in the hand's own frame, applied after the mixer, once per pose the
+    // mixer produced - so a paused frame still shows the grip and a playing one never doubles it.
+    if (gripDirty.current) {
+      applyGripPose(scene, clipSlug ?? null, GRIP_ON, GRIP_OVERRIDE)
+      gripDirty.current = false
+    }
     const bar = progressRef?.current
     if (bar) {
       const fraction = Math.min(current.time / duration.current, 1)
@@ -1463,7 +1687,10 @@ function RigScene({
   // a barbell seen end-on is a plate the size of the torso, sitting on the shoulder like a hole in
   // the figure. In the side camera the equipment simply does not exist.
   if (view === "side") return null
-  return <Equipment scene={scene} props={props} clipSlug={clipSlug} />
+  // A machine movement's equipment is the machine. The clip's primitive props were authored
+  // against stand-ins, so on a machine movement they draw a barbell with plates hanging in the
+  // middle of a lat pulldown - the machine already carries its own bar, cable and stack.
+  return <Equipment scene={scene} props={hideProps ? [] : props} clipSlug={clipSlug} />
 }
 
 /* ------------------------------------------------------------------ camera */
@@ -1581,6 +1808,9 @@ export function AnatomyViewer({
   const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; duration: number } | null>(null)
   const [framing, setFraming] = React.useState<Framing | null>(null)
   const [clipError, setClipError] = React.useState<string | null>(null)
+  // the machine this movement is performed on, if any: its class decides the camera profile
+  const machine = React.useMemo(() => machineForExercise(exerciseId), [exerciseId])
+  const [machineBox, setMachineBox] = React.useState<THREE.Box3 | null>(null)
   const controls = React.useRef<any>(null)
   const progress = React.useRef<HTMLDivElement | null>(null)
   const onErrorRef = React.useRef(onError)
@@ -1653,6 +1883,7 @@ export function AnatomyViewer({
         />
         <CameraRig view={view} zoom={zoom} framing={framing} controls={controls} />
         {scene && <primitive object={scene} />}
+        {machine && <MachinePiece piece={machine} onBox={setMachineBox} />}
         {scene && (
           <RigScene
             scene={scene}
@@ -1665,6 +1896,8 @@ export function AnatomyViewer({
             secondary={secondary}
             showSkeleton={showSkeleton}
             skinOpacity={skinOpacity}
+            machine={machine && machine.klass === "machine" ? machineBox : null}
+            hideProps={machine?.klass === "machine"}
             onClip={handleClip}
             onClipError={setClipError}
             onFraming={setFraming}

@@ -1,0 +1,44 @@
+{
+  "id": "iso-bench-press",
+  "kind": "machine",
+  "grip": {},
+  "contact": {
+    "floor": {
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "mount": {
+    "seat": {
+      "point": [
+        0,
+        0.98,
+        0.05
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.43,
+        0.61
+      ]
+    }
+  },
+  "measured": {
+    "overall": [
+      1.7,
+      1.83,
+      1.22
+    ]
+  }
+}

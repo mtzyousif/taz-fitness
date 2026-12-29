@@ -1,0 +1,45 @@
+{
+  "id": "leg-press-45",
+  "kind": "machine",
+  "grip": {},
+  "contact": {
+    "floor": {
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "mount": {
+    "seat": {
+      "point": [
+        0,
+        0.55,
+        0.68
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.3,
+        0.94
+      ]
+    }
+  },
+  "note": "Not wired: the leg-press clip's pose (hips 0.42 m, feet 0.55 m forward and 0.92 m up) does not sit in a 2.42 m machine. That is clip work, not placement work.",
+  "measured": {
+    "overall": [
+      1.65,
+      1.8,
+      2.41
+    ]
+  }
+}

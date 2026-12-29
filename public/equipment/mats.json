@@ -1,0 +1,45 @@
+{
+  "id": "mats",
+  "kind": "mat",
+  "grip": {},
+  "contact": {
+    "floor": {
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "mount": {
+    "deck": {
+      "point": [
+        0,
+        0.05,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.82,
+        0.71
+      ]
+    }
+  },
+  "note": "This piece is a stacked mat rack rather than a single mat; it is vendored for the deck, not for the stack.",
+  "measured": {
+    "overall": [
+      0.82,
+      1.91,
+      0.71
+    ]
+  }
+}

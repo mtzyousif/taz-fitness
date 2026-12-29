@@ -1,0 +1,45 @@
+{
+  "id": "adjustable-bench",
+  "kind": "bench",
+  "grip": {},
+  "contact": {
+    "floor": {
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "mount": {
+    "seat": {
+      "point": [
+        0,
+        0.65,
+        0.11
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.3,
+        1
+      ]
+    }
+  },
+  "note": "The pad rises to 0.98 m at the incline; the mount point is the pad's centre at its own angle.",
+  "measured": {
+    "overall": [
+      0.63,
+      0.98,
+      1.3
+    ]
+  }
+}
