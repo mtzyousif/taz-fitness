@@ -218,3 +218,44 @@ the axial term was added in metres, so 20 mm became 0.02 mm.
   bone axis while the arm's ring is 31-50 mm in radius: on the narrow side there is a ~14 mm gap
   between the arm's surface and the cuff's wall. Closing that needs either a flared wrist or a
   re-seated sleeve, both of which are geometry decisions, not parameter tuning.
+
+### 19:47 STEP 2 STARTED: the grip is blocked on the re-weight, and here is the number
+`grip.py` builds the grip pose on the rig's bones (88/100/65 flexion at proximal/middle/distal,
+thumb abducted 40, all about the MCP-row axis), skins the mesh, places a 28 mm bar on the axis
+through the MCP row, solves the bar offset along the palm normal so the fingertips meet it, and
+measures each fingertip against the bar's surface. It runs and it renders - but the mesh does not
+follow the finger bones, so the grip is not testable yet.
+
+Measured on body.step4.glb, left hand, the total skin weight of each digit's own vertices on that
+digit's own phalanx chain:
+| digit | vertices | weight on its own chain | what it is bound to instead |
+|---|---|---|---|
+| index (mapped 2) | 89 | **0.0 %** | thumb distal 42 %, thumb proximal 32 %, middle phalanx 15 % |
+| middle (3) | 127 | **0.0 %** | thumb distal 55 %, thumb proximal 24 %, LeftThumb 12 % |
+| ring (4) | 126 | **0.0 %** | thumb distal 66 %, thumb proximal 20 %, LeftThumb 12 % |
+| little (mapped 5) | 123 | **4.8 %** | thumb distal 59 %, thumb proximal 23 %, LeftThumb 13 % |
+| thumb (1) | 64 | 100 % | - |
+The palm's 424 vertices are the same story: LeftThumb 346, thumb proximal 307, thumb distal 257,
+LeftHand 207. So the whole hand is bound to the thumb chain, which is exactly the defect run 1
+recorded ("three of the four fingers carry zero skin weight on any phalanx, and the vertices that do
+carry weight on the fingers are bound to the thumb chain") and it was never fixed. Posing the finger
+bones therefore moves nothing; the fingers follow the thumb.
+This is the reason the hands never sat on the bar, and it is stage D of the original protocol, not a
+grip problem. Order is fixed by the protocol itself: re-weight first, then pose.
+
+### Re-weight plan (next run, in this order)
+1. Segment the hand region by DIGIT, not by proximity: `lm3.hand_frame_mesh` already returns
+   `digits` per vertex, and the 2/5 labels are swapped relative to the bones - match mesh tips to
+   bone tips (direct 261 mm vs swapped 83 mm) and use the swap.
+2. Per vertex, assign weights over that digit's own chain plus the wrist, by distance to the bone
+   segments with a Gaussian sigma ~18 mm (`stage.reweight` already does exactly this and is in the
+   repo), then 3 smoothing passes over the 9 nearest neighbours, top 4, normalise.
+3. Metacarpals and palm to the wrist + carpal + metacarpal bones only, never the phalanges.
+4. Validate on the exported GLB reimported: every digit's own-chain weight >= 90 per cent, thumb
+   stays 100, weight sums exact, and the rest pose unchanged to 0.0005 mm.
+5. Then run `grip.py` again: it is ready, and it reports the fingertip-to-bar distance for the five
+   grip checks (penetration <= 1 mm, hover <= 3 mm at each fingertip and the palm contact).
+
+The 2/5 swap is worth knowing generally: `digit_bone_names` builds chains index..little, and the
+kmeans ordering in `lm3` labels them by angle, so mesh digit 2 is the little finger and mesh digit 5
+is the index. Any earlier per-digit number in this handoff that used the raw labels has them swapped.
