@@ -123,9 +123,55 @@ that same fault. If a fixed offset appears anywhere in the placement path, it is
 The goblet is a prop with an anchor like any other. Building it as a special case makes the
 second prop cost as much as the first.
 
-### Solve at authoring time, not at play time
+### Three stages: authored clip, equipment adaptation, finger solve at runtime
 
-The grip is baked, not solved per frame: the app plays authored clips and the equipment set is
-finite, so a grip authored once per (prop, clip) costs nothing at runtime, while a runtime solve
-means testing the prop's faces against skinned finger skin every frame on a mid-range phone.
-The runtime solver is an authoring tool.
+Superseded decision (the earlier note here said the grip is baked; that is reversed). The
+split is by ownership, and each stage owns one thing:
+
+1. **The exercise clip owns the wrist trajectory, the palm orientation and the hand approach.**
+   Authored once, baked as any animation is.
+2. **The equipment owns the grip geometry** — the anchor, the axis, the radius, the contact
+   surface. `grip.primary` / `grip.secondary` in the sidecar, as above.
+3. **The runtime owns the finger articulation and the collision correction** — the finger
+   solver, cached per prop and per material wrist change rather than run every frame.
+
+Why not bake the fingers: a baked curl floats, penetrates or over-closes when the handle
+diameter changes; baked palm contact points go wrong when the prop's dimensions change; a
+baked grip is not retarget-safe, because the curl and the wrist offsets change with the rig.
+We are adopting an equipment set with several handle diameters and reusing one clip across
+them. The same clip solved on a 74 mm and an 88.8 mm bell gives four fingers on contact in
+each, with no re-authoring: that is the case for the runtime stage.
+
+Cost is bounded: fifteen bones per hand against one prop's grip geometry, about 0.55 s per
+solve in Node on our rig, cached. A full-body solve or a per-frame pass over a 100k-face prop
+would be the reason to bake; that is not what this is.
+
+### Seating a goblet, in human-muscle-rig's own vocabulary
+
+Their `meta.anchors` already carries the places a hand holds things: `palm_r` / `palm_l` with
+an offset in the hand joint's frame, `along` (the line of the hand a bar or a ring's tube lies
+along) and `back` (out of the back of the hand), unit vectors in the rest pose that turn with
+the joint. Their clip `holds` are `line`, `plane`, `pin` and `body`.
+
+A handle is their existing vocabulary: the prop's axis is `along`, through the anchor point.
+
+A bell has no hold kind of its own, and it does not need a new frame — one derived axis on
+their anchor covers it:
+
+    axis   = normalize(cross(along, back))
+    centre = anchor point - back * (radius + clearance)
+
+`axis: "palm_along"` and `axis: "palm_cross"` in the sidecar name the two cases. The app
+derives the rest; the sidecar carries the dimensions.
+
+### The grip solver
+
+`lib/anatomy/meshgrip/` is MeshGrip (MIT, vendored unmodified, attribution in `NOTICE` and on
+the credits screen). We call `poseHand` with the `wrap` (cup) recipe and read its per-joint
+local quaternions and its fit report.
+
+Open item: **the thumb does not yet oppose.** On the bell it stops at its joint limit rather
+than on contact (`stops.thumb = ["limit","limit"]`, identical bends at two different radii).
+A limit is a failure even when the frame reads well: it hides a bad seat. The fix is a
+thumb-specific aim that brings the thumb round the far side of the bell and stops it on the
+surface.
