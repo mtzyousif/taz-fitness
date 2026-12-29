@@ -176,3 +176,27 @@ Consequences: it is a topology defect in the mesh, not a deformation. The muscle
 it (it only moves vertices), the translucent shell is not involved (the shelf is opaque skin), and no
 camera or lighting change removes it. Closing it means rebuilding the arm-to-torso join across gaps
 of up to 264 mm - not a weld. It is a strong argument for a body that is one continuous surface.
+
+### The bury experiment (measured, failed)
+
+Attempt: pull every arm-driven boundary vertex 4 mm toward the midline. Positions only, vertex
+count unchanged at 12,010, gate 13 of 13.
+
+Reach: 2,788 edges carry a single triangle in index space. These are the island boundaries - they
+look welded in position space because the duplicated vertices sit at the same coordinates. Of those
+edges, 1,366 vertices are driven by an arm bone (arm, hand, finger, thumb, clavicle, humerus,
+radius, ulna). All 1,366 moved.
+
+Result: the shelf is still there in the goblet squat at 390 CSS px. The deltoid plate is marginally
+less proud and its hard bottom edge is unchanged. The edge is not what is visible; the visible
+surface is the arm island's outer sheet standing proud of the torso, so burying the rim only tucks
+the rim under the chest.
+
+Second finding from the same render: changing vertex positions re-frames the camera. measureFraming
+fits to the model's bounds, so burying 1,366 vertices changed the bounds and the "after" frame is
+larger than the "before". Any before/after pair taken with the auto-fit camera is not like for
+like; the camera must be pinned for a position edit to be judged.
+
+The cheap edit that would plausibly work is a shrink - move the whole arm island in toward the
+arm's own axis - which changes arm thickness and therefore the muscle highlight and the grip. Not
+done; it needs an explicit decision.
