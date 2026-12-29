@@ -115,6 +115,34 @@ and would drag the share-alike obligation back in.
    matters was settled by looking at a render, and twice the numbers were
    confidently right about the wrong thing.
 
+## Two palettes, and the 3D one could not show the thing it exists to show
+
+Recorded because a cold pick-up would otherwise re-litigate it from scratch.
+
+The app has two surfaces that draw muscles and for a long time they carried two
+different palettes. `app/anatomy-tokens.css` is the single home: `--muscle-primary`
+is `--red-600` (#e02318) and `--muscle-secondary` is `--blue-500` (#38a3ff), with a
+comment stating the requirement - the pair must separate in lightness as well as
+hue so it survives greyscale and red-green deficiency. The 2D figure and its legend
+read those tokens directly.
+
+The 3D viewer did not. It built its own highlight materials from a module-scope
+literal, `HIGHLIGHT = { primary: "#d9704c", secondary: "#d18b5c" }`, and both of
+those are warm clays. On the body the working muscle and the assisting muscle came
+out nearly the same colour, so the one thing the highlight exists to show - which
+muscle works and which helps - was not legible. Nothing failed: the release gate
+`tools/check-anatomy-palette.mjs` only policed colour literals inside
+`app/anatomy*.css` and skipped `.tsx` on purpose, and `tools/gate.mjs` has no
+palette rule at all. Four comments (in the viewer, the screen, and NOTICE) said
+"amber", which the code never used, so the words pointed away from the defect too.
+
+Fixed on branch `fix/3d-viewer-palette`: `HIGHLIGHT` now carries the token values,
+and the palette gate grew the half that was missing - it resolves
+`--muscle-primary` and `--muscle-secondary` through their aliases and fails if the
+viewer's literal differs, verified in both directions. The comments now describe
+what the code does. If a future renderer needs the tokens at module scope, the
+pattern to copy is that check, not a second hand-copied pair.
+
 ## Where the tools are
 
 - `tools/harness/` renders the old body with a chosen map: `oldbody.html?map=bin`
