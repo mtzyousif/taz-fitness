@@ -198,3 +198,16 @@ concluding the app is missing something.
 
 The same lesson cost the pronation sweep its evidence: +90 was chosen from frames in which the bar
 could not be seen, so it was chosen blind. Re-tune it in a quarter view where the bar is visible.
+
+## Rule 14: a prop anchored to the torso cannot be in both hands
+
+The goblet squat's dumbbell is anchored to `Spine1` in the clip's props. Measured on the posed clip
+at three frames, the palms are 0.138 m apart and each palm is 0.270 m from that spine node, so the
+bell's centre sits 0.261 m behind the midpoint between the palms: it renders at the chest and only
+the near hand reaches it, whatever the fingers do. The authored curl and the pronation offset both
+apply correctly in that frame and neither can fix it - the hand is not the problem, the anchor is.
+
+What it needs: the dumbbell anchored between the palms the way the barbell is anchored between
+`LeftHand` and `RightHand`, which is a one-line change in the clip's props plus a small change in the
+viewer to place a single-hand prop between two joints. Until that is decided, the goblet squat is not
+a frame that shows a two-handed grip.
