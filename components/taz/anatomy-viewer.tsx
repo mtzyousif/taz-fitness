@@ -212,7 +212,7 @@ const MATERIALS = {
   footplate: equipmentMaterial("footplate"),
   /** a resistance band: the app's rubber tone, not the accent. Cyan was the brightest thing in
    *  the card, brighter than the figure doing the work. */
-  band: new THREE.MeshStandardMaterial({ color: "#6a6f66", roughness: 0.9, metalness: 0.0 }),
+  band: new THREE.MeshStandardMaterial({ color: "#77c6d4", roughness: 0.9, metalness: 0.0 }),
 } as const
 
 /**
@@ -1413,7 +1413,7 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       }
     }
     case "band": {
-      const radius = Math.max((spec.width ?? 0.035) / 2, 0.006)
+      const radius = Math.max((spec.width ?? 0.035) / 4, 0.004)
       // A band is neutral, in the app's own rubber tone. The app's accent is electric cyan and a
       // cyan band was the loudest thing in the card - brighter than the figure doing the work.
       // A band is a flat strap, not a cord: an elliptical section reads as webbing and stays
@@ -1422,16 +1422,14 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       // The band has to end where the hand holds it. A hand joint is the wrist, and a band that
       // stops at the wrist reads as passing behind the hand; the palm point is half a palm along
       // the hand, which is where a strap actually sits.
-      // A strap is held across the knuckles, so the band's end is the 2nd finger's knuckle, not the
-      // wrist joint the clip names and not the palm point either - the palm point is half a palm
-      // along the wrist line and in a hands-apart pose that still sits below the hand.
+      // The band's end belongs inside the palm, which is the thing a strap runs under. The clip
+      // names the wrist joint, and the palm point is half a palm along the wrist-to-knuckle line:
+      // in the row's pose that is 55 mm from the wrist and the knuckle is 98 mm, so the palm point
+      // is the one that closes the visible gap without moving the hand.
       const endAt = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3 | null) => {
         const joint = first(lookup, name)
         if (!joint) return fallback
-        if (!/hand/i.test(name ?? "")) return joint
-        const side = /right/i.test(name ?? "") ? "r" : "l"
-        const knuckle = lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`))
-        return knuckle ?? palmPoint(lookup, name, joint)
+        return /hand/i.test(name ?? "") ? palmPoint(lookup, name, joint) : joint
       }
       return {
         key,

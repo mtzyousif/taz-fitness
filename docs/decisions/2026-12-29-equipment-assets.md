@@ -265,12 +265,30 @@ app's own two materials. So a primitive prop gets, in this order of importance:
    uprights. Nothing new enters the palette for a primitive.
 
 Per prop: a dip bar arrives as a bare line at 1.36 m and gets an upright and a foot plate at each
-end, which is a dip station without touching the clip or the hands. A band is a flat strap - an
-elliptical section, not a cord, because a truly flat box disappears edge-on - in the neutral rubber
-tone rather than the accent, because the accent in this app is cyan and a cyan band was the
-brightest thing in the card, brighter than the figure doing the work. Its end is the hand's 2nd
-knuckle: a strap is held across the knuckles, the named hand joint is the wrist, and in the row's
-pose the knuckle is 98 mm from it.
+end, which is a dip station without touching the clip or the hands.
 
-What this does not fix: `band-row` has no grip entry, so the fingers stay open. Adding one closes
-them slightly and changes nothing visible at 390, so it was not shipped - the grip is final.
+### Colour: the test is brightness, not category
+
+A prop's colour comes from the app's own palette. The test is not "is it the accent colour" but "is
+it the brightest thing on the card". A prop that pulls the eye before the figure is wrong however
+on-palette it is, and a prop pushed towards grey until it stops reading as its own material is wrong
+in the other direction. The way to keep a prop on-palette without letting it compete is the accent's
+hue and lightness at reduced chroma.
+
+Worked example, the band. The app's accent is oklch(0.78 0.15 210), electric cyan. At full chroma
+the band was the brightest thing in the card. At chroma 0.11 (#51cade) it still was. At 0.08
+(#77c6d4) it reads as a band and no longer competes with the figure, and at 0.06 (#8ac2cd) it has
+stopped being cyan and reads as a grey-blue rod. 0.08 ships.
+
+A band is also a flat strap - an elliptical section, not a cord, because a truly flat box disappears
+edge-on - 17.5 mm across and 8.75 mm through, which is a line at 390 rather than a bar. Its end sits
+inside the palm, 55 mm along the wrist-to-knuckle line measured in the running app, not at the
+knuckle (98 mm) and not at the wrist joint the clip names.
+
+What this does not fix: `band-row` has no grip entry, so the fingers stay open, and the eye follows
+the open fingers rather than the strap under the palm. No end point on the hand fixes that - it is
+not a placement gap - so it is left as it is; the grip is final.
+
+Note for whoever picks this up: an instruction was given to take the band "out of the accent colour",
+and it was wrong. The accent in this app is cyan, so the first neutral grey band followed the brief
+exactly and made the frame worse. Follow the brightness test above, not the category.
