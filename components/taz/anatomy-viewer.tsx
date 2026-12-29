@@ -79,6 +79,9 @@ let EXERCISE_WEIGHTS: Record<string, number> = {}
  * gives it. "raw" is the catalogue's own number, "half" and "squared" damp it. The comparison
  * image renders these side by side; his answer is a one-line change here.
  */
+/** Laplacian passes over the painted field, after the bake's majority smoothing. */
+const FEATHER_PASSES = 3
+
 const ASSIST_DAMPING = (typeof window !== "undefined" && window.localStorage.getItem("taz.damp")) || "raw"
 const dampAssist = (weight: number) =>
   ASSIST_DAMPING === "half" ? weight * 0.5 : ASSIST_DAMPING === "squared" ? weight * weight : weight
@@ -436,6 +439,23 @@ function paintFlatMask(shell: THREE.Mesh) {
   attribute.needsUpdate = true
 }
 
+/** one-ring adjacency of the shell, built once and kept on the mesh */
+function shellRing(shell: THREE.Mesh): number[][] {
+  const cached = shell.userData.ring as number[][] | undefined
+  if (cached) return cached
+  const position = shell.geometry.getAttribute("position")
+  const index = shell.geometry.getIndex()
+  const ring: number[][] = Array.from({ length: position.count }, () => [])
+  if (index) {
+    for (let t = 0; t < index.count; t += 3) {
+      const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2)
+      ring[a].push(b, c); ring[b].push(a, c); ring[c].push(a, b)
+    }
+  }
+  shell.userData.ring = ring
+  return ring
+}
+
 const SHELL_BODY = new THREE.Color()
 const SHELL_TARGET = new THREE.Color()
 const SHELL_ASSIST = new THREE.Color()
@@ -456,7 +476,10 @@ function paintShell(
   SHELL_TARGET.set(TONE.primary)
   SHELL_ASSIST.set(TONE.secondary)
   const { r, g, b } = SHELL_BODY
-  for (let i = 0; i < mask.layer.length; i++) {
+  const count = mask.layer.length
+  const targetField = new Float32Array(count)
+  const assistField = new Float32Array(count)
+  for (let i = 0; i < count; i++) {
     // Two accumulators: how much of the target colour this vertex carries and how much of the
     // assisting colour. Both are the sum over the three influences of the influence weight times
     // the exercise's own weight for that layer, so a vertex split between quads (0.4) and glutes
@@ -472,12 +495,33 @@ function paintShell(
       if (primary.has(name as MuscleLayer)) target += influence * exerciseWeight
       else if (secondary.has(name as MuscleLayer)) assist += influence * dampAssist(exerciseWeight)
     }
-    target = Math.min(1, target)
-    assist = Math.min(1, assist)
+    targetField[i] = Math.min(1, target)
+    assistField[i] = Math.min(1, assist)
+  }
+
+  // Laplacian passes on the field itself, after the bake's majority smoothing. The bake decides
+  // WHICH muscle a vertex belongs to; these passes decide how the colour crosses from one to the
+  // next, which is what turns the hard stripe at the top of the thigh into a transition.
+  const ring = shellRing(shell)
+  for (let pass = 0; pass < FEATHER_PASSES && ring.length; pass++) {
+    for (const field of [targetField, assistField]) {
+      const next = new Float32Array(field)
+      for (let i = 0; i < count; i++) {
+        const neighbours = ring[i]
+        if (!neighbours.length) continue
+        let sum = field[i] * 2
+        for (const j of neighbours) sum += field[j]
+        next[i] = sum / (2 + neighbours.length)
+      }
+      field.set(next)
+    }
+  }
+
+  for (let i = 0; i < count; i++) {
     const at = i * 3
-    array[at] = r + (SHELL_TARGET.r - r) * target + (SHELL_ASSIST.r - r) * assist
-    array[at + 1] = g + (SHELL_TARGET.g - g) * target + (SHELL_ASSIST.g - g) * assist
-    array[at + 2] = b + (SHELL_TARGET.b - b) * target + (SHELL_ASSIST.b - b) * assist
+    array[at] = r + (SHELL_TARGET.r - r) * targetField[i] + (SHELL_ASSIST.r - r) * assistField[i]
+    array[at + 1] = g + (SHELL_TARGET.g - g) * targetField[i] + (SHELL_ASSIST.g - g) * assistField[i]
+    array[at + 2] = b + (SHELL_TARGET.b - b) * targetField[i] + (SHELL_ASSIST.b - b) * assistField[i]
   }
   attribute.needsUpdate = true
 }
