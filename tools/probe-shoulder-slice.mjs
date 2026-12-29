@@ -34,6 +34,18 @@ const islName = new Map(); let ii = 0
 for (const [r, v] of [...islands].sort((a, b) => b[1].length - a[1].length)) islName.set(r, "I" + (ii++) + "(" + v.length + ")")
 let armRoot = null
 for (const [r, v] of islands) if (v.length === 441 && v.some((x) => pos.getX(x) * sign > 0.2)) armRoot = r
+// an explicit point highlights whichever island owns the nearest vertex to it, so the same probe
+// can be pointed at the elbow, the hip, the knee or the neck
+const point = process.argv[4] ? process.argv[4].split(",").map(Number) : null
+if (point) {
+  let best = Infinity, bestIsland = null
+  for (let v = 0; v < pos.count; v++) {
+    const d = (pos.getX(v) - point[0]) ** 2 + (pos.getY(v) - point[1]) ** 2 + (pos.getZ(v) - point[2]) ** 2
+    if (d < best) { best = d; bestIsland = islandOf[v] }
+  }
+  armRoot = bestIsland
+  console.log(`highlighting the island nearest ${point.join(",")}: ${islName.get(armRoot)}`)
+}
 
 const segments = []
 for (let t = 0; t < index.count; t += 3) {

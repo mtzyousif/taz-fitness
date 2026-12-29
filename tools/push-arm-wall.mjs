@@ -37,6 +37,7 @@ const fadeIn = Number(arg("fade-in", "0.035"))
 const fadeOut = Number(arg("fade-out", "0.06"))
 const sides = arg("sides", "both")
 const axis = arg("axis", "nearest")
+const skipNormalTest = argv.includes("--no-normal-test")
 const report = arg("report", "")
 
 const buf = readFileSync(ROOT + "public/anatomy/body.fitted.glb")
@@ -113,7 +114,7 @@ for (const { root, sign } of armRoots) {
     // vertex high in the armpit is up and inward and leaves it where it was
     const toward = axis === "x" ? [sign * 1, 0, 0] : [ux / len, uy / len, uz / len]
     const dot = normal.getX(v) * toward[0] + normal.getY(v) * toward[1] + normal.getZ(v) * toward[2]
-    if (dot <= 0) continue
+    if (dot <= 0 && !skipNormalTest) continue
     // fade in below the weld, out toward the elbow, so the deltoid cap and the forearm stay put
     const w = smooth((yHigh - y) / fadeIn) * smooth((y - yLow) / fadeOut)
     if (w <= 0) continue
