@@ -3,7 +3,7 @@ from geom import Body
 from fields import Fields
 import apply as AP
 
-B=Body()
+B=Body('/workspace/work/orig.glb')
 APPLIED=json.load(open('applied.json'))
 Q=np.load('Q.npy')
 F=AP.F

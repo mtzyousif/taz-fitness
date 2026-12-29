@@ -1,7 +1,7 @@
 import numpy as np
 from geom import Body
 from measure import all_rows, ORIG, head, head_cache
-B=Body(); Q=np.load('Q.npy')
+B=Body('/workspace/work/orig.glb'); Q=np.load('Q.npy')
 A=all_rows(B,P=B.P); C=all_rows(B,P=Q)
 # arm landmark tracked
 A['upper_arm_long']['v']=float(np.linalg.norm(B.P[4707]-B.P[3285]))*1000

@@ -38,7 +38,7 @@ measurement, so the delivered value sits on the target rather than near it.
 | 1 | Chest depth | 260.2 | 228.1 | 228.1 | -32.1 mm in -Z on the anterior chest, full effect at the front surface, zero at mid-depth and behind; vertical window y 1.143-1.373; lateral fade 160-215 mm so the deltoid is untouched |
 | 2 | Chest breadth | 300.7 | 296.8 | 296.8 | -3.9 mm inward in X on the outer chest, zero inside 55 mm of the midline; same vertical window |
 | 3 | Neck girth | 408.5 | 372.2 | 372.2 | radial contraction about the section centroid at y 1.475, window 1.443-1.507 |
-| 4 | Thigh girth at the gluteal-furrow level | 511.2 | 572.3 | 572.3 | radial expansion about each thigh section centroid at y 0.873; fades out at 0.813 below and 0.885 above; bilateral |
+| 4 | Thigh girth at the gluteal-furrow level | 511.2 | 572.3 | 572.3 | radial expansion about each thigh section centroid at y 0.873; fades out at 0.800 below and 0.945 above so it runs smoothly through the hip section; bilateral |
 | 5 | Calf girth at its widest | 298.6 | 365.2 | 365.2 | radial expansion about each calf section centroid at y 0.340, window +/-70 mm; bilateral |
 | 6 | Head length | 204.3 | 194.1 | 194.1 | -Z compression of head-weighted vertices about z = 0.0141, faded out into the neck below y 1.52 |
 | 7 | Head breadth | 159.4 | 149.1 | 149.1 | -X compression of head-weighted vertices about the midline |
@@ -56,22 +56,22 @@ Same method, same levels. `Target` is the point target where the specialist gave
 | Row | Level | Before | After | Delta | Target | After - target | Status |
 |---|---|---|---|---|---|---|---|
 | Biacromial breadth | skin acromion points | 303.5 | 303.5 | +0.0 | 401.2 | -97.7 | unchanged by ruling |
-| Bideltoid breadth | y 1.318, widest X span | 494.9 | 494.5 | -0.4 | 478.3 | +16.2 | preserved |
-| Chest girth, fullest | y 1.2575 | 980.4 | 911.9 | -68.5 | 967.6 | -55.7 | MOVED - see note 1 |
+| Bideltoid breadth | y 1.318, widest X span | 494.9 | 494.9 | -0.1 | 478.3 | +16.6 | preserved |
+| Chest girth, fullest | y 1.2575 | 980.4 | 912.9 | -67.4 | 967.6 | -54.7 | MOVED - see note 1 |
 | Chest depth, fullest | y 1.2575 | 260.2 | 228.1 | -32.1 | 228.1 | +0.0 | corrected |
 | Chest breadth, fullest | y 1.2575 | 300.7 | 296.8 | -3.9 | 296.8 | -0.0 | corrected |
-| Chest girth, nipple proxy | y 1.240 | 970.6 | 906.9 | -63.7 | - | - | informational |
+| Chest girth, nipple proxy | y 1.240 | 970.6 | 907.7 | -63.0 | - | - | informational |
 | Waist girth, navel | y 1.000 | 788.4 | 788.4 | +0.0 | 828.5 | -40.1 | preserved |
 | Waist depth, navel | y 1.000 | 213.4 | 213.4 | +0.0 | 205.1 | +8.3 | preserved |
 | Waist girth, narrowest | y 1.033 | 776.5 | 776.5 | +0.0 | - | - | informational |
-| Hip girth | y 0.876 | 895.5 | 928.5 | +33.0 | 942.5 | -14.0 | MOVED - see note 2 |
-| Hip breadth | y 0.876 | 325.0 | 338.3 | +13.3 | 322.2 | +16.1 | MOVED - see note 2 |
+| Hip girth | y 0.876 | 895.5 | 936.2 | +40.7 | 942.5 | -6.3 | MOVED - see note 2 |
+| Hip breadth | y 0.876 | 325.0 | 340.7 | +15.7 | 322.2 | +18.5 | MOVED - see note 2 |
 | Neck girth, infrathyroid | y 1.475 | 408.5 | 372.2 | -36.4 | 372.2 | -0.0 | corrected |
 | Neck girth, narrowest | y 1.485 | 388.9 | 359.6 | -29.2 | - | - | informational, follows the correction |
 | Thigh girth, gluteal furrow | y 0.873, right | 511.2 | 572.3 | +61.1 | 572.3 | -0.0 | corrected |
-| Thigh girth, widest | rest pose | 530.2 | 533.3 | +3.1 | - | - | informational; widest is now y 0.866 |
+| Thigh girth, widest | rest pose | 530.2 | 538.3 | +8.1 | - | - | informational; widest is now y 0.866 |
 | Calf girth, widest | y 0.340, right | 298.6 | 365.2 | +66.6 | 365.2 | -0.0 | corrected |
-| Upper-arm girth, relaxed | perpendicular to axis | 385.4 | 384.7 | -0.7 | - | - | informational |
+| Upper-arm girth, relaxed | perpendicular to axis | 385.4 | 386.4 | +1.1 | - | - | informational |
 | Forearm girth, relaxed | perpendicular to axis | 356.4 | 356.3 | -0.1 | - | - | informational |
 | Upper-arm longitudinal | acromion-radiale | 335.5 | 326.2 | -9.3 | 326.2 | +0.0 | corrected |
 | Head length | glabella-opisthocranion | 204.3 | 194.1 | -10.2 | 194.1 | +0.0 | corrected |
@@ -80,26 +80,30 @@ Same method, same levels. `Target` is the point target where the specialist gave
 
 ### Note 1 - chest girth cannot be preserved
 Depth -32.1 and breadth -3.9 act on the same section, so its perimeter has to fall. It lands at
-911.9 mm, -68.5 below the 980.4 it started at, still inside the athletic p5-p95 band (898.4-1039.0).
+912.9 mm, -67.4 below the 980.4 it started at, still inside the athletic p5-p95 band (898.4-1039.0).
 No shape was invented to hold the perimeter. Depth and breadth are exactly on their numbers.
 
-### Note 2 - the hip section shares the furrow skin
-The hip section sits at y 0.876 and the furrow correction is at y 0.873. They cut the same skin, so
-hip girth follows the thigh up: 895.5 to 928.5, hip breadth 325.0 to 338.3. The thigh field was tapered
-to zero by y 0.885, which cut the spill from +38.4 to +33.0. Pushing the taper harder would fake one
-number to protect another, so it was left there.
+### Note 2 - the hip section shares the furrow skin, and the hip is allowed to rise
+The hip section sits at y 0.876 and the furrow correction is at y 0.873, so they cut the same skin.
+The first pass tapered the thigh field to zero 12 mm above the furrow to hold the hip down; that left
+a hard shelf on the lateral thigh, which the render showed as a seam. Ruled out: a visible ledge
+beats no number. The field now runs smoothly through the hip section and out by y 0.945, and the hip
+rises with it: girth 895.5 to 936.2, breadth 325.0 to 340.7, both inside the athletic band
+(877.3-1009.2 and 296.3-347.6). The ledge is gone in the render.
 
 ## Defects the numbers do not catch
 
 Checked as edge-length distortion and per-vertex normal rotation across the corrected bands, then
 looked at in the renders.
 
-- Armpit and lat fold: edge compression to 0.55 of its length at (-0.16, 1.18, -0.03), normals
-  rotating up to 23.9 degrees. This is the upper-arm shift fading out through the arm-to-torso
-  weight transition, which is only about 20 mm wide. Visible as a tightened fold, not a hole.
-- Gluteal fold: normals rotating up to 58.5 degrees at (-0.07, 0.88, -0.12) and edges stretching to
-  1.35. The ledge at the top of the thigh is visible in the hip render. It is the price of the
-  12 mm upper taper that keeps the correction off the hip section, and it sits where the fold is.
+- Armpit, lat and pec-to-deltoid band: the first pass compressed edges to 0.55 of length. Widening
+  the chest-depth lateral fade to 120-260 mm and running the arm shift from 200 mm along the arm
+  axis brought the worst to 0.65, with normals to 23.9 degrees. It is a tighter fold at the pec and
+  lat junction, not a hole, and it survives animation as a fold rather than a crease.
+- Gluteal fold: with the smooth field the p99 normal rotation is 19.7 degrees. One vertex at
+  (-0.07, 0.88, -0.12) still rotates 58.5 degrees where the inner-thigh weight transition meets the
+  fold; it is inside the gluteal crease and does not read as a seam in the render, but it is the
+  worst single spot on the body and is recorded here rather than smoothed away.
 - Neck base: normals up to 16.4 degrees, no crease by measurement, but the neck now notches at
   1.475 (372.2) against 412.4 at 1.490 where the jaw overhangs. The step was there before at 40 mm;
   it reads slightly harder now.

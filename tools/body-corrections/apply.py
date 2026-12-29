@@ -3,7 +3,7 @@ from geom import Body, sec
 from measure import head, head_cache, landmarks, ORIG, THIGH_REG, CALF_REG
 from fields import Fields, ss
 
-B=Body()
+B=Body('/workspace/work/orig.glb')
 def m_chest_depth(Q): return sec(Q,B.I,1.2575,B.torso)['depth']*1000
 def m_chest_breadth(Q): return sec(Q,B.I,1.2575,B.torso)['breadth']*1000
 def m_neck(Q): return sec(Q,B.I,1.475,B.torso)['girth']*1000
