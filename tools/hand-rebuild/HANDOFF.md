@@ -622,3 +622,19 @@ product decision against a render.
 Caveat that must travel with this: which bone set is "the index's middle phalanx" carries a one-finger
 uncertainty in this reproduction because the bone names are mirrored too, and the two sign conventions
 disagree by 75 mm. The app's render is the only thing that settles it.
+
+### 20:14 Authoring the thumb: with the authored fingers held, the pad cannot reach. Report it, do not fake it.
+`thumbauth.py`, the instrument the next run needs: pad distance from the thumb's tip to the index's
+middle phalanx (the vertices under `Middle phalanx of hand-2nd finger`, which by the label table is the
+index), searched over thumbProximal / thumbMiddle / thumbDistal / abduct with the thumb held out of a
+28 mm bar tangent at the crease.
+- the authored pose (25/35/30, abduct 40) sits at **pad 134.3 mm** in the -1 sign convention, 58.9 mm
+  in the +1 convention, and the thumb's tip is 5.9 mm inside the bar;
+- the best any thumb pose reaches with the thumb out of the bar is **pad 67.1 mm** (thumb 72/0/0,
+  abduct 0 - the thumb straight and pointing away), i.e. nowhere near a contact.
+So **with the four-finger part of the pose held as authored, no thumb angles close the pad.** The
+0.87 mm measured at 20:03 was reached only with a different, more open finger pose and with the
+thumb's shaft passing through the bar.
+The instrument's own calibration is the open problem: the two sign conventions differ by 75 mm on the
+same pose, which is larger than any contact we are chasing. Until the app's render fixes the sign, the
+absolute pad number cannot drive authoring - only comparisons within one convention can.
