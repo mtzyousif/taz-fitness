@@ -12,7 +12,7 @@ const geo=sk.geometry, pos=geo.getAttribute("position"), si=geo.getAttribute("sk
 const bones=sk.skeleton.bones
 const dom=v=>{let b=0,w=-1;for(let k=0;k<4;k++){const x=sw.getComponent(v,k);if(x>w){w=x;b=si.getComponent(v,k)}}return bones[b]}
 const axes=[]
-for(const n of ["LeftArm","RightArm"]){const bo=sk.getObjectByName(n); if(!bo)continue; const ch=bo.children.find(c=>/ForeArm|Radius|Ulna/i.test(c.name)); if(!ch)continue
+for(const n of ["LeftArm","RightArm"]){const bo=bones.find(b=>b.name===n); if(!bo)continue; const ch=bo.children.find(c=>/ForeArm|Radius|Ulna/i.test(c.name)); if(!ch)continue
  const s=sk.worldToLocal(bo.getWorldPosition(new THREE.Vector3())); const e=sk.worldToLocal(ch.getWorldPosition(new THREE.Vector3()))
  const dir=e.clone().sub(s); const len=dir.length(); axes.push({s,dir:dir.normalize(),len})}
 const names=new Set(["LeftArm","RightArm"]); const p=new THREE.Vector3(), r=new THREE.Vector3()
