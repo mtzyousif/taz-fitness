@@ -1,6 +1,6 @@
 # Hand and grip: construction requirements from two days of measurement
 
-## THE TWO HEADLINE LESSONS, both negative
+## THE THREE HEADLINE LESSONS, all negative
 
 1. **The grip was never a mesh problem and never a diameter problem.** It was a sign and a placement.
    The palm normal pointed out of the back of the hand instead of into the palm, so the authored pose
@@ -13,6 +13,12 @@
    passed a thumb standing vertically alongside the bar; the authored angles "passed" while the app drew
    an open hand. A tolerance is only worth having if a wrong result fails it. Prefer a named contact, a
    pixel comparison or the app's own frame over any scalar that can be satisfied by accident.
+3. **A function that reports success while doing nothing is worse than one that throws.** The grip
+   function returned `true` having moved zero bones, because a guard above it had quietly thrown the
+   palm normal away. The frame then looked exactly like the animation clip's own open hand, so a whole
+   night went into reading it as a clip problem and then as a pose problem, across four constructions,
+   before anyone measured the guard. **Its contract must be: the pose was applied, or it failed
+   loudly.** Nothing in between, and no `return true` that means "I tried".
 
 Written 29 December 2026 for whoever builds the next body. Every line here is a result we established
 by measurement or by render, written as a requirement for building it correctly rather than as a
@@ -156,3 +162,33 @@ avoids them is worth more than the current file is.
 - The wrist roll in `grip-poses.json` (`bench-press`: `roll: 90`). Not touched, not judged. The bar sits
   3.2 mm proximal of the crease and 14.0 mm palmar of it; whether the remaining "bar above the fist" is a
   rotation or a translation has not been measured.
+
+## 10. A guard is only safe if it is scaled to the thing it guards
+
+Measured on release/1.0.4's `body.fitted.glb` with the branch's own module run in node, no renderer:
+
+- The three-knuckle palm normal is built from knuckles 2, 3 and 5. Those three heads lie almost on a
+  straight line: the angle between the 2-to-3 arm and the 2-to-5 arm is **8.94 degrees, sin 0.155**,
+  both hands identical. That is the healthy open hand, not a degenerate one.
+- A guard written as "degenerate below sin 0.25" therefore fired on the first call for both sides.
+  With no previous good normal stored yet, `palmNormal` returned null, `buildAxes` skipped both sides,
+  the axis map came back **empty**, `turn()` found no axis for any bone, and **not one bone moved**.
+  `buildWristAxes` shares the same normal, so the wrist override died with it.
+- The result: grip-on and grip-off frames **byte-identical** (628,021 bytes each, zero differing
+  pixels) and `applyGripPose` still returning `true`.
+- Requirement: **take the threshold from the construction's own healthy value, not from a general
+  instinct about small numbers.** Here the healthy value is sin 0.155; the guard belongs near 0.02,
+  where a cross product has actually collapsed and carries no direction.
+- Requirement: **an empty result must be loud.** `applyGripPose` now refuses: if the axis map is empty
+  it logs `console.error` naming the cause and returns `false`.
+- Requirement: **warn after the fallback, not before it.** The bone-miss warning originally fired on
+  the third proximal phalanx on every call even though the `LeftFingerBase` alias then resolved it. A
+  warning that cries wolf teaches you to ignore the one that matters. It now fires only when both
+  routes miss, and as `console.error`, because the production build appears to drop `warn`: the build
+  capture showed nothing while node showed two.
+- Verified after the fix, same file, same scene: **22 bones move**, `LeftHand` 90, `LeftThumb` 34,
+  proximal 30/52, middle 74, no warnings; and the negated normal's per-finger flexion axes are the
+  exact mirror of the shipped ones, dot **-1.000000** on all eight fingers.
+
+The fix is branch `fix/grip-axes-gate` at `e2345ed`, unmerged, awaiting review. The branch that
+produced the silent frame is `test/grip-signflip` at `d078514`, kept as evidence.
