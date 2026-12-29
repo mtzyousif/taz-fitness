@@ -36,6 +36,25 @@ const skel = mesh.skeleton;
 const names = skel.bones.map((b) => b.name);
 const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
 const n = mesh.geometry.attributes.position.count;
+const MAP = q.get('map') || 'derived';
+const SHOW = (q.get('show') || 'biceps,triceps,abs,obliques,serratus').split(',');
+const PALETTE = { 'anterior-deltoid': [0.95, 0.55, 0.15], 'lateral-deltoid': [0.95, 0.8, 0.15], 'posterior-deltoid': [0.6, 0.4, 0.9], biceps: [0.92, 0.36, 0.16], triceps: [0.16, 0.45, 0.92], abs: [0.95, 0.78, 0.15], obliques: [0.75, 0.35, 0.85], serratus: [0.2, 0.8, 0.45], forearms: [0.4, 0.7, 0.5], lats: [0.3, 0.6, 0.9] };
+let shipped = null;
+if (MAP === 'bin') {
+  const raw = await (await fetch('model/shell-muscles.bin')).arrayBuffer();
+  const bytes = new Uint8Array(raw);
+  const names = (await (await fetch('model/shell-layers.json')).json()).layers;
+  shipped = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const ids = [bytes[i*6], bytes[i*6+1], bytes[i*6+2]], w = [bytes[i*6+3], bytes[i*6+4], bytes[i*6+5]];
+    let k = 0; for (let j = 1; j < 3; j++) if (w[j] > w[k]) k = j;
+    const id = ids[k];
+    shipped[i] = id === 0 || id > names.length ? null : names[id-1];
+  }
+  window.__shippedCounts = {};
+  for (const s of shipped) if (s) window.__shippedCounts[s] = (window.__shippedCounts[s] || 0) + 1;
+}
+
 const col = new Float32Array(n * 3);
 const counts = {};
 const boneAt = {};
@@ -48,10 +67,12 @@ for (let i = 0; i < n; i++) {
   const name = best >= 0 ? names[best] : '';
   col[i * 3] = 0.86; col[i * 3 + 1] = 0.85; col[i * 3 + 2] = 0.82;
   vv.fromBufferAttribute(posA, i).applyMatrix4(mesh.matrixWorld);
-  const paint = (layer) => { const c = COLORS[layer]; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; counts[layer] = (counts[layer] || 0) + 1; };
-  if (ARMS.includes(name) && boneAt[name]) {
-    paint(vv.z >= boneAt[name].z ? 'biceps' : 'triceps');
-  } else {
+  const paint = (layer) => { const c = PALETTE[layer] || COLORS[layer]; if (!c || !SHOW.includes(layer)) return; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; counts[layer] = (counts[layer] || 0) + 1; };
+  if (shipped) { const s = shipped[i]; if (s) paint(s); }
+  else {
+    if (ARMS.includes(name) && boneAt[name]) {
+      paint(vv.z >= boneAt[name].z ? 'biceps' : 'triceps');
+    } else {
     // the torso: bones do not reach it on this body (Head alone dominates 3,692 of 12,010
     // vertices), so the bands are parametric in the body's own space. Measured: height 1.716 m,
     // front is +Z, depth -0.144 to 0.149.
@@ -60,6 +81,7 @@ for (let i = 0; i < n; i++) {
     if (z > 0.02 && y > 0.92 && y < 1.27 && ax < 0.105) paint('abs');
     else if (z > 0.0 && y > 0.92 && y < 1.22 && ax >= 0.105 && ax < 0.165) paint('obliques');
     else if (z > 0.01 && y >= 1.20 && y < 1.32 && ax >= 0.10 && ax < 0.15) paint('serratus');
+    }
   }
 }
 mesh.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
