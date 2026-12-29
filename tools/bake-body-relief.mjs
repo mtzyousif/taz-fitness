@@ -153,6 +153,40 @@ for (let i = 0; i < fittedCount; i++) {
   offsets[i * 3 + 1] = normals.getY(i) * push
   offsets[i * 3 + 2] = normals.getZ(i) * push
 }
+// One offset per coincident group, not one per vertex.
+//
+// The body is 40 separate patches whose boundary vertices are coincident but are different
+// vertices, so each twin gets its own nearest muscle and its own push. Two twins that disagree by a
+// fraction of a millimetre open a crack between their patches, and because the garment is a copy of
+// the body's triangles the crack comes through the fabric as a bright line along every seam. Give
+// the whole group the average of what its members would have been given and they move together, so
+// the surface stays closed. Nothing is merged: the count is untouched and the mask still lines up.
+{
+  const cell = 0.002
+  const grid = new Map()
+  for (let i = 0; i < fittedCount; i++) {
+    const k = `${Math.round(fitted[i * 3] / cell)},${Math.round(fitted[i * 3 + 1] / cell)},${Math.round(fitted[i * 3 + 2] / cell)}`
+    const list = grid.get(k)
+    if (list) list.push(i)
+    else grid.set(k, [i])
+  }
+  let groups = 0
+  let worst = 0
+  for (const list of grid.values()) {
+    if (list.length < 2) continue
+    let sx = 0, sy = 0, sz = 0
+    for (const i of list) { sx += offsets[i * 3]; sy += offsets[i * 3 + 1]; sz += offsets[i * 3 + 2] }
+    const ax = sx / list.length, ay = sy / list.length, az = sz / list.length
+    for (const i of list) {
+      const dx = offsets[i * 3] - ax, dy = offsets[i * 3 + 1] - ay, dz = offsets[i * 3 + 2] - az
+      const gap = Math.hypot(dx, dy, dz)
+      if (gap > worst) worst = gap
+      offsets[i * 3] = ax; offsets[i * 3 + 1] = ay; offsets[i * 3 + 2] = az
+    }
+    groups += 1
+  }
+  console.log(`harmonised ${groups} coincident groups, largest disagreement ${(worst * 1000).toFixed(2)} mm`)
+}
 pushes.sort((a, b) => a - b)
 const pct = (p) => (pushes.length ? (pushes[Math.min(pushes.length - 1, Math.floor((p / 100) * pushes.length))] * 1000).toFixed(2) : "0")
 console.log(`pushed ${pushes.length} of ${fittedCount} vertices (${((pushes.length / fittedCount) * 100).toFixed(1)}%)`)
