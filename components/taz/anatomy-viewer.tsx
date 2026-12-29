@@ -82,6 +82,9 @@ let EXERCISE_WEIGHTS: Record<string, number> = {}
 /** Laplacian passes over the painted field, after the bake's majority smoothing. */
 const FEATHER_PASSES = 3
 
+/** Diagnostic: taz.garment=off hides the shorts, to tell a garment edge from a shell defect. */
+const HIDE_GARMENT = typeof window !== "undefined" && window.localStorage.getItem("taz.garment") === "off"
+
 const ASSIST_DAMPING = (typeof window !== "undefined" && window.localStorage.getItem("taz.damp")) || "raw"
 const dampAssist = (weight: number) =>
   ASSIST_DAMPING === "half" ? weight * 0.5 : ASSIST_DAMPING === "squared" ? weight * weight : weight
