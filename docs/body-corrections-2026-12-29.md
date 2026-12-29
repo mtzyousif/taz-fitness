@@ -301,3 +301,19 @@ which is an argument for doing it after any armpit work, not before. Not started
 fingertips sit at 41 per cent of height where ANSUR puts them at 37, so the reference's arms are about 8
 per cent short of the data. This body was corrected 9.3 mm shorter at the upper arm, following the data.
 Recorded, not acted on.
+
+## A caught defect: the head scale was anchored at the wrong end
+
+The first version of the head height correction anchored the vertical scale at the menton (the chin,
+y 1.4814) instead of the crown. The head therefore shrank from below and took 6.8 mm off the stature:
+1715.99 to 1709.19 mm, with the crown moving from y 1.72031 to 1.71349. Stature is on the do-not-touch
+list, so that was a defect in a delivered file, found by checking the specialist's spec against what had
+actually been written.
+
+The fix is one line - anchor the vertical scale at the crown, so the head shrinks downward from a fixed
+crown and the chin rises - and then re-solve the three head targets in order. Final state: stature
+1715.99 mm, crown y 1.72031 unchanged, head length 194.1, breadth 149.1, height 232.1, neck girth at the
+infrathyroid level 372.1 against the 372.2 target.
+
+The lesson for the next agent is the anchor, not the number: a masked scale has to be anchored at the end
+that must not move. Here that is the crown, because stature is fixed by it.

@@ -44,7 +44,7 @@ class Fields:
     def head_breadth(self,A,p):
         f=self.headfac(p); d=np.zeros_like(p); d[:,0]=-A*f*p[:,0]; return d
     def head_height(self,A,p):
-        f=self.headfac(p); d=np.zeros_like(p); d[:,1]=-A*f*(p[:,1]-self.aux['menton_y']); return d
+        f=self.headfac(p); d=np.zeros_like(p); d[:,1]=-A*f*(p[:,1]-self.aux['head_anchor_y']); return d
     def arm_long(self,A,p):
         d=np.zeros_like(p)
         for side,(org,u,t_rad,warr) in self.aux['arms'].items():

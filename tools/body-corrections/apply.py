@@ -33,10 +33,10 @@ t_rad=float((B.P[ra_i]-org)@u)
 aux=dict(neck_c=neck_c,
          thigh_c={-1:th_c, 1:th_c*np.array([-1,1])},
          calf_c={-1:ca_c, 1:ca_c*np.array([-1,1])}, calf_y=0.340,
-         head_zc=head_zc, menton_y=float(h0['menton'][1]),
+         head_zc=head_zc, head_anchor_y=float(h0['crown'][1]),
          arms={-1:(org,u,t_rad,B.armR), 1:(np.array([-org[0],org[1],org[2]]),np.array([-u[0],u[1],u[2]]),t_rad,B.armL)})
 F=Fields(B,aux)
-json.dump({'neck_c':neck_c.tolist(),'thigh_c':th_c.tolist(),'calf_c':ca_c.tolist(),'calf_y':0.340,'head_zc':head_zc,'menton_y':float(h0['menton'][1]),'t_rad':t_rad},open('aux.json','w'),indent=1)
+json.dump({'neck_c':neck_c.tolist(),'thigh_c':th_c.tolist(),'calf_c':ca_c.tolist(),'calf_y':0.340,'head_zc':head_zc,'head_anchor_y':float(h0['crown'][1]),'t_rad':t_rad},open('aux.json','w'),indent=1)
 
 STEPS=[
  ('chest depth',F.chest_depth,lambda Q: m_chest_depth(Q),228.1,0.0321),
