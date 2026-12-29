@@ -2,7 +2,9 @@ import sys; sys.path.insert(0,'.')
 import numpy as np, model, handlib, lm3, render as R
 from scipy.spatial import cKDTree
 
-b=model.Body('/workspace/handfit/body.step4.glb'); cfg=handlib.LEFT; S='Left'
+import os
+BODYP=os.environ.get('GRIPBODY','/workspace/handfit/body.step5.glb')
+b=model.Body(BODYP); cfg=handlib.LEFT; S='Left'
 L=lm3.hand_frame_mesh(b,cfg); bf=lm3.bone_frame(b,cfg)
 wr=b.joint_pos('LeftHand')
 # fix the 2<->5 swap by matching mesh tips to bone tips
@@ -150,8 +152,8 @@ allF=np.vstack([b.I,Fb+len(Pp)])
 col=np.tile(np.array([0.62,0.60,0.58]),(len(allP),1))
 col[:len(Pp)]=np.array([0.85,0.55,0.45]); col[len(Pp):]=np.array([0.35,0.35,0.38])
 ctr=np.mean(Pp[np.isin(b.comp,cfg['hand'])],0)
-for name,dirv,up in (('a',(0.0,-0.35,-1.0),(0,1,0)),('b',(-1.0,-0.2,-0.5),(0,1,0)),('c',(0.4,-1.0,0.0),(0,0,1))):
-    cam=ctr+np.array(dirv)*0.35
-    img=R.render(allP,allF,cam=cam,target=ctr,up=up,ortho=0.22,res=res,colors=col)
+for name,dirv,up in (('a',(1.0,-0.25,-0.15),(0,1,0)),('b',(0.0,-0.6,-1.0),(0,1,0)),('c',(0.3,-1.0,0.2),(0,0,1))):
+    cam=ctr+np.array(dirv)*0.40
+    img=R.render(allP,allF,cam=cam,target=ctr,up=up,ortho=0.34,res=res,colors=col)
     R.save(img,'/workspace/handfit/g_%s.png'%name)
 print("rendered")

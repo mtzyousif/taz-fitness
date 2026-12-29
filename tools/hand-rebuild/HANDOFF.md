@@ -259,3 +259,40 @@ grip problem. Order is fixed by the protocol itself: re-weight first, then pose.
 The 2/5 swap is worth knowing generally: `digit_bone_names` builds chains index..little, and the
 kmeans ordering in `lm3` labels them by angle, so mesh digit 2 is the little finger and mesh digit 5
 is the index. Any earlier per-digit number in this handoff that used the raw labels has them swapped.
+
+### 19:52 RE-WEIGHT DONE (body.step5.glb). The fingers are bound to their own bones.
+`reweight.py`, run on body.step4. Per hand vertex the candidate bones are that digit's own chain
+(mesh digit -> bone chain with the 2/5 swap applied); palm and sleeve vertices get the wrist, the
+three carpal bones and the five metacarpals, never a phalanx. Weight = exp(-(d/sigma)^2) on the
+distance to the bone segment, sigma 18 mm; three smoothing passes over the 9 nearest neighbours,
+each blended 50/50 with the unsmoothed weights so no vertex can lose its own support; then re-masked
+to the vertex's own candidate set, top 4, normalised. Thumb vertices are NOT touched.
+Gates, all met on both sides:
+- own-chain weight: index 100 %, middle 100 %, ring 100 %, little 100 %, thumb 100 % (was 0/0/0/4.8/100)
+- thumb: 64 vertices untouched per side, still 100 % on its own chain
+- rest pose unchanged: skin_rest vs positions 0.00048 mm; weight sums to 1.3e-7
+- ONE-BONE TESTS (the classic failure): rotate the little finger's proximal phalanx 40 deg ->
+  only that digit moves, 52.34 mm, every other digit <= 0.001 mm, the whole rest of the mesh
+  0.0005 mm. Rotate the thumb's distal phalanx 40 deg -> only the thumb moves, 9.92 mm, every other
+  digit <= 0.001 mm, rest of the mesh 0.0005 mm. No cross-talk in either direction.
+Pose with the re-weight (`grip.py`, body.step5): fingertips come in from 133-168 mm to 50-84 mm from
+the wrist - the fingers curl now.
+
+### GRIP CHECK STATUS: not passing yet, and the reason is the bar's placement, not the weights
+Five checks against a 28 mm bar on the axis through the MCP row, bar offset solved along the palm
+normal (best = 0 mm):
+| check | measured | limit | verdict |
+|---|---|---|---|
+| fingertip vs bar surface, index | +20.4 mm hover | <= 3 mm | fail |
+| middle | +16.9 mm | <= 3 mm | fail |
+| ring | +24.1 mm | <= 3 mm | fail |
+| little | -0.4 mm penetration | <= 1 mm | pass |
+| thumb tip | +102.9 mm | <= 3 mm | fail |
+So the fingers curl to a fist that is TIGHTER than the bar and the thumb is nowhere near it. The
+bar's offset search minimises the mean of the four fingers, which is the wrong objective: with a
+fixed curl the bar has to be pushed along the palm normal until the four fingertips sit ON its
+surface, and the 88/100/65 angles have to come down until they do at one bar position. That is a
+2-parameter solve (bar offset along the palm normal, and a single global flexion scale on the three
+angles), not a tuning sweep. Renders at this stage are too tight and the bar is occluded by the
+hand from the chosen camera - the next run should frame the hand alone with the bar, from the bar's
+own axis, and against a plain background.
