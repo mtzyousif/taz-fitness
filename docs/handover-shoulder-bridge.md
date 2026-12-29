@@ -285,3 +285,21 @@ level beginner, goal general, equipment home. Five training days, three slots a 
 None of the gym names in the video list (bench press, pull-up, deadlift, cable row, machine shoulder
 press) appears in it. The default user never meets them unless they switch equipment to gym, which
 also changes the pool, the difficulty ceiling and the cardio swap.
+
+## The deletion test, and why the plate cannot be deleted
+
+`tools/delete-plate.mjs` deletes only the arm faces that are hidden from every one of ten view
+directions (the camera presets plus a margin above, below and to each side). Strict by construction:
+one visible ray keeps a face.
+
+- Arm faces below the weld that face the torso: **2,306**.
+- Hidden from all ten directions: **166**. The other **2,140 (93 per cent) are visible from at least
+  one direction, and the plate is among them.**
+
+Deleting the 166 changes 4.5 pixels in the goblet squat, 47 in the pushup and 93 in the plank, with
+no see-through anywhere. So the deletion is safe and does nothing: the plate is not a hidden wall
+behind which the torso waits. It is the visible surface itself, and a face you can see cannot be
+deleted without opening a hole to the background.
+
+That closes the last cheap instrument. The plate is the arm's own shape meeting the torso at a sharp
+angle, and removing it is a re-sculpt, which is out of scope by decision.
