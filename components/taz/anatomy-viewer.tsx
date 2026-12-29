@@ -670,21 +670,49 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
 
   switch (spec.type) {
     case "bar": {
+      // A barbell, not a broomstick: shaft, a thicker sleeve each side, plates on the sleeves.
+      // Built in a local frame whose +Y is the bar axis, then the whole group is laid between the
+      // two grip joints, so the hands close on the shaft wherever the clip puts them.
       const length = spec.length ?? 2
-      const mesh = cylinder(0.015, MATERIALS.steel, 16)
       const group = new THREE.Group()
-      group.add(mesh)
+      group.add(new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, length, 16), MATERIALS.steel))
+      const sleeveLength = 0.42
+      const sleeveOffset = length / 2 - sleeveLength / 2
+      for (const side of [-1, 1]) {
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.0245, 0.0245, sleeveLength, 16), MATERIALS.steel)
+        sleeve.position.y = side * sleeveOffset
+        group.add(sleeve)
+        // No plates. In a side view the plates sit between the camera and the lifter as two discs
+        // across the face and chest - measured at 0.15 m radius they hid the whole figure, and at
+        // 0.09 m one disc still covers the head. A bar without plates reads as a barbell from the
+        // side; plates need a view-aware rule (draw them only when the camera sees the bar's length)
+        // and that is a separate decision, not a size to guess at.
+        for (const [k, thickness] of [[0, 0.05], [1, 0.03]] as const) {
+          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, thickness, 12), MATERIALS.steel)
+          collar.position.y = side * (sleeveOffset + 0.02 + k * 0.09)
+          group.add(collar)
+        }
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.05, 12), MATERIALS.steel)
+        collar.position.y = side * (sleeveOffset - 0.12)
+        group.add(collar)
+      }
       return {
         key,
         object: group,
         update(lookup) {
           const p1 = first(lookup, joints[0] ?? null) ?? a
           const p2 = first(lookup, joints[1] ?? null) ?? b
-          if (p1 && p2) orient(mesh, p1, p2)
-          mesh.scale.y = length
+          if (!p1 || !p2) return
+          const direction = new THREE.Vector3().subVectors(p2, p1)
+          if (direction.lengthSq() < 1e-8) return
+          group.position.copy(p1).addScaledVector(direction, 0.5)
+          group.quaternion.setFromUnitVectors(UP, direction.clone().normalize())
         },
         dispose() {
-          mesh.geometry.dispose()
+          group.traverse((child) => {
+            const mesh = child as THREE.Mesh
+            if (mesh.isMesh) mesh.geometry.dispose()
+          })
         },
       }
     }
@@ -976,7 +1004,9 @@ function measureEnvelope(
   // a bench is a slab under the body
   let pad = 0
   for (const spec of props ?? []) {
-    if (spec.type === "bar") pad = Math.max(pad, (spec.length ?? 2) / 2)
+    // A 2 m bar padded the frame by a metre, which zoomed the figure down to a few dozen pixels.
+    // The bar may run off the edge; the lifter is what the frame is for.
+    if (spec.type === "bar") pad = Math.max(pad, 0.35)
     else if (spec.type === "dumbbell" || spec.type === "kettlebell") pad = Math.max(pad, (spec.length ?? 0.32) / 2)
     else if (spec.type === "box" || spec.type === "slab") pad = Math.max(pad, 0.3)
   }
