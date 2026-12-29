@@ -201,3 +201,20 @@ ring is exposed. Fix to try first (not built): give the distal block a ~20-22 mm
 the arm's end goes back inside the cuff - about 7 per cent stretch over the 320 mm ramp, and it does
 not touch the seam metric. `step4.build()` already takes an `AXIAL` parameter for this; the
 displacement line that would use it is not wired up yet (an edit to `step4.py` did not apply).
+
+### 19:40 Axial fix applied: the arm's distal end is back inside the cuff
+`step4.build()` now adds `AXIAL=20` mm along the bone axis, graded by the same weight, so the arm's
+open distal end goes from u = 167 to u = 187 and sits inside the sleeve's mouth (the cuff spans
+u 165-260) instead of flush with it. The bug in the first attempt was a unit slip: `disp` is in mm and
+the axial term was added in metres, so 20 mm became 0.02 mm.
+- Seam gate re-run: still 0 / 0 / 0 / 0 on both sides, 932,778 samples a side, 55 clips.
+- rim -> arm surface 0.01 / 1.08 / 3.82 / 6.69 min/p50/p90/max (was 0.03 / 1.09 / 4.30 / 8.26).
+- Edge strain p50 1.022 (was 1.000), p95 1.235, max 1.353, min 0.796; per-band rigid residual
+  unchanged at <= 2.9 mm. The 20 mm costs about 2 per cent median strain and buys the end being
+  buried; it adds length only distal of the elbow, so it does not touch the acromion-radiale
+  landmark, which is measured between the shoulder and the radial head.
+- The exposed ring is gone from the side render. What remains is a small patch of the arm's
+  INTERIOR visible through the cuff's mouth on the medial side, because the cuff is 27.8 mm off the
+  bone axis while the arm's ring is 31-50 mm in radius: on the narrow side there is a ~14 mm gap
+  between the arm's surface and the cuff's wall. Closing that needs either a flared wrist or a
+  re-seated sleeve, both of which are geometry decisions, not parameter tuning.
