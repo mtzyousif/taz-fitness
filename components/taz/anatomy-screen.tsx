@@ -42,7 +42,7 @@ export function AnatomyScreen() {
   const [startAt, setStartAt] = React.useState<number | undefined>(undefined)
   const [mode, setMode] = React.useState<StageMode>("svg")
   const [modeNote, setModeNote] = React.useState<string | null>(null)
-  const [clip, setClip] = React.useState<{ slug: string; approximate: boolean; duration: number } | null>(null)
+  const [clip, setClip] = React.useState<{ slug: string; approximate: boolean; substitute?: string; duration: number } | null>(null)
 
   // The screenshot harness (and anyone sharing a link) can open a known state:
   // /anatomy/?exercise=barbellsquat&view=back&t=0.4
@@ -105,8 +105,11 @@ export function AnatomyScreen() {
 
       <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
         <span>
-          {/* Duration only: the clip's file name is internal data and must not reach the UI. */}
-          {clip ? `${clip.approximate ? "≈" : ""}${clip.duration.toFixed(1)}s` : mode === "3d" ? "loading clip…" : "2D figure"}
+          {/* Duration, and for a stand-in clip the movement it actually shows. The file name is
+              internal data and never reaches the UI. */}
+          {clip
+            ? `${clip.approximate ? "≈ " : ""}${clip.approximate && clip.substitute ? `${clip.substitute} · ` : ""}${clip.duration.toFixed(1)}s`
+            : mode === "3d" ? "loading clip…" : "2D figure"}
         </span>
         <span>{mode === "3d" ? "3D" : "SVG fallback"}</span>
       </div>

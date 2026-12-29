@@ -1609,7 +1609,7 @@ export type AnatomyViewerProps = {
   /** the skin shell's alpha; the file's own default is 0.55 */
   skinOpacity?: number
   onError?: (message: string) => void
-  onClip?: (info: { slug: string; approximate: boolean; duration: number } | null) => void
+  onClip?: (info: { slug: string; approximate: boolean; substitute?: string; duration: number } | null) => void
   className?: string
 }
 
@@ -1619,7 +1619,7 @@ export function AnatomyViewer({
 }: AnatomyViewerProps) {
   const [scene, setScene] = React.useState<THREE.Object3D | null>(null)
   const [failure, setFailure] = React.useState<string | null>(null)
-  const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; duration: number } | null>(null)
+  const [clipInfo, setClipInfo] = React.useState<{ slug: string; approximate: boolean; substitute?: string; duration: number } | null>(null)
   const [framing, setFraming] = React.useState<Framing | null>(null)
   const [clipError, setClipError] = React.useState<string | null>(null)
   const controls = React.useRef<any>(null)
@@ -1657,7 +1657,7 @@ export function AnatomyViewer({
   }, [])
 
   const handleClip = React.useCallback((spec: ClipSpec | null) => {
-    const info = spec && clip ? { slug: clip.slug, approximate: clip.approximate, duration: spec.duration } : null
+    const info = spec && clip ? { slug: clip.slug, approximate: clip.approximate, substitute: clip.substitute, duration: spec.duration } : null
     setClipInfo(info)
     setClipError(null)
     onClipRef.current?.(info)
@@ -1727,11 +1727,13 @@ export function AnatomyViewer({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-border/40">
         <div ref={progress} className="h-full origin-left scale-x-0 bg-primary/70" />
       </div>
-      {/* The loop length and nothing else: the clip's file name is our data, not something a
-          user reads, and it was showing through to whoever is looking at the figure. */}
+      {/* The loop length, and when the clip is a stand-in, which movement it actually shows. The
+          file name is our data and never reaches the UI; the substitute is written for a person. */}
       {clipInfo && (
         <p className="pointer-events-none absolute bottom-3 left-2 rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
-          {clipInfo.approximate ? "≈" : ""}{clipInfo.duration.toFixed(1)}s
+          {clipInfo.approximate ? "≈ " : ""}
+          {clipInfo.approximate && clipInfo.substitute ? `${clipInfo.substitute} · ` : ""}
+          {clipInfo.duration.toFixed(1)}s
         </p>
       )}
     </div>

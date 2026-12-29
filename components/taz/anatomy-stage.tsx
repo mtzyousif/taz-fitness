@@ -39,7 +39,7 @@ export type AnatomyStageProps = {
   skinOpacity?: number
   className?: string
   onMode?: (mode: StageMode, reason?: string) => void
-  onClip?: (info: { slug: string; approximate: boolean; duration: number } | null) => void
+  onClip?: (info: { slug: string; approximate: boolean; substitute?: string; duration: number } | null) => void
 }
 
 export function AnatomyStage({

@@ -165,7 +165,13 @@ export function cameraForExercise(exerciseId: string): CameraPreset {
   return "quarter"
 }
 
-const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean; camera?: CameraPreset }> = {
+const CLIP_FOR_EXERCISE: Record<string, {
+  clip: string
+  approximate?: boolean
+  /** the movement the clip actually shows, when it is not the one the app names */
+  substitute?: string
+  camera?: CameraPreset
+}> = {
   "backextension": { clip: "back-extension" },
   "bandbenchpress": { clip: "bench-press", approximate: true },
   "bandbicepscurl": { clip: "biceps-curl" },
@@ -185,7 +191,12 @@ const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean; c
     // the side view is the textbook angle for depth, but it hides one thigh entirely behind the
   // other and shows the bar end-on as a plate over the shoulder. Three-quarter keeps the depth
   // readable and lets both the bar and the working legs be seen.
-  "barbellsquat": { clip: "goblet-squat", camera: "quarter" },
+  // The back-squat clip cannot be used: it authors its hands 381 mm out and 41-100 mm above the
+  // shoulder joint, so no bar placement both sits on the traps and meets the hands, and an arm IK
+  // tore the armpit open. The goblet clip grips a weight the hands can actually hold, so it is what
+  // plays - and because that is a different movement from the barbell back squat the app names, it
+  // is marked approximate and the screen says which movement it is showing.
+  "barbellsquat": { clip: "goblet-squat", approximate: true, substitute: "goblet squat", camera: "quarter" },
   "benchdip": { clip: "dips", approximate: true },
   "benchpress": { clip: "bench-press", camera: "side" },
   "cablepushdown": { clip: "triceps-pushdown" },
@@ -247,11 +258,16 @@ const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean; c
   "squat": { clip: "bodyweight-squat" },
   "stepup": { clip: "step-up" },}
 
-export type ExerciseClip = { slug: string; approximate: boolean }
+export type ExerciseClip = { slug: string; approximate: boolean; substitute?: string }
 
 export function clipForExercise(id: string): ExerciseClip | null {
   const entry = CLIP_FOR_EXERCISE[id]
-  return entry ? { slug: entry.clip, approximate: entry.approximate === true } : null
+  if (!entry) return null
+  return {
+    slug: entry.clip,
+    approximate: entry.approximate === true,
+    substitute: entry.substitute,
+  }
 }
 
 /** Every clip the app can actually play, so the shipped files and this table cannot drift apart. */
