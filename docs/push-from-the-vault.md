@@ -19,3 +19,10 @@ git ls-remote origin refs/heads/<branch>   # confirm the remote hash, not the ex
 `tools vault fill` is the wrong tool here: it types a secret into a browser page and never
 returns a value, so it cannot hand anything to git. Never print the token, never put it in a
 remote URL or a commit, and delete the file as soon as the push returns.
+
+## A stale `.next` will make a good build look broken
+
+After switching branches, `npm run build` can reuse the other branch's compiled chunks. Two runs
+were lost to this: the app rendered the equipment props and no body at all, twice, and the prop was
+blamed for it. If a branch switch is followed by a catastrophically broken render, run
+`rm -rf .next out` and build again before believing it.
