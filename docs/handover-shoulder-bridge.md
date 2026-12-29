@@ -158,3 +158,78 @@ of vertices, shows the melted-shoulder silhouette, stop. Two rings will not fix 
 - `tools/probe-deltoid-taper.mjs` - what the switched-off taper actually moves.
 - `components/taz/anatomy-viewer.tsx` - `taperDeltoids` (off), `CameraRig` (pin), `buildShorts`,
   `applyMuscleRelief`, `harmoniseSeamWeights`, `attachShellMask`.
+
+---
+
+# Second handover, 29 December 2026: the bridge is not the surgery
+
+Written after the first hour on this branch, before any geometry was changed. Read this before the
+section above, because it corrects the diagnosis in it.
+
+## What the previous diagnosis got wrong
+
+"There is a hole to bridge, 11 of 80 boundary vertices within 1 mm" measured the arm island's border
+against a bbox-selected chest patch, not against the vertices that border actually meets. Recomputed
+from the index buffer (`tools/probe-arm-border.mjs`, `tools/probe-seam-pairs.mjs`):
+
+- The arm island (441 v) has one border loop of 80 vertices, and **all 80 have a position twin at
+  0.0 mm**; all 80 border edges have a position-matched partner triangle at 0.0 mm.
+- The shoulder half of that loop (y 1.24 to 1.34) meets the scapula patch (206 v) and the clavicle /
+  upper chest patch (265 v). The lower half doubles back on the arm island itself.
+- **The skin weights are identical across every one of those 42 seam pairs, on both shoulders: max
+  disagreement 0.000.** So the seam is position-coincident *and* weight-continuous. It cannot tear
+  and it cannot slide. Anything that says it does is wrong.
+
+## What the defect actually is
+
+`tools/probe-shoulder-slice.mjs <y> <right|left>` cuts the body with a horizontal plane and draws
+every crossed triangle, orange for the arm island and blue for the rest:
+
+- at y = 1.280 the cut is **one** closed outline: the arm is a segment of the torso's own perimeter;
+- at y = 1.220 the arm is a **separate closed loop outside the torso**, with roughly a 20 mm void
+  between them.
+
+The arm is a closed capsule welded to the torso along the top of the shoulder only. Below that weld
+it hangs as its own tube with nothing behind it. The visible "plate" is the capsule's inner wall.
+
+Supporting numbers (`tools/probe-fin-or-crease.mjs`): the crease angle across the seam is 2 to 20
+degrees over most of it (180 = flat, 0 = folded back), and the arm surface is 20 mm from the nearest
+torso vertex one ring (about 15 mm of surface) in from the seam, rising to 85 mm by ring 5.
+
+So it is not a crease to fillet, and it is not a sheet standing off a torso that continues beneath.
+Closing the armpit means cutting an opening in the arm capsule's inner wall and an opening in the
+torso's side, then stitching - which is a bridge, but starting from two closed walls. **Cutting is
+the irreversible step and no geometry has been cut.**
+
+## The render harness, which replaces frame2w.mjs
+
+`frame2w.mjs` is not in this bundle and the Next build cannot run in this sandbox (`node_modules/next`
+is a broken partial install). Renders therefore come from `tools/render/`, which bundles the real
+`AnatomyViewer` with esbuild and drives it headless:
+
+    node /workspace/taz/bld/node_modules/.bin/esbuild tools/render/entry.jsx --bundle --format=esm \
+      --jsx=automatic --tsconfig=tsconfig.json --outfile=tools/render/anatomy.bundle.js
+    node tools/render/shot.mjs --ex gobletsquat --frac 0.46 --w 390 --dsf 2 \
+      --pin "1.9339,0.8665,3.0384,0.0002,0.8665,-0.0459" --out /downloads/x.png
+
+`shot.mjs` serves the repository itself and runs Chrome from `/opt/google/chrome/chrome`; the server
+lives in the same process because a backgrounded server dies when the shell call returns. Fidelity
+check: an unpinned goblet squat at 390 prints CAM `1.9354,0.8668,3.0384,...` against the pin above,
+so it frames what the previous agent framed.
+
+Two traps found in it:
+
+- **The shipped `#cam` pin sets the camera position but never sets the OrbitControls target**, so a
+  pinned render actually looks at (0,0,0). Every pinned comparison in this project was framed that
+  way. They are still controlled (identical both sides), but the pin does not mean "aimed at the
+  target it names", and a close-up cannot be made with it as shipped. The harness takes a separate
+  `#tgt=x,y,z`; the shipped pin is deliberately **not** fixed, because that is a product change.
+- **Device scale factor above 2 changes the framing.** For a 3x look, raise the stage width
+  (`--w 1170`, same aspect) rather than the dsf.
+
+## Committed, uncommitted, and untouched
+
+Nothing in the app was changed. The body file is untouched. New files only: `tools/render/`,
+`tools/probe-islands.mjs`, `tools/probe-bridge-topology.mjs`, `tools/probe-arm-border.mjs`,
+`tools/probe-arm-border-rows.mjs`, `tools/probe-seam-weights.mjs`, `tools/probe-seam-pairs.mjs`,
+`tools/probe-fin-or-crease.mjs`, `tools/probe-shoulder-slice.mjs`.

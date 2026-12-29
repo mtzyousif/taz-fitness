@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>anatomy render harness</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #17161a; }
+      #root { display: block; }
+      #stage { overflow: hidden; }
+      canvas { display: block; }
+      /* the handful of Tailwind utilities the viewer's own markup relies on */
+      .h-full { height: 100% !important; }
+      .w-full { width: 100% !important; }
+      .relative { position: relative; }
+      .absolute { position: absolute; }
+      .inset-0 { inset: 0; }
+      .pointer-events-none { pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./anatomy.bundle.js"></script>
+  </body>
+</html>
