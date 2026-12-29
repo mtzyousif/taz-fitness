@@ -106,8 +106,10 @@ them. The model file is not, and the licence requires us to say so:
   (commit c8bb0d9; hand and shoulder weights in 292ae0d). Because its shape is
   derived from muscle.fyi's CC BY-SA 4.0 surface, the fitted file is an
   adaptation and is released under CC BY-SA 4.0 with the attribution above.
-  The shorts on screen are still the garment node inside body.rig.glb, loaded at
-  runtime and rebuilt against the fitted body's bones.
+  The shorts on screen are not an asset: they are built at runtime from the fitted
+  body's own hip-band triangles (buildShorts in components/taz/anatomy-viewer.tsx),
+  so no garment geometry is redistributed in body.fitted.glb. body.rig.glb is not
+  loaded at runtime at all; it is read at build time by tools/bake-body-relief.mjs.
 
 The rest of this project's changes are in how the app uses the model, and all
 of them are released under CC BY-SA 4.0 as the licence requires:

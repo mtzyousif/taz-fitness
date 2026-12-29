@@ -7,8 +7,9 @@
  * wrapped onto muscle.fyi's surface and released under CC BY-SA 4.0 as an adaptation of it (see
  * public/anatomy/LICENSE-model.md and NOTICE) - with the meshopt decoder it needs, plays one
  * exercise clip per movement with an AnimationMixer, and highlights the working muscles by
- * swapping the material of the named nodes. body.rig.glb is still loaded, for one thing only:
- * the shorts garment, which is rebuilt against the fitted body's bones.
+ * swapping the material of the named nodes. Only body.fitted.glb is loaded at runtime; the shorts
+ * are built from that body's own surface, and body.rig.glb is read at build time by the relief bake
+ * and never shipped to the page.
  * The node-to-layer table is built once at build time (tools/build-anatomy-rig.mjs) so this file
  * never guesses.
  *
@@ -748,19 +749,43 @@ function smoothSeamNormals(scene: THREE.Object3D): number {
   return welded
 }
 
+/**
+ * Every node the viewer reaches into by name, and what stops working without it.
+ *
+ * Each of these lookups fails silently on a model that does not carry the name: the scene renders,
+ * nothing throws, and a feature simply does not happen - the grip closes on nothing, the muscle
+ * colour never appears, the shorts try to dress the hands. That silence cost a whole morning once
+ * already, so the names are declared here and checked once, at load, before the scene is handed to
+ * the app. A missing name throws with the list and the consequence, so the failure is one loud line
+ * at startup instead of a picture that looks subtly wrong.
+ */
+const REQUIRED_NODES: Array<{ name: string; consequence: string }> = [
+  { name: "SkinFitted", consequence: "the muscle colour mask attaches to nothing, so the figure draws unhighlighted" },
+  { name: "RightHand", consequence: "props anchored to the right hand stay at the origin, and the right grip does nothing" },
+  { name: "LeftHand", consequence: "props anchored to the left hand stay at the origin, and the left grip does nothing" },
+  { name: "RightFingerBase", consequence: "the right fingers never close" },
+  { name: "LeftFingerBase", consequence: "the left fingers never close" },
+  { name: "RightThumb", consequence: "the right thumb never opposes" },
+  { name: "LeftThumb", consequence: "the left thumb never opposes" },
+]
+
+function assertSceneNames(scene: THREE.Object3D): void {
+  const missing = REQUIRED_NODES.filter((entry) => !scene.getObjectByName(entry.name))
+  if (!missing.length) return
+  const detail = missing.map((entry) => `${entry.name} (${entry.consequence})`).join("; ")
+  throw new Error(`anatomy: the model is missing ${missing.length} node(s) the viewer depends on: ${detail}`)
+}
+
 function loadRig(): Promise<LoadedRig> {
   if (!rigPromise) {
     rigPromise = (async () => {
       const loader = new GLTFLoader()
       loader.setMeshoptDecoder(MeshoptDecoder)
-      // The fitted body ships one mesh and no garment at all, so the figure read as nude from the
-      // waist down against this stage - the darkest thing in the frame was skin. The rig carries
-      // the shorts and shares the skeleton, so the garment is rebuilt against the fitted body's own
-      // bones and follows the animation like the body does.
-      const [gltf, rigGltf] = await Promise.all([
-        loader.loadAsync(MODEL_URL),
-        loader.loadAsync(asset("/anatomy/body.rig.glb")).catch(() => null),
-      ])
+      // Only the fitted body is loaded. The rig file used to be fetched here as well, 12.33 MB on
+      // every page load, and its result was never read: the shorts are built from the fitted body's
+      // own surface, so nothing needed it at runtime. It stays in the repo for the build-time bake
+      // (tools/bake-body-relief.mjs), which reads it from disk.
+      const gltf = await loader.loadAsync(MODEL_URL)
       const scene = gltf.scene
       let labelledSkin = false
       let skinMesh: THREE.Mesh | null = null
@@ -850,6 +875,7 @@ function loadRig(): Promise<LoadedRig> {
       }
       smoothSeamNormals(scene)
       await attachShellMask(scene, skinMesh)
+      assertSceneNames(scene)
       return { scene }
     })().catch((error) => {
       rigPromise = null
