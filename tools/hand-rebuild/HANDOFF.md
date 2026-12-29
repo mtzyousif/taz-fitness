@@ -323,3 +323,31 @@ Palm normal = lm3's n with its sign taken from the direction the fingertips curl
   skin tone #F6EAD0 on the dark stage at exposure 3.4, hand alone, no torso. They show the bar and
   the fist, and they show the bar is off the palm's centre-line - use them as diagnosis, not as the
   deliverable.
+
+### 19:47 Bar placed on the palm's mid-line: two fingers wrap, the two end fingers are short
+`grip3.py`. The crease is now the palmar-surface plateau of the palm slab RESTRICTED to the mid-line
+between the index and little MCPs (|lateral offset| < 12 mm) - the earlier version took the most
+palmar vertex of the whole slab, which is the palm's ulnar rim, and that is why the bar kept landing
+at the hand's edge. Palm normal n from lm3; the fingers curl toward -n, so the palmar surface is the
+MIN projection and the bar's centre is one radius along -n from the plateau centroid.
+- CHECK 5, the bar's axis between the index and little MCPs: **PASS** (-29.0 mm and +29.6 mm along
+  the row).
+- CHECK 1, proximal phalanx against the bar's near side (|d| <= 3 mm, no penetration > 1 mm):
+  middle +0.09, ring -0.03 mm -> contact. Index +8.8, little +11.4 mm -> short at every flexion
+  scale from 0.05 to 1.30, so not a tuning problem.
+- CHECK 2, fingertip past the bar's axis: middle -19.0, ring -32.8 mm -> past. Index +26.4,
+  little +37.9 -> short.
+- CHECK 3, thumb pad on the far side: +28.9 mm from the bar, +18.2 mm along the palm normal - it has
+  NOT come across the new bar position. It was at +0.19 mm against the previous (wrongly placed)
+  bar, so the thumb solve has to be redone against this one.
+- CHECK 4, penetration: 0 vertices inside the bar by more than 1 mm anywhere in the hand.
+Diagnosis of the two short fingers: the MCP row is an ARC, not a straight line (index x 0.2954,
+little x 0.2379, and the middle MCPs sit more palmar), so a straight bar tangent to the palm at the
+mid-line touches the middle two and is 9-14 mm short at the ends however they flex. A real hand
+solves this by pressing the bar into the palm (the skin and the palmar pad compress, and the ends
+reach by the hand's own compliance) and by the fingers not being coplanar. Options, in order:
+(a) let the bar sit 6-8 mm deeper into the palm and re-run all five checks - the two middle fingers
+will then penetrate unless their flexion comes down, which the per-finger solve will do;
+(b) give the bar a very slight crown (it is a real bar, so it is straight - do not bend it);
+(c) accept contact at the middle and ring and report the two ends as the residual, which is what a
+28 mm bar on a curved palm actually gives.
