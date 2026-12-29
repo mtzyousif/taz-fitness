@@ -1,0 +1,168 @@
+{
+ "source": "old body (BodyParts3D, 992 nodes) names used by the app's prop clips",
+ "target": "human-muscle-rig 1.2.0 male, 119 nodes",
+ "rule": "sure = same anatomical joint, new name. likely = right joint, segment needs checking against a clip. blank = no equivalent on the new body; do not guess.",
+ "counts": {
+  "total": 31,
+  "sure": 16,
+  "likely": 4,
+  "blank": 11
+ },
+ "map": {
+  "Distal carpal bones.l": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no carpal nodes on the new body: hand_* is the whole wrist-to-knuckles bone. A clip rotating a carpal has to be re-authored, not remapped."
+  },
+  "Distal carpal bones.r": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no carpal nodes on the new body: hand_* is the whole wrist-to-knuckles bone. A clip rotating a carpal has to be re-authored, not remapped."
+  },
+  "Distal phalanx of foot-2d finger.l": {
+   "to": "toes_l",
+   "confidence": "likely",
+   "note": "the new foot has one toes_l bone for all the toes"
+  },
+  "Distal phalanx of hand-1st finger.l": {
+   "to": "thumb_03_l",
+   "confidence": "likely",
+   "note": "the new thumb has thumb_01..03; the distal is thumb_03"
+  },
+  "Distal phalanx of hand-1st finger.r": {
+   "to": "thumb_03_r",
+   "confidence": "likely",
+   "note": "the new thumb has thumb_01..03; the distal is thumb_03"
+  },
+  "Distal phalanx of hand-2nd finger.l": {
+   "to": "index_03_l",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Distal phalanx of hand-2nd finger.r": {
+   "to": "index_03_r",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Distal phalanx of hand-3rd finger.l": {
+   "to": "middle_03_l",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Distal phalanx of hand-3rd finger.r": {
+   "to": "middle_03_r",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Distal phalanx of hand-4th finger.l": {
+   "to": "ring_03_l",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Distal phalanx of hand-4th finger.r": {
+   "to": "ring_03_r",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Distal phalanx of hand-5th finger.l": {
+   "to": "little_03_l",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Distal phalanx of hand-5th finger.r": {
+   "to": "little_03_r",
+   "confidence": "sure",
+   "note": ""
+  },
+  "LeftFoot": {
+   "to": "foot_l",
+   "confidence": "sure",
+   "note": ""
+  },
+  "LeftHand": {
+   "to": "hand_l",
+   "confidence": "sure",
+   "note": ""
+  },
+  "LeftUpLeg": {
+   "to": "thigh_l",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Metacarpal bone-2nd finger.l": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no metacarpal nodes. The nearest stand-in is hand_*, but that moves the whole palm, so this needs a decision rather than a remap."
+  },
+  "Metacarpal bone-2nd finger.r": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no metacarpal nodes. The nearest stand-in is hand_*, but that moves the whole palm, so this needs a decision rather than a remap."
+  },
+  "Metacarpal bone-3rd finger.l": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no metacarpal nodes. The nearest stand-in is hand_*, but that moves the whole palm, so this needs a decision rather than a remap."
+  },
+  "Metacarpal bone-3rd finger.r": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no metacarpal nodes. The nearest stand-in is hand_*, but that moves the whole palm, so this needs a decision rather than a remap."
+  },
+  "Metacarpal bone-4th finger.l": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no metacarpal nodes. The nearest stand-in is hand_*, but that moves the whole palm, so this needs a decision rather than a remap."
+  },
+  "Metacarpal bone-4th finger.r": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no metacarpal nodes. The nearest stand-in is hand_*, but that moves the whole palm, so this needs a decision rather than a remap."
+  },
+  "Metacarpal bone-5th finger.l": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no metacarpal nodes. The nearest stand-in is hand_*, but that moves the whole palm, so this needs a decision rather than a remap."
+  },
+  "Metacarpal bone-5th finger.r": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no metacarpal nodes. The nearest stand-in is hand_*, but that moves the whole palm, so this needs a decision rather than a remap."
+  },
+  "Proximal carpal bones-abduction.l": {
+   "to": null,
+   "confidence": "blank",
+   "note": "no carpal nodes; nearest is hand_l, which can only move the palm as a whole."
+  },
+  "RightFoot": {
+   "to": "foot_r",
+   "confidence": "sure",
+   "note": ""
+  },
+  "RightHand": {
+   "to": "hand_r",
+   "confidence": "sure",
+   "note": ""
+  },
+  "RightUpLeg": {
+   "to": "thigh_r",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Spine1": {
+   "to": "spine_01",
+   "confidence": "likely",
+   "note": "BodyParts3D's Spine1 is the lowest of the spine chain; the new body has spine_01..05. Check against a clip's own motion rather than by eye."
+  },
+  "Tibia.l": {
+   "to": "shin_l",
+   "confidence": "sure",
+   "note": ""
+  },
+  "Tibia.r": {
+   "to": "shin_r",
+   "confidence": "sure",
+   "note": ""
+  }
+ }
+}
