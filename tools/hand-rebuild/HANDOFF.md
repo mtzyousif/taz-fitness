@@ -177,3 +177,27 @@ component's rim -> arm surface, the "no new gap" check), `m7.py`/`m8.py`/`m9.py`
 vs coronal axis, robust centreline), `rarm.py`/`rwrist.py`/`rbody.py` (renders). Bodies:
 `body.step1.glb` (accepted hand, arm untouched), `body.step3.glb` (twist variant, evidence only),
 `body.step4.glb` (this step). Renders in `tools/hand-rebuild/renders/`.
+
+### 19:35 THE GATE: the 55-clip seam metric PASSES on body.step4.glb
+Harness rewritten in this workspace (`seam_measure.mjs`, needs the repo's node_modules; three@0.188.0
+installed). It loads a body with GLTFLoader + MeshoptDecoder, plays each of the 55 clips at 30 fps,
+and for every seam vertex (54 sleeve-rim + 100 arm flat-zone vertices a side) measures the distance
+between its skinned position (`applyBoneTransform`) and where the wrist bone's own transform carries
+its rest position. 932,778 samples a side.
+| body | mean L/R | p50 L/R | p95 L/R | max L/R (mm) |
+|---|---|---|---|---|
+| body.fitted (original) | 15.20 / 17.47 | 8.71 / 9.21 | 48.47 / 58.08 | 199.7 / 222.0 |
+| body.step1 (hand only) | 11.91 / 13.08 | 8.57 / 9.09 | 32.02 / 36.20 | 199.7 / 201.7 |
+| **body.step4** | **0 / 0** | **0 / 0** | **0 / 0** | **0 / 0** |
+The original baselines reproduce run 1's numbers (14.90/17.36, p95 48.15/57.06, max 183.9/222.0) to
+within the different vertex set, so the harness is trustworthy. Thresholds mean <= 1, p95 <= 2,
+max <= 3: step 4 passes at zero because the flat-zone vertices are single-influence on the wrist bone.
+
+### The one visible defect left at the wrist
+In the side view the arm's open distal end is now visible from one angle: the arm ends at u = 167 and
+the sleeve's proximal rim is at u = 165.5, so the arm's end sits flush with the cuff's mouth instead
+of 18 mm inside it as authored, and the cuff is 27.8 mm off the bone axis, so one side of the open
+ring is exposed. Fix to try first (not built): give the distal block a ~20-22 mm axial component so
+the arm's end goes back inside the cuff - about 7 per cent stretch over the 320 mm ramp, and it does
+not touch the seam metric. `step4.build()` already takes an `AXIAL` parameter for this; the
+displacement line that would use it is not wired up yet (an edit to `step4.py` did not apply).

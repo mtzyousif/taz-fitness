@@ -1,0 +1,20 @@
+{
+ "body": "/workspace/taz-fitness/public/anatomy/body.fitted.glb",
+ "clips": 55,
+ "per_side": {
+  "l": {
+   "samples": 932778,
+   "mean": 15.1978,
+   "p50": 8.713,
+   "p95": 48.469,
+   "max": 199.709
+  },
+  "r": {
+   "samples": 932778,
+   "mean": 17.4686,
+   "p50": 9.205,
+   "p95": 58.082,
+   "max": 222.02
+  }
+ }
+}
