@@ -723,16 +723,16 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
         const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.0245, 0.0245, sleeveLength, 16), MATERIALS.steel)
         sleeve.position.y = side * sleeveOffset
         group.add(sleeve)
-        // Two plates a side. A real 45 lb plate is 0.45 m across, which in a side view is a disc
-        // half the height of the body covering the torso, so these are 0.15 m: they read as plates
-        // without hiding the lifter. Sizes are a look, not a load, and that is a deliberate trade.
-        for (const [k, thickness] of [[0, 0.05], [1, 0.03]] as const) {
-          const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, thickness, 24), MATERIALS.plate)
-          plate.position.y = side * (sleeveOffset + 0.02 + k * 0.09)
-          group.add(plate)
-        }
+        // One plate a side, at real size. A 45 lb plate is 0.45 m across on a 1.75 m man, which on
+        // this 1.567 m figure is 0.41 m - radius 0.205. It is free here: in three-quarter view the
+        // plates ride far out on the bar and never cross the body.
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.05, 32), MATERIALS.plate)
+        plate.position.y = side * (sleeveOffset + 0.06)
+        group.add(plate)
+        // the collar sits inboard of the plate with a gap you can see, so it reads as one plate
+        // clamped on a sleeve rather than a stack of discs
         const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.05, 12), MATERIALS.steel)
-        collar.position.y = side * (sleeveOffset - 0.12)
+        collar.position.y = side * (sleeveOffset - 0.14)
         group.add(collar)
       }
       return {
