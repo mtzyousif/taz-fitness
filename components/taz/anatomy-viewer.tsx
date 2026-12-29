@@ -768,7 +768,9 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       // This is the grip's own orientation, applied on top of the hand's: the group used to keep it
       // fixed in world space while the hand rotated through it, which is what made the weight look
       // detached and float beside the hand instead of sitting in it.
-      const grip = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0))
+      // tilted a little about the forward axis so one end faces the key light. End-on, both caps
+      // point away from it and the weight reads as a black blob at phone size.
+      const grip = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5, Math.PI / 2, 0))
       // real proportions: a 0.35 m dumbbell with 0.15 m ends on a 1.75 m man is 0.31 m with
       // 0.134 m ends on this 1.567 m figure. The handle has to be long enough that two hands sit
       // on it, not on the ends - that is what makes it read as a dumbbell at phone size.
@@ -1231,7 +1233,10 @@ function CameraRig({
     const height = Math.max(framing.top - framing.bottom, 0.3)
     // A standing lift fills 78-85 percent of the frame; floor and seated work 65-75 percent,
     // because a body lying down reads worse when it is pushed to the edges.
-    const fill = height >= 1.2 ? 0.82 : 0.7
+    // The envelope spans the whole rep, so a deep pose always sits well inside the frame: at 0.82
+    // a goblet squat's bottom occupied 49 percent of the stage height. 0.95 still contains the
+    // envelope's own corners (the fit below solves for them), so nothing crops while the clip plays.
+    const fill = height >= 1.2 ? 0.95 : 0.78
     const midY = (framing.top + framing.bottom) / 2
     const target = new THREE.Vector3(framing.center[0], midY, framing.center[2])
     const azimuth = view === "back" ? Math.PI : view === "side" ? Math.PI / 2 : view === "front" ? 0 : 0.56
