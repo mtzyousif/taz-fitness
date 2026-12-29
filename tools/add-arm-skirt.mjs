@@ -44,7 +44,7 @@ const out = arg("out", "/downloads/body.skirt.glb")
 const maskOut = arg("mask", "")
 const reliefOut = arg("relief", "")
 
-const buf = readFileSync(ROOT + "public/anatomy/body.fitted.glb")
+const buf = readFileSync(arg("in", ROOT + "public/anatomy/body.fitted.glb"))
 await MeshoptDecoder.ready
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder)
 const gltf = await new Promise((res, rej) => loader.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), "", res, rej))
@@ -224,7 +224,7 @@ function unusedTHREEUint32() {}
 
 // the two bins, appended in the same order
 if (maskOut) {
-  const bin = readFileSync(ROOT + "public/anatomy/shell-muscles.bin")
+  const bin = readFileSync(arg("mask-in", ROOT + "public/anatomy/shell-muscles.bin"))
   if (bin.length !== count * 6) throw new Error(`mask is ${bin.length} bytes for ${count} vertices`)
   const next = Buffer.alloc(bin.length + added * 6)
   bin.copy(next)
@@ -233,7 +233,7 @@ if (maskOut) {
   console.log(`wrote ${maskOut} (${next.length} bytes, ${next.length / 6} vertices)`)
 }
 if (reliefOut) {
-  const bin = readFileSync(ROOT + "public/anatomy/body-relief.bin")
+  const bin = readFileSync(arg("relief-in", ROOT + "public/anatomy/body-relief.bin"))
   if (bin.length !== count * 12) throw new Error(`relief is ${bin.length} bytes for ${count} vertices`)
   const next = Buffer.alloc(bin.length + added * 12)
   bin.copy(next)

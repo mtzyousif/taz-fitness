@@ -233,3 +233,55 @@ Nothing in the app was changed. The body file is untouched. New files only: `too
 `tools/probe-islands.mjs`, `tools/probe-bridge-topology.mjs`, `tools/probe-arm-border.mjs`,
 `tools/probe-arm-border-rows.mjs`, `tools/probe-seam-weights.mjs`, `tools/probe-seam-pairs.mjs`,
 `tools/probe-fin-or-crease.mjs`, `tools/probe-shoulder-slice.mjs`.
+
+---
+
+# Third handover, 29 December 2026: what was tried, what shipped, and why the shoulder stops here
+
+## The answer to the question the file opens with
+
+The shoulder was never a hole. The arm is a closed capsule welded to the torso along the top of the
+shoulder, overlapping a torso that is complete underneath it. Deleting the arm island's triangles
+leaves a smooth torso where the armpit was, so there is nothing behind the plate but torso.
+
+What is visible is the arm shell's rim, standing off the chest and meeting it at a sharp angle
+(crease angle 2 to 20 degrees along most of the seam, 180 being flat). The dark line under it is a
+20 mm void between two closed surfaces, and the plate is the rim's own fold.
+
+## What was tried, in order, with the outcome
+
+1. **Push the inner wall into the torso** (overlap, as most character meshes are built). 108
+   vertices, median push 34 mm, max 62 mm: 3.5 pixels of the frame changed. The plate's vertices sit
+   30 to 60 mm from the torso and were not in reach.
+2. **Push straight at the midline**, 133 vertices, up to 89 mm: the armpit crumpled into folds and
+   the plate stayed.
+3. **Skirt the rim** - duplicate the rim ring, push the copy inward, bridge with a band. Built on
+   both sides: 59 vertices and 116 triangles per side, vertex count 12,010 to 12,128, mask and
+   relief grown in step (72,768 and 145,536 bytes). This closes the 20 mm void, which is real and
+   worth having, and it changes 132 pixels. **It cannot touch the plate, and this is the sentence to
+   remember: a skirt leaves every existing vertex where it was, so by construction it cannot change a
+   silhouette.**
+4. **Soften the normals across the rim** (viewer-side, geometry untouched, 1,283 normals averaged
+   over a 50 mm band). 11 pixels of the frame changed at 390. **Reverted.** At 390 the plate reads by
+   its outline against the background and against the torso, and a normal cannot move an outline.
+   The change is not in the tree; the numbers are here so nobody tries it again.
+
+## The trade, in the words it was decided in
+
+A shoulder that is 80 per cent right and a submission that is finished beats a shoulder that is 95
+per cent right and a video that is not cut. The remaining fix is a re-sculpt of the shoulder, which
+was ruled out because it moves a limb's volume and the vendored clips cannot be re-derived. Do not
+reopen this before the submission.
+
+## The default week, printed rather than remembered
+
+`tools/print-default-week.mjs` runs `buildWeekPlan(DEFAULT_PROFILE)`:
+level beginner, goal general, equipment home. Five training days, three slots a day, two rest days,
+15 slots and 15 distinct exercises:
+
+    pushup, squat, plank / jumpingjack, glutebridge, bandrow / chairdip, superman, calfraise
+    / rest / deadbug, gobletsquat, dbrow / inclinpushup, stepup, closegrippushup / rest
+
+None of the gym names in the video list (bench press, pull-up, deadlift, cable row, machine shoulder
+press) appears in it. The default user never meets them unless they switch equipment to gym, which
+also changes the pool, the difficulty ceiling and the cardio swap.
