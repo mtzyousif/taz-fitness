@@ -242,3 +242,36 @@ body, a change of 9.09 mm against the 9.3 mm applied. The vertex-index landmark 
 change of 9.28 mm. The two agree on the change and differ only in which material point they call the
 landmark, which is the point of the rule: the tracked value does not wander to a different vertex, and a
 fresh projection that reads 345.9 mm is measuring a different point, not a longer arm.
+
+## The axilla is a topology limit inherited with the mesh
+
+The armpit smudge is not a weighting mistake. It is what this mesh's construction can produce, and the
+workshop specialist ruled on it on 29 December 2026. Recorded here in its reasoning, because the next
+agent will meet it again.
+
+**Its judgement on the architecture.** A deforming human body should have one continuous outer skin
+surface through the shoulder and axilla. This mesh does not: the arm shell and the torso are two
+independent open shells whose boundary loops sit 8.8 to 24.5 mm apart at rest. Two loops like that cannot
+produce a closed envelope through deformation by changing weights, and the 175 vertices carrying both rib
+and arm weight are a deformation transition band, not evidence of continuity. Two open overlapping shells
+are not an acceptable final anatomical solution for this character.
+
+**Its judgement on the production decision.** It would not authorise stitching the production mesh six
+days before submission: vertex count and indices change, the identity check for this body fails, weights
+have to be transferred onto new vertices and normals recalculated. Its distinction, worth keeping: the
+correct anatomical architecture and the correct production decision under a deadline are two different
+things, and here they point in opposite directions.
+
+**If it is ever stitched, do not do it blindly.** The correct construction is a continuous skin patch with
+the axilla shaped as a shallow concavity, not a flat bridge. Blind stitching pinches under abduction,
+gets the shoulder silhouette wrong, over-stretches the fold and lets the upper arm self-intersect the
+torso.
+
+**What it looks like at the size a user sees it.** The app's default camera is front at (0, 1.0, 3.2)
+looking at (0, 0.9, 0) with a 32 degree field of view. On a 380 px tall canvas that is 4.83 mm per pixel,
+so the affected panel is about 52 by 17 px and the armpit notch 12 to 20 px: a smudge at the armpit on a
+phone, not a clear sheet. It reads plainly in the diagnostic renders because those are 1000 px tall at
+1.79 mm per pixel, 2.7 times finer than the phone.
+
+That is why the work stopped where it did. A bounded weight pass may reduce the smudge; it cannot fix the
+construction, and the construction is the thing that would have to change to remove it.
