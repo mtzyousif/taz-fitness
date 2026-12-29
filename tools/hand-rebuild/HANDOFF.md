@@ -460,3 +460,34 @@ the thumb, so neither is obviously the index. Resolve the label swap by bone tip
 **Body base:** every GLB here is built on the UNCORRECTED body - branch fix/hand-rebuild off
 6a9120a. None of them carries fix/body-proportions-corrections (e5bf40c). Do not let one replace the
 corrected body in the app.
+
+### 20:03 THE DIGIT-LABEL TABLE. Read this before touching any per-digit number in this file.
+`labels3.py`. Name-free and rest-pose only, so no pose or solve can influence it: each label group's
+most distal vertex against the thumb's, plus the group centroid's lateral position along the MCP row.
+| label | lateral along the row | to the thumb's tip | to the thumb's centroid | finger |
+|---|---|---|---|---|
+| 5 | -56.9 mm | 79.4 mm | 64.2 mm | **index** |
+| 4 | -29.1 mm | 109.8 mm | 90.2 mm | middle |
+| 3 | +1.4 mm | 123.4 mm | 109.1 mm | ring |
+| 2 | +38.9 mm | 147.8 mm | 137.3 mm | **little** |
+Negative lateral is radial (thumb side). The nearest-to-thumb ordering is 5, 4, 3, 2 and the lateral
+ordering is the same, so the labels are exactly mirrored: **label d is finger 7-d**. The bone NAMES
+are mirrored too - the label that sits nearest the thumb's opposite end is named "hand-2nd finger".
+Consequences for everything above:
+- the residual accepted at 7:49 as "index +22.6 mm short" is the **little** finger; the index is the
+  one that wraps deepest (-34.1 mm past the axis at that pose);
+- the 11 penetrating vertices at -5.59 mm in the depth-9 pose are the **index**;
+- the pad's named target is the index's middle phalanx, i.e. the vertices dominated by
+  `Middle phalanx of hand-5th finger.l` - 24 vertices.
+An assignment by bone-tip distance over all four fingers agrees (mirror 115.9 mm total against 281 mm
+for the identity), but that route depends on the bone names, which are mirrored, so use this table.
+
+### 20:04 The named thumb contact and a 28 mm bar are in conflict on this hand.
+`thumb5.py`, objective = the pad's distance to the index's middle phalanx plus no thumb penetration.
+Best: phi 0 deg, swing 100 deg, flex 0.4 -> **pad 0.87 mm from the index's middle phalanx**, but the
+thumb's tip sits 11.72 mm outside the bar while **20 thumb vertices are 10.28 mm inside it** and 23
+palm vertices are 10.66 mm inside it. The pad only reaches that phalanx with the thumb's shaft passing
+through the bar: there is not enough room for the thumb to go around a 28 mm bar to reach the index's
+middle phalanx from this hand's thumb base.
+That is the number for the ruling. It is not a tolerance question and not a solve that needs more
+iterations.
