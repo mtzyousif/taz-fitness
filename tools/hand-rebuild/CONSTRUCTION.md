@@ -113,17 +113,27 @@ avoids them is worth more than the current file is.
    a screenshot cannot tell that from a working grip. Check: the same frame with the feature on and off,
    and a pixel difference; the difference must be where the feature acts.
 
-## 8. Open, unverified, do not assume
+## 8. The mesh-to-bone angle: settled, and it is NOT 80 degrees
 
-- The mesh-vs-bone angle is **not settled**. With the loader fixed (bind gate passes: 250 joints, one
-  bind matrix, deviation 7.6e-07), the bone normal against the palm's own vertices by PCA gives
-  **73.3 deg** and against three vertex-only landmarks **81.8 deg**, both hands. But the two routes
-  disagree by 8.5 deg and the distances are impossible - the wrist ring 92.1/93.9 mm from the Hand joint
-  and the nearest palm vertex to a knuckle 128.5/129.6 mm - so the vertex selection is wrong on this
-  file and the angle is not a measurement yet.
-- Worse, and not yet explained: **every joint sampled in `body.fitted.glb` is far from its own mesh** -
-  LeftHand 93.8 mm from the nearest vertex, LeftThumb 76.1, Hips 75.0, Head 51.6, LeftArm 27.2 - and the
-  Hand joint sits at hip height (0.262, 0.863, 0.015) on a figure whose arms hang at x ~ +/-0.42. Either
-  the bones are not inside the skin in this file, or the app draws a different file (`body.rig.glb`,
-  992 nodes) and `body.fitted.glb` is not the skin under test. **Check which GLB the app's grip actually
-  skins before measuring anything else on it.**
+- Measured on **body.step5.glb**, where the skin actually sits on the bones (nearest vertex to the wrist
+  **7.5 mm**, knuckles **17.9 mm** from the palm's surface): the bone normal (wrist + knuckles 2 and 5)
+  against the palm's own vertex plane by PCA is **14.7 degrees, both hands, identical**. A palm is not a
+  perfect plane and the thenar pulls the fit, so a small angle is expected; 80 is not.
+- The 73.3 and 81.8 degree readings came from **body.fitted.glb**, where the same 12010 vertices and the
+  same LeftHand position (0.262, 0.863, 0.015) leave the **nearest vertex 93.8 mm** from the wrist. That
+  mesh is not on those bones in a plain reader: either the file carries a mesh-node transform that
+  three.js applies and a naive reader does not, or the export baked a different space. **Check the mesh
+  node's matrix before measuring anything on that file.**
+- Consequence for the rebuild decision: **there is no 80 degree mesh-to-bone roll.** The grip does not
+  need a geometry fit; it needs the palm normal's side fixed. Do not use the 80 degrees as grounds for
+  rebuilding the body.
+
+## 9. Still open
+
+- Which GLB the app's grip actually skins (`anatomy-viewer.tsx:600` loads `body.rig.glb`, 992 nodes and
+  741 meshes over the same 250-joint skin; `anatomy-rig.ts` `MODEL_URL` is `body.fitted.glb`). Both share
+  the 250-joint skeleton, so the bone work transfers either way; the mesh-space question above is the one
+  that has to be answered before any vertex measurement on the app's file.
+- The wrist roll in `grip-poses.json` (`bench-press`: `roll: 90`). Not touched, not judged. The bar sits
+  3.2 mm proximal of the crease and 14.0 mm palmar of it; whether the remaining "bar above the fist" is a
+  rotation or a translation has not been measured.
