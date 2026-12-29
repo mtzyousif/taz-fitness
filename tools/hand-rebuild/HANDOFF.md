@@ -401,3 +401,33 @@ Next: raise the bar a few millimetres and re-solve the four finger scales with i
 now, so they have to come back into the objective for this pass), scoring penetration first. The
 target is zero vertices beyond 1 mm with the four proximal phalanges still within 3 mm.
 `t_thumb.png` is the frame that shows the thumb crossing: fingers over the bar, thumb across it.
+
+### 19:54 Check 4 is not a tolerance problem: the bar is seated in the palm's hollow and still cuts it.
+Ran the ruled pass: bar depth plus the four finger scales, penetration scored first (1000x), the four
+proximal phalanges within 3 mm as a constraint (200x), palm allowed 2 mm, digits 1 mm. `final.py`,
+`sweep.py`, `feas.py`, `diag2.py`.
+**No depth satisfies both.** The tradeoff, measured:
+- at the accepted depth (3 mm out) the four proximal phalanges sit at +2.12..+2.45 mm (contact) and the
+  palm is cut by **7.49 mm** at 14 vertices.
+- to bring the palm inside its 2 mm allowance the bar has to move out **5.49 mm** (depth 8.5 mm). At
+  8.5 mm the four proximal phalanges can no longer all reach 3 mm: best per-finger scale with that
+  digit out of the bar gives index +0.7, middle +13.0, ring +2.1, little +0.0.
+The parent's hypothesis, tested rather than assumed: the palm IS a hollow and the crease point IS in
+it. Palmar depth across the palm's width in the crease band (most palmar = most negative, mm from the
+MCP row's centre plane): ulnar end -23.9, ulnar-mid -20.9, mid-line -15.0 and -13.8, radial-mid -18.2,
+radial end -12.0. So the mid-line plateau sits **11 mm behind the ulnar eminence** and the bar is not
+riding a ridge. What fails is the bar's shape: a 14 mm radius tangent to a hollow whose floor is flat
+within ~2 mm over +/-15 mm digs in wherever the palm curves up, and it does so on the crease's radial
+half (8 of the 14 palm vertices are at lateral +15..+30 mm) and at the ulnar eminence under its end.
+Where every penetrating vertex is (dominant bone, mm inside the bar's surface):
+| region | vertices | worst | note |
+|---|---|---|---|
+| palm, crease radial half | 14 | -7.49 | lateral -15..+30, axial -9.8..0 |
+| ulnar-most finger, proximal + middle phalanx | 28 | **-9.85** | lateral -45..-26, the deepest |
+| middle finger, middle + distal phalanx | 13 | -6.63 | lateral +19.6..+35.0 |
+| thumb, distal + proximal phalanx | 14 | -5.08 | lateral +36..+67 |
+| index, ring | 0 | - | clean |
+The three digit groups are a pose defect, not a shape one: the solve scales one fixed per-phalanx
+ratio (0/88/100/65 deg), so each finger's PIP/DIP folds into the bar while its proximal phalanx sits
+correctly 2 mm clear. Freeing the three angles per finger is the next lever and it needs no shape
+change. The palm's 14 are the compression question for the specialist.
