@@ -375,3 +375,29 @@ thumb vertex penetrating. The current 96 deg swing about cross(palm normal, bar 
 across the palm but not over the bar.
 `g4_n.png` (down the palm normal) is the first frame that reads as a grip: fingers over the bar, hand
 wrapped, thumb on the near side where the defect is.
+
+### 19:49 Thumb solved: it comes over the bar now. Penetration is the last defect.
+`thumb.py`. The fingers are frozen at the joint solve's scales (index 0.96, middle 0.90, ring 0.78,
+little 0.51) and the bar at its solved depth (+3.0 mm out from the crease tangent). The thumb's swing
+AXIS is now a solved parameter: a = cos(phi) * cross(palm normal, bar axis) + sin(phi) * bar axis,
+so phi = 0 is the old in-plane rotation and phi = 90 is a rotation about the bar itself. Grid over
+phi 0-90, swing 20-120 deg, flexion 0.4-1.8, scored on the tip's side of the bar, its distance to the
+surface and the number of penetrating thumb vertices.
+Solution: **phi = 10 deg, swing 115 deg, flexion 1.1**.
+| check | result |
+|---|---|
+| 1 four proximal phalanges vs the bar | +2.45 / +2.28 / +2.42 / +2.12 mm -> PASS |
+| 2 fingertips past the bar's axis | middle -18.1, ring -19.4, little -34.1 -> past; index +22.6 -> short (accepted residual) |
+| 3 thumb pad on the far side | +2.15 mm from the surface, **-5.4 mm along the palm normal -> past the axis, PASS** |
+| 4 penetration > 1 mm | **69 vertices, worst -9.85 mm** -> FAIL |
+| 5 axis between index and little MCPs | PASS |
+The thumb no longer stands up over the bar: at phi = 10 the axis is almost the old one, and what
+actually fixed it was the swing going to 115 deg with the flexion down to 1.1 - the earlier solves
+were flexing the thumb hard and swinging it too little, so it arrived short and folded into the bar.
+Check 4 is the last defect: 14 of the 69 penetrating vertices are the thumb, the other 55 are the
+palm and thenar side, which the bar's cylinder cuts because the bar sits only 3 mm off the palm's
+surface at the mid-line and the palm is not flat across the bar's 28 mm width.
+Next: raise the bar a few millimetres and re-solve the four finger scales with it (they are frozen
+now, so they have to come back into the objective for this pass), scoring penetration first. The
+target is zero vertices beyond 1 mm with the four proximal phalanges still within 3 mm.
+`t_thumb.png` is the frame that shows the thumb crossing: fingers over the bar, thumb across it.
