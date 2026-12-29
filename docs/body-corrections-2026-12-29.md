@@ -275,3 +275,29 @@ phone, not a clear sheet. It reads plainly in the diagnostic renders because tho
 
 That is why the work stopped where it did. A bounded weight pass may reduce the smudge; it cannot fix the
 construction, and the construction is the thing that would have to change to remove it.
+
+## The user's reference turnaround against ANSUR II
+
+The user sent a second reference reel, and the reference agent measured its three-view turnaround against
+ANSUR II male 50th percentile at the same stature. The comparison sheet is
+`docs/renders/body-2026-12-29/f6-proportions-ansur-comparison.png`: magenta is measured in the reel, cyan
+is ANSUR at the same stature.
+
+**The ANSUR direction was right.** Crotch height measures 48 per cent of stature in the reel against
+ANSUR's 48, so the legs match the data. The reference is close to ANSUR rather than a departure from it,
+and the stylisation lives in the rendering - cel shading, exaggerated definition, fibre lines, veins - not
+in the skeleton. The eight corrections move this body toward what the user is looking at, not away from
+it. That answers the question a new agent will ask first.
+
+**Deltoid width is the one real lever, for later.** The reel measures 32.0 per cent of height against
+ANSUR's 29.0, roughly the ANSUR 90th percentile, and it reads as visibly broader shoulders. This body's
+bideltoid is 494.9 mm, inside the band and below both. Biacromial was rightly refused because it is
+skeletal and faking it would move a skin landmark off its bone; bideltoid is muscle, and muscle can be
+built without moving a bone. So the open question is whether deltoid mass can be raised toward the
+reference without touching the acromion or the ribcage, and what it does to the armpit and the armhole -
+which is an argument for doing it after any armpit work, not before. Not started.
+
+**Arm length is a place where the reference and the data disagree, and the data wins.** The reel's
+fingertips sit at 41 per cent of height where ANSUR puts them at 37, so the reference's arms are about 8
+per cent short of the data. This body was corrected 9.3 mm shorter at the upper arm, following the data.
+Recorded, not acted on.
