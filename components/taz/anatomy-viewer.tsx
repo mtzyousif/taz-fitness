@@ -100,8 +100,15 @@ const SHELL_ONLY = typeof window !== "undefined" && window.localStorage.getItem(
 
 const HIDE_GARMENT = typeof window !== "undefined" && window.localStorage.getItem("taz.garment") === "off"
 
-// plain weight: the exercise's own number, undamped. See FEATHER_PASSES above.
-const dampAssist = (weight: number) => weight
+/**
+ * The exercise's weight is exercise science and stays as it is; what was wrong was the ramp from
+ * weight to pixel. Linear put a squat's 0.4 quads at 40% tint, which is invisible on a phone, while
+ * its 0.85 glutes sat under the shorts. A gamma lifts the low end without touching the top, so 0.4
+ * reads as "working" and 0.85 still reads as "primary".
+ * Fitted body only for now: the 74k shell keeps the linear ramp so the two stay comparable.
+ */
+const RAMP_GAMMA = 0.6
+const dampAssist = (weight: number) => (weight > 0 ? Math.pow(weight, RAMP_GAMMA) : 0)
 
 const LOOK_TONES: Record<LookVariant, LookTone> = {
   1: {
