@@ -104,3 +104,57 @@ The rest pose of this body is exactly mirror-symmetric across the sagittal plane
 
 So the goblet's bell sitting up and to one side is the **pose**, not the rig: the clip's arms are not
 symmetric at that frame. Nothing about that asymmetry follows us into another body.
+
+## Porting the shorts to another body
+
+The shipped shorts are not an asset. They are generated at runtime by `buildShorts()` in
+`components/taz/anatomy-viewer.tsx`, extracted for porting as `buildShorts.ts`. Counts, from
+`tools/probe-shorts-mesh.mjs` run on `body.fitted.glb`: 1,029 body triangles selected from 697 body
+vertices, producing a mesh of **841 vertices and 1,173 triangles** (697 main + a 72-edge hem ring at
+2 vertices each), skinned with the body's own `skinIndex`/`skinWeight` and bound to the body's own
+skeleton. Its weights reference 22 bones: RightUpLeg, LeftUpLeg, RHipJoint, LHipJoint, Hips,
+Abdomen-Hips, Abdomen-L5, Abdomen-L4, Tibiar, Tibial, L5, L4, Abdomen-L3, Patellal001, Patellal,
+Abdomen-L2, T12, L3, PelvicFloor-RHipJoint, Abdomen-L1, PelvicFloor-Hips, PelvicFloor-LHipJoint.
+
+### The old body's measurements
+
+Same space the waist and hem are written in - the mesh's local metres, which is what `buildShorts`
+reads (`tools/probe-body-heights.mjs`):
+
+| measurement | metres |
+| --- | --- |
+| height (mesh box) | 1.716 (y 0.004 to 1.720) |
+| hip joint (`LeftUpLeg`) | 0.861 |
+| `Hips` bone | 0.936 |
+| knee joint (`LeftLeg` head) | 0.518 |
+| patella centre (`Patellal`) | 0.455 |
+| ankle (`LeftFoot`) | 0.072 |
+
+So the waist at 1.02 m sits **0.159 m above the hip joint**, and the hem at 0.55 m sits **0.032 m
+above the knee joint**. Thigh length, hip to knee, is 0.343 m: the waist is `hip + 0.464 × thigh` and
+the hem is `knee + 0.093 × thigh`. Those two fractions are the portable form.
+
+### The three body-specific assumptions
+
+1. **Waist and hem are absolute metres.** 1.02 and 0.55 are meaningful only on a body of this
+   height. Replace with the thigh-relative rule above. On a body whose hip and knee sit lower, the
+   same absolute numbers ride up: on a 1.716 m body with hip 0.811 and knee 0.389, 1.02 lands
+   0.209 m above the hip and 0.55 lands 0.161 m above the knee, against 0.159 and 0.032 here.
+2. **The arm exclusion is a regex over bone names.** It must be a role lookup instead. A regex
+   matching `arm` catches `pectoral_inner`, `pectoral_outer`, `latissimus_arm`, `teres_major_arm`,
+   `coracobrachialis_arm`, `biceps_arm`, `triceps_arm`, `triceps_blade` and `coracoid` - all chest
+   and shoulder - and would strip the waistband selection off the torso it is supposed to cover.
+3. **Four skin influences per vertex.** `skinIndex` and `skinWeight` are read as `vec4`; a body with
+   a different influence count needs the dominant-joint test rewritten, not just re-typed.
+
+One more, specific to the replacement body: select over the **muscles primitive** (136,328 of
+207,020 triangles), not the whole mesh, or the waistband follows a rib.
+
+## The modelled shorts in body.rig.glb
+
+`body.rig.glb` contains a second garment: a `SkinnedMesh` named `shorts` with kind `garment`,
+**29,990 vertices and 60,000 triangles**. The viewer loads the file and never adds that mesh to the
+scene, so today it is 60,000 triangles of dead weight in a 12.9 MB asset that every page load fetches.
+It is covered by the rig's own CC BY-SA notice, so redistributing it raises no new licence question -
+but it was cut for the rig body, and grafting it onto the fitted body tore at the seams, which is why
+the derived garment exists at all.
