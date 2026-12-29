@@ -122,3 +122,41 @@ re-measurement has to do the same or it will report a 20 mm error that is not th
 - `public/anatomy/body.fitted.glb` - the corrected body.
 - `tools/body-corrections/` - the measurement, correction, build, verification and render scripts,
   the solved amplitudes and the auxiliary landmark data, so every number here can be reproduced.
+
+## Deformation test, 29 December 2026
+
+Three poses built from the rig's own bone rotations and skinned with linear blend skinning against the
+250-joint skin (`tools/body-corrections/skin.py`, `poses.py`). At rest the skinning reproduces the bind
+pose to 0.0004 mm, so the pipeline is sound.
+
+**The rig is a set of independent chains parented to the Armature root, not one connected tree.** The
+cervical bones C1-C8 and the ribcage sit on their own chains, so translating or rotating Hips does not
+carry the thorax, and `RightLeg` has no children while the shin runs through `Knee.r` -> `Tibia.r`. A
+hand-built pose has to transform every chain; the authored clips already do.
+
+### The armhole is an open shell boundary, and it does not open
+
+The mesh has 44 open boundary loops. The arm shell ends in an 80-vertex ring at the armhole
+(centroid x -0.254, y 1.118) that is not welded to the torso shell. Measured as the point-to-triangle
+gap between that ring and the torso surface:
+
+| Pose | min | mean | max | vertices over 1 mm |
+|---|---|---|---|---|
+| rest | 0.01 | 0.14 | 0.62 | 0 of 80 |
+| arms overhead | 0.00 | 0.14 | 0.80 | 0 of 80 |
+| deep squat | 0.00 | 0.29 | 1.25 | 5 of 80 |
+| twist and side bend | 0.00 | 0.19 | 1.02 | 1 of 80 |
+
+The ring tracks the torso within about a millimetre through full overhead abduction, so the boundary
+never separates. The web seen in the overhead render is stretched skin inside the arm shell where the
+weights blend, not the boundary pulling away. A coordinated boundary field is therefore not built:
+there is no visible opening to fix.
+
+### Landmark rule
+
+Track landmarks by barycentric coordinates on a fixed reference triangle: identify the landmark on the
+original mesh, store its reference triangle and barycentric weights, and carry that same material point
+through every deformation. Fixed vertex indices are acceptable while topology and vertex identity are
+unchanged. A fresh nearest-surface projection is validation only and must never overwrite the tracked
+landmark. This is why a fresh radiale projection reads 345.9 mm: it is a different landmark, not a
+longer arm. The table tracks vertices 4707 and 3285 as the original measurement did.
