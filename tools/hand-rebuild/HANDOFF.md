@@ -531,3 +531,26 @@ the palmar surface, so it does not move with the bar's diameter. That is the con
 "the hands do not sit on the bar correctly", and it is in the shipping file, not in the mesh.
 **Fixed the one-line disagreement:** the fallback primitive shaft is now radius 0.014 (28 mm) in
 components/taz/anatomy-viewer.tsx, matching grip-poses.json's authored 0.028 handle.
+
+### 20:06 The bar's axis is now tangent to the palm instead of buried 5.1 mm in it.
+`components/taz/anatomy-viewer.tsx`, buildProp, one place: a `palmarDirection` helper (the normal of
+the plane through the three proximal knuckles, negated - grip-pose.js builds the same normal and on
+this rig it is dorsal), then `PALM_SURFACE_DEPTH = 0.0191` plus `BAR_SHAFT_RADIUS = 0.014` along it,
+applied to both palm points. Nothing else moved. Typecheck clean on that file.
+| | axis vs the crease plateau | bar's palmar surface |
+|---|---|---|
+| before | +19.1 mm dorsal | 5.1 mm INSIDE the palm |
+| after | -14.0 mm palmar | tangent, 0.0 mm |
+The authored pose measured at the corrected position (`appfixed.py`), each phalanx's own axis:
+| signs fingers/thumb | proximal little/ring/middle/index | tips | thumb tip | vertices inside |
+|---|---|---|---|---|
+| -1 / -1 | +19.8 +3.2 +11.5 +3.5 | -62.1 -30.7 -67.5 -5.8 | -5.9 | 45, worst -11.06 |
+| +1 / -1 | +8.3 +16.4 +8.0 +21.2 | -69.4 -26.7 -65.5 -4.8 | -5.9 | 38, worst -10.36 |
+**All four tips get past the axis once the bar is tangent** - the index at -5.8 / -4.8 is the marginal
+one. So the "2 of 5 digits" from grip-poses.json is NOT reproduced in this configuration. What remains:
+the proximal phalanges sit 3.2 to 21.2 mm off the bar's near side rather than on it, the thumb's tip is
+5.9 mm inside the bar under the authored abduction, and 38 to 45 vertices are still inside, worst
+-10.4, because the crease plateau is 11 mm behind the thenar and hypothenar eminences - a tangent bar
+at the crease cuts the eminences however the fingers are posed.
+Caveat: this is a reproduction of the authored pose on the mesh, not the app's render, and the per-side
+sign convention is our reading of grip-pose.js.

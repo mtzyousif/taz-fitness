@@ -1170,6 +1170,14 @@ function benchFrame(size: THREE.Vector3, centre: THREE.Vector3, floorY = 0) {
   return group
 }
 
+/** The authored grip in lib/taz/grip-poses.json is written for a 28 mm handle. */
+const BAR_SHAFT_RADIUS = 0.014
+/**
+ * How far the palm_along anchor sits behind the palmar surface at the crease, measured on the
+ * figure: the anchor is a landmark inside the palm, not the point the handle's axis runs through.
+ */
+const PALM_SURFACE_DEPTH = 0.0191
+
 function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropHandle {
   const a = spec.a ? v3(spec.a) : null
   const b = spec.b ? v3(spec.b) : null
@@ -1191,6 +1199,24 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
     if (along.lengthSq() < 1e-8) return fallback
     const length = along.length()
     return fallback.clone().addScaledVector(along.normalize(), frac === undefined ? 0.055 : length * frac)
+  }
+
+  /**
+   * The palmar direction of a hand: the normal of the plane through the three proximal knuckles,
+   * flipped to the side the fingers curl toward. grip-pose.js builds the same normal and on this rig
+   * it comes out dorsal, so the palmar direction is its negative.
+   */
+  const palmarDirection = (lookup: JointLookup, name: string | null) => {
+    const side = name ? (/right/i.test(name) ? "r" : /left/i.test(name) ? "l" : null) : null
+    if (!side) return null
+    const a = lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`))
+    const b =
+      lookup(sanitize(`Proximal phalanx of hand-3rd finger.${side}`)) ??
+      lookup(side === "l" ? "LeftFingerBase" : "RightFingerBase")
+    const c = lookup(sanitize(`Proximal phalanx of hand-5th finger.${side}`))
+    if (!a || !b || !c) return null
+    const normal = new THREE.Vector3().crossVectors(b.clone().sub(a), c.clone().sub(a))
+    return normal.lengthSq() < 1e-10 ? null : normal.normalize().negate()
   }
 
   switch (spec.type) {
@@ -1250,6 +1276,15 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
           // palm_along anchor - and the fingers close over the near side of it.
           const p1 = palmPoint(lookup, joints[0] ?? null, handA)
           const p2 = palmPoint(lookup, joints[1] ?? null, handB)
+          // The palm point is a landmark inside the palm, so a bar centred on it has its surface
+          // inside the flesh. Project to the palmar surface, then one radius out: the shaft ends up
+          // tangent to the palm and the fingers close on its near side, which is where a hand holds
+          // a bar. The offset is fixed per hand, so the two ends stay on one axis.
+          const out = PALM_SURFACE_DEPTH + BAR_SHAFT_RADIUS
+          const n1 = palmarDirection(lookup, joints[0] ?? null)
+          const n2 = palmarDirection(lookup, joints[1] ?? null)
+          if (n1) p1.addScaledVector(n1, out)
+          if (n2) p2.addScaledVector(n2, out)
           const direction = new THREE.Vector3().subVectors(p2, p1)
           if (direction.lengthSq() < 1e-8) return
           group.position.copy(p1).addScaledVector(direction, 0.5)
