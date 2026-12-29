@@ -208,3 +208,18 @@ LOOK_TONES. The three non-standing clips (seated shoulder-press-machine, back-sq
 not yet trustworthy as evidence about the mesh: the head and neck placement in them is more likely the
 hand-built clip player than the body, most probably the same fragmented cervical chain, and the player
 needs checking against the app's viewer before those frames are used to judge anything.
+
+### The weight weld across the seam is a no-op
+
+The cheapest proposed fix was to weld the weights across the arm shell's slit: give coincident duplicate
+vertices identical weights so the seam cannot tear. Measured before doing it: 1524 coincident vertex
+pairs at 0.05 mm across the whole mesh, and the L1 weight difference across every one of them is 0.00
+(mean, median and max). The duplicates already carry identical weights. Welding changes nothing, and the
+experiment was reverted.
+
+So there is no divergence across the seam. The divergence is along the surface: 18 of the 80 boundary
+vertices carry rib weight, all in the medial arc at y 1.21-1.27, x -0.14 to -0.16, the worst 0.85
+(Rib6) at (-0.14, 1.26, -0.02), and 175 vertices mesh-wide carry both rib and arm weight. Those 18
+vertices hold their patch of the arm shell to the ribcage while the rest of the edge rides the shoulder,
+which is the sheet. A gradient over the 175-vertex band, with a matching weight on the torso side, is the
+remaining fix; it changes how the armpit looks at rest, so the rest-pose gap belongs in its acceptance.
