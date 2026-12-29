@@ -102,6 +102,7 @@ try {
   const page = await browser.newPage()
   const logs = []
   page.on("console", (message) => logs.push(`[console.${message.type()}] ${message.text()}`))
+  page.on("response", (response) => { if (response.status() >= 400) logs.push(`[http ${response.status()}] ${response.url()}`) })
   page.on("pageerror", (error) => logs.push(`[pageerror] ${error.message}`))
   await page.setViewport({ width, height, deviceScaleFactor: Number(arg("dsf", "2")) })
   await page.goto(page_url, { waitUntil: "load", timeout: 60000 })

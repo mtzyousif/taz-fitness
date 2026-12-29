@@ -82215,70 +82215,6 @@ var rigPromise = null;
 function sanitize(name) {
   return name.replace(/\s/g, "_").replace(/[\[\]\.:\/]/g, "");
 }
-function softenShoulderNormals(scene) {
-  if (typeof window !== "undefined" && `${window.location.search}${window.location.hash}`.includes("hardnorm=1")) return 0;
-  const meshes = [];
-  scene.traverse((object) => {
-    const mesh = object;
-    if (!mesh.isMesh) return;
-    if (object.userData.anatomy === "garment") return;
-    if (!mesh.geometry.getAttribute("position") || !mesh.geometry.getAttribute("normal")) return;
-    meshes.push(mesh);
-  });
-  const CELL = 0.01;
-  const RADIUS = 0.05;
-  const cellKey = (x2, y, z) => `${Math.floor(x2 / CELL)},${Math.floor(y / CELL)},${Math.floor(z / CELL)}`;
-  const inBand = (x2, y, z) => Math.abs(x2) > 0.085 && Math.abs(x2) < 0.345 && y > 0.94 && y < 1.34 && z > -0.17 && z < 0.17;
-  const grid = /* @__PURE__ */ new Map();
-  const v2 = new Vector3();
-  for (const mesh of meshes) {
-    const pos = mesh.geometry.getAttribute("position");
-    const nor = mesh.geometry.getAttribute("normal");
-    for (let i2 = 0; i2 < pos.count; i2++) {
-      v2.fromBufferAttribute(pos, i2);
-      const key = cellKey(v2.x, v2.y, v2.z);
-      let cell = grid.get(key);
-      if (!cell) grid.set(key, cell = []);
-      cell.push({ x: v2.x, y: v2.y, z: v2.z, nx: nor.getX(i2), ny: nor.getY(i2), nz: nor.getZ(i2) });
-    }
-  }
-  let softened = 0;
-  const rings = Math.ceil(RADIUS / CELL);
-  for (const mesh of meshes) {
-    const pos = mesh.geometry.getAttribute("position");
-    const nor = mesh.geometry.getAttribute("normal");
-    let changed = false;
-    for (let i2 = 0; i2 < pos.count; i2++) {
-      v2.fromBufferAttribute(pos, i2);
-      if (!inBand(v2.x, v2.y, v2.z)) continue;
-      let sx = 0, sy = 0, sz = 0, sw = 0;
-      const cx = Math.floor(v2.x / CELL), cy = Math.floor(v2.y / CELL), cz = Math.floor(v2.z / CELL);
-      for (let dx = -rings; dx <= rings; dx++) for (let dy = -rings; dy <= rings; dy++) for (let dz = -rings; dz <= rings; dz++) {
-        const cell = grid.get(`${cx + dx},${cy + dy},${cz + dz}`);
-        if (!cell) continue;
-        for (const entry of cell) {
-          const d = Math.hypot(entry.x - v2.x, entry.y - v2.y, entry.z - v2.z);
-          if (d > RADIUS) continue;
-          const w2 = (1 - d / RADIUS) ** 2;
-          sx += entry.nx * w2;
-          sy += entry.ny * w2;
-          sz += entry.nz * w2;
-          sw += w2;
-        }
-      }
-      if (sw <= 0) continue;
-      const ax = sx / sw, ay = sy / sw, az = sz / sw;
-      const len = Math.hypot(ax, ay, az);
-      if (len < 1e-6) continue;
-      nor.setXYZ(i2, ax / len, ay / len, az / len);
-      changed = true;
-      softened++;
-    }
-    if (changed) nor.needsUpdate = true;
-  }
-  console.info(`anatomy viewer: softened ${softened} shoulder normals`);
-  return softened;
-}
 function smoothSeamNormals(scene) {
   const SCALE = 1e3;
   const OFF = 4096;
@@ -82399,7 +82335,6 @@ function loadRig() {
         if (garment) scene.add(garment);
       }
       smoothSeamNormals(scene);
-      softenShoulderNormals(scene);
       await attachShellMask(scene, skinMesh);
       assertSceneNames(scene);
       return { scene };

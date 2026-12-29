@@ -390,3 +390,28 @@ shoulder normals) was measured at 11 pixels of difference and reverted. The skir
 artefact and as two commands in this document, deliberately not installed - it closes a void that is
 invisible at 390, and it was not worth a body-file change and a verification cycle in the last week
 before the deadline.
+
+## The unlayered band on the outer arm: a known systematic gap, measured and left alone
+
+Asked whether the unlayered triceps vertices are a deliberate seam or a hole. Measured, they are
+neither: they are a systematic band produced by the bake's own rule.
+
+- In the arm region (|x| >= 0.15, y 0.95 to 1.34) there are 1,097 vertices and **371 of them carry no
+  layer (33.8 per cent)**. They form one contiguous band at the limb's outer edge, |x| 0.30 to 0.39.
+- They are mirrored: the arm-bone-dominant slice of the band comes out as exactly two groups of 31,
+  one per arm, positions identical to three decimals.
+- Cause: `bake-shell-muscles.mjs` assigns a layer only when a muscle vertex is within 50 mm, and the
+  muscle cloud does not reach the limb's lateral border, so those vertices fall through to id 0.
+
+**Rendered at 390 with the highlight on and it does not read as a stripe.** closegrippushup (triceps
+0.85, the only triceps-primary exercise in the default week) and dbrow (biceps 0.4 - there is no
+biceps-primary exercise in the default week at all; the biceps is secondary in both rowing
+movements). At 390 the highlight itself is subtle and the band sits at the silhouette, edge-on, which
+is the least legible place for it. Left alone by decision, to be revisited with the skirt after
+5 January.
+
+**Do not fix it by lowering the 50 mm cutoff.** 59 per cent of the body is deliberately unlayered
+skin; a global change would repaint hands, feet and skull. If it is ever fixed, the safe form is a
+nearest-label fill: for each unlayered vertex whose one-ring majority is a single layer, copy that
+layer, two or three passes, and nothing else. That touches the 371 arm vertices plus whatever the
+same rule finds at the calf and glute edges, and needs the mask re-baked and both length checks re-run.
