@@ -674,3 +674,20 @@ publish. The grip is one element, not the project.
   Author on `fix/hand-rebuild`, render, report, stop.
 - **The check is the APP's render, not this reproduction.** Three diagnoses in a row were right in the
   numbers and wrong on screen. The integration agent produces the review-build render.
+
+### 20:27 OPEN QUESTION, and the two things not to re-litigate tomorrow.
+The app render shows the hands OPEN beside the bar. Before authoring anything into
+`grip-poses.json`, settle one thing: **is the authored pose being applied at all in the build that was
+captured?** Test: the same frame at the default URL and with `?grip=off`; if the hands do not differ,
+the grip is a silent no-op (`applyGripPose` returns false without a word when it cannot build axes, and
+`public/anatomy/clips/bench-press.glb` animates 28 hand and phalanx nodes of its own, so the clip's open
+hand is exactly what a before-frame looks like).
+Two claims that were tested tonight and are settled - do not spend time on them again:
+1. **The numbers in `grip-poses.json` are a closed fist, not an open hand.** Applying 88/100/65 per
+   phalanx about each phalanx's own axis (the construction grip-pose.js uses) puts the fingertips
+   49.6 to 83.5 mm from the wrist, against 164.2 to 195.8 mm at rest. The hand closes hard.
+2. **The per-side sign is not the defect.** Both signs close the hand (sign +1 gives 39.3 to 75.7 mm
+   from the wrist). An earlier guess that the fan shape in the crops was hyperextension from an
+   inverted sign was tested and is wrong.
+So if the grip IS being applied and the hand still looks open, the defect is in the axes or the bone
+resolution, not in the angles and not in the sign.
