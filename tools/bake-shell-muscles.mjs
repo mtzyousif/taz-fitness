@@ -101,8 +101,9 @@ scene.traverse((object) => {
 const shellBox = box(shell)
 console.log(`shell: ${count} vertices, bbox ${shellBox.size.join(" x ")}`)
 
+const muscleSurfaces = [] // { mesh, layer, box }
 const muscle = [] // { x, y, z, layer }
-let muscleMeshes = 0
+let muscleMeshCount = 0
 rigScene.traverse((object) => {
   if (!object.isMesh || object === shellMesh) return
   // the rig index is keyed by glTF node name; the loader names a mesh after its own node, and a
@@ -110,15 +111,25 @@ rigScene.traverse((object) => {
   let layer = null
   for (let cursor = object; cursor && !layer; cursor = cursor.parent) layer = rigIndex.nodes[cursor.name] ?? null
   if (!layer) return
-  muscleMeshes++
+  muscleMeshCount++
   const li = layerIndex.get(layer)
   const positions = worldPositions(object)
+  const worldGeometry = object.geometry.clone()
+  worldGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3))
+  // the clone carries the bind-space bounding volumes; a stale sphere is what made every ray miss
+  worldGeometry.boundingBox = null
+  worldGeometry.boundingSphere = null
+  worldGeometry.computeBoundingBox()
+  worldGeometry.computeBoundingSphere()
+  const probe = new THREE.Mesh(worldGeometry, new THREE.MeshBasicMaterial())
+  probe.updateMatrixWorld(true)
+  muscleSurfaces.push({ mesh: probe, layer: li, box: worldGeometry.boundingBox.clone() })
   for (let i = 0; i < positions.length; i += 3) muscle.push({ x: positions[i], y: positions[i + 1], z: positions[i + 2], l: li })
 })
 const muscleFlat = new Float32Array(muscle.length * 3)
 muscle.forEach((m, i) => { muscleFlat[i * 3] = m.x; muscleFlat[i * 3 + 1] = m.y; muscleFlat[i * 3 + 2] = m.z })
 const muscleBox = box(muscleFlat)
-console.log(`muscles: ${muscleMeshes} meshes, ${muscle.length} vertices, bbox ${muscleBox.size.join(" x ")}`)
+console.log(`muscles: ${muscleMeshCount} meshes, ${muscle.length} vertices, bbox ${muscleBox.size.join(" x ")}`)
 console.log(`muscle bbox lo ${muscleBox.lo.map((v) => +v.toFixed(3)).join(",")} hi ${muscleBox.hi.map((v) => +v.toFixed(3)).join(",")}`)
 
 // a body's muscle cloud must sit inside the shell and be roughly the shell's height
@@ -233,63 +244,93 @@ for (let i = 0; i < count; i++) {
   })
 }
 
-// transfer to the fitted body: each fitted vertex takes the influences of the nearest proxy vertex
+/* ---- ray-cast onto the fitted body ------------------------------------------------------------
+ * Cast inward from each fitted vertex along its inverted normal and take the first muscle surface
+ * it hits. This is "what muscle lies under this patch of skin" rather than "which proxy vertex is
+ * nearest", which is what put 967 glute labels and 362 chest labels a hand's width from their
+ * muscle. 12,010 rays against 539 meshes, filtered by bounding box, so it is seconds.
+ */
 const fittedPositions = fittedMesh ? worldPositions(fittedMesh) : null
 const fittedCount = fittedMesh ? fittedMesh.geometry.getAttribute("position").count : count
 const out = Buffer.alloc(fittedCount * 6)
 if (fittedPositions) {
-  const TRANSFER_CELL = 0.02
-  const proxyGrid = new Map()
-  for (let i = 0; i < count; i++) {
-    const k = `${Math.floor(shell[i * 3] / TRANSFER_CELL)},${Math.floor(shell[i * 3 + 1] / TRANSFER_CELL)},${Math.floor(shell[i * 3 + 2] / TRANSFER_CELL)}`
-    let cell = proxyGrid.get(k)
-    if (!cell) proxyGrid.set(k, (cell = []))
-    cell.push(i)
-  }
-  let maxDistance = 0
-  const transferDistances = new Float32Array(fittedCount)
+  // normals: the bind pose is what the bake measures, so the geometry normal through the mesh's
+  // world matrix is the surface direction we want
+  const fittedGeometry = fittedMesh.geometry.clone()
+  fittedGeometry.setAttribute("position", new THREE.BufferAttribute(fittedPositions, 3))
+  fittedGeometry.computeVertexNormals()
+  const normalAttribute = fittedGeometry.getAttribute("normal")
+  const normalMatrix = new THREE.Matrix3().getNormalMatrix(new THREE.Matrix4())
+  const raycaster = new THREE.Raycaster()
+  raycaster.far = 0.4
+  const origin = new THREE.Vector3()
+  const direction = new THREE.Vector3()
+  const hits = []
+  const distances = new Float32Array(fittedCount).fill(-1)
+  const layerOf = new Int32Array(fittedCount)
+  let hitCount = 0
+  let flipped = 0
   for (let i = 0; i < fittedCount; i++) {
     const x = fittedPositions[i * 3], y = fittedPositions[i * 3 + 1], z = fittedPositions[i * 3 + 2]
-    const cx = Math.floor(x / TRANSFER_CELL), cy = Math.floor(y / TRANSFER_CELL), cz = Math.floor(z / TRANSFER_CELL)
-    let best = Infinity, bestIndex = -1
-    for (let r = 0; r <= 30 && best === Infinity; r++) {
-      for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) for (let dz = -r; dz <= r; dz++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) !== r) continue
-        const cell = proxyGrid.get(`${cx + dx},${cy + dy},${cz + dz}`)
-        if (!cell) continue
-        for (const j of cell) {
-          const d = (shell[j * 3] - x) ** 2 + (shell[j * 3 + 1] - y) ** 2 + (shell[j * 3 + 2] - z) ** 2
-          if (d < best) { best = d; bestIndex = j }
-        }
+    direction.fromBufferAttribute(normalAttribute, i).applyMatrix3(normalMatrix).normalize().negate()
+    origin.set(x, y, z).addScaledVector(direction, -0.002)
+    let best = Infinity, bestLayer = 0
+    // cast inward; if the fitted surface's winding is the other way round the normal points into
+    // the body, so the same ray cast outward is the inward one. Try both rather than assume.
+    for (const sign of [1, -1]) {
+      raycaster.set(origin, sign === 1 ? direction : direction.clone().negate())
+      for (const candidate of muscleSurfaces) {
+        if (!candidate.box.containsPoint(origin) && candidate.box.distanceToPoint(origin) > 0.35) continue
+        hits.length = 0
+        candidate.mesh.raycast(raycaster, hits)
+        for (const hit of hits) if (hit.distance < best) { best = hit.distance; bestLayer = candidate.layer }
       }
+      if (best !== Infinity) { if (sign === -1) flipped++; break }
     }
-    if (bestIndex >= 0) {
-      maxDistance = Math.max(maxDistance, Math.sqrt(best))
-      transferDistances[i] = Math.sqrt(best)
-      for (let k = 0; k < 3; k++) {
-        out[i * 6 + k] = topLayers[bestIndex * 3 + k]
-        out[i * 6 + 3 + k] = topWeights[bestIndex * 3 + k]
-      }
-    }
+    if (best !== Infinity) { hitCount++; distances[i] = best; layerOf[i] = bestLayer }
   }
-  console.log(`transferred labels onto ${fittedCount} fitted vertices, worst nearest-proxy distance ${(maxDistance * 1000).toFixed(1)} mm`)
-  const buckets = [0, 0, 0, 0, 0] // <20, <40, <80, <120, >=120
-  const over40 = []
+  const hitDistances = Array.from(distances).filter((d) => d >= 0).sort((a, b) => a - b)
+  const at = (p) => (hitDistances[Math.floor((p / 100) * hitDistances.length)] * 1000).toFixed(1)
+  {
+    const probeBox = new THREE.Box3()
+    for (const c of muscleSurfaces) probeBox.union(c.box)
+    console.log("muscle probe geometry bbox", JSON.stringify(probeBox.min), JSON.stringify(probeBox.max), "surfaces", muscleSurfaces.length)
+    const rc = new THREE.Raycaster()
+    rc.far = 1
+    const o = new THREE.Vector3(0.0, 0.9, 0.5)
+    rc.set(o, new THREE.Vector3(0, 0, -1))
+    let n = 0
+    for (const c of muscleSurfaces) { const h = []; c.mesh.raycast(rc, h); n += h.length }
+    console.log("debug ray from z=0.5 towards -z at y=0.9 hits", n)
+  }
+  console.log(`ray-cast: ${hitCount} of ${fittedCount} vertices hit a muscle, ${flipped} of them only when the normal was flipped`)
+  console.log(`hit distance mm - p10 ${at(10)} p50 ${at(50)} p90 ${at(90)} p99 ${at(99)} max ${(hitDistances[hitDistances.length - 1] * 1000).toFixed(1)}`)
+  const layerCounts = new Map()
+  for (let i = 0; i < fittedCount; i++) if (distances[i] >= 0) layerCounts.set(layerOf[i], (layerCounts.get(layerOf[i]) ?? 0) + 1)
+  console.log(`layers hit: ${[...layerCounts.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${layerNames[k - 1]}=${n}`).join(" ")}`)
+
+  // four known points, so a wrong space fails loudly instead of quietly
+  const probes = [
+    ["front of mid-thigh", [0.09, 0.62, 0.09], "quads"],
+    ["back of the calf", [0.09, 0.28, -0.08], "calves"],
+    ["upper back", [0.0, 1.28, -0.12], "lats"],
+    ["sternum", [0.0, 1.28, 0.12], "chest"],
+  ]
+  for (const [label, point, expected] of probes) {
+    let best = Infinity, index = -1
+    for (let i = 0; i < fittedCount; i++) {
+      const d = (fittedPositions[i * 3] - point[0]) ** 2 + (fittedPositions[i * 3 + 1] - point[1]) ** 2 + (fittedPositions[i * 3 + 2] - point[2]) ** 2
+      if (d < best) { best = d; index = i }
+    }
+    const got = distances[index] >= 0 ? layerNames[layerOf[index] - 1] : "MISS"
+    console.log(`  probe ${label}: expected ${expected}, got ${got} (${(Math.sqrt(best) * 1000).toFixed(0)} mm from the probe point)`)
+  }
+
   for (let i = 0; i < fittedCount; i++) {
-    const d = transferDistances[i] * 1000
-    if (d < 20) buckets[0]++
-    else if (d < 40) buckets[1]++
-    else if (d < 80) buckets[2]++
-    else if (d < 120) buckets[3]++
-    else buckets[4]++
-    if (d >= 40) over40.push({ i, d, y: fittedPositions[i * 3 + 1], layer: layerNames[(topLayers[i * 3] || 1) - 1] ?? "none" })
+    if (distances[i] < 0) continue
+    out[i * 6] = layerOf[i]
+    out[i * 6 + 3] = 255
   }
-  console.log(`transfer distance: <20mm ${buckets[0]}, 20-40 ${buckets[1]}, 40-80 ${buckets[2]}, 80-120 ${buckets[3]}, >=120 ${buckets[4]}`)
-  const byLayer = new Map()
-  for (const v of over40) byLayer.set(v.layer, (byLayer.get(v.layer) ?? 0) + 1)
-  console.log(`vertices over 40 mm by layer: ${[...byLayer.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}=${n}`).join(" ")}`)
-  const heights = over40.map((v) => v.y).sort((a, b) => a - b)
-  if (heights.length) console.log(`over-40 mm height range: ${heights[0].toFixed(2)} m to ${heights[heights.length - 1].toFixed(2)} m, median ${heights[Math.floor(heights.length / 2)].toFixed(2)} m (body is 0.01 to 1.72)`)
 } else {
   for (let i = 0; i < count; i++) {
     for (let k = 0; k < 3; k++) {
@@ -298,6 +339,7 @@ if (fittedPositions) {
     }
   }
 }
+
 writeFileSync(ROOT + "public/anatomy/shell-muscles.bin", out)
 writeFileSync(ROOT + "public/anatomy/shell-layers.json", JSON.stringify({ layers: layerNames }, null, 2) + "\n")
 console.log(`wrote ${out.length} bytes, ${MAX_INFLUENCE} influences per vertex, ${layerNames.length} layer names`)
