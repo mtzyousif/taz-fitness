@@ -158,3 +158,19 @@ scene, so today it is 60,000 triangles of dead weight in a 12.9 MB asset that ev
 It is covered by the rig's own CC BY-SA notice, so redistributing it raises no new licence question -
 but it was cut for the rig body, and grafting it onto the fitted body tore at the seams, which is why
 the derived garment exists at all.
+
+## The shoulder shelf
+
+Visible in every frame, in every pose including rest: a flat horizontal shelf at each deltoid that
+juts past the arm and ends in a hard bottom edge.
+
+Measured: the fitted body is 40 disconnected islands, and each upper arm is one of them (2 x 441
+vertices). The arm island's inner boundary does not meet the torso - the distance from the arm
+boundary to the chest patch boundary is median 86.8 mm, p90 264.5 mm, max 272.4 mm, and only 11 of
+80 boundary vertices are within 1 mm. So the arm is a separate shell overlapping the chest, and the
+shelf is its free cut edge.
+
+Consequences: it is a topology defect in the mesh, not a deformation. The muscle relief cannot fix
+it (it only moves vertices), the translucent shell is not involved (the shelf is opaque skin), and no
+camera or lighting change removes it. Closing it means rebuilding the arm-to-torso join across gaps
+of up to 264 mm - not a weld. It is a strong argument for a body that is one continuous surface.
