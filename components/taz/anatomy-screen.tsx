@@ -11,7 +11,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { AnatomyStage, type StageMode } from "@/components/taz/anatomy-stage"
-import { EXERCISES, exName, type Exercise } from "@/lib/taz/data"
+import { EXERCISES, exName, getExercise, type Exercise } from "@/lib/taz/data"
 import { musclesByIntensity, muscleLabel, type MuscleLayer } from "@/lib/taz/muscles"
 import {
   CAMERA_LABELS, CAMERA_PRESETS, RIG_SOURCE, RIG_STATS, SHIPPED_CLIPS, cameraForExercise, clipForExercise, type CameraPreset,
@@ -44,7 +44,7 @@ export function AnatomyScreen() {
   const [startAt, setStartAt] = React.useState<number | undefined>(undefined)
   const [mode, setMode] = React.useState<StageMode>("svg")
   const [modeNote, setModeNote] = React.useState<string | null>(null)
-  const [clip, setClip] = React.useState<{ slug: string; approximate: boolean; substitute?: string; duration: number } | null>(null)
+  const [clip, setClip] = React.useState<{ slug: string; approximate: boolean; substitute?: string; substituteId?: string; duration: number } | null>(null)
 
   // The screenshot harness (and anyone sharing a link) can open a known state:
   // /anatomy/?exercise=barbellsquat&view=back&t=0.4
@@ -112,7 +112,7 @@ export function AnatomyScreen() {
           {/* Duration, and for a stand-in clip the movement it actually shows. The file name is
               internal data and never reaches the UI. */}
           {clip
-            ? `${clip.approximate ? "≈ " : ""}${clip.approximate && clip.substitute ? `${clip.substitute} · ` : ""}${clip.duration.toFixed(1)}s`
+            ? `${clip.approximate ? `≈ ${clip.substituteId && getExercise(clip.substituteId) ? exName(getExercise(clip.substituteId)!, "en") : clip.substitute ?? clip.slug} · ` : ""}${clip.duration.toFixed(1)}s`
             : mode === "3d" ? "loading clip…" : "2D figure"}
         </span>
         <span>{mode === "3d" ? "3D" : "SVG fallback"}</span>
