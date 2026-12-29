@@ -1,0 +1,11 @@
+{
+ "source": "human-muscle-rig 1.2.0, NOTICE.md, section 'Attribution to reproduce', copied verbatim by tools/copy-attribution.py",
+ "licence": "CC BY 4.0",
+ "shareAlike": false,
+ "modified": false,
+ "modificationNote": "Set modified to true, and say what changed, when we ship a mesh we edited - for example a hand skin carried over the fingers.",
+ "lines": [
+  "human-muscle-rig \u00a9 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/)."
+ ],
+ "text": "human-muscle-rig \u00a9 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/)."
+}
