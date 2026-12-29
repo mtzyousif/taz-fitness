@@ -270,6 +270,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 onMode={setStageMode}
                 onClip={setClipInfo}
                 noClipNote={dict.no3dClip}
+                substituteLabel={clipInfo?.approximate ? standInName(clipInfo, lang, dict) : undefined}
               />
             </div>
             {(shown?.adapted || adaptation?.conflicted) && (

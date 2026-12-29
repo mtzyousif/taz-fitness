@@ -2078,12 +2078,15 @@ export type AnatomyViewerProps = {
   skinOpacity?: number
   onError?: (message: string) => void
   onClip?: (info: { slug: string; approximate: boolean; substitute?: string; substituteId?: string; duration: number } | null) => void
+  /** the stand-in movement's name in the reader's language; the chip on the canvas shows this
+   *  instead of the clip table's English label, which is our data and not written for a person */
+  substituteLabel?: string
   className?: string
 }
 
 export function AnatomyViewer({
   exerciseId, primary, secondary, view, playing, slow = false, zoom = 1, startAt, showSkeleton = false,
-  skinOpacity = 0.55, onError, onClip, className,
+  skinOpacity = 0.55, onError, onClip, substituteLabel, className,
 }: AnatomyViewerProps) {
   const [scene, setScene] = React.useState<THREE.Object3D | null>(null)
   const [failure, setFailure] = React.useState<string | null>(null)
@@ -2206,7 +2209,7 @@ export function AnatomyViewer({
       {clipInfo && (
         <p className="pointer-events-none absolute bottom-3 left-2 rounded-full bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
           {clipInfo.approximate ? "≈ " : ""}
-          {clipInfo.approximate && clipInfo.substitute ? `${clipInfo.substitute} · ` : ""}
+          {clipInfo.approximate && (substituteLabel ?? clipInfo.substitute) ? `${substituteLabel ?? clipInfo.substitute} · ` : ""}
           {clipInfo.duration.toFixed(1)}s
         </p>
       )}

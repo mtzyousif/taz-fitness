@@ -41,11 +41,13 @@ export type AnatomyStageProps = {
   onMode?: (mode: StageMode, reason?: string) => void
   /** localised sentence shown when the movement has no clip */
   noClipNote?: string
+  /** the stand-in movement's name in the reader's language, for the chip on the canvas */
+  substituteLabel?: string
   onClip?: (info: { slug: string; approximate: boolean; substitute?: string; substituteId?: string; duration: number } | null) => void
 }
 
 export function AnatomyStage({
-  exerciseId, view, primary, secondary, heat, injured, playing, slow, zoom = 1, startAt, skinOpacity = 0.55, className, onMode, onClip, noClipNote,
+  exerciseId, view, primary, secondary, heat, injured, playing, slow, zoom = 1, startAt, skinOpacity = 0.55, className, onMode, onClip, noClipNote, substituteLabel,
 }: AnatomyStageProps) {
   const [mode, setMode] = React.useState<StageMode>("svg")
   const [reason, setReason] = React.useState<string | null>(null)
@@ -107,6 +109,7 @@ export function AnatomyStage({
         slow={slow}
         zoom={zoom}
         startAt={startAt}
+        substituteLabel={substituteLabel}
         skinOpacity={skinOpacity}
         onError={fallBack}
         onClip={onClip}
