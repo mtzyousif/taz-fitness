@@ -1,0 +1,83 @@
+Taz Fitness
+Copyright (c) 2026 TazToza (github.com/mtzyousif). All rights reserved.
+
+PROPRIETARY LICENCE. ALL RIGHTS RESERVED.
+
+This repository is not open source. No permission is granted to use it, except
+for the third-party material named in section 4, which stays under the licences
+named there.
+
+1. What this licence covers
+
+The original work in this repository: the application source code, components,
+styles, translations and exercise content, the 3D scene and animation work, the
+documentation, and the Taz Fitness name and logo.
+
+2. No permission granted
+
+You may not use, copy, reproduce, modify, adapt, translate, merge, publish,
+distribute, sublicense, sell, rent, host, deploy or incorporate any part of this
+work into another product, in source or compiled form, for any purpose,
+commercial or otherwise, without the prior written permission of the copyright
+owner. This includes running it as a service, training a model on it, or
+redistributing it as part of a course, template or starter kit.
+
+3. Reading and forking on GitHub
+
+This repository is public so it can be read and evaluated, including by the Pi
+Next hackathon organisers and judges. Being able to read it, or to fork it
+inside GitHub as GitHub's terms of service allow, does not grant a licence to
+use it. GitHub's own terms of service govern GitHub's hosting, display and
+forking of public repositories; this licence does not change them and does not
+withdraw any right they grant. It does mean nobody may take this code and use it
+anywhere else.
+
+4. Third-party material, not covered by this licence
+
+The following belongs to other people. It is excluded from the all-rights-
+reserved terms above, it is governed by the licence named for it, and this
+licence adds no condition to it and takes no right from it. Where it appears in
+this repository, in any branch or commit, that licence governs it.
+
+(a) Anatomy 3D models, public/anatomy/ (body.glb, body.rig.glb, clips/*.glb,
+manifest.json, pull.json)
+Licensed under Creative Commons Attribution-ShareAlike 4.0 International
+(CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/
+These files are an adaptation by muscle.fyi (https://muscle.fyi) of Z-Anatomy,
+the libre 3D atlas of anatomy, by Gauthier Kervyn and Marcin Zielinski, CC BY-SA
+4.0 (https://github.com/Z-Anatomy/Models-of-human-anatomy), itself derived from
+BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan
+(https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html). They have
+been modified: meshes selected, renamed, decimated and compressed, materials
+reduced to four tissue classes, a per-vertex fibre direction added, the model
+rigged, and the exercise animations authored. Attribution, source hashes and the
+full list of changes are in public/anatomy/LICENSE-model.md.
+Anyone who copies, redistributes or adapts these files must credit the creators
+above, link to the licence, state what they changed, and release their
+adaptation under CC BY-SA 4.0 or a compatible licence. That obligation attaches
+to those files and to adaptations of them. The rest of this repository is not an
+adaptation of them and is not licensed under CC BY-SA 4.0.
+
+(b) 2D anatomy figure, lib/taz/anatomy-figure.ts
+Adapted from "Muscles front and back" on Wikimedia Commons (OpenStax, Tomas
+Kebert, umimeto.org), CC BY-SA 4.0. Modified as ATTRIBUTION.md describes, and
+shared under the same licence.
+
+(c) Exercise catalogue data, data/catalogue/
+Derived from hasaneyldrm/exercises-dataset, whose data is MIT licensed. The MIT
+notice is reproduced in NOTICE. That project's images and GIFs are not used.
+
+(d) Fonts. Geist by Vercel, SIL Open Font License 1.1.
+
+(e) Dependencies. Packages installed from npm keep their own licences; they are
+not part of this work.
+
+5. No warranty
+
+This work is provided as is, without warranty of any kind. The owner is not
+liable for any loss or damage arising from its use, and gives no assurance that
+it is fit for any purpose or free of defects.
+
+6. Permission requests
+
+Ask the owner in writing, through github.com/mtzyousif.
