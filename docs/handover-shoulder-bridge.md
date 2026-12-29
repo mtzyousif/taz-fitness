@@ -373,3 +373,20 @@ The rendered artefacts from this session are `/downloads/body.skirt.glb`,
 `/downloads/shell-muscles.skirt.bin`, `/downloads/body-relief.skirt.bin`, and the harness serves them
 in place of the shipped ones with `--body`, `--mask` and `--relief`, which is how every comparison in
 this document was made without touching the app.
+
+## One line that outlives the shoulder
+
+The fifteen-exercise visibility render is what surfaced two default-week exercises with no clip
+(superman, inclinpushup), which is a broken screen and a far worse defect than the plate. **A render
+pass at 390 across the whole default week should be a standing check before any release, not a
+one-off.** The harness for it is `tools/render/shot.mjs` plus `tools/print-default-week.mjs`, and
+between them they cover the whole loop in about a minute.
+
+## Final state of this branch, 29 December 2026
+
+`try/muscle-relief`, eight commits, nothing pushed, nothing tagged, nothing merged. The shipped body
+is unchanged. The app code is unchanged: the one viewer change made during this work (softening the
+shoulder normals) was measured at 11 pixels of difference and reverted. The skirted body exists as an
+artefact and as two commands in this document, deliberately not installed - it closes a void that is
+invisible at 390, and it was not worth a body-file change and a verification cycle in the last week
+before the deadline.
