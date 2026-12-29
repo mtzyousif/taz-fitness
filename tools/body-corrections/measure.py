@@ -1,5 +1,18 @@
 import numpy as np
 from geom import Body,sec,hull2
+from landmarks import identify, material_point, validate
+
+# Landmark rule: a landmark is a MATERIAL POINT on the reference mesh, stored as a reference triangle
+# plus barycentric weights and carried through every deformation. Fixed vertex indices are acceptable
+# while topology and vertex identity are unchanged. A fresh nearest-surface projection is validation
+# only and must never overwrite the tracked landmark - that is what made the radiale read 345.9 mm after
+# a 9.3 mm shortening (a different vertex became nearest; the arm had not grown).
+def tracked_landmarks(B0):
+    return {'acromion': identify(B0.P,B0.I,B0.bone('Scapular')),
+            'radiale': identify(B0.P,B0.I,B0.bone('Radiusr'))}
+def arm_length_tracked(B, lm):
+    a=material_point(B.P,B.I,lm['acromion']); r=material_point(B.P,B.I,lm['radiale'])
+    return float(np.linalg.norm(a-r))*1000
 
 def landmarks(B,P=None):
     if P is None: P=B.P

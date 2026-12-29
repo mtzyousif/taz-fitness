@@ -223,3 +223,22 @@ vertices carry rib weight, all in the medial arc at y 1.21-1.27, x -0.14 to -0.1
 vertices hold their patch of the arm shell to the ribcage while the rest of the edge rides the shoulder,
 which is the sheet. A gradient over the 175-vertex band, with a matching weight on the torso side, is the
 remaining fix; it changes how the armpit looks at rest, so the rest-pose gap belongs in its acceptance.
+
+### Coincident vertices are not the arm-to-torso junction
+
+The 1524 coincident vertex pairs at 0.05 mm are within-surface UV and normal seams, not the junction
+between the arm shell and the torso. The junction is two different loops, 8.8 to 24.5 mm apart at rest,
+which is why nothing was coincident and why welding weights across it changed nothing. Anyone repeating
+the weld idea will hit the same thing: coincident pairs in this mesh are seams inside one surface.
+
+### Landmark tracking is now barycentric (`tools/body-corrections/landmarks.py`)
+
+A landmark is a material point on the reference mesh: the closest point on a fixed triangle, stored as a
+triangle index plus barycentric weights, carried through every deformation. A fresh nearest-surface
+projection is validation only and must never overwrite it.
+
+Tracked this way, the acromion-radiale distance reads 344.14 mm on 36c5fca and 335.05 mm on the corrected
+body, a change of 9.09 mm against the 9.3 mm applied. The vertex-index landmark reads 335.5 to 326.2, a
+change of 9.28 mm. The two agree on the change and differ only in which material point they call the
+landmark, which is the point of the rule: the tracked value does not wander to a different vertex, and a
+fresh projection that reads 345.9 mm is measuring a different point, not a longer arm.
