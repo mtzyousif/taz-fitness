@@ -315,6 +315,86 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
     keep[tri[t * 3 + 1]] = 1
     keep[tri[t * 3 + 2]] = 1
   }
+  // The offset direction is a field over the whole region, not each vertex's own normal.
+  //
+  // A per-vertex normal at a patch seam points along its own patch, so two neighbours either side
+  // of a seam can point away from each other and the two sheets cross; the skin then shows through
+  // the gap as a bright line along every seam, which is exactly what the figure did. Averaging the
+  // normal across the selected vertices' neighbours gives one continuous direction over the region,
+  // so neighbours agree and the sheets stay parallel. Six passes is enough to carry a seam while
+  // keeping the crease at the hip, which a heavier smooth would round away.
+  const smoothNormal = new Float32Array(position.count * 3)
+  for (let v = 0; v < position.count; v += 1) {
+    smoothNormal[v * 3] = normal.getX(v)
+    smoothNormal[v * 3 + 1] = normal.getY(v)
+    smoothNormal[v * 3 + 2] = normal.getZ(v)
+  }
+  const adjacency: number[][] = Array.from({ length: position.count }, () => [])
+  for (let t = 0; t < triCount; t += 1) {
+    if (!on[t]) continue
+    for (let e = 0; e < 3; e += 1) {
+      const a = tri[t * 3 + e]
+      const b = tri[t * 3 + ((e + 1) % 3)]
+      adjacency[a].push(b)
+      adjacency[b].push(a)
+    }
+  }
+  // Adjacency has to cross the body's patch seams, or the smoothing stops exactly where the defect
+  // is. The fitted body is 40 disconnected patches whose boundary vertices are coincident to under
+  // a millimetre but are separate vertices sharing no triangle - so a triangle-graph neighbourhood
+  // never leaves its own patch, two coincident garment vertices get two different directions, and
+  // the sheets part along every seam. That parting is the orange line. Weld by position for the
+  // adjacency only: no vertex is merged and the count stays put.
+  {
+    const cell = 0.002
+    const grid = new Map<string, number[]>()
+    for (let v = 0; v < position.count; v += 1) {
+      if (!keep[v]) continue
+      const k = `${Math.round(position.getX(v) / cell)},${Math.round(position.getY(v) / cell)},${Math.round(position.getZ(v) / cell)}`
+      const list = grid.get(k)
+      if (list) list.push(v)
+      else grid.set(k, [v])
+    }
+    for (const list of grid.values()) {
+      if (list.length < 2) continue
+      for (let i = 0; i < list.length; i += 1) {
+        for (let j = i + 1; j < list.length; j += 1) {
+          adjacency[list[i]].push(list[j])
+          adjacency[list[j]].push(list[i])
+        }
+      }
+    }
+  }
+  const scratch = new Float32Array(position.count * 3)
+  for (let pass = 0; pass < 6; pass += 1) {
+    for (let v = 0; v < position.count; v += 1) {
+      if (!keep[v]) continue
+      let x = smoothNormal[v * 3]
+      let y = smoothNormal[v * 3 + 1]
+      let z = smoothNormal[v * 3 + 2]
+      let n = 1
+      for (const w of adjacency[v]) {
+        x += smoothNormal[w * 3]
+        y += smoothNormal[w * 3 + 1]
+        z += smoothNormal[w * 3 + 2]
+        n += 1
+      }
+      const len = Math.hypot(x / n, y / n, z / n) || 1
+      scratch[v * 3] = x / n / len
+      scratch[v * 3 + 1] = y / n / len
+      scratch[v * 3 + 2] = z / n / len
+    }
+    for (let v = 0; v < position.count; v += 1) {
+      if (!keep[v]) continue
+      smoothNormal[v * 3] = scratch[v * 3]
+      smoothNormal[v * 3 + 1] = scratch[v * 3 + 1]
+      smoothNormal[v * 3 + 2] = scratch[v * 3 + 2]
+    }
+  }
+  // A smoothed direction can still be nearly tangential to the skin where the surface folds, and a
+  // tangential push leaves the fabric at skin height. Floor: whatever the direction, the fabric has
+  // to stand at least this far out along the skin's own normal.
+  const floor = 0.004
   // vertices: the shell's own, pushed out along the normal, plus a flange ring at the boundary
   const pos: number[] = []
   const nor: number[] = []
@@ -323,10 +403,21 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
   const map = new Map<number, number>()
   const emit = (v: number, extra: number) => {
     const i = pos.length / 3
+    let ox = smoothNormal[v * 3] * (lift + extra)
+    let oy = smoothNormal[v * 3 + 1] * (lift + extra)
+    let oz = smoothNormal[v * 3 + 2] * (lift + extra)
+    const along = ox * normal.getX(v) + oy * normal.getY(v) + oz * normal.getZ(v)
+    const need = floor + extra
+    if (along < need) {
+      const add = need - along
+      ox += normal.getX(v) * add
+      oy += normal.getY(v) * add
+      oz += normal.getZ(v) * add
+    }
     pos.push(
-      position.getX(v) + normal.getX(v) * (lift + extra),
-      position.getY(v) + normal.getY(v) * (lift + extra),
-      position.getZ(v) + normal.getZ(v) * (lift + extra),
+      position.getX(v) + ox,
+      position.getY(v) + oy,
+      position.getZ(v) + oz,
     )
     nor.push(normal.getX(v), normal.getY(v), normal.getZ(v))
     sIdx.push(skinIndex.getX(v), skinIndex.getY(v), skinIndex.getZ(v), skinIndex.getW(v))
@@ -339,9 +430,21 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
     return i
   }
   const flangeVert = new Map<number, number>()
+  // The hem is closed against the body, not given a lip that stands off it. A lip extruded further
+  // out than the fabric leaves a 12 mm deep slot between the fabric edge and the skin, and at a
+  // grazing angle the skin inside that slot is lit and reads as a bright orange outline along every
+  // edge - which is what the shorts were doing. Dropping the edge ring back onto the skin surface
+  // closes the slot, so the fabric meets the body instead of hovering over it.
   const lip = (v: number) => {
     let i = flangeVert.get(v)
-    if (i === undefined) { i = emit(v, flange); flangeVert.set(v, i) }
+    if (i === undefined) {
+      i = pos.length / 3
+      pos.push(position.getX(v), position.getY(v), position.getZ(v))
+      nor.push(normal.getX(v), normal.getY(v), normal.getZ(v))
+      sIdx.push(skinIndex.getX(v), skinIndex.getY(v), skinIndex.getZ(v), skinIndex.getW(v))
+      sWgt.push(skinWeight.getX(v), skinWeight.getY(v), skinWeight.getZ(v), skinWeight.getW(v))
+      flangeVert.set(v, i)
+    }
     return i
   }
   const outIndex: number[] = []
