@@ -708,3 +708,16 @@ resolution, not in the angles and not in the sign.
   error. The likely remainder is the wrist override: `grip-poses.json`'s `wrist["bench-press"]` carries
   `roll: 90`, and a 90 degree pronation turns the closed fist's hook away from the bar's axis. Measure
   the direction the fist's hook opens against the bar's axis before moving any constant.
+
+### 21:06 WITHDRAWN: the dorsal-normal claim was circular. Do not cite it.
+`lm3.bone_frame` builds `nb = cross(b-a, c-a)` from the same three knuckle heads that grip-pose.js's
+`palmNormal` uses. So "palmNormal equals the mesh's dorsal normal, dot +1.000" compared the bone
+construction against itself and was never a mesh measurement. **The flip is correct because the app's
+render with it shows both hands curling properly - not because of that dot product.**
+Step 1 (the printed mesh-vs-bone angle) is NOT done. The first gate failed: CPU-skinning
+`public/anatomy/body.fitted.glb` in its rest pose puts vertices **4898 mm** from their raw positions, so
+the inverse-bind reshape or the space convention in `reconcile3.py` is wrong. Fix the loader before
+reporting any angle; an angle from a skin 5 m off is meaningless.
+Also recorded: `body.fitted.glb` (the skin the app draws, `anatomy-rig.ts` MODEL_URL) has no
+"Proximal phalanx of hand-3rd finger.l" - it is `LeftFingerBase`. Any bone-name logic needs that alias
+on this file, exactly as grip-pose.js's own comment says.
