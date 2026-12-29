@@ -51,7 +51,7 @@ export function AnatomyScreen() {
     const id = params.get("exercise")
     if (id && clipForExercise(id)) setExerciseId(id)
     const camera = params.get("view")
-    if (camera === "front" || camera === "back" || camera === "side") setView(camera)
+    if (camera === "front" || camera === "back" || camera === "side" || camera === "quarter") setView(camera)
     const t = Number(params.get("t"))
     if (Number.isFinite(t) && t > 0) setStartAt(t)
     if (params.get("paused") === "1") setPlaying(false)

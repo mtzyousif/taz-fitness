@@ -1191,6 +1191,11 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       Promise.all([loadPiece(DUMBBELL_PIECE)]).then(([template]) => {
         const piece = template.clone(true)
         piece.traverse((child) => { if ((child as THREE.Mesh).isMesh) child.userData.shared = true })
+        // The piece's pivot is at the bottom of the bell, not its middle: measured box is
+        // y 0 to 0.173 with the shaft along x, 0.265 long. Dropped in unshifted it hangs half its
+        // height below the palms, which is what put the bell under the hands instead of in them.
+        const box = new THREE.Box3().setFromObject(piece)
+        piece.position.y -= (box.min.y + box.max.y) / 2
         for (const child of group.children) child.visible = false
         group.add(piece)
       }).catch(() => { /* the primitive dumbbell is a complete dumbbell */ })
@@ -1211,6 +1216,7 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
         update(lookup) {
           const hand = first(lookup, joint) ?? a
           if (!hand) return
+          let laid = false
           const palm = palmName ? lookup(sanitize(palmName)) : null
           if (palm) {
             // sit the bar across the fingers, not on the wrist: half a palm further along the
@@ -1219,15 +1225,28 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
             group.position.copy(hand).addScaledVector(dir, 0.055)
           } else if (/spine|chest|torso/i.test(joint ?? "")) {
             // A goblet weight is authored against the spine because it is held against the chest.
-            // Drawn at the spine it sits inside the ribcage: invisible at the bottom of the rep,
-            // with the hands closing around nothing. Put it between the hands, lifted into the
-            // palms and pushed clear of the sternum.
+            // Drawn at the spine it sits inside the ribcage with the hands closing on nothing. The
+            // fix is the barbell's own mechanism, not a second one: lay the bell between the two
+            // palm points and turn its shaft along them, so it follows the hands through the whole
+            // clip instead of sitting at a fixed offset that happens to look right at one frame.
             const lh = first(lookup, "LeftHand"), rh = first(lookup, "RightHand")
-            if (lh && rh) group.position.copy(lh).add(rh).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.06, 0.045))
-            else group.position.copy(hand)
+            if (lh && rh) {
+              const p1 = palmPoint(lookup, "LeftHand", lh)
+              const p2 = palmPoint(lookup, "RightHand", rh)
+              const direction = new THREE.Vector3().subVectors(p2, p1)
+              if (direction.lengthSq() > 1e-8) {
+                group.position.copy(p1).addScaledVector(direction, 0.5)
+                // the dumbbell's shaft is its local X, where the barbell's is its local Y
+                group.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), direction.clone().normalize())
+                laid = true
+              } else {
+                group.position.copy(lh).add(rh).multiplyScalar(0.5)
+              }
+            } else group.position.copy(hand)
           } else {
             group.position.copy(hand)
           }
+          if (laid) return
           const bone = joint ? lookup.node?.(joint) ?? null : null
           if (bone) {
             bone.getWorldQuaternion(world)
