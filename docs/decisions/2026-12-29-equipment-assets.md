@@ -211,3 +211,40 @@ What it needs: the dumbbell anchored between the palms the way the barbell is an
 `LeftHand` and `RightHand`, which is a one-line change in the clip's props plus a small change in the
 viewer to place a single-hand prop between two joints. Until that is decided, the goblet squat is not
 a frame that shows a two-handed grip.
+
+## Rule 15: a piece's pivot is not its centre
+
+The dumbbell GLB's origin sits at the bottom of the bell, not its middle: the measured box is y 0 to
+0.173 m with the shaft along x and 0.265 m long. Placed unshifted at a joint it hangs half its height
+below it, which is what put the bell under the hands in a frame where the palms were already in the
+right place. Shift a piece onto its own centre before placing it, and measure the box rather than
+assuming the origin is the middle. The fix is `piece.position.y -= (box.min.y + box.max.y) / 2` where
+the piece is cloned, and it is worth doing for every piece that arrives from the vendored set.
+
+## Rule 16: the cross-product flexion axis is mirrored on the left hand
+
+The flexion axis is the bone's direction crossed with the palm normal, and that cross product comes
+out with opposite handedness on the two sides: the same positive angle curls the right hand and
+extends the left. The left side's angle is mirrored in `lib/taz/grip-pose.js`. The symptom is a
+two-handed frame with one hand closed and the other splayed open, and it survives review by eye
+because each hand on its own looks plausible - it showed up in every two-handed clip and read as
+"the clip's pose" for two rounds.
+
+## Rule 17: the flexion axis is a one-shot rig constant, not a per-pose quantity
+
+The palm normal is not constant across a clip, because the carpal chain rotates between frames. So an
+axis rebuilt at the frame being drawn is a different axis, not a refinement of one built at the clip's
+first frame - and on this body the one-shot derivation is the one that closes on the handle. Measured
+as fingertip distance to the handle's shaft in mm, 2nd/3rd/4th/5th fingers, at t = 0.45:
+
+    goblet squat, open hand      88 / 85 / 70 / 59
+    goblet squat, one-shot axis  45 / 35 / 22 / 26
+    goblet squat, per-pose axis  72 / 64 / 49 / 34
+
+    biceps curl, open hand       74 / 75 / 74 / 70
+    biceps curl, one-shot axis   51 / 64 / 44 / 50
+    biceps curl, per-pose axis   71 / 79 / 72 / 69
+
+The one-shot axis closes the hand more on both clips, so the cache in `grip-pose.js` stays and a
+per-pose rebuild must not be added to it. A per-pose table of grip entries would be a table of
+values that are each worse than the one value it replaces.
