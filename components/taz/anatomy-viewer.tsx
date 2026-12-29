@@ -373,6 +373,73 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
   return mesh
 }
 
+
+/**
+ * Give coincident vertices the same weights.
+ *
+ * Every patch boundary in this model is coincident with its neighbour to well under a millimetre -
+ * measured, median 0.0 mm - so the surfaces touch. What they do not share is their skin weights:
+ * one side of a pair can be driven by the arm and the other by the clavicle, and the moment the
+ * arm lifts the pair splits and the surface tears into a flap. Averaging the weights of coincident
+ * vertices, across patches, removes the split without moving a vertex or changing the count.
+ */
+function harmoniseSeamWeights(mesh: THREE.SkinnedMesh, tolerance: number, passes: number): void {
+  const geometry = mesh.geometry as THREE.BufferGeometry
+  const position = geometry.getAttribute("position")
+  const skinIndex = geometry.getAttribute("skinIndex") as THREE.BufferAttribute
+  const skinWeight = geometry.getAttribute("skinWeight") as THREE.BufferAttribute
+  if (!position || !skinIndex || !skinWeight) return
+  const count = position.count
+  const cell = Math.max(tolerance * 2, 0.002)
+  const grid = new Map<string, number[]>()
+  const keyOf = (v: number) => `${Math.round(position.getX(v) / cell)},${Math.round(position.getY(v) / cell)},${Math.round(position.getZ(v) / cell)}`
+  for (let v = 0; v < count; v += 1) {
+    const k = keyOf(v)
+    const list = grid.get(k)
+    if (list) list.push(v)
+    else grid.set(k, [v])
+  }
+  const tolerance2 = tolerance * tolerance
+  const partners: number[][] = Array.from({ length: count }, () => [])
+  for (let v = 0; v < count; v += 1) {
+    const list = grid.get(keyOf(v))
+    if (!list) continue
+    for (const w of list) {
+      if (w <= v) continue
+      const d = (position.getX(v) - position.getX(w)) ** 2 + (position.getY(v) - position.getY(w)) ** 2 + (position.getZ(v) - position.getZ(w)) ** 2
+      if (d <= tolerance2) { partners[v].push(w); partners[w].push(v) }
+    }
+  }
+  let touched = 0
+  for (let pass = 0; pass < passes; pass += 1) {
+    const nextIndex = new Uint16Array(count * 4)
+    const nextWeight = new Float32Array(count * 4)
+    for (let v = 0; v < count; v += 1) {
+      const group = [v, ...partners[v]]
+      if (group.length > 1) touched += 1
+      const acc = new Map<number, number>()
+      for (const g of group) {
+        for (let k = 0; k < 4; k += 1) {
+          const j = skinIndex.getComponent(g, k)
+          const w = skinWeight.getComponent(g, k)
+          if (w > 0) acc.set(j, (acc.get(j) ?? 0) + w / group.length)
+        }
+      }
+      const top = [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4)
+      const total = top.reduce((sum, [, w]) => sum + w, 0) || 1
+      for (let k = 0; k < 4; k += 1) {
+        nextIndex[v * 4 + k] = top[k] ? top[k][0] : 0
+        nextWeight[v * 4 + k] = top[k] ? top[k][1] / total : 0
+      }
+    }
+    skinIndex.array.set(nextIndex)
+    skinWeight.array.set(nextWeight)
+  }
+  skinIndex.needsUpdate = true
+  skinWeight.needsUpdate = true
+  console.info(`anatomy viewer: harmonised seam weights on ${touched} vertices`)
+}
+
 /* ------------------------------------------------------------------ loading */
 
 type LoadedRig = { scene: THREE.Group }
@@ -537,6 +604,12 @@ function loadRig(): Promise<LoadedRig> {
       // normals and skinned with the same weights, which means they fit by construction and follow
       // the animation exactly as the skin does.
       const fittedSkin = scene.getObjectByName("SkinFitted") as THREE.SkinnedMesh | null
+      // The patches meet at coincident vertices but do not share them, and their weights differ
+      // across the seam, so the moment a bone moves one side of a pair follows it and the other
+      // does not, and the surface parts into a flap. Averaging the weights of coincident vertices
+      // closes the seam without welding anything: the count stays at 12,010, the mask still lines
+      // up, and the garment built below inherits the harmonised weights.
+      if (fittedSkin?.isMesh) harmoniseSeamWeights(fittedSkin, 0.004, 3)
       if (fittedSkin?.isMesh && fittedSkin.skeleton) {
         const garment = buildShorts(fittedSkin)
         if (garment) scene.add(garment)
