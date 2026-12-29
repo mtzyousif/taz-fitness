@@ -99,25 +99,33 @@ forearm bones (`Radius`, `Ulna`). Plus 22 finger bones derived by pattern for th
 
 ## The boundary between a hand and a prop
 
-Defined once here so the grip solver and the equipment set can be built separately.
+Agreed with the equipment side, so the grip baker and the equipment set are built against one
+contract rather than two.
 
-A **prop** exposes its grip surfaces in world space, and nothing else:
+**The equipment side owns each prop file and a JSON sidecar beside it**, in the prop's own
+local space, in metres:
 
-```
-{ id, grips: [ { hand: 'left'|'right'|'either', kind: 'cylinder', point, axis, radius, span } ] }
-```
+- `grip.primary` and `grip.secondary`: `position`, `axis`, `radius` — the line a hand closes on.
+- `contact.floor` for anything that stands on the ground.
+- `mount.pulley` or `mount.seat` for anything the body attaches to.
 
-`kind` is `cylinder` for a bar, handle or goblet rim, `sphere` for a ball or a bell body.
-`point` and `axis` are world space; `radius` and `span` are metres.
+**We read the radius and the axis and close the fingers on that.** We never edit the prop. If
+the radius or the grip line is wrong for the hand, we report the number and the equipment side
+changes the prop.
 
-A **hand** exposes its palm frame and its finger chains by role, not by bone name:
+`PropSpec` in `lib/taz/anatomy-rig.ts` stays the placement contract (`joints`, `a`, `b`,
+`from`, `radius`) and gains optional `model` and `anchor`.
 
-```
-{ side, palm: { origin, forward, normal }, fingers: { index|middle|ring|little|thumb: [j1, j2, j3] } }
-```
+**A prop is positioned by its anchor, never by a fixed offset in world space.** Both faults we
+had to fix by hand — a bar floating in front of the throat, a dumbbell beside the hand — were
+that same fault. If a fixed offset appears anywhere in the placement path, it is a bug.
 
-The solver's job is `(palm frame, one grip primitive) → per-joint angles for one hand`. It
-knows nothing about the prop's mesh, material or animation, and the prop knows nothing about
-bones. A two-handed prop names two grips and the solver runs once per hand. Anything that
-needs more than that — a strap, a band, a hand that slides along a bar — is a new primitive
-kind, not a special case inside the solver.
+The goblet is a prop with an anchor like any other. Building it as a special case makes the
+second prop cost as much as the first.
+
+### Solve at authoring time, not at play time
+
+The grip is baked, not solved per frame: the app plays authored clips and the equipment set is
+finite, so a grip authored once per (prop, clip) costs nothing at runtime, while a runtime solve
+means testing the prop's faces against skinned finger skin every frame on a mid-range phone.
+The runtime solver is an authoring tool.
