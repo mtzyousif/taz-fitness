@@ -187,6 +187,15 @@ These are what make the rebuild hard. Verified against the repository, not quote
   (CC BY-SA 2.1 JP); the fitted body is an adaptation of muscle.fyi's CC BY-SA 4.0 surface, so it is
   released under the same licence. Attribution must stay in `public/anatomy/LICENSE-model.md`, `NOTICE` and
   the `/anatomy/` page, and any modified model must be shared under the same licence.
+- **The garment pipeline:** the shorts are not in `body.fitted.glb`. They are lifted out of
+  `body.rig.glb` (741 meshes, 432,141 vertices, 809,167 triangles, 7 materials) and rebuilt at load against
+  the fitted body's bones. A build must therefore keep bone names, hierarchy and inverse bind matrices for
+  the garment as well as for the clips and the layers; a renamed or reordered skeleton breaks the shorts
+  silently, and the failure looks like a rendering bug rather than a rig one.
+- **The shared bind matrix:** all 250 joints share one bind matrix at rest (measured max deviation
+  7.6e-07), so the file's rest pose and bind pose coincide exactly. A build must print that common matrix
+  and the mesh node's world matrix and keep both: if rest and bind stopped coinciding, the body would be
+  deformed before any clip plays and bones a clip does not key would hold that distortion.
 - **App look:** look 1 is the default - body #c08d6b, hemi #fff1e0 / #2a2119 at 0.72, key #fff0dc at 1.3
   from (2.4, 3.2, 3), fill 0.42, rim 0, exposure 1.0 - and a rebuild has to render correctly under it.
 
