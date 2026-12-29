@@ -59,7 +59,7 @@ for (let i = 0; i < n; i++) {
     const ax = Math.abs(x);
     if (z > 0.02 && y > 0.92 && y < 1.27 && ax < 0.105) paint('abs');
     else if (z > 0.0 && y > 0.92 && y < 1.22 && ax >= 0.105 && ax < 0.165) paint('obliques');
-    else if (z > 0.01 && y >= 1.22 && y < 1.40 && ax >= 0.09 && ax < 0.175) paint('serratus');
+    else if (z > 0.01 && y >= 1.20 && y < 1.32 && ax >= 0.10 && ax < 0.15) paint('serratus');
   }
 }
 mesh.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
