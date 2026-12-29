@@ -303,3 +303,46 @@ deleted without opening a hole to the background.
 
 That closes the last cheap instrument. The plate is the arm's own shape meeting the torso at a sharp
 angle, and removing it is a re-sculpt, which is out of scope by decision.
+
+---
+
+# Decisions, 29 December 2026 - read this section first
+
+These are decisions, not findings. They were made with the numbers in this document in front of
+them, and they are the state of the body work.
+
+**1. The plate at the armpit is the arm's own visible surface. It stays.** It is not a defect of
+assembly, a hole, a tear, a weight problem or faceting. It is the arm capsule's rim meeting a torso
+that is complete underneath it. The only remaining fix is a re-sculpt of the shoulder, which is ruled
+out because it moves a limb's volume and the vendored clips cannot be re-derived. Six instruments
+were tried - bury, taper, push, skirt, normal smoothing, deleting hidden faces - and their numbers
+are in this file so nobody spends a day rediscovering that each one misses.
+
+**2. The skirt is in on both shoulders and closes a real 20 mm void.** 59 vertices and 116 triangles
+per side, 12,010 to 12,128 vertices, mask and relief grown in step. It is **not** a fix for the plate
+and must never be described as one: a skirt leaves every existing vertex where it was, so by
+construction it cannot change a silhouette.
+
+**3. The trade, in the words it was decided in:** a shoulder that is 80 per cent right and a
+submission that is finished beats a shoulder that is 95 per cent right and a video that is not cut.
+
+**And the sentence that saves the next agent a day:** the body is a kitbash of separate closed parts,
+so at any joint where two parts meet there may be a rim standing proud of a complete surface
+underneath. That is the model's construction, not a bug to hunt, and the armpit is simply where it is
+most visible. Expect it again at the next joint; do not spend a day on it.
+
+## Visibility at 390 across the default week
+
+Rendered on the skirted body, app camera (not pinned), mid-clip, 390 wide, no zoom. Fifteen
+exercises, `tools/render/shot.mjs --ex <id> --frac 0.5 --w 390`.
+
+The armpit plate reads at 390 in: **jumpingjack** (arms overhead, both shoulders), **gobletsquat**,
+**pushup**, **plank**, **closegrippushup**, **bandrow**. It does not read in squat, glutebridge,
+chairdip, superman, calfraise, deadbug, dbrow, inclinpushup, stepup.
+
+The elbow, hip and knee rims do not read as a hard edge or a slit in any of the fifteen at 390, and
+the hip is under the shorts in all of them. On this evidence the other joints get no skirt.
+
+Two of the fifteen have no clip and render in the rest pose: **superman** and **inclinpushup**
+(`clipForExercise` returns null for both). They are therefore not evidence either way, and they are a
+gap in the week in their own right - a default-week exercise with no animation.
