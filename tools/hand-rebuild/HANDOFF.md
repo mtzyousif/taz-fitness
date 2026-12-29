@@ -583,3 +583,20 @@ Caveat: my reproduction of the authored pose on the mesh, per-side sign is our r
 grip-pose.js, and one arithmetic slip in this run's print (a distance reported from the plateau
 centroid instead of from the tangent axis) means the sign chain deserves a check against the app's
 render before anyone acts on it.
+
+### 20:07 SUPERSEDED: the eminence tangent is withdrawn. Crease tangent stands.
+Ruled and recorded so nobody acts on the section above: **the eminence tangent is withdrawn.** It
+assumed a rigid palm. The thenar eminence is a muscle belly and compresses under a loaded bar, and the
+9.4 mm measured between the thenar ridge and the crease plateau is about what a firm grip squashes. A
+bar tangent at the crease with the eminences inside it is the hand pressing into the bar, not the bar
+cutting the hand - and the numbers show the eminence tangent makes the grip looser, not tighter:
+proximal-phalanx gaps grow from +3.5..+21.2 to +14.9..+35.3.
+**Shipping state is bb06359**: axis 14.0 mm palmar of the crease plateau, bar's surface tangent at
+0.0 mm, all four fingertips past the axis, eminence contact treated as compression. Do not tune
+grip-poses.json and do not change the authored 88/100/65 - a real hand flexes further as the bar moves
+out and the fixed ratio does not, but that is a product decision made against a render, not numbers.
+The eminence measurement stays in this file only as the evidence for why it was rejected.
+**Stop measuring.** Three diagnoses in a row were wrong from numbers alone; the app's render is the
+next fact and it belongs to the integration agent. Next work, in order and no deviations: the arm
+flare blended over the distal 25 mm with its abort conditions, the sleeve cross-section measurement,
+then the rebase onto e5bf40c.
