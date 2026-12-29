@@ -638,3 +638,22 @@ thumb's shaft passing through the bar.
 The instrument's own calibration is the open problem: the two sign conventions differ by 75 mm on the
 same pose, which is larger than any contact we are chasing. Until the app's render fixes the sign, the
 absolute pad number cannot drive authoring - only comparisons within one convention can.
+
+### 20:15 TOMORROW'S BOUNDED PLAN. Read this first.
+Hard stop after the calibration plus ONE authoring attempt. The grip todo closes either way.
+1. **Calibrate the pad instrument against the app's render** produced by the integration agent (review
+   build, grip frame captured through the cloud browser). The two sign conventions differ by 75 mm on
+   the same pose, so the absolute pad number cannot drive `grip-poses.json` until the render says which
+   one is real. If the render is not there yet, say so in one line and stop - do NOT build a render
+   path here; Chrome in this sandbox produces no frame at any size and that is already established.
+2. **One authoring attempt.** Target: the thumb's distal pad on the index's middle phalanx, the thumb's
+   shaft out of the bar. The four-finger pose may flex further if the attempt needs it - but report the
+   pad distance AND the four fingertip positions afterwards, so it is visible that nothing which
+   already works was broken to make the thumb work. Bring the render.
+   If it cannot be done: bring the sentence that the authored four-finger pose and a thumb-over-index
+   contact cannot coexist on this hand, with the numbers. We then ship the authored pose as it is and
+   tell the user why. What is not acceptable is a third day of measuring.
+3. Then the arm flare (blended over the distal 25 mm, abort if edge-strain p95 > 1.35 or the seam gate
+   stops reading zero), the sleeve cross-section measurement, the rebase onto e5bf40c.
+Deadline context: six days to submission, which also needs a demo video, a muscle map, equipment and a
+publish. The grip is one element, not the project.
