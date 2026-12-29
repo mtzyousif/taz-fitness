@@ -3,10 +3,12 @@
 /**
  * The rigged anatomy figure, rendered with three.js.
  *
- * Loads muscle.fyi's body.rig.glb (CC BY-SA 4.0, see public/anatomy/LICENSE-model.md) with the
- * meshopt decoder it needs, plays one exercise clip per movement with an AnimationMixer, and
- * highlights the working muscles by swapping the material of the named nodes. Two meshes in that
- * file are ours, not muscle.fyi's: the shorts garment and the translucent skin shell over it.
+ * Loads the body on screen - body.fitted.glb, our own mesh, the Blender Studio CC0 base body
+ * wrapped onto muscle.fyi's surface and released under CC BY-SA 4.0 as an adaptation of it (see
+ * public/anatomy/LICENSE-model.md and NOTICE) - with the meshopt decoder it needs, plays one
+ * exercise clip per movement with an AnimationMixer, and highlights the working muscles by
+ * swapping the material of the named nodes. body.rig.glb is still loaded, for one thing only:
+ * the shorts garment, which is rebuilt against the fitted body's bones.
  * The node-to-layer table is built once at build time (tools/build-anatomy-rig.mjs) so this file
  * never guesses.
  *

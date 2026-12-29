@@ -67,6 +67,10 @@ and public/anatomy/LICENSE-model.md are published by muscle.fyi under the
 Creative Commons Attribution-ShareAlike 4.0 International licence
 (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
 
+public/anatomy/body.fitted.glb is our own file and is an adaptation of that
+model, so it is released under the same licence; the reason is under WHAT THIS
+PROJECT CHANGED below.
+
 Attribution, as the licence requires:
 
 - "Z-Anatomy, the libre 3D atlas of anatomy", by Gauthier Kervyn (design, 3D,
@@ -95,6 +99,15 @@ them. The model file is not, and the licence requires us to say so:
   payload are byte-identical to the published file, and the new node was
   appended at the end. muscle.fyi's manifest is untouched, so the garment is
   not in the muscle list and the app never highlights it.
+- public/anatomy/body.fitted.glb is a new mesh, not a modified muscle.fyi file.
+  It is the Blender Studio "Human Base Meshes v1.4.1" body, released CC0 at
+  https://www.blender.org/download/demo-files/, wrapped onto muscle.fyi's surface
+  so that it takes the anatomical shape, then skinned to the same 250-joint rig
+  (commit c8bb0d9; hand and shoulder weights in 292ae0d). Because its shape is
+  derived from muscle.fyi's CC BY-SA 4.0 surface, the fitted file is an
+  adaptation and is released under CC BY-SA 4.0 with the attribution above.
+  The shorts on screen are still the garment node inside body.rig.glb, loaded at
+  runtime and rebuilt against the fitted body's bones.
 
 The rest of this project's changes are in how the app uses the model, and all
 of them are released under CC BY-SA 4.0 as the licence requires:

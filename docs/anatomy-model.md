@@ -17,8 +17,13 @@ The upstream notice is copied verbatim to `public/anatomy/LICENSE-model.md`, and
 all three on `/anatomy/`, in the exercise viewer, and in `NOTICE` section 3. Those places also
 state what we changed, which the licence requires:
 
-- The manifest and the clip files are unmodified. The model file is not: we added a shorts
+- The manifest and the clip files are unmodified. `body.rig.glb` is not: we added a shorts
   garment to it, and the next section says exactly what that added and what it left alone.
+- `body.fitted.glb`, the body actually on screen, is our own mesh: the Blender Studio Human Base
+  Meshes v1.4.1 body (CC0) wrapped onto muscle.fyi's surface and skinned to the same 250-joint
+  rig. Its shape derives from their CC BY-SA 4.0 surface, so it is an adaptation released under
+  the same licence. One mesh, 12,010 vertices, 21,160 triangles, no garment; the shorts are
+  borrowed from `body.rig.glb` at runtime.
 - We map the model's named meshes onto the app's 22 layers, highlight by swapping materials,
   draw the equipment as primitives from the manifest's prop spec, and ship 55 of the 173 clips.
 - Those changes are released under CC BY-SA 4.0.
@@ -28,6 +33,7 @@ state what we changed, which the licence requires:
 | Path | What it is |
 | --- | --- |
 | `public/anatomy/body.rig.glb` | the rigged model: 740 meshes, 991 nodes, one skin of 250 joints, ~2.6 M triangles, meshopt-compressed. muscle.fyi's file, plus our shorts garment |
+| `public/anatomy/body.fitted.glb` | the body on screen: our mesh, CC0 Blender Studio base body wrapped onto muscle.fyi's surface, skinned to the same rig; CC BY-SA 4.0 adaptation. One mesh, 12,010 vertices, 21,160 triangles, no garment |
 | `public/anatomy/manifest.json` | muscle.fyi's manifest, verbatim: every node's muscle id, side and tissue layer, every clip's duration, phases and props |
 | `public/anatomy/clips/*.glb` | one animation per movement, ~40-80 KB each, tracks named for the rig's bones |
 | `public/anatomy/LICENSE-model.md` | the upstream licence and provenance notice |
