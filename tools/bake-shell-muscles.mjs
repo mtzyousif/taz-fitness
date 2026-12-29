@@ -247,6 +247,7 @@ if (fittedPositions) {
     cell.push(i)
   }
   let maxDistance = 0
+  const transferDistances = new Float32Array(fittedCount)
   for (let i = 0; i < fittedCount; i++) {
     const x = fittedPositions[i * 3], y = fittedPositions[i * 3 + 1], z = fittedPositions[i * 3 + 2]
     const cx = Math.floor(x / TRANSFER_CELL), cy = Math.floor(y / TRANSFER_CELL), cz = Math.floor(z / TRANSFER_CELL)
@@ -264,6 +265,7 @@ if (fittedPositions) {
     }
     if (bestIndex >= 0) {
       maxDistance = Math.max(maxDistance, Math.sqrt(best))
+      transferDistances[i] = Math.sqrt(best)
       for (let k = 0; k < 3; k++) {
         out[i * 6 + k] = topLayers[bestIndex * 3 + k]
         out[i * 6 + 3 + k] = topWeights[bestIndex * 3 + k]
@@ -271,6 +273,23 @@ if (fittedPositions) {
     }
   }
   console.log(`transferred labels onto ${fittedCount} fitted vertices, worst nearest-proxy distance ${(maxDistance * 1000).toFixed(1)} mm`)
+  const buckets = [0, 0, 0, 0, 0] // <20, <40, <80, <120, >=120
+  const over40 = []
+  for (let i = 0; i < fittedCount; i++) {
+    const d = transferDistances[i] * 1000
+    if (d < 20) buckets[0]++
+    else if (d < 40) buckets[1]++
+    else if (d < 80) buckets[2]++
+    else if (d < 120) buckets[3]++
+    else buckets[4]++
+    if (d >= 40) over40.push({ i, d, y: fittedPositions[i * 3 + 1], layer: layerNames[(topLayers[i * 3] || 1) - 1] ?? "none" })
+  }
+  console.log(`transfer distance: <20mm ${buckets[0]}, 20-40 ${buckets[1]}, 40-80 ${buckets[2]}, 80-120 ${buckets[3]}, >=120 ${buckets[4]}`)
+  const byLayer = new Map()
+  for (const v of over40) byLayer.set(v.layer, (byLayer.get(v.layer) ?? 0) + 1)
+  console.log(`vertices over 40 mm by layer: ${[...byLayer.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}=${n}`).join(" ")}`)
+  const heights = over40.map((v) => v.y).sort((a, b) => a - b)
+  if (heights.length) console.log(`over-40 mm height range: ${heights[0].toFixed(2)} m to ${heights[heights.length - 1].toFixed(2)} m, median ${heights[Math.floor(heights.length / 2)].toFixed(2)} m (body is 0.01 to 1.72)`)
 } else {
   for (let i = 0; i < count; i++) {
     for (let k = 0; k < 3; k++) {
