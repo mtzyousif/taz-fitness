@@ -1,0 +1,120 @@
+# Body form corrections, 29 December 2026
+
+Eight surface corrections ordered by the workshop specialist, applied to
+`public/anatomy/body.fitted.glb` on branch `fix/body-proportions-corrections`, cut from `36c5fca`.
+
+Nothing is merged and nothing is published. `fix/body-proportions-ansur` (6a9120a) is untouched.
+
+## What was protected
+
+Only POSITION and NORMAL changed. TEXCOORD_0, JOINTS_0, WEIGHTS_0, indices, inverse bind matrices,
+the mesh/skin/node JSON, bone names, bone hierarchy and node count are byte-identical to 36c5fca.
+12,010 vertices, 21,160 triangles, 250 joints, 252 nodes, in that order. The 55 authored clips that
+light muscle layers by name still bind to the same vertices.
+
+## Method
+
+Every number was measured on the skinned rest pose with the same method that produced the originals,
+reimplemented here from the measurement agent's own scripts and verified against its 18 published
+values: all 18 reproduce within 0.05 mm on the unmodified mesh before any correction was applied.
+
+- Horizontal section at a stated height, intersected with the mesh, projected to the XZ plane,
+  convex-hull perimeter as girth, X extent as breadth, Z extent as depth; torso sections exclude
+  vertices weighted to the arm chain.
+- Limb girths in sections perpendicular to the local rig axis.
+- Head length glabella to opisthocranion on the midsagittal contour, breadth as the maximum X span
+  at y = 1.640, height menton to vertex among head-weighted vertices.
+- Biacromial between the skin vertices nearest the two scapular bone points; upper arm between the
+  skin acromion vertex and the skin radiale vertex.
+
+Each correction is a smooth compact-support displacement field with its own vertical window, so it
+cannot reach a neighbouring region. Each amplitude was solved by secant iteration against its own
+measurement, so the delivered value sits on the target rather than near it.
+
+## The eight corrections, in the specialist's order
+
+| # | Correction | Before | After | Target | Field |
+|---|---|---|---|---|---|
+| 1 | Chest depth | 260.2 | 228.1 | 228.1 | -32.1 mm in -Z on the anterior chest, full effect at the front surface, zero at mid-depth and behind; vertical window y 1.143-1.373; lateral fade 160-215 mm so the deltoid is untouched |
+| 2 | Chest breadth | 300.7 | 296.8 | 296.8 | -3.9 mm inward in X on the outer chest, zero inside 55 mm of the midline; same vertical window |
+| 3 | Neck girth | 408.5 | 372.2 | 372.2 | radial contraction about the section centroid at y 1.475, window 1.443-1.507 |
+| 4 | Thigh girth at the gluteal-furrow level | 511.2 | 572.3 | 572.3 | radial expansion about each thigh section centroid at y 0.873; fades out at 0.813 below and 0.885 above; bilateral |
+| 5 | Calf girth at its widest | 298.6 | 365.2 | 365.2 | radial expansion about each calf section centroid at y 0.340, window +/-70 mm; bilateral |
+| 6 | Head length | 204.3 | 194.1 | 194.1 | -Z compression of head-weighted vertices about z = 0.0141, faded out into the neck below y 1.52 |
+| 7 | Head breadth | 159.4 | 149.1 | 149.1 | -X compression of head-weighted vertices about the midline |
+| 8 | Head height | 238.9 | 232.1 | 232.1 | -Y compression of head-weighted vertices about the menton at y 1.4814 |
+| 9 | Upper-arm longitudinal | 335.5 | 326.2 | 326.2 | graded shift along each arm axis, zero at the armhole, full at the radiale station, back to zero 95 mm into the forearm; bones untouched |
+
+Steps 6-8 were re-solved once after step 8 because compressing the head vertically shortens the
+glabella-to-opisthocranion y-gap: the length had drifted to 191.5 mm. The final figure carries the
+three head targets exactly. The order was not changed.
+
+## Full re-measurement, before and after
+
+Same method, same levels. `Target` is the point target where the specialist gave one.
+
+| Row | Level | Before | After | Delta | Target | After - target | Status |
+|---|---|---|---|---|---|---|---|
+| Biacromial breadth | skin acromion points | 303.5 | 303.5 | +0.0 | 401.2 | -97.7 | unchanged by ruling |
+| Bideltoid breadth | y 1.318, widest X span | 494.9 | 494.5 | -0.4 | 478.3 | +16.2 | preserved |
+| Chest girth, fullest | y 1.2575 | 980.4 | 911.9 | -68.5 | 967.6 | -55.7 | MOVED - see note 1 |
+| Chest depth, fullest | y 1.2575 | 260.2 | 228.1 | -32.1 | 228.1 | +0.0 | corrected |
+| Chest breadth, fullest | y 1.2575 | 300.7 | 296.8 | -3.9 | 296.8 | -0.0 | corrected |
+| Chest girth, nipple proxy | y 1.240 | 970.6 | 906.9 | -63.7 | - | - | informational |
+| Waist girth, navel | y 1.000 | 788.4 | 788.4 | +0.0 | 828.5 | -40.1 | preserved |
+| Waist depth, navel | y 1.000 | 213.4 | 213.4 | +0.0 | 205.1 | +8.3 | preserved |
+| Waist girth, narrowest | y 1.033 | 776.5 | 776.5 | +0.0 | - | - | informational |
+| Hip girth | y 0.876 | 895.5 | 928.5 | +33.0 | 942.5 | -14.0 | MOVED - see note 2 |
+| Hip breadth | y 0.876 | 325.0 | 338.3 | +13.3 | 322.2 | +16.1 | MOVED - see note 2 |
+| Neck girth, infrathyroid | y 1.475 | 408.5 | 372.2 | -36.4 | 372.2 | -0.0 | corrected |
+| Neck girth, narrowest | y 1.485 | 388.9 | 359.6 | -29.2 | - | - | informational, follows the correction |
+| Thigh girth, gluteal furrow | y 0.873, right | 511.2 | 572.3 | +61.1 | 572.3 | -0.0 | corrected |
+| Thigh girth, widest | rest pose | 530.2 | 533.3 | +3.1 | - | - | informational; widest is now y 0.866 |
+| Calf girth, widest | y 0.340, right | 298.6 | 365.2 | +66.6 | 365.2 | -0.0 | corrected |
+| Upper-arm girth, relaxed | perpendicular to axis | 385.4 | 384.7 | -0.7 | - | - | informational |
+| Forearm girth, relaxed | perpendicular to axis | 356.4 | 356.3 | -0.1 | - | - | informational |
+| Upper-arm longitudinal | acromion-radiale | 335.5 | 326.2 | -9.3 | 326.2 | +0.0 | corrected |
+| Head length | glabella-opisthocranion | 204.3 | 194.1 | -10.2 | 194.1 | +0.0 | corrected |
+| Head breadth | y 1.640 | 159.4 | 149.1 | -10.3 | 149.1 | +0.0 | corrected |
+| Head height | menton-vertex | 238.9 | 232.1 | -6.8 | 232.1 | +0.0 | corrected |
+
+### Note 1 - chest girth cannot be preserved
+Depth -32.1 and breadth -3.9 act on the same section, so its perimeter has to fall. It lands at
+911.9 mm, -68.5 below the 980.4 it started at, still inside the athletic p5-p95 band (898.4-1039.0).
+No shape was invented to hold the perimeter. Depth and breadth are exactly on their numbers.
+
+### Note 2 - the hip section shares the furrow skin
+The hip section sits at y 0.876 and the furrow correction is at y 0.873. They cut the same skin, so
+hip girth follows the thigh up: 895.5 to 928.5, hip breadth 325.0 to 338.3. The thigh field was tapered
+to zero by y 0.885, which cut the spill from +38.4 to +33.0. Pushing the taper harder would fake one
+number to protect another, so it was left there.
+
+## Defects the numbers do not catch
+
+Checked as edge-length distortion and per-vertex normal rotation across the corrected bands, then
+looked at in the renders.
+
+- Armpit and lat fold: edge compression to 0.55 of its length at (-0.16, 1.18, -0.03), normals
+  rotating up to 23.9 degrees. This is the upper-arm shift fading out through the arm-to-torso
+  weight transition, which is only about 20 mm wide. Visible as a tightened fold, not a hole.
+- Gluteal fold: normals rotating up to 58.5 degrees at (-0.07, 0.88, -0.12) and edges stretching to
+  1.35. The ledge at the top of the thigh is visible in the hip render. It is the price of the
+  12 mm upper taper that keeps the correction off the hip section, and it sits where the fold is.
+- Neck base: normals up to 16.4 degrees, no crease by measurement, but the neck now notches at
+  1.475 (372.2) against 412.4 at 1.490 where the jaw overhangs. The step was there before at 40 mm;
+  it reads slightly harder now.
+- Head: normals rotate at most 1.1 degrees, edges 0.87-1.00. Smooth.
+
+## One measurement artefact to know about
+
+The radiale landmark is the skin vertex nearest the Radius bone point, 19.8 mm off it. Moving that
+skin up 9.3 mm makes a different vertex the nearest one, so a fresh nearest-surface projection after
+the correction reads 345.9 mm and looks like the arm got longer. The row above tracks the same two
+landmark vertices as the original measurement, which is what the target refers to. Any future
+re-measurement has to do the same or it will report a 20 mm error that is not there.
+
+## Files
+
+- `public/anatomy/body.fitted.glb` - the corrected body.
+- `tools/body-corrections/` - the measurement, correction, build, verification and render scripts,
+  the solved amplitudes and the auxiliary landmark data, so every number here can be reproduced.
