@@ -39,6 +39,7 @@ const view = arg("view", "quarter")
 const pin = arg("pin", "")
 const tgt = arg("tgt", "")
 const out = arg("out", "/downloads/render.png")
+const bodyOverride = arg("body", "")
 const settle = Number(arg("settle", "900"))
 
 const height = Math.round((width * 378) / 356)
@@ -53,12 +54,19 @@ const server = createServer(async (request, response) => {
       ? [join(ROOT, "/tools/render/index.html")]
       : [join(ROOT, path), join(ROOT, "/public", path)]
     let file = null
-    for (const candidate of candidates) {
-      if (!candidate.startsWith(ROOT)) continue
+    for (const candidate of candidates) {      if (!candidate.startsWith(ROOT)) continue
       const info = await stat(candidate).catch(() => null)
       if (info?.isFile()) { file = candidate; break }
     }
     if (!file) { response.writeHead(404).end(); return }
+    // an experiment body is served in place of the shipped one, so the app code is untouched
+    if (bodyOverride && path.endsWith("/anatomy/body.fitted.glb")) {
+      const override = await stat(bodyOverride).catch(() => null)
+      if (!override?.isFile()) { response.writeHead(500).end(`no override at ${bodyOverride}`); return }
+      response.writeHead(200, { "content-type": "model/gltf-binary", "cache-control": "no-store" })
+      response.end(await readFile(bodyOverride))
+      return
+    }
     const body = await readFile(file)
     response.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream", "cache-control": "no-store" })
     response.end(body)
