@@ -1,0 +1,176 @@
+From 01dcdb45c0b8f55b80d1b64f5ac02797c21d626f Mon Sep 17 00:00:00 2001
+From: Instinct <agent@instinct.local>
+Date: Tue, 29 Dec 2026 08:48:42 +0200
+Subject: [PATCH] 3D viewer: take the app's own muscle colours, and make the
+ gate catch drift
+
+The viewer carried its own pair, #d9704c and #d18b5c, both warm clays. On the
+body they were nearly the same colour, so a viewer could not tell the muscle
+doing the work from the one assisting it - the one thing the highlight exists to
+show, and exactly what app/anatomy-tokens.css warns about: the pair has to
+separate in lightness as well as hue to survive greyscale and red-green
+deficiency. The tokens have said red #e02318 and blue #38a3ff for a long time;
+the 3D viewer was the one surface that never adopted them.
+
+HIGHLIGHT now carries the token values, with a comment saying why they are
+literals (the materials are built at module scope, before a stylesheet is
+readable, so a CSS var() is not available).
+
+check-anatomy-palette.mjs gains the half that was missing: it resolves
+--muscle-primary and --muscle-secondary through their aliases and fails if the
+viewer's HIGHLIGHT differs. Verified both ways - passes on the fixed tree, and
+fails with the old clay restored, naming the file, the value and the token.
+
+Comments corrected to describe what the code does rather than what it used to:
+the amber mentions in anatomy-viewer.tsx (looks table and the highlight block),
+anatomy-screen.tsx, NOTICE, and the garment note; the shell mask note, which
+claimed 74,663 vertices at two bytes and 149 KB, now gives the real 12,010
+vertices at six bytes and 72,060 bytes.
+---
+ NOTICE                            |  3 ++-
+ components/taz/anatomy-screen.tsx |  2 +-
+ components/taz/anatomy-viewer.tsx | 25 ++++++++++++++++++-------
+ tools/check-anatomy-palette.mjs   | 31 +++++++++++++++++++++++++++++++
+ 4 files changed, 52 insertions(+), 9 deletions(-)
+
+diff --git a/NOTICE b/NOTICE
+index 410f573..124c445 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -119,7 +119,8 @@ of them are released under CC BY-SA 4.0 as the licence requires:
+   posterior thorax) are recorded as null and stay neutral.
+ - components/taz/anatomy-viewer.tsx renders the model with three.js, plays one
+   exercise clip per movement, highlights by swapping the material of the named
+-  meshes (red for the working muscle, amber for the assisting ones), and draws
++  meshes (red for the working muscle, blue for the assisting ones, both from
++  app/anatomy-tokens.css), and draws
+   each clip's equipment as simple primitives from the manifest's prop spec. A
+   mesh the manifest does not name (the shorts) is drawn with its own material
+   and is never highlighted.
+diff --git a/components/taz/anatomy-screen.tsx b/components/taz/anatomy-screen.tsx
+index f441303..0d7e015 100644
+--- a/components/taz/anatomy-screen.tsx
++++ b/components/taz/anatomy-screen.tsx
+@@ -80,7 +80,7 @@ export function AnatomyScreen() {
+         <h1 className="text-xl font-bold">The figure, in 3D</h1>
+         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+           A rigged model of the muscular system. Pick a movement: the muscle that does the work is
+-          red, the ones that help are amber, and the clip plays on the rig.
++          red, the ones that help are blue, and the clip plays on the rig.
+         </p>
+       </header>
+ 
+diff --git a/components/taz/anatomy-viewer.tsx b/components/taz/anatomy-viewer.tsx
+index 1b43bb6..9990514 100644
+--- a/components/taz/anatomy-viewer.tsx
++++ b/components/taz/anatomy-viewer.tsx
+@@ -39,7 +39,7 @@ import type { MuscleLayer } from "@/lib/taz/muscles"
+  *
+  *   1  warm skin   a human tone on the body, the skin film nearly clear, warm gym light
+  *   2  clinical    pale neutral, one hard key light, muscle bellies separated by form, not colour
+- *   3  athletic    dark base, a cool rim light, the red and amber highlight pushed hard
++ *   3  athletic    dark base, a cool rim light, the red and blue highlight pushed hard
+  */
+ export type LookVariant = 1 | 2 | 3
+ 
+@@ -68,7 +68,14 @@ type LookTone = {
+  * The two highlight colours live here and nowhere else. Every variant reads them, so the whole
+  * figure's hue is one line to change.
+  */
+-const HIGHLIGHT = { primary: "#d9704c", secondary: "#d18b5c" }
++// The app's own muscle colours, from app/anatomy-tokens.css: --muscle-primary is --red-600
++// and --muscle-secondary is --blue-500. They are literals here because the highlight materials
++// are built at module scope, before any stylesheet is readable, and a three.js colour cannot be
++// a CSS var(). The pair has to separate in lightness as well as hue, which the comment on the
++// tokens spells out; the previous pair, #d9704c and #d18b5c, were two warm clays that failed
++// both tests, so a viewer could not tell the working muscle from the assisting one.
++// tools/check-anatomy-palette.mjs fails if these two drift from the tokens.
++const HIGHLIGHT = { primary: "#e02318", secondary: "#38a3ff" }
+ 
+ /**
+  * The exercise's own per-muscle weights, read straight from the catalogue the card's buttons read
+@@ -580,7 +587,8 @@ function loadRig(): Promise<LoadedRig> {
+           //
+           // Welding the normals across the muscle borders (smoothSeamNormals) did not remove the
+           // seams, because they are geometry - each belly is a closed lump with a crease around it.
+-          // The shell is one continuous 74,663-vertex surface over the whole body, so drawing it
++          // The shell is one continuous surface over the whole body - 12,010 vertices on the
++          // fitted body - so drawing it
+           // opaque hides every seam at once. The cost is that it also hides the muscles, which is
+           // why the highlight materials are drawn with the depth test off so a working muscle
+           // comes through the skin.
+@@ -657,7 +665,8 @@ function loadClip(slug: string): Promise<THREE.AnimationClip> {
+ /* ------------------------------------------------------------------ highlight */
+ 
+ /**
+- * Red for the working muscle, amber for the helpers, the neutral material for the rest.
++ * Red for the working muscle, blue for the helpers - the app's own tokens - and the neutral
++ * material for the rest.
+  * This is a material swap on the named nodes, not a shader: a node either belongs to a layer
+  * the movement works or it does not, and nothing is tinted by proximity.
+  *
+@@ -674,8 +683,10 @@ type ShellMask = { layer: Uint8Array; layers: Uint8Array; weights: Uint8Array; o
+  * how sure the bake is (low confidence = the vertex sits on a border between two muscles, which is
+  * what feathers the colour there).
+  *
+- * The bake is tools/bake-shell-muscles.mjs: 74,663 vertices, two bytes each, 149 KB shipped as a
+- * static file, no UVs and no new asset geometry.
++ * The bake is tools/bake-shell-muscles.mjs: six bytes per vertex - three candidate layers and
++ * their weights, 0-255 - for the 12,010 vertices of the body it is attached to, 72,060 bytes
++ * shipped as a static file, no UVs and no new asset geometry. The loader below enforces that
++ * length against the mesh, so a bin baked for a different mesh fails at load rather than at paint.
+  */
+ async function attachShellMask(scene: THREE.Object3D, skinMesh: THREE.Mesh | null = null) {
+   const [bin, meta] = await Promise.all([
+@@ -880,7 +891,7 @@ function applyHighlight(
+     if (kind === "garment") {
+       // The shorts are in the scene but not in the manifest's muscle list. They are never
+       // highlighted and never tinted: the material stays the one the file carries, so a highlight
+-      // running over the figure cannot turn the garment red or amber.
++      // running over the figure cannot turn the garment red or blue.
+       mesh.visible = true
+       return
+     }
+diff --git a/tools/check-anatomy-palette.mjs b/tools/check-anatomy-palette.mjs
+index 6348ae7..d365d84 100644
+--- a/tools/check-anatomy-palette.mjs
++++ b/tools/check-anatomy-palette.mjs
+@@ -49,4 +49,35 @@ if (offenders.length) {
+   console.error("\nMove the value into " + TOKENS + " and reference it with var().")
+   process.exit(1)
+ }
++// The 3D viewer builds its highlight materials at module scope, before any stylesheet is
++// readable, so it cannot use a CSS var() and carries the two muscle colours as literals. That is
++// exactly how the viewer ended up with two warm clays while the tokens said red and blue, and
++// nothing failed. This half of the gate compares the two: change a muscle colour and the viewer
++// has to change with it.
++const VIEWER = "components/taz/anatomy-viewer.tsx"
++const tokensText = readFileSync(join(ROOT, TOKENS), "utf8")
++const resolveHex = (name) => {
++  const alias = tokensText.match(new RegExp(`--${name}:\\s*var\\(--([a-z0-9-]+)\\)`))
++  const hex = tokensText.match(new RegExp(`--${alias ? alias[1] : name}:\\s*(#[0-9a-fA-F]{6})\\b`))
++  return hex ? hex[1].toLowerCase() : null
++}
++const viewerText = readFileSync(join(ROOT, VIEWER), "utf8")
++const hl = viewerText.match(/const HIGHLIGHT = \{ primary: "(#[0-9a-fA-F]{6})", secondary: "(#[0-9a-fA-F]{6})" \}/)
++const drift = []
++if (!hl) {
++  drift.push(`${VIEWER}: no HIGHLIGHT literal line to check`)
++} else {
++  for (const [key, found] of [["primary", hl[1]], ["secondary", hl[2]]]) {
++    const want = resolveHex(`muscle-${key}`)
++    if (!want) drift.push(`${TOKENS}: --muscle-${key} does not resolve to a hex colour`)
++    else if (found.toLowerCase() !== want) drift.push(`${VIEWER}: HIGHLIGHT.${key} is ${found}, ${TOKENS} says ${want}`)
++  }
++}
++if (drift.length) {
++  console.error("The 3D viewer's muscle colours disagree with " + TOKENS + ":")
++  for (const d of drift) console.error("  " + d)
++  console.error("\nThe viewer cannot read a CSS var() at module scope, so the two are kept in step by this check.")
++  process.exit(1)
++}
+ console.log("anatomy palette: every colour literal lives in " + TOKENS)
++console.log("anatomy palette: the 3D viewer's HIGHLIGHT matches --muscle-primary and --muscle-secondary")
+-- 
+2.34.1
+
