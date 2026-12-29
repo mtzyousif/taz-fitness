@@ -296,3 +296,30 @@ surface, and the 88/100/65 angles have to come down until they do at one bar pos
 angles), not a tuning sweep. Renders at this stage are too tight and the bar is occluded by the
 hand from the chosen camera - the next run should frame the hand alone with the bar, from the bar's
 own axis, and against a plain background.
+
+### 19:41 Anatomical bar + thumb opposition: thumb lands, fingers do not
+`grip2.py`: the bar is now fixed from the anatomy, not solved - tangent to the palm's surface at
+the distal palmar crease (the palm's most-palmar vertices in a 30 mm slab just proximal of the MCP
+row), its axis parallel to the MCP row, centre at that point plus one radius along the palm normal.
+Palm normal = lm3's n with its sign taken from the direction the fingertips curl.
+- Thumb: swing 80 deg about the axis perpendicular to the palm normal and the bar, then flexion
+  1.2x of 30 deg per phalanx -> the tip lands on the bar's surface, +0.19 mm, on the far side.
+- Fingers: a global flexion scale of 1.09 gives ring -0.9 mm (contact) but index +21.5, middle
+  +23.4, little +21.5 mm. A per-finger first-crossing search over 0.25-1.30 finds no crossing for
+  those three at all: their tips never come within a bar radius of the axis at any scale, which
+  means the bar is not in their curl plane - it is off the palm's centre-line, which the render
+  shows directly (the bar crosses the hand at its edge, not through the palm's middle).
+- Diagnosis for the next run: two things are wrong and they are separable.
+  1. The crease point is taken as the single most-palmar VERTEX of the palm slab, which lands on a
+     corner of the palm's rim rather than its centre-line. Take the centroid of the vertices within
+     3 mm of the plateau depth instead, and verify the bar's axis passes through the palm's
+     mid-line between the index and little MCPs.
+  2. The contact rule to solve against is the one that was ruled: the bar contacts the PROXIMAL
+     PHALANGES of the four fingers, not their tips. So the constraint is |distance from the proximal
+     phalanx's surface to the bar's surface| <= 3 mm for all four, and the fingertips must end up on
+     the FAR side of the bar (their projection past the bar's axis), not at a given distance from
+     it. Solving the fingertips to the surface, as I did, over-constrains a 28 mm bar.
+- Renders: `gr_perp.png` (down the palm normal) and `gr_axis.png` (down the bar's axis), shipping
+  skin tone #F6EAD0 on the dark stage at exposure 3.4, hand alone, no torso. They show the bar and
+  the fist, and they show the bar is off the palm's centre-line - use them as diagnosis, not as the
+  deliverable.
