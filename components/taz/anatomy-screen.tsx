@@ -14,7 +14,7 @@ import { AnatomyStage, type StageMode } from "@/components/taz/anatomy-stage"
 import { EXERCISES, exName, type Exercise } from "@/lib/taz/data"
 import { musclesByIntensity, muscleLabel, type MuscleLayer } from "@/lib/taz/muscles"
 import {
-  CAMERA_LABELS, CAMERA_PRESETS, RIG_SOURCE, RIG_STATS, SHIPPED_CLIPS, clipForExercise, type CameraPreset,
+  CAMERA_LABELS, CAMERA_PRESETS, RIG_SOURCE, RIG_STATS, SHIPPED_CLIPS, cameraForExercise, clipForExercise, type CameraPreset,
 } from "@/lib/taz/anatomy-rig"
 import { cx } from "@/components/taz/ui"
 
@@ -36,7 +36,9 @@ function layersOf(exercise: Exercise | null) {
 
 export function AnatomyScreen() {
   const [exerciseId, setExerciseId] = React.useState<string>("benchpress")
-  const [view, setView] = React.useState<CameraPreset>("front")
+  // The angle the movement is read from, not a fixed front view: a bench press shot head-on
+  // puts the camera on the body's long axis and reads as splayed legs with a bar overhead.
+  const [view, setView] = React.useState<CameraPreset>(() => cameraForExercise("benchpress"))
   const [playing, setPlaying] = React.useState(true)
   const [slow, setSlow] = React.useState(false)
   const [startAt, setStartAt] = React.useState<number | undefined>(undefined)
@@ -51,7 +53,7 @@ export function AnatomyScreen() {
     const id = params.get("exercise")
     if (id && clipForExercise(id)) setExerciseId(id)
     const camera = params.get("view")
-    if (camera === "front" || camera === "back" || camera === "side") setView(camera)
+    if (camera && camera in CAMERA_PRESETS) setView(camera as CameraPreset)
     const t = Number(params.get("t"))
     if (Number.isFinite(t) && t > 0) setStartAt(t)
     if (params.get("paused") === "1") setPlaying(false)
@@ -120,7 +122,12 @@ export function AnatomyScreen() {
         <select
           id="anatomy-exercise"
           value={exercise?.id ?? ""}
-          onChange={(event) => { setExerciseId(event.target.value); setStartAt(undefined) }}
+          onChange={(event) => {
+            const next = event.target.value
+            setExerciseId(next)
+            setView(cameraForExercise(next))
+            setStartAt(undefined)
+          }}
           className="min-w-0 flex-1 rounded-xl border border-border bg-secondary/60 px-3 py-2 text-xs"
         >
           {WITH_CLIPS.map((item) => (
