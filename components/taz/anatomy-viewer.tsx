@@ -17,7 +17,7 @@
  */
 
 import * as React from "react"
-import { CATALOGUE_EXERCISES } from "@/lib/taz/exercises-catalogue"
+import weightsFile from "@/lib/taz/exercise-weights.json"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { applyGripPose } from "@/lib/taz/grip-pose"
 import { OrbitControls } from "@react-three/drei"
@@ -107,6 +107,8 @@ function applyHighlightTokens(): void {
  * from - never duplicated here, so retuning the squat changes the render with no second edit.
  * Set by the viewer on every render, before the paint effect runs.
  */
+const WEIGHTS = (weightsFile as { weights: Record<string, Record<string, number>> }).weights
+
 let EXERCISE_WEIGHTS: Record<string, number> = {}
 
 /**
@@ -2105,10 +2107,11 @@ export function AnatomyViewer({
 
   const clip = React.useMemo(() => clipForExercise(exerciseId), [exerciseId])
   // the same numbers the card's muscle buttons read, handed to the shell painter
-  EXERCISE_WEIGHTS = React.useMemo(
-    () => CATALOGUE_EXERCISES.find((exercise) => exercise.id === exerciseId)?.muscles ?? {},
-    [exerciseId],
-  )
+  // The weights come from the generated map, not from one catalogue: data.ts and
+  // exercises-catalogue.ts shared no ids at all, so a lookup in either one missed every movement
+  // the other carried and the highlight painted nothing. tools/build-exercise-weights.py keeps
+  // this file in step with both, and --check fails the build when it drifts.
+  EXERCISE_WEIGHTS = React.useMemo(() => WEIGHTS[exerciseId] ?? {}, [exerciseId])
 
   React.useEffect(() => {
     let alive = true

@@ -25,7 +25,9 @@
     "check:starting": "node tools/starting-load-check.mjs",
     "build:anatomy": "node tools/build-anatomy-rig.mjs",
     "build:equipment": "node --experimental-loader ./tools/json-module-loader.mjs tools/build-equipment.mjs",
-    "check:log-entry": "node tools/log-entry-check.mjs"
+    "check:log-entry": "node tools/log-entry-check.mjs",
+    "check:weights": "python3 tools/build-exercise-weights.py --check",
+    "weights:emit": "python3 tools/build-exercise-weights.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
