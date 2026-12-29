@@ -17,7 +17,7 @@ def pt_tri(p,tri):
     va=d3*d6-d5*d4;vb=d5*d2-d1*d6;vc=d1*d4-d3*d2;den=va+vb+vc
     den=np.where(np.abs(den)<1e-20,1e-20,den)
     v=vb/den;w=vc/den;u=1-v-w;q=a+v[:,None]*ab+w[:,None]*ac
-    out=np.einsum('ij,ij->i',q-p[None,:],q-p[None,:])
+    out=np.where((u>=0)&(v>=0)&(w>=0),np.einsum('ij,ij->i',q-p[None,:],q-p[None,:]),np.inf)
     def seg(s0,s1):
         d=s1-s0;t=np.clip(np.einsum('ij,ij->i',p[None,:]-s0,d)/np.maximum(np.einsum('ij,ij->i',d,d),1e-20),0,1)
         qq=s0+t[:,None]*d;return np.einsum('ij,ij->i',qq-p[None,:],qq-p[None,:])

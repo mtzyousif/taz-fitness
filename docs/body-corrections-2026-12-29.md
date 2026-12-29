@@ -180,19 +180,28 @@ RightArm -> Radius.r -> RightHand. The hip measure is unresolved: it reads Right
 head, which is the right chain, but it reports 138.7 degrees for wrist-curl, so some clip animates a
 bone that measure reads as a leg. Do not trust a hip number until that is traced.
 
-### The armhole ring does not separate in any shipped clip either
+### The armhole boundary, measured correctly
 
-| Frame | min | mean | max | vertices over 1 mm |
-|---|---|---|---|---|
-| jumping-jack t 0.79 | 0.00 | 0.16 | 0.71 | 0 of 80 |
-| lateral-raise t 1.29 | 0.00 | 0.25 | 1.56 | 2 of 80 |
-| shoulder-press-machine t 1.44 | 0.00 | 0.20 | 0.85 | 0 of 80 |
-| back-squat t 1.65 | 0.01 | 0.23 | 1.18 | 1 of 80 |
-| russian-twist t 3.00 | 0.00 | 0.14 | 0.70 | 0 of 80 |
+An earlier version of this measurement was wrong and is withdrawn. The bug: the point-to-triangle
+routine took the distance to the unclamped barycentric extrapolation of every triangle as a candidate,
+so a triangle whose plane passed near the point scored near zero even when the point was nowhere near
+it. The clamp now only accepts the closest point when the barycentrics are inside, and edge distances
+otherwise.
 
-So the web visible at lateral-raise and jumping-jack is stretched skin inside the arm shell where the
-weights blend, not the armhole boundary pulling away. It is a weight-painting job on the arm-to-torso
-band, not the coordinated boundary field, because nothing separates.
+With that fixed: the 80-vertex open edge of the arm shell runs the length of the arm (y 0.95-1.34,
+x -0.39 to -0.14), so it is not an armhole ring. Twelve of its vertices lie within 30 mm of the torso
+at rest - the medial arc - with rest gaps of 8.8 to 24.5 mm. At the shipped clip frames those same
+vertices sit 32.7 to 241.6 mm from the torso surface.
+
+That is consistent with the weights: most of the medial edge is RightArm 0.80-0.98 and travels with the
+arm, while five vertices among them are rib-driven (Rib6 0.27, Rib7 0.34, RightArm 0.26) and stay with
+the chest. The sheet is the arm shell stretching between those five and their neighbours, not a boundary
+being held together.
+
+So the web is a weight-assignment defect at the arm-to-torso boundary: five rib-driven vertices hold
+their patch of the arm shell to the chest while the rest of the edge rides the shoulder. The fix is
+weight painting with a matching gradient on the torso side, on a separate branch whose identity check
+permits JOINTS_0 and WEIGHTS_0 to change and nothing else.
 
 Six frames are in `docs/renders/body-2026-12-29/clip-*.png`, rendered in look 1 from the app's
 LOOK_TONES. The three non-standing clips (seated shoulder-press-machine, back-squat, russian-twist) are
