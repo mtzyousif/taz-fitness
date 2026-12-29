@@ -6,9 +6,9 @@
  * Loads the body on screen - body.fitted.glb, our own mesh, the Blender Studio CC0 base body
  * wrapped onto muscle.fyi's surface and released under CC BY-SA 4.0 as an adaptation of it (see
  * public/anatomy/LICENSE-model.md and NOTICE) - with the meshopt decoder it needs, plays one
- * exercise clip per movement with an AnimationMixer, and highlights the working muscles by
- * swapping the material of the named nodes. body.rig.glb is still loaded, for one thing only:
- * the shorts garment, which is rebuilt against the fitted body's bones.
+ * exercise clip per movement with an AnimationMixer, and paints the working muscles per vertex
+ * from a baked layer mask. The shorts are built from the fitted body's own hip band, so the app
+ * loads exactly one model: body.rig.glb is no longer fetched at all.
  * The node-to-layer table is built once at build time (tools/build-anatomy-rig.mjs) so this file
  * never guesses.
  *
@@ -600,14 +600,12 @@ function loadRig(): Promise<LoadedRig> {
       applyHighlightTokens()
       const loader = new GLTFLoader()
       loader.setMeshoptDecoder(MeshoptDecoder)
-      // The fitted body ships one mesh and no garment at all, so the figure read as nude from the
-      // waist down against this stage - the darkest thing in the frame was skin. The rig carries
-      // the shorts and shares the skeleton, so the garment is rebuilt against the fitted body's own
-      // bones and follows the animation like the body does.
-      const [gltf, rigGltf] = await Promise.all([
-        loader.loadAsync(MODEL_URL),
-        loader.loadAsync(asset("/anatomy/body.rig.glb")).catch(() => null),
-      ])
+      // One model. body.rig.glb used to be fetched beside it for the shorts, but the shorts have
+      // been built from the fitted body's own hip band since buildShorts() below, and the rig's
+      // gltf was never read again after the load - so it was 12.9 MB downloaded on every visit to
+      // this screen for no pixels at all. A frame shot with the file broken is byte-identical to
+      // one shot with it intact, which is the whole proof.
+      const gltf = await loader.loadAsync(MODEL_URL)
       const scene = gltf.scene
       let labelledSkin = false
       let skinMesh: THREE.Mesh | null = null
