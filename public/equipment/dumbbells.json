@@ -1,0 +1,44 @@
+{
+  "id": "dumbbells",
+  "kind": "dumbbell",
+  "grip": {
+    "primary": {
+      "anchor": "palm_r",
+      "axis": "palm_along",
+      "radius": 0.02,
+      "length": 0.15,
+      "clearance": 0
+    },
+    "secondary": {
+      "anchor": "palm_l",
+      "axis": "palm_along",
+      "radius": 0.02,
+      "length": 0.15,
+      "clearance": 0
+    }
+  },
+  "contact": {
+    "floor": {
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "mount": {},
+  "measured": {
+    "overall": [
+      0.26,
+      0.17,
+      0.17
+    ],
+    "handle_length": 0.15,
+    "handle_diameter": 0.04
+  }
+}

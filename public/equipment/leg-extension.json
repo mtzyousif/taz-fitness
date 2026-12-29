@@ -1,0 +1,44 @@
+{
+  "id": "leg-extension",
+  "kind": "machine",
+  "grip": {},
+  "contact": {
+    "floor": {
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "mount": {
+    "seat": {
+      "point": [
+        0.26,
+        0.69,
+        -0.05
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.51,
+        1.01
+      ]
+    }
+  },
+  "measured": {
+    "overall": [
+      1.07,
+      1.63,
+      1.18
+    ]
+  }
+}

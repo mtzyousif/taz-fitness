@@ -1,0 +1,44 @@
+{
+  "id": "shoulder-press",
+  "kind": "machine",
+  "grip": {},
+  "contact": {
+    "floor": {
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "mount": {
+    "seat": {
+      "point": [
+        0.17,
+        0.84,
+        0.38
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        0.35,
+        0.77
+      ]
+    }
+  },
+  "measured": {
+    "overall": [
+      1.42,
+      1.63,
+      1.53
+    ]
+  }
+}

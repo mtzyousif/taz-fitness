@@ -1,0 +1,34 @@
+{
+  "id": "iron-plates",
+  "kind": "plate",
+  "grip": {},
+  "contact": {
+    "floor": {
+      "point": [
+        0,
+        0,
+        0
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "mount": {
+    "sleeve": {
+      "bore": 0.0252,
+      "diameter": 0.43,
+      "thickness": 0.05
+    }
+  },
+  "note": "A plate is loaded onto a sleeve, not gripped: the bar's sleeve mount takes it.",
+  "measured": {
+    "overall": [
+      0.43,
+      0.43,
+      0.05
+    ]
+  }
+}

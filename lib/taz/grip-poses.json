@@ -1,0 +1,61 @@
+{
+  "$comment": "Authored finger poses, one set per handle diameter we ship. A grip is a static pose: the fingers close on the handle and are carried unchanged for the whole clip, while the wrist and arm come from the animation. Degrees of flexion per phalanx, applied about an axis computed from the hand's own geometry at load, so nothing here depends on the rig's axis convention. Thumb angles oppose it across the fingers. Provenance: authored, not solved - the vendored solver cannot close the index or middle finger on a 28 mm handle even on the body it was written for (2 of 5 digits at best over five handle offsets), so the solver is retired from the shipping path and this file is the single thing that decides where a hand goes. The second field is the wrist: a fixed rotation on the hand bone per clip, authored once and carried, for clips where the palm does not face the handle. flex turns the palm toward the fingers' side of the forearm, roll turns it about the forearm. Nothing here attempts arm IK and the clip's own animation is untouched. Wrist entries are pronation about the forearm's long axis, not flexion: a bench press needs the palm turned toward the feet, and a flexion offset either does nothing visible or folds the hand back and breaks the forearm. Only clips where the measurement showed the palm wrong carry an entry; a no-op entry would be a lie about what the file controls.",
+  "barbell": {
+    "handleDiameter": 0.028,
+    "proximal": 52,
+    "middle": 74,
+    "distal": 34,
+    "thumbProximal": 34,
+    "thumbMiddle": 30,
+    "thumbDistal": 26
+  },
+  "dumbbell": {
+    "handleDiameter": 0.04,
+    "proximal": 46,
+    "middle": 66,
+    "distal": 30,
+    "thumbProximal": 30,
+    "thumbMiddle": 26,
+    "thumbDistal": 22
+  },
+  "machine": {
+    "handleDiameter": 0.032,
+    "proximal": 50,
+    "middle": 70,
+    "distal": 32,
+    "thumbProximal": 32,
+    "thumbMiddle": 28,
+    "thumbDistal": 24
+  },
+  "wrist": {
+    "bench-press": {
+      "flex": 0,
+      "roll": 90
+    },
+    "barbell-row": {
+      "flex": 0,
+      "roll": 90
+    },
+    "dumbbell-bench-press": {
+      "flex": 0,
+      "roll": 90
+    }
+  },
+  "clips": {
+    "bench-press": "barbell",
+    "barbell-row": "barbell",
+    "romanian-deadlift": "barbell",
+    "deadlift": "barbell",
+    "goblet-squat": "dumbbell",
+    "biceps-curl": "dumbbell",
+    "hammer-curl": "dumbbell",
+    "dumbbell-bench-press": "dumbbell",
+    "dumbbell-shoulder-press": "dumbbell",
+    "lat-pulldown": "machine",
+    "leg-extension": "machine",
+    "leg-curl": "machine",
+    "leg-press": "machine",
+    "chest-press-machine": "machine",
+    "shoulder-press-machine": "machine"
+  }
+}

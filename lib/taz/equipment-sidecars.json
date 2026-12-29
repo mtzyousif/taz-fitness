@@ -1,0 +1,140 @@
+{
+  "$comment": "One sidecar per vendored GYM3D piece, in the grip contract's own vocabulary. The prop owns radius, height/length and clearance; the hand owns the anchor and the axis. Two axis words only: palm_along for a handle (a bar, a dumbbell, a cable handle) and palm_cross for a bell. A machine seat, a footplate or a pulley is a mount, not a grip, so those pieces carry a mount block and no grip block at all. Every number here was measured from the built piece (tools/measure-equipment.mjs) or is a published standard, never estimated.",
+  "olympic-barbell": {
+    "id": "olympic-barbell",
+    "kind": "barbell",
+    "grip": {
+      "primary": { "anchor": "palm_r", "axis": "palm_along", "radius": 0.014, "length": 1.31, "clearance": 0.0 },
+      "secondary": { "anchor": "palm_l", "axis": "palm_along", "radius": 0.014, "length": 1.31, "clearance": 0.0 }
+    },
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": {},
+    "measured": { "overall": [2.2, 0.07, 0.07], "shaft_diameter": 0.028, "sleeve_diameter": 0.05, "grip_length": 1.31 }
+  },
+  "iron-plates": {
+    "id": "iron-plates",
+    "kind": "plate",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "sleeve": { "bore": 0.0252, "diameter": 0.43, "thickness": 0.05 } },
+    "note": "A plate is loaded onto a sleeve, not gripped: the bar's sleeve mount takes it.",
+    "measured": { "overall": [0.43, 0.43, 0.05] }
+  },
+  "dumbbells": {
+    "id": "dumbbells",
+    "kind": "dumbbell",
+    "grip": {
+      "primary": { "anchor": "palm_r", "axis": "palm_along", "radius": 0.02, "length": 0.15, "clearance": 0.0 },
+      "secondary": { "anchor": "palm_l", "axis": "palm_along", "radius": 0.02, "length": 0.15, "clearance": 0.0 }
+    },
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": {},
+    "measured": { "overall": [0.26, 0.17, 0.17], "handle_length": 0.15, "handle_diameter": 0.04 }
+  },
+  "flat-utility-bench": {
+    "id": "flat-utility-bench",
+    "kind": "bench",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "seat": { "point": [0, 0.4, 0], "normal": [0, 1, 0], "size": [0.28, 1.24] } },
+    "note": "A bench is a support: seat_r is a mount, not a grip.",
+    "measured": { "overall": [0.48, 0.41, 1.27], "pad_top": 0.4 }
+  },
+  "adjustable-bench": {
+    "id": "adjustable-bench",
+    "kind": "bench",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "seat": { "point": [0, 0.65, 0.11], "normal": [0, 1, 0], "size": [0.3, 1.0] } },
+    "note": "The pad rises to 0.98 m at the incline; the mount point is the pad's centre at its own angle.",
+    "measured": { "overall": [0.63, 0.98, 1.3] }
+  },
+  "mats": {
+    "id": "mats",
+    "kind": "mat",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "deck": { "point": [0, 0.05, 0], "normal": [0, 1, 0], "size": [0.82, 0.71] } },
+    "note": "This piece is a stacked mat rack rather than a single mat; it is vendored for the deck, not for the stack.",
+    "measured": { "overall": [0.82, 1.91, 0.71] }
+  },
+  "power-rack": {
+    "id": "power-rack",
+    "kind": "rack",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "bar_rest": { "point": [0, 2.18, 0.67], "normal": [0, 1, 0], "size": [1.16, 0.03] } },
+    "note": "The J-cups are the mount: a bar rests in them, so the rack never grips. GYM3D publishes anchors.barRests on this piece, which is where the runtime mount should come from when the rack is wired.",
+    "measured": { "overall": [1.67, 2.44, 1.42], "bar_rest_height": 2.18 }
+  },
+  "cable-column": {
+    "id": "cable-column",
+    "kind": "cable",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "pulley": { "point": [0, 1.58, 0.25], "normal": [0, 0, 1] } },
+    "note": "The handle at the cable's end is a palm_along grip, but the piece ships as a column with a pulley and its handle is not the part a movement holds yet: wiring it means a handle asset of its own.",
+    "measured": { "overall": [1.52, 2.73, 1.36] }
+  },
+  "leg-press-45": {
+    "id": "leg-press-45",
+    "kind": "machine",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "seat": { "point": [0, 0.55, 0.68], "normal": [0, 1, 0], "size": [0.3, 0.94] } },
+    "note": "Not wired: the leg-press clip's pose (hips 0.42 m, feet 0.55 m forward and 0.92 m up) does not sit in a 2.42 m machine. That is clip work, not placement work.",
+    "measured": { "overall": [1.65, 1.8, 2.41] }
+  },
+  "leg-extension": {
+    "id": "leg-extension",
+    "kind": "machine",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "seat": { "point": [0.26, 0.69, -0.05], "normal": [0, 1, 0], "size": [0.51, 1.01] } },
+    "measured": { "overall": [1.07, 1.63, 1.18] }
+  },
+  "seated-leg-curl": {
+    "id": "seated-leg-curl",
+    "kind": "machine",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "seat": { "point": [0.26, 0.74, 0.04], "normal": [0, 1, 0], "size": [0.53, 1.38] } },
+    "measured": { "overall": [1.07, 1.63, 1.43] }
+  },
+  "lat-pulldown": {
+    "id": "lat-pulldown",
+    "kind": "machine",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": {
+      "seat": { "point": [0, 0.65, 0.43], "normal": [0, 1, 0], "size": [0.55, 0.38] },
+      "pulley": { "point": [0, 2.1, -0.27], "normal": [0, 0, 1] }
+    },
+    "note": "Wired. The bar hangs from the cable and is the machine's own part, so the clip's primitive bar prop is suppressed on a machine movement.",
+    "measured": { "overall": [1.09, 2.26, 1.34], "seat_top": 0.82 }
+  },
+  "iso-row": {
+    "id": "iso-row",
+    "kind": "machine",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "seat": { "point": [0, 1.04, -0.49], "normal": [0, 1, 0], "size": [0.38, 0.48] } },
+    "measured": { "overall": [1.27, 1.32, 1.55] }
+  },
+  "shoulder-press": {
+    "id": "shoulder-press",
+    "kind": "machine",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "seat": { "point": [0.17, 0.84, 0.38], "normal": [0, 1, 0], "size": [0.35, 0.77] } },
+    "measured": { "overall": [1.42, 1.63, 1.53] }
+  },
+  "iso-bench-press": {
+    "id": "iso-bench-press",
+    "kind": "machine",
+    "grip": {},
+    "contact": { "floor": { "point": [0, 0, 0], "normal": [0, 1, 0] } },
+    "mount": { "seat": { "point": [0, 0.98, 0.05], "normal": [0, 1, 0], "size": [0.43, 0.61] } },
+    "measured": { "overall": [1.7, 1.83, 1.22] }
+  }
+}
