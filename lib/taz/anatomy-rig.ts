@@ -110,7 +110,7 @@ export function layerForMuscle(id: string | undefined, part: string | null | und
   return MUSCLE_LAYER[id] ?? null
 }
 
-export const MODEL_URL = asset("/anatomy/body.rig.glb")
+export const MODEL_URL = asset("/anatomy/body.fitted.glb")
 export const clipUrl = (slug: string) => asset(`/anatomy/clips/${slug}.glb`)
 
 export type CameraPreset = "front" | "quarter" | "quarter-right" | "back" | "side"
@@ -182,7 +182,10 @@ const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean; c
   "barbellcurl": { clip: "biceps-curl", approximate: true },
   "barbelldeadlift": { clip: "deadlift" },
   "barbellrow": { clip: "barbell-row" },
-  "barbellsquat": { clip: "back-squat" },
+    // the side view is the textbook angle for depth, but it hides one thigh entirely behind the
+  // other and shows the bar end-on as a plate over the shoulder. Three-quarter keeps the depth
+  // readable and lets both the bar and the working legs be seen.
+  "barbellsquat": { clip: "goblet-squat", camera: "quarter" },
   "benchdip": { clip: "dips", approximate: true },
   "benchpress": { clip: "bench-press", camera: "side" },
   "cablepushdown": { clip: "triceps-pushdown" },

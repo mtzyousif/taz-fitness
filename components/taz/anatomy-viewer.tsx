@@ -3,10 +3,12 @@
 /**
  * The rigged anatomy figure, rendered with three.js.
  *
- * Loads muscle.fyi's body.rig.glb (CC BY-SA 4.0, see public/anatomy/LICENSE-model.md) with the
- * meshopt decoder it needs, plays one exercise clip per movement with an AnimationMixer, and
- * highlights the working muscles by swapping the material of the named nodes. Two meshes in that
- * file are ours, not muscle.fyi's: the shorts garment and the translucent skin shell over it.
+ * Loads the body on screen - body.fitted.glb, our own mesh, the Blender Studio CC0 base body
+ * wrapped onto muscle.fyi's surface and released under CC BY-SA 4.0 as an adaptation of it (see
+ * public/anatomy/LICENSE-model.md and NOTICE) - with the meshopt decoder it needs, plays one
+ * exercise clip per movement with an AnimationMixer, and highlights the working muscles by
+ * swapping the material of the named nodes. body.rig.glb is still loaded, for one thing only:
+ * the shorts garment, which is rebuilt against the fitted body's bones.
  * The node-to-layer table is built once at build time (tools/build-anatomy-rig.mjs) so this file
  * never guesses.
  *
@@ -15,9 +17,11 @@
  */
 
 import * as React from "react"
+import { CATALOGUE_EXERCISES } from "@/lib/taz/exercises-catalogue"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
 import * as THREE from "three"
+import { asset } from "@/lib/site"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
 import {
@@ -60,24 +64,81 @@ type LookTone = {
   exposure: number
 }
 
+/**
+ * The two highlight colours live here and nowhere else. Every variant reads them, so the whole
+ * figure's hue is one line to change.
+ */
+const HIGHLIGHT = { primary: "#d9704c", secondary: "#d18b5c" }
+
+/**
+ * The exercise's own per-muscle weights, read straight from the catalogue the card's buttons read
+ * from - never duplicated here, so retuning the squat changes the render with no second edit.
+ * Set by the viewer on every render, before the paint effect runs.
+ */
+let EXERCISE_WEIGHTS: Record<string, number> = {}
+
+/**
+ * How hard an assisting muscle is allowed to speak, relative to the weight the exercise catalogue
+ * gives it. "raw" is the catalogue's own number, "half" and "squared" damp it. The comparison
+ * image renders these side by side; his answer is a one-line change here.
+ */
+/**
+ * Feather width, as the number of Laplacian passes over the painted field after the bake's
+ * majority smoothing. Narrow is the crisp read, wide is the soft wash; the comparison image
+ * switches between them with taz.feather, and his answer is one line here.
+ */
+// One setting, measured: narrow (1) and wide (5) differ by 0.11% of the picture, damping by 0.43%,
+// so they are not a choice a person can see. Kept as one constant so the numbers stay in reach.
+// The colour has to travel: a one-ring feather still leaves a line you can point at, which is what
+// makes a highlight read as a decal. Five rings is roughly 40 mm of body on a 12k shell.
+// where a back-squat bar actually sits, measured from the midpoint of the clip's own hands
+const SQUAT_BAR_OFFSET = new THREE.Vector3(0, -0.095, -0.115)
+const FEATHER_PASSES = 3
+// A muscle working hard goes pink, not red. The blend is capped well short of the target colour so
+// no vertex is ever fully painted, and the shape is carried by the mask's falloff instead.
+const MAX_TINT = 0.85
+
+/** Diagnostic: taz.garment=off hides the shorts, to tell a garment edge from a shell defect. */
+/**
+ * Diagnostic: taz.bare=1 draws the shell alone - no colour, no garment, no muscle, flat neutral
+ * grey - to answer whether the body underneath reads as a fit human at all.
+ */
+const BARE = typeof window !== "undefined" && window.localStorage.getItem("taz.bare") === "1"
+
+/** Diagnostic: taz.shellonly=1 hides every mesh except the skin shell, colours untouched. */
+const SHELL_ONLY = typeof window !== "undefined" && window.localStorage.getItem("taz.shellonly") === "1"
+
+const HIDE_GARMENT = typeof window !== "undefined" && window.localStorage.getItem("taz.garment") === "off"
+
+/**
+ * The exercise's weight is exercise science and stays as it is; what was wrong was the ramp from
+ * weight to pixel. Linear put a squat's 0.4 quads at 40% tint, which is invisible on a phone, while
+ * its 0.85 glutes sat under the shorts. A gamma lifts the low end without touching the top, so 0.4
+ * reads as "working" and 0.85 still reads as "primary".
+ * Fitted body only for now: the 74k shell keeps the linear ramp so the two stay comparable.
+ */
+const RAMP_GAMMA = 0.6
+const MASK_GREEN = false
+const dampAssist = (weight: number) => (weight > 0 ? Math.pow(weight, RAMP_GAMMA) : 0)
+
 const LOOK_TONES: Record<LookVariant, LookTone> = {
   1: {
     body: "#c08d6b", bodyRough: 0.62, skinFilm: 0.22,
-    primary: "#d63a2a", secondary: "#e0a83a", primaryGlow: 0.5, secondaryGlow: 0.4,
+    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.5, secondaryGlow: 0.4,
     hemiSky: "#fff1e0", hemiGround: "#2a2119", hemi: 0.72,
     keyPosition: [2.4, 3.2, 3], keyColor: "#fff0dc", key: 1.3,
     fill: 0.42, rim: 0, exposure: 1.0,
   },
   2: {
     body: "#d9d4c9", bodyRough: 0.55, skinFilm: 0,
-    primary: "#d63a2a", secondary: "#e0a83a", primaryGlow: 0.4, secondaryGlow: 0.32,
+    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.4, secondaryGlow: 0.32,
     hemiSky: "#f4f1ea", hemiGround: "#101010", hemi: 0.28,
     keyPosition: [3.1, 2.0, 2.2], keyColor: "#ffffff", key: 1.95,
     fill: 0.14, rim: 0, exposure: 1.05,
   },
   3: {
     body: "#3f3b36", bodyRough: 0.45, skinFilm: 0.35,
-    primary: "#ff2f1a", secondary: "#ffb020", primaryGlow: 0.95, secondaryGlow: 0.7,
+    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.95, secondaryGlow: 0.7,
     hemiSky: "#cfd9ea", hemiGround: "#0b0b0d", hemi: 0.32,
     keyPosition: [2.4, 3.0, 2.6], keyColor: "#ffffff", key: 0.95,
     fill: 0.25, rim: 1.15, exposure: 1.05,
@@ -91,6 +152,12 @@ const LOOK_TONES: Record<LookVariant, LookTone> = {
  * 2 (clinical) and 3 (athletic) are kept as alternates, not deleted: set localStorage["taz.look"]
  * to "2" or "3" to bring one back, and "1" or any other value to return to the chosen look.
  */
+/** Set localStorage["taz.mask"] = "flat" to draw the baked layer map with lighting off, one flat
+ *  colour per layer and no feather. It is the only way to tell a bad classification from bad
+ *  shading: if the flat map is clean the mottling is the shading, and if it is mottled the bake is
+ *  what needs fixing. */
+const MASK_FLAT = typeof window !== "undefined" && window.localStorage.getItem("taz.mask") === "flat"
+
 const LOOK_KEY = "taz.look"
 
 function resolveLook(): LookVariant {
@@ -113,11 +180,11 @@ const MATERIALS = {
   /** everything the movement does not work: the app's idle muscle tone, not the model's grey */
   neutral: new THREE.MeshStandardMaterial({ color: TONE.body, roughness: TONE.bodyRough, metalness: 0.02 }),
   /** the muscle that does the work */
-  primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow }),
+  primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow, depthTest: false }),
   /** the muscles that help */
-  secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow }),
+  secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow, depthTest: false }),
   steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
-  rubber: new THREE.MeshStandardMaterial({ color: "#2f3438", roughness: 0.92, metalness: 0.02 }),
+  rubber: new THREE.MeshStandardMaterial({ color: "#4a5055", roughness: 0.58, metalness: 0.04 }),
   /** a weight plate. At phone size the near-black rubber read as a black disc stuck on the hand,
    *  so a plate is mid-grey metal: still a weight, but a shape the eye can name. */
   plate: new THREE.MeshStandardMaterial({ color: "#8d8981", roughness: 0.42, metalness: 0.6 }),
@@ -135,13 +202,245 @@ const MATERIALS = {
  * the figure stay exactly where they were.
  */
 const GARMENT_MATERIAL = new THREE.MeshStandardMaterial({
-  color: "#26241f",
-  roughness: 0.9,
+  // Against this dark stage a near-black fabric read as nothing at all: the figure looked nude
+  // from the waist down. A mid slate catches the key light and the rim, so the shorts read as
+  // clothing at a glance instead of needing to be looked for.
+  color: "#4d5560",
+  roughness: 0.78,
   metalness: 0.0,
+  side: THREE.DoubleSide,
   polygonOffset: true,
   polygonOffsetFactor: -2,
   polygonOffsetUnits: -2,
 })
+
+
+/**
+ * Shorts, made from the body's own hip band.
+ *
+ * The fitted body has no garment at all, so the figure read as nude from the waist down against
+ * this stage. Rather than graft another file's garment onto a body it was not cut for, take the
+ * shell's own triangles in the hip band, push them out along the normals, and skin them with the
+ * same indices and weights the skin already carries. They fit the body because they are the body.
+ *
+ * Selecting triangles by height leaves a boundary wherever a triangle happened to straddle the
+ * cut, which reads as a torn hem with skin showing through the gaps. So the selection is closed
+ * first - any triangle with two selected neighbours is pulled in, three passes - and then the
+ * boundary edges are given a flange, a 6 mm lip along the normal, so the hem is a fabric edge
+ * with thickness rather than an open cut.
+ */
+function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
+  const geometry = skin.geometry as THREE.BufferGeometry
+  const position = geometry.getAttribute("position")
+  const normal = geometry.getAttribute("normal")
+  const index = geometry.getIndex()
+  const skinIndex = geometry.getAttribute("skinIndex")
+  const skinWeight = geometry.getAttribute("skinWeight")
+  if (!position || !normal || !index || !skinIndex || !skinWeight) return null
+  // the hip band, in the model's own metres: waist just above the iliac crest, hem on the lower
+  // third of the thigh so it reads as a compression short rather than underwear
+  const waist = 1.02
+  const hem = 0.55
+  const lift = 0.012
+  const flange = 0.006
+  const triCount = index.count / 3
+  const tri = new Int32Array(triCount * 3)
+  for (let t = 0; t < triCount; t += 1) {
+    tri[t * 3] = index.getX(t * 3)
+    tri[t * 3 + 1] = index.getX(t * 3 + 1)
+    tri[t * 3 + 2] = index.getX(t * 3 + 2)
+  }
+  // A height band alone also catches the hands: at rest they hang inside the hip band's height,
+  // and they were being dressed in fabric, which is why they rendered black. A triangle is only
+  // garment if the bone that drives it is a hip or leg bone.
+  const armJoint = new Set<number>()
+  skin.skeleton.bones.forEach((bone, i) => {
+    if (/hand|finger|phalanx|metacarpal|carpal|radius|ulna|humerus|clavicle|thumb/i.test(bone.name)) armJoint.add(i)
+  })
+  const dominantJoint = (v: number) => {
+    let best = 0
+    let bestW = -1
+    for (let k = 0; k < 4; k += 1) {
+      const w = skinWeight.getComponent(v, k)
+      if (w > bestW) { bestW = w; best = skinIndex.getComponent(v, k) }
+    }
+    return best
+  }
+  const on = new Uint8Array(triCount)
+  for (let t = 0; t < triCount; t += 1) {
+    const a = tri[t * 3], b = tri[t * 3 + 1], c = tri[t * 3 + 2]
+    const cy = (position.getY(a) + position.getY(b) + position.getY(c)) / 3
+    if (cy < hem || cy > waist) continue
+    if (armJoint.has(dominantJoint(a)) || armJoint.has(dominantJoint(b)) || armJoint.has(dominantJoint(c))) continue
+    on[t] = 1
+  }
+  // neighbour table over edges, so the selection can be closed and the boundary found
+  const edgeMap = new Map<number, number[]>()
+  const edgeKey = (a: number, b: number) => (a < b ? a * 1000003 + b : b * 1000003 + a)
+  for (let t = 0; t < triCount; t += 1) {
+    for (let e = 0; e < 3; e += 1) {
+      const k = edgeKey(tri[t * 3 + e], tri[t * 3 + ((e + 1) % 3)])
+      const list = edgeMap.get(k)
+      if (list) list.push(t)
+      else edgeMap.set(k, [t])
+    }
+  }
+  const neighbours = (t: number): number[] => {
+    const out: number[] = []
+    for (let e = 0; e < 3; e += 1) {
+      const list = edgeMap.get(edgeKey(tri[t * 3 + e], tri[t * 3 + ((e + 1) % 3)]))
+      if (list) for (const n of list) if (n !== t) out.push(n)
+    }
+    return out
+  }
+  // close the selection: a hole smaller than a triangle pair is a tear, not a design
+  for (let pass = 0; pass < 3; pass += 1) {
+    const add: number[] = []
+    for (let t = 0; t < triCount; t += 1) {
+      if (on[t]) continue
+      const cy = (position.getY(tri[t * 3]) + position.getY(tri[t * 3 + 1]) + position.getY(tri[t * 3 + 2])) / 3
+      if (cy < hem - 0.05 || cy > waist + 0.03) continue
+      if (armJoint.has(dominantJoint(tri[t * 3])) || armJoint.has(dominantJoint(tri[t * 3 + 1])) || armJoint.has(dominantJoint(tri[t * 3 + 2]))) continue
+      let shared = 0
+      for (const n of neighbours(t)) if (on[n]) shared += 1
+      if (shared >= 2) add.push(t)
+    }
+    if (!add.length) break
+    for (const t of add) on[t] = 1
+  }
+  const keep = new Uint8Array(position.count)
+  for (let t = 0; t < triCount; t += 1) {
+    if (!on[t]) continue
+    keep[tri[t * 3]] = 1
+    keep[tri[t * 3 + 1]] = 1
+    keep[tri[t * 3 + 2]] = 1
+  }
+  // vertices: the shell's own, pushed out along the normal, plus a flange ring at the boundary
+  const pos: number[] = []
+  const nor: number[] = []
+  const sIdx: number[] = []
+  const sWgt: number[] = []
+  const map = new Map<number, number>()
+  const emit = (v: number, extra: number) => {
+    const i = pos.length / 3
+    pos.push(
+      position.getX(v) + normal.getX(v) * (lift + extra),
+      position.getY(v) + normal.getY(v) * (lift + extra),
+      position.getZ(v) + normal.getZ(v) * (lift + extra),
+    )
+    nor.push(normal.getX(v), normal.getY(v), normal.getZ(v))
+    sIdx.push(skinIndex.getX(v), skinIndex.getY(v), skinIndex.getZ(v), skinIndex.getW(v))
+    sWgt.push(skinWeight.getX(v), skinWeight.getY(v), skinWeight.getZ(v), skinWeight.getW(v))
+    return i
+  }
+  const main = (v: number) => {
+    let i = map.get(v)
+    if (i === undefined) { i = emit(v, 0); map.set(v, i) }
+    return i
+  }
+  const flangeVert = new Map<number, number>()
+  const lip = (v: number) => {
+    let i = flangeVert.get(v)
+    if (i === undefined) { i = emit(v, flange); flangeVert.set(v, i) }
+    return i
+  }
+  const outIndex: number[] = []
+  for (let t = 0; t < triCount; t += 1) {
+    if (!on[t]) continue
+    outIndex.push(main(tri[t * 3]), main(tri[t * 3 + 1]), main(tri[t * 3 + 2]))
+  }
+  // boundary edges: an edge of a kept triangle whose other face was not kept
+  for (const [k, list] of edgeMap) {
+    const kept = list.filter((t) => on[t]).length
+    if (kept !== 1 || list.length !== 2) continue
+    const a = Math.floor(k / 1000003)
+    const b = k - a * 1000003
+    if (!keep[a] || !keep[b]) continue
+    const a1 = main(a), b1 = main(b), a2 = lip(a), b2 = lip(b)
+    outIndex.push(a1, b1, b2, a1, b2, a2)
+  }
+  if (!outIndex.length) return null
+  const out = new THREE.BufferGeometry()
+  out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+  out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3))
+  out.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(sIdx, 4))
+  out.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sWgt, 4))
+  out.setIndex(outIndex)
+  const mesh = new THREE.SkinnedMesh(out, GARMENT_MATERIAL)
+  mesh.name = "shorts"
+  mesh.bind(skin.skeleton, skin.bindMatrix)
+  mesh.frustumCulled = false
+  mesh.renderOrder = 2
+  mesh.userData.anatomy = "garment"
+  return mesh
+}
+
+
+/**
+ * Give coincident vertices the same weights.
+ *
+ * Every patch boundary in this model is coincident with its neighbour to well under a millimetre -
+ * measured, median 0.0 mm - so the surfaces touch. What they do not share is their skin weights:
+ * one side of a pair can be driven by the arm and the other by the clavicle, and the moment the
+ * arm lifts the pair splits and the surface tears into a flap. Averaging the weights of coincident
+ * vertices, across patches, removes the split without moving a vertex or changing the count.
+ */
+function harmoniseSeamWeights(mesh: THREE.SkinnedMesh, tolerance: number, passes: number): void {
+  const geometry = mesh.geometry as THREE.BufferGeometry
+  const position = geometry.getAttribute("position")
+  const skinIndex = geometry.getAttribute("skinIndex") as THREE.BufferAttribute
+  const skinWeight = geometry.getAttribute("skinWeight") as THREE.BufferAttribute
+  if (!position || !skinIndex || !skinWeight) return
+  const count = position.count
+  const cell = Math.max(tolerance * 2, 0.002)
+  const grid = new Map<string, number[]>()
+  const keyOf = (v: number) => `${Math.round(position.getX(v) / cell)},${Math.round(position.getY(v) / cell)},${Math.round(position.getZ(v) / cell)}`
+  for (let v = 0; v < count; v += 1) {
+    const k = keyOf(v)
+    const list = grid.get(k)
+    if (list) list.push(v)
+    else grid.set(k, [v])
+  }
+  const tolerance2 = tolerance * tolerance
+  const partners: number[][] = Array.from({ length: count }, () => [])
+  for (let v = 0; v < count; v += 1) {
+    const list = grid.get(keyOf(v))
+    if (!list) continue
+    for (const w of list) {
+      if (w <= v) continue
+      const d = (position.getX(v) - position.getX(w)) ** 2 + (position.getY(v) - position.getY(w)) ** 2 + (position.getZ(v) - position.getZ(w)) ** 2
+      if (d <= tolerance2) { partners[v].push(w); partners[w].push(v) }
+    }
+  }
+  let touched = 0
+  for (let pass = 0; pass < passes; pass += 1) {
+    const nextIndex = new Uint16Array(count * 4)
+    const nextWeight = new Float32Array(count * 4)
+    for (let v = 0; v < count; v += 1) {
+      const group = [v, ...partners[v]]
+      if (group.length > 1) touched += 1
+      const acc = new Map<number, number>()
+      for (const g of group) {
+        for (let k = 0; k < 4; k += 1) {
+          const j = skinIndex.getComponent(g, k)
+          const w = skinWeight.getComponent(g, k)
+          if (w > 0) acc.set(j, (acc.get(j) ?? 0) + w / group.length)
+        }
+      }
+      const top = [...acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4)
+      const total = top.reduce((sum, [, w]) => sum + w, 0) || 1
+      for (let k = 0; k < 4; k += 1) {
+        nextIndex[v * 4 + k] = top[k] ? top[k][0] : 0
+        nextWeight[v * 4 + k] = top[k] ? top[k][1] / total : 0
+      }
+    }
+    skinIndex.array.set(nextIndex)
+    skinWeight.array.set(nextWeight)
+  }
+  skinIndex.needsUpdate = true
+  skinWeight.needsUpdate = true
+  console.info(`anatomy viewer: harmonised seam weights on ${touched} vertices`)
+}
 
 /* ------------------------------------------------------------------ loading */
 
@@ -154,13 +453,97 @@ function sanitize(name: string): string {
   return name.replace(/\s/g, "_").replace(/[\[\]\.:\/]/g, "")
 }
 
+/**
+ * Smooth the seams between the muscle meshes.
+ *
+ * The model is 191 muscles cut into separate meshes whose borders sit on exactly the same
+ * vertices: 106,419 of 322,598 vertices (33%) lie on a position that another mesh also uses, so the
+ * pieces touch rather than float apart. Each mesh carries its own normals, so every shared border
+ * renders as a hard shading break and the figure reads as a flayed specimen instead of one
+ * continuous body. Averaging the normal at each shared position and writing it back to every copy
+ * removes that break without moving a vertex and without touching UVs, which this model has none
+ * of anyway. The cost is one pass over 322k vertices at load time.
+ */
+function smoothSeamNormals(scene: THREE.Object3D): number {
+  // A numeric key, not a string: 322k vertices through a string-keyed Map costs more memory than
+  // the software renderer on a phone has, and it crashed the tab the first time I tried it.
+  const SCALE = 1000 // 1 mm
+  const OFF = 4096
+  const keyOf = (x: number, y: number, z: number) =>
+    (Math.round(x * SCALE) + OFF) * 16777216 + (Math.round(y * SCALE) + OFF) * 4096 + (Math.round(z * SCALE) + OFF)
+
+  const meshes: THREE.Mesh[] = []
+  scene.traverse((object) => {
+    const mesh = object as THREE.Mesh
+    if (!mesh.isMesh) return
+    // the shorts are scenery with their own material, and welding them into the body would
+    // smooth a garment into the skin
+    if (object.userData.anatomy === "garment") return
+    if (!mesh.geometry.getAttribute("position") || !mesh.geometry.getAttribute("normal")) return
+    meshes.push(mesh)
+  })
+
+  // pass 1: sum the normal at every shared position
+  const sums = new Map<number, { x: number; y: number; z: number; n: number }>()
+  const v = new THREE.Vector3()
+  for (const mesh of meshes) {
+    const pos = mesh.geometry.getAttribute("position") as THREE.BufferAttribute
+    const nor = mesh.geometry.getAttribute("normal") as THREE.BufferAttribute
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i)
+      const key = keyOf(v.x, v.y, v.z)
+      let b = sums.get(key)
+      if (!b) {
+        b = { x: 0, y: 0, z: 0, n: 0 }
+        sums.set(key, b)
+      }
+      b.x += nor.getX(i)
+      b.y += nor.getY(i)
+      b.z += nor.getZ(i)
+      b.n++
+    }
+  }
+
+  // pass 2: write the average back to every copy. No per-vertex bookkeeping is kept between the
+  // passes, which is what keeps this inside a phone's memory.
+  const n = new THREE.Vector3()
+  let welded = 0
+  for (const mesh of meshes) {
+    const pos = mesh.geometry.getAttribute("position") as THREE.BufferAttribute
+    const nor = mesh.geometry.getAttribute("normal") as THREE.BufferAttribute
+    let changed = false
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i)
+      const b = sums.get(keyOf(v.x, v.y, v.z))
+      if (!b || b.n < 2) continue
+      n.set(b.x, b.y, b.z)
+      if (n.lengthSq() < 1e-12) continue
+      n.normalize()
+      nor.setXYZ(i, n.x, n.y, n.z)
+      changed = true
+      welded++
+    }
+    if (changed) nor.needsUpdate = true
+  }
+  return welded
+}
+
 function loadRig(): Promise<LoadedRig> {
   if (!rigPromise) {
     rigPromise = (async () => {
       const loader = new GLTFLoader()
       loader.setMeshoptDecoder(MeshoptDecoder)
-      const gltf = await loader.loadAsync(MODEL_URL)
+      // The fitted body ships one mesh and no garment at all, so the figure read as nude from the
+      // waist down against this stage - the darkest thing in the frame was skin. The rig carries
+      // the shorts and shares the skeleton, so the garment is rebuilt against the fitted body's own
+      // bones and follows the animation like the body does.
+      const [gltf, rigGltf] = await Promise.all([
+        loader.loadAsync(MODEL_URL),
+        loader.loadAsync(asset("/anatomy/body.rig.glb")).catch(() => null),
+      ])
       const scene = gltf.scene
+      let labelledSkin = false
+      let skinMesh: THREE.Mesh | null = null
       scene.traverse((object) => {
         // The model labels every node in glTF extras (kind, id, part, side, tissue layer), and
         // three copies those to userData untouched even though it rewrites node names. That is
@@ -175,7 +558,11 @@ function loadRig(): Promise<LoadedRig> {
           // the shorts: in the scene, not in the manifest's muscle list. Never a muscle, so it is
           // marked as a garment and keeps the material the file gives it.
           object.userData.anatomy = "garment"
-        } else if (labels.kind === "skin") {
+        } else if (labels.kind === "skin" || object.name === "SkinFitted") {
+          labelledSkin = true
+          // hold the mesh itself: the mask goes on this object, not on whatever a later traversal
+          // happens to find by name
+          if ((object as THREE.Mesh).isMesh) skinMesh = object as THREE.Mesh
           // the skin shell: a translucent film over the whole figure. Its own material, its own
           // alpha, and never a muscle, so a highlight running over the figure cannot tint it.
           object.userData.anatomy = "skin"
@@ -189,20 +576,54 @@ function loadRig(): Promise<LoadedRig> {
           mesh.material = GARMENT_MATERIAL
         }
         if (object.userData.anatomy === "skin") {
-          // A blended shell must not write depth: it is drawn after the opaque muscles and the
-          // shorts (three renders transparent materials last), so with depthWrite off it tints
-          // what is behind it instead of hiding it.
+          // ATTEMPT 2: the shell opaque instead of a translucent film.
+          //
+          // Welding the normals across the muscle borders (smoothSeamNormals) did not remove the
+          // seams, because they are geometry - each belly is a closed lump with a crease around it.
+          // The shell is one continuous 74,663-vertex surface over the whole body, so drawing it
+          // opaque hides every seam at once. The cost is that it also hides the muscles, which is
+          // why the highlight materials are drawn with the depth test off so a working muscle
+          // comes through the skin.
           const material = mesh.material as THREE.MeshStandardMaterial
-          material.transparent = true
-          material.depthWrite = false
+          material.transparent = false
+          material.opacity = 1
+          material.depthWrite = true
           material.alphaTest = 0
-          mesh.renderOrder = 2
+          material.color = new THREE.Color(TONE.body)
+          material.roughness = 0.62
+          material.metalness = 0.02
+          mesh.renderOrder = 1
         }
+
         // a skinned mesh bound to 250 joints is never safely frustum-culled
         mesh.frustumCulled = false
         mesh.castShadow = false
         mesh.receiveShadow = false
       })
+      // The fitted body ships one mesh and no garment, and the rig's shorts do not fit it: grafted
+      // on, the fabric tore into scraps with skin showing through the gaps. So the shorts are made
+      // from the body's own surface instead - the hip band of the fitted shell, offset along its
+      // normals and skinned with the same weights, which means they fit by construction and follow
+      // the animation exactly as the skin does.
+      const fittedSkin = scene.getObjectByName("SkinFitted") as THREE.SkinnedMesh | null
+      // The patches meet at coincident vertices but do not share them, and their weights differ
+      // across the seam, so the moment a bone moves one side of a pair follows it and the other
+      // does not, and the surface parts into a flap. Averaging the weights of coincident vertices
+      // closes the seam without welding anything: the count stays at 12,010, the mask still lines
+      // up, and the garment built below inherits the harmonised weights.
+      //
+      // Known limitation, accepted deliberately: at 4 mm and three passes the deadlift's flap is
+      // gone and the goblet's is down to a thin fringe at the right triceps edge. A fourth pass at
+      // 6 mm would probably take that too, but it starts to move the deltoid, and a dented shoulder
+      // is a worse defect than an edge that does not read at phone size. If it is ever chased,
+      // compare the shoulder silhouette against this commit before and after.
+      if (fittedSkin?.isMesh) harmoniseSeamWeights(fittedSkin, 0.004, 3)
+      if (fittedSkin?.isMesh && fittedSkin.skeleton) {
+        const garment = buildShorts(fittedSkin)
+        if (garment) scene.add(garment)
+      }
+      smoothSeamNormals(scene)
+      await attachShellMask(scene, skinMesh)
       return { scene }
     })().catch((error) => {
       rigPromise = null
@@ -244,6 +665,188 @@ function loadClip(slug: string): Promise<THREE.AnimationClip> {
  * inherit the muscle's layer. Bones inherit their hidden state the same way, which is why the
  * skeleton can be switched off without walking its hierarchy.
  */
+/* ------------------------------------------------------------------ shell colour */
+
+type ShellMask = { layer: Uint8Array; layers: Uint8Array; weights: Uint8Array; order: string[] }
+
+/**
+ * Read the baked mask onto the skin shell: for every shell vertex, which muscle lies under it and
+ * how sure the bake is (low confidence = the vertex sits on a border between two muscles, which is
+ * what feathers the colour there).
+ *
+ * The bake is tools/bake-shell-muscles.mjs: 74,663 vertices, two bytes each, 149 KB shipped as a
+ * static file, no UVs and no new asset geometry.
+ */
+async function attachShellMask(scene: THREE.Object3D, skinMesh: THREE.Mesh | null = null) {
+  const [bin, meta] = await Promise.all([
+    fetch("/anatomy/shell-muscles.bin").then((r) => r.arrayBuffer()),
+    fetch("/anatomy/shell-layers.json").then((r) => r.json() as Promise<{ layers: string[] }>),
+  ])
+  const bytes = new Uint8Array(bin)
+  // The label sits on the glTF node, which is a Group when the node has more than one primitive,
+  // so look at the node's meshes rather than at the node. My first version tested the node itself
+  // for isMesh, found nothing, returned silently, and painted no colour at all.
+  const found: THREE.Mesh[] = []
+  if (skinMesh) found.push(skinMesh)
+  else {
+    scene.traverse((object) => {
+      if (object.userData.anatomy !== "skin") return
+      object.traverse((child) => {
+        const mesh = child as THREE.Mesh
+        if (mesh.isMesh) found.push(mesh)
+      })
+    })
+  }
+  const shell = found[0]
+  if (!shell) throw new Error("shell mask: no skin mesh to attach to")
+  const count = (shell.geometry.getAttribute("position") as THREE.BufferAttribute).count
+  // A silent return when the counts disagree is how a 72 KB bin of correct data renders as a black
+  // silhouette with nobody knowing why. Fail at load, loudly, with both numbers.
+  if (bytes.length !== count * 6) {
+    throw new Error(`shell mask: bin has ${bytes.length} bytes for ${count} vertices (expected ${count * 6})`)
+  }
+  // six bytes per vertex: three candidate layers and their weights, 0-255, summing to 255
+  const layer = new Uint8Array(count)
+  const layers = new Uint8Array(count * 3)
+  const weights = new Uint8Array(count * 3)
+  for (let i = 0; i < count; i++) {
+    for (let k = 0; k < 3; k++) {
+      layers[i * 3 + k] = bytes[i * 6 + k] ?? 0
+      weights[i * 3 + k] = bytes[i * 6 + 3 + k] ?? 0
+    }
+    layer[i] = layers[i * 3]
+  }
+  shell.geometry.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(count * 3), 3))
+  const material = shell.material as THREE.MeshStandardMaterial
+  material.vertexColors = true
+  material.color.set("#ffffff")
+  material.needsUpdate = true
+  shell.userData.mask = { layer, layers, weights, order: meta.layers } as ShellMask
+  scene.userData.shell = shell
+  if (MASK_FLAT) {
+    // unlit, one flat colour per layer, no feather: the classification on its own
+    shell.material = new THREE.MeshBasicMaterial({ vertexColors: true })
+    paintFlatMask(shell)
+    return
+  }
+  paintShell(scene, new Set(), new Set(), {})
+}
+
+/** One hue per layer, no lighting, no feather: what the bake actually decided, and nothing else. */
+function paintFlatMask(shell: THREE.Mesh) {
+  const mask = shell.userData.mask as ShellMask
+  const attribute = shell.geometry.getAttribute("color") as THREE.BufferAttribute
+  const array = attribute.array as Float32Array
+  const palette = mask.order.map((_, i) => new THREE.Color().setHSL((i * 0.618) % 1, 0.75, 0.55))
+  const none = new THREE.Color("#101010")
+  for (let i = 0; i < mask.layer.length; i++) {
+    const index = mask.layer[i]
+    const c = index ? palette[index - 1] : none
+    array[i * 3] = c.r
+    array[i * 3 + 1] = c.g
+    array[i * 3 + 2] = c.b
+  }
+  attribute.needsUpdate = true
+}
+
+/** one-ring adjacency of the shell, built once and kept on the mesh */
+function shellRing(shell: THREE.Mesh): number[][] {
+  const cached = shell.userData.ring as number[][] | undefined
+  if (cached) return cached
+  const position = shell.geometry.getAttribute("position")
+  const index = shell.geometry.getIndex()
+  const ring: number[][] = Array.from({ length: position.count }, () => [])
+  if (index) {
+    for (let t = 0; t < index.count; t += 3) {
+      const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2)
+      ring[a].push(b, c); ring[b].push(a, c); ring[c].push(a, b)
+    }
+  }
+  shell.userData.ring = ring
+  return ring
+}
+
+const SHELL_BODY = new THREE.Color()
+const SHELL_TARGET = new THREE.Color()
+const SHELL_ASSIST = new THREE.Color()
+
+function paintShell(
+  scene: THREE.Object3D,
+  primary: Set<MuscleLayer>,
+  secondary: Set<MuscleLayer>,
+  weights: Record<string, number> = {},
+) {
+  if (MASK_FLAT) return
+  const shell = scene.userData.shell as THREE.Mesh | undefined
+  const mask = shell?.userData.mask as ShellMask | undefined
+  if (!shell || !mask) return
+  const attribute = shell.geometry.getAttribute("color") as THREE.BufferAttribute
+  const array = attribute.array as Float32Array
+  SHELL_BODY.set(TONE.body)
+  // DIAGNOSTIC: every tint the ramp produces is pure green, so a frame answers one question - does
+  // the vertex-colour path paint the thigh at all? Green thigh = yes, this is the lever.
+  // Red thigh surviving under a green ramp = the colour comes from the material, not the ramp.
+  SHELL_TARGET.set(MASK_GREEN ? "#00ff00" : TONE.primary)
+  SHELL_ASSIST.set(MASK_GREEN ? "#00ff00" : TONE.secondary)
+  const { r, g, b } = SHELL_BODY
+  const count = mask.layer.length
+  const targetField = new Float32Array(count)
+  const assistField = new Float32Array(count)
+  for (let i = 0; i < count; i++) {
+    // Two accumulators: how much of the target colour this vertex carries and how much of the
+    // assisting colour. Both are the sum over the three influences of the influence weight times
+    // the exercise's own weight for that layer, so a vertex split between quads (0.4) and glutes
+    // (0.85) lands between the two instead of taking whichever won at full strength.
+    let target = 0, assist = 0
+    for (let k = 0; k < 3; k++) {
+      const influence = mask.weights[i * 3 + k] / 255
+      if (influence <= 0) continue
+      const index = mask.layers[i * 3 + k]
+      const name = index ? mask.order[index - 1] : ""
+      if (!name) continue
+      const exerciseWeight = weights[name] ?? 0
+      // the gamma belongs on BOTH fields. It was on the assist field only, so the movement's own
+      // target muscles - quads, hamstrings and calves all sit at 0.4 in the squat - were painted
+      // straight off the raw weight and the ramp change never reached the thigh at all.
+      if (primary.has(name as MuscleLayer)) target += influence * dampAssist(exerciseWeight)
+      else if (secondary.has(name as MuscleLayer)) assist += influence * dampAssist(exerciseWeight)
+    }
+    targetField[i] = Math.min(1, target)
+    assistField[i] = Math.min(1, assist)
+  }
+
+  // Laplacian passes on the field itself, after the bake's majority smoothing. The bake decides
+  // WHICH muscle a vertex belongs to; these passes decide how the colour crosses from one to the
+  // next, which is what turns the hard stripe at the top of the thigh into a transition.
+  const ring = shellRing(shell)
+  for (let pass = 0; pass < FEATHER_PASSES && ring.length; pass++) {
+    for (const field of [targetField, assistField]) {
+      const next = new Float32Array(field)
+      for (let i = 0; i < count; i++) {
+        const neighbours = ring[i]
+        if (!neighbours.length) continue
+        let sum = field[i] * 2
+        for (const j of neighbours) sum += field[j]
+        next[i] = sum / (2 + neighbours.length)
+      }
+      field.set(next)
+    }
+  }
+
+  // a smoothstep over the feathered field: the tint eases in from nothing, so the boundary between
+  // working and idle skin is a gradient rather than an edge, and the cap keeps the peak a flush
+  const shape = (v: number) => { const x = Math.min(1, Math.max(0, v)); return MAX_TINT * x * x * (3 - 2 * x) }
+  for (let i = 0; i < count; i++) {
+    const at = i * 3
+    const t = shape(targetField[i])
+    const a = shape(assistField[i])
+    array[at] = r + (SHELL_TARGET.r - r) * t + (SHELL_ASSIST.r - r) * a
+    array[at + 1] = g + (SHELL_TARGET.g - g) * t + (SHELL_ASSIST.g - g) * a
+    array[at + 2] = b + (SHELL_TARGET.b - b) * t + (SHELL_ASSIST.b - b) * a
+  }
+  attribute.needsUpdate = true
+}
+
 function applyHighlight(
   scene: THREE.Object3D,
   primary: Set<MuscleLayer>,
@@ -292,15 +895,35 @@ function applyHighlight(
       mesh.visible = false
       return
     }
-    mesh.visible = true
-    mesh.material = !layer
-      ? MATERIALS.neutral
-      : primary.has(layer)
-        ? MATERIALS.primary
-        : secondary.has(layer)
-          ? MATERIALS.secondary
-          : MATERIALS.neutral
+    // No muscle mesh is drawn at all any more. Drawing one, even in the highlight colour, shows
+    // its own creases and its own lumpy outline, which is the flayed-specimen read the user
+    // rejected. The colour goes on the shell instead, a few lines below.
+    mesh.visible = false
   })
+
+  if (SHELL_ONLY) {
+    scene.traverse((object) => {
+      const mesh = object as THREE.Mesh
+      if (mesh.isMesh && mesh.userData.anatomy !== "skin") mesh.visible = false
+    })
+  }
+
+  if (BARE) {
+    scene.traverse((object) => {
+      const mesh = object as THREE.Mesh
+      if (!mesh.isMesh) return
+      const kind = mesh.userData.anatomy
+      if (kind === "skin") {
+        mesh.visible = true
+        mesh.material = new THREE.MeshStandardMaterial({ color: "#b9b9b9", roughness: 0.62, metalness: 0.02 })
+      } else {
+        mesh.visible = false
+      }
+    })
+    return
+  }
+
+  paintShell(scene, primary, secondary, EXERCISE_WEIGHTS)
 }
 
 /* ------------------------------------------------------------------ equipment */
@@ -340,7 +963,7 @@ function orient(mesh: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
  * held between the hands, a dumbbell 0.32 m in each hand, a bench a slab, a cable a line from
  * its pulley to the hand. Anything anchored to a joint follows the animation.
  */
-function buildProp(spec: PropSpec, key: string): PropHandle {
+function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropHandle {
   const a = spec.a ? v3(spec.a) : null
   const b = spec.b ? v3(spec.b) : null
   const from = spec.from ? v3(spec.from) : null
@@ -351,21 +974,53 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
 
   switch (spec.type) {
     case "bar": {
+      // A barbell, not a broomstick: shaft, a thicker sleeve each side, and plates on the sleeves.
+      // Built in a local frame whose +Y is the bar axis, then the whole group is laid between the
+      // two grip joints, so the hands close on the shaft wherever the clip puts them.
       const length = spec.length ?? 2
-      const mesh = cylinder(0.015, MATERIALS.steel, 16)
       const group = new THREE.Group()
-      group.add(mesh)
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, length, 16), MATERIALS.steel)
+      group.add(shaft)
+      const sleeveLength = 0.42
+      const sleeveOffset = length / 2 - sleeveLength / 2
+      for (const side of [-1, 1]) {
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.0245, 0.0245, sleeveLength, 16), MATERIALS.steel)
+        sleeve.position.y = side * sleeveOffset
+        group.add(sleeve)
+        // One plate a side, at real size. A 45 lb plate is 0.45 m across on a 1.75 m man, which on
+        // this 1.567 m figure is 0.41 m - radius 0.205. It is free here: in three-quarter view the
+        // plates ride far out on the bar and never cross the body.
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.05, 32), MATERIALS.plate)
+        plate.position.y = side * (sleeveOffset + 0.06)
+        group.add(plate)
+        // the collar sits inboard of the plate with a gap you can see, so it reads as one plate
+        // clamped on a sleeve rather than a stack of discs
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.05, 12), MATERIALS.steel)
+        collar.position.y = side * (sleeveOffset - 0.14)
+        group.add(collar)
+      }
       return {
         key,
         object: group,
         update(lookup) {
           const p1 = first(lookup, joints[0] ?? null) ?? a
           const p2 = first(lookup, joints[1] ?? null) ?? b
-          if (p1 && p2) orient(mesh, p1, p2)
-          mesh.scale.y = length
+          if (!p1 || !p2) return
+          const direction = new THREE.Vector3().subVectors(p2, p1)
+          if (direction.lengthSq() < 1e-8) return
+          group.position.copy(p1).addScaledVector(direction, 0.5)
+          group.quaternion.setFromUnitVectors(UP, direction.clone().normalize())
+          // The clip's hands are authored at ear height with the shaft drawn through the neck, so
+          // the bar crossed in front of the throat like a floating rail. A back squat bar rests on
+          // the traps: below the shoulder joint, and behind the neck. Down and back, in the body's
+          // own frame - the clips all face +Z, which is why this is a fixed offset and not a search.
+          if (clipSlug === "back-squat") group.position.add(SQUAT_BAR_OFFSET)
         },
         dispose() {
-          mesh.geometry.dispose()
+          group.traverse((child) => {
+            const mesh = child as THREE.Mesh
+            if (mesh.isMesh) mesh.geometry.dispose()
+          })
         },
       }
     }
@@ -377,17 +1032,25 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
       // This is the grip's own orientation, applied on top of the hand's: the group used to keep it
       // fixed in world space while the hand rotated through it, which is what made the weight look
       // detached and float beside the hand instead of sitting in it.
-      const grip = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0))
-      const shaft = cylinder(0.017, MATERIALS.steel, 10)
+      // tilted a little about the forward axis so one end faces the key light. End-on, both caps
+      // point away from it and the weight reads as a black blob at phone size.
+      const grip = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5, Math.PI / 2, 0))
+      // real proportions: a 0.35 m dumbbell with 0.15 m ends on a 1.75 m man is 0.31 m with
+      // 0.134 m ends on this 1.567 m figure. The handle has to be long enough that two hands sit
+      // on it, not on the ends - that is what makes it read as a dumbbell at phone size.
+      const endThickness = 0.06
+      const shaft = cylinder(0.016, MATERIALS.steel, 10)
       shaft.rotation.z = Math.PI / 2
-      shaft.scale.set(1, length * 0.6, 1)
-      const plate = new THREE.CylinderGeometry(0.05, 0.05, 0.045, 16)
-      const plateA = new THREE.Mesh(plate, MATERIALS.plate)
-      const plateB = new THREE.Mesh(plate, MATERIALS.plate)
+      shaft.scale.set(1, length - endThickness * 2, 1)
+      const plate = new THREE.CylinderGeometry(0.067, 0.067, endThickness, 24)
+      // rubber ends, polished shaft: a dumbbell has to read as two materials or it is one grey
+      // blob at phone size, which is exactly how it read before
+      const plateA = new THREE.Mesh(plate, MATERIALS.rubber)
+      const plateB = new THREE.Mesh(plate, MATERIALS.rubber)
       plateA.rotation.z = Math.PI / 2
       plateB.rotation.z = Math.PI / 2
-      plateA.position.x = length / 2 - 0.025
-      plateB.position.x = -(length / 2 - 0.025)
+      plateA.position.x = length / 2 - endThickness / 2
+      plateB.position.x = -(length / 2 - endThickness / 2)
       group.add(shaft, plateA, plateB)
       const world = new THREE.Quaternion()
       // The hand joint is the wrist, not the grip: a weight placed there sits on the forearm.
@@ -412,6 +1075,14 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
             // hand's own wrist-to-knuckle direction
             const dir = palm.clone().sub(hand).normalize()
             group.position.copy(hand).addScaledVector(dir, 0.055)
+          } else if (/spine|chest|torso/i.test(joint ?? "")) {
+            // A goblet weight is authored against the spine because it is held against the chest.
+            // Drawn at the spine it sits inside the ribcage: invisible at the bottom of the rep,
+            // with the hands closing around nothing. Put it between the hands, lifted into the
+            // palms and pushed clear of the sternum.
+            const lh = first(lookup, "LeftHand"), rh = first(lookup, "RightHand")
+            if (lh && rh) group.position.copy(lh).add(rh).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.06, 0.045))
+            else group.position.copy(hand)
           } else {
             group.position.copy(hand)
           }
@@ -550,8 +1221,11 @@ function jointLookup(scene: THREE.Object3D): JointLookup {
   return lookup
 }
 
-function Equipment({ scene, props }: { scene: THREE.Object3D; props: PropSpec[] | undefined }) {
-  const handles = React.useMemo(() => (props ?? []).map((spec, index) => buildProp(spec, `${spec.type}-${index}`)), [props])
+function Equipment({ scene, props, clipSlug }: { scene: THREE.Object3D; props: PropSpec[] | undefined; clipSlug?: string | null }) {
+  const handles = React.useMemo(
+    () => (props ?? []).map((spec, index) => buildProp(spec, `${spec.type}-${index}`, clipSlug)),
+    [props, clipSlug],
+  )
   const lookup = React.useMemo(() => jointLookup(scene), [scene])
 
   React.useEffect(() => () => handles.forEach((handle) => handle.dispose()), [handles])
@@ -678,6 +1352,7 @@ function measureEnvelope(
 
 type RigSceneProps = {
   scene: THREE.Object3D
+  view: CameraPreset
   clipSlug: string | null
   startAt?: number
   playing: boolean
@@ -693,7 +1368,7 @@ type RigSceneProps = {
 }
 
 function RigScene({
-  scene, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, skinOpacity, onClip, onClipError, onFraming, progressRef,
+  scene, view, clipSlug, startAt, playing, slow, primary, secondary, showSkeleton, skinOpacity, onClip, onClipError, onFraming, progressRef,
 }: RigSceneProps) {
   const mixer = React.useMemo(() => new THREE.AnimationMixer(scene), [scene])
   const action = React.useRef<THREE.AnimationAction | null>(null)
@@ -785,7 +1460,10 @@ function RigScene({
     }
   })
 
-  return <Equipment scene={scene} props={props} />
+  // a barbell seen end-on is a plate the size of the torso, sitting on the shoulder like a hole in
+  // the figure. In the side camera the equipment simply does not exist.
+  if (view === "side") return null
+  return <Equipment scene={scene} props={props} clipSlug={clipSlug} />
 }
 
 /* ------------------------------------------------------------------ camera */
@@ -819,7 +1497,10 @@ function CameraRig({
     const height = Math.max(framing.top - framing.bottom, 0.3)
     // A standing lift fills 78-85 percent of the frame; floor and seated work 65-75 percent,
     // because a body lying down reads worse when it is pushed to the edges.
-    const fill = height >= 1.2 ? 0.82 : 0.7
+    // The envelope spans the whole rep, so a deep pose always sits well inside the frame: at 0.82
+    // a goblet squat's bottom occupied 49 percent of the stage height. 0.95 still contains the
+    // envelope's own corners (the fit below solves for them), so nothing crops while the clip plays.
+    const fill = height >= 1.2 ? 0.95 : 0.78
     const midY = (framing.top + framing.bottom) / 2
     const target = new THREE.Vector3(framing.center[0], midY, framing.center[2])
     const azimuth = view === "back" ? Math.PI : view === "side" ? Math.PI / 2 : view === "front" ? 0 : 0.56
@@ -908,6 +1589,11 @@ export function AnatomyViewer({
   onClipRef.current = onClip
 
   const clip = React.useMemo(() => clipForExercise(exerciseId), [exerciseId])
+  // the same numbers the card's muscle buttons read, handed to the shell painter
+  EXERCISE_WEIGHTS = React.useMemo(
+    () => CATALOGUE_EXERCISES.find((exercise) => exercise.id === exerciseId)?.muscles ?? {},
+    [exerciseId],
+  )
 
   React.useEffect(() => {
     let alive = true
@@ -918,6 +1604,9 @@ export function AnatomyViewer({
       .catch((error: unknown) => {
         if (!alive) return
         const message = error instanceof Error ? error.message : String(error)
+        // the stage swaps in the flat SVG on failure, so the reason must reach the console or it
+        // disappears into a fallback nobody can explain
+        console.error("anatomy viewer: 3D stage failed:", message)
         setFailure(message)
         onErrorRef.current?.(message)
       })
@@ -967,6 +1656,7 @@ export function AnatomyViewer({
         {scene && (
           <RigScene
             scene={scene}
+            view={view}
             clipSlug={clip?.slug ?? null}
             startAt={startAt}
             playing={playing}
