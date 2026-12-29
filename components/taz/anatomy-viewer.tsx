@@ -1296,9 +1296,25 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
           const hand = first(lookup, joint) ?? a
           if (!hand) return
           const palm = palmName ? lookup(sanitize(palmName)) : null
-          if (palm) {
-            // sit the bar across the fingers, not on the wrist: half a palm further along the
-            // hand's own wrist-to-knuckle direction
+          // The knuckles, from the bone that actually drives the fingers on this rig. The weight has
+          // to sit inside the closed hand, so the anchor is the middle of the palm - halfway from
+          // the wrist to the knuckles - and not 55 mm out along the fingers, which is where it sat
+          // while the hand was open and is now beyond the closed fingers.
+          const knuckles = (side: string) => lookup.node?.(`${side}FingerBase`) ?? null
+          const palmCentre = (side: string): THREE.Vector3 | null => {
+            const base = knuckles(side)
+            if (!base) return null
+            const wrist = lookup.node?.(`${side}Hand`) ?? null
+            const bp = base.getWorldPosition(new THREE.Vector3())
+            if (!wrist) return bp
+            const wp = wrist.getWorldPosition(new THREE.Vector3())
+            return bp.add(wp).multiplyScalar(0.5)
+          }
+          const sideOf = /right/i.test(joint ?? "") ? "Right" : /left/i.test(joint ?? "") ? "Left" : null
+          const held = sideOf ? palmCentre(sideOf) : null
+          if (held) {
+            group.position.copy(held)
+          } else if (palm) {
             const dir = palm.clone().sub(hand).normalize()
             group.position.copy(hand).addScaledVector(dir, 0.055)
           } else if (/spine|chest|torso/i.test(joint ?? "")) {
