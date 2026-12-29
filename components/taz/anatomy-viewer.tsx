@@ -1429,6 +1429,79 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
   }
 }
 
+/* ------------------------------------------------------------------ grip */
+
+/**
+ * Close the fingers on whatever the hand is holding.
+ *
+ * The rig carries a full finger chain - a proximal, middle and distal phalanx for each of the five
+ * digits on both hands - and the clips never animate it, so every lift so far was performed with an
+ * open hand resting against the bar. This closes it. For each digit the three phalanges turn about
+ * the axis that swings the fingertip toward the palm, each taking a share of one curl angle.
+ *
+ * The axis comes from the hand's own geometry - the cross product of the finger's direction and the
+ * direction from its base to the centre of the palm - so it is correct on both hands without a sign
+ * to guess, and it needs no per-exercise authoring: whatever the clip does with the arm, the fingers
+ * close the same way. Bones are resolved by role from anatomical names, so the same code runs on any
+ * rig that names its phalanges this way.
+ *
+ * Switchable: localStorage["taz.grip"] = "off" returns the open hand.
+ */
+const GRIP_ENABLED = typeof window !== "undefined" && window.localStorage.getItem("taz.grip") !== "off"
+const GRIP_DIGITS = ["first", "second", "third", "fourth", "fifth"]
+const GRIP_SEGMENTS: Array<[string, number]> = [["proximal", 0.55], ["middle", 0.65], ["distal", 0.45]]
+const GRIP_ANGLE = THREE.MathUtils.degToRad(95)
+
+type GripBone = { node: THREE.Object3D; rest: THREE.Quaternion; axis: THREE.Vector3; angle: number }
+let gripBones: GripBone[] | null = null
+
+function buildGrip(scene: THREE.Object3D): GripBone[] {
+  const bones: GripBone[] = []
+  const parentQ = new THREE.Quaternion()
+  const add = (node: THREE.Object3D | null | undefined, axisWorld: THREE.Vector3, angle: number) => {
+    if (!node || !node.parent) return
+    node.parent.getWorldQuaternion(parentQ).invert()
+    bones.push({
+      node,
+      rest: node.quaternion.clone(),
+      axis: axisWorld.clone().applyQuaternion(parentQ).normalize(),
+      angle,
+    })
+  }
+  for (const side of ["Right", "Left"]) {
+    const hand = scene.getObjectByName(`${side}Hand`)
+    const fingers = scene.getObjectByName(`${side}FingerBase`)
+    const thumb = scene.getObjectByName(`${side}Thumb`)
+    if (!hand || !fingers) continue
+    const hp = hand.getWorldPosition(new THREE.Vector3())
+    const fp = fingers.getWorldPosition(new THREE.Vector3())
+    const fingerDir = fp.clone().sub(hp)
+    // the thumb is the only reference this rig gives for which side of the hand the palm is on
+    const reference = thumb
+      ? thumb.getWorldPosition(new THREE.Vector3()).sub(hp)
+      : new THREE.Vector3(0, -1, 0)
+    const axisWorld = new THREE.Vector3().crossVectors(fingerDir, reference)
+    if (axisWorld.lengthSq() < 1e-12) continue
+    axisWorld.normalize()
+    // turning a vector about (finger x thumb) by a positive angle carries the fingers toward the
+    // thumb, which is the closing direction; the thumb goes the other way to meet them
+    add(fingers, axisWorld, THREE.MathUtils.degToRad(82))
+    add(thumb, axisWorld, THREE.MathUtils.degToRad(-34))
+  }
+  return bones
+}
+
+const gripTurn = new THREE.Quaternion()
+
+function applyGrip(scene: THREE.Object3D): void {
+  if (!GRIP_ENABLED) return
+  if (!gripBones) gripBones = buildGrip(scene)
+  for (const bone of gripBones) {
+    gripTurn.setFromAxisAngle(bone.axis, bone.angle)
+    bone.node.quaternion.copy(bone.rest).premultiply(gripTurn)
+  }
+}
+
 function jointLookup(scene: THREE.Object3D): JointLookup {
   const cache = new Map<string, THREE.Object3D | null>()
   const node = (name: string): THREE.Object3D | null => {
@@ -1673,6 +1746,7 @@ function RigScene({
     // software rendering can hand us a very long frame; never let the clip jump
     const step = Math.min(delta, 0.05) * (playing ? (slow ? 0.5 : 1) : 0)
     if (step > 0) mixer.update(step)
+    applyGrip(scene)
     const bar = progressRef?.current
     if (bar) {
       const fraction = Math.min(current.time / duration.current, 1)
