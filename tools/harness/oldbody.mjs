@@ -41,7 +41,8 @@ const SHOW = (q.get('show') || 'biceps,triceps,abs,obliques,serratus').split(','
 const PALETTE = { 'anterior-deltoid': [0.95, 0.55, 0.15], 'lateral-deltoid': [0.95, 0.8, 0.15], 'posterior-deltoid': [0.6, 0.4, 0.9], biceps: [0.92, 0.36, 0.16], triceps: [0.16, 0.45, 0.92], abs: [0.95, 0.78, 0.15], obliques: [0.75, 0.35, 0.85], serratus: [0.2, 0.8, 0.45], forearms: [0.4, 0.7, 0.5], lats: [0.3, 0.6, 0.9] };
 let shipped = null;
 if (MAP === 'bin') {
-  const raw = await (await fetch('model/shell-muscles.bin')).arrayBuffer();
+  const BINFILE = q.get('bin') || 'model/shell-muscles.bin';
+  const raw = await (await fetch(BINFILE)).arrayBuffer();
   const bytes = new Uint8Array(raw);
   const names = (await (await fetch('model/shell-layers.json')).json()).layers;
   shipped = new Array(n);
