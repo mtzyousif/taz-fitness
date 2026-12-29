@@ -351,3 +351,27 @@ will then penetrate unless their flexion comes down, which the per-finger solve 
 (b) give the bar a very slight crown (it is a real bar, so it is straight - do not bend it);
 (c) accept contact at the middle and ring and report the two ends as the residual, which is what a
 28 mm bar on a curved palm actually gives.
+
+### 19:48 Joint solve: all four proximal phalanges on the bar; the thumb is the last defect
+`grip4.py` solves, together, the bar's depth along the palm normal and one flexion scale per finger
+(coordinate descent, 5 passes), with the thumb's reach in the same objective, then reports the five
+checks. Vertex groups come from the re-weight itself - a vertex belongs to a digit's proximal phalanx
+if that bone is its dominant joint - so the check no longer depends on a distance heuristic.
+Solution: bar 3.0 mm OUT from the crease tangent, flexion scales index 0.96, middle 0.90, ring 0.78,
+little 0.51; thumb swing 96 deg, flexion 1.5.
+| check | result |
+|---|---|
+| 1 four proximal phalanges vs the bar | +2.45 / +2.28 / +2.42 / +2.12 mm -> all in contact, PASS |
+| 2 fingertips past the bar's axis | middle -18.1, ring -19.4, little -34.1 -> past; index +22.6 -> short |
+| 3 thumb pad on the far side | -0.29 mm from the surface but +13.5 mm along the palm normal -> near side, FAIL |
+| 4 penetration > 1 mm | 95 vertices, worst -13.24 mm |
+| 5 axis between index and little MCPs | -29.0 / +29.6 mm -> PASS |
+The fingers are essentially solved: all four proximal phalanges within 2.5 mm of the bar and three of
+four fingertips past its axis. Everything still wrong is the THUMB: it reaches the bar but presses on
+its near side and crosses through it, which is the 95 penetrating vertices.
+Next: give the thumb its own opposition solve - swing axis, swing angle and flexion - with the tip's
+projection along the palm normal negative (past the axis) AND distance to the surface <= 3 mm AND no
+thumb vertex penetrating. The current 96 deg swing about cross(palm normal, bar axis) carries it
+across the palm but not over the bar.
+`g4_n.png` (down the palm normal) is the first frame that reads as a grip: fingers over the bar, hand
+wrapped, thumb on the near side where the defect is.
