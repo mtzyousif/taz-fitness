@@ -53,7 +53,9 @@ export function AnatomyScreen() {
     const id = params.get("exercise")
     if (id && clipForExercise(id)) setExerciseId(id)
     const camera = params.get("view")
-    if (camera && camera in CAMERA_PRESETS) setView(camera as CameraPreset)
+    // hasOwn, not `in`: `in` walks the prototype chain, so ?view=constructor would pass this
+    // check and hand the stage Object's constructor in place of a preset.
+    if (camera && Object.hasOwn(CAMERA_PRESETS, camera)) setView(camera as CameraPreset)
     const t = Number(params.get("t"))
     if (Number.isFinite(t) && t > 0) setStartAt(t)
     if (params.get("paused") === "1") setPlaying(false)

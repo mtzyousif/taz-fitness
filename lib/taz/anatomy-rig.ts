@@ -153,7 +153,8 @@ const HINGE = /squat|deadlift|hinge|romanian|good-?morning|hip-thrust|lunge|step
 const SYMMETRY = /lateral-raise|front-raise|curl|fly|pushdown|extension|shrug|press|row|pulldown|pull-up|dip/
 
 export function cameraForExercise(exerciseId: string): CameraPreset {
-  const entry = CLIP_FOR_EXERCISE[exerciseId]
+  // a lookup by an id that came from a URL: hasOwn, or "constructor" resolves to Object's own
+  const entry = Object.hasOwn(CLIP_FOR_EXERCISE, exerciseId) ? CLIP_FOR_EXERCISE[exerciseId] : undefined
   // An explicit camera wins. It exists where the keyword rules read the movement wrongly: a bench
   // press and a pull-up are caught by "press" and "pull-up" and shot head-on, which hides the bar
   // path and the pull, and a one-arm row is caught by "row" and shot from the side that is not
@@ -264,7 +265,8 @@ const CLIP_FOR_EXERCISE: Record<string, {
 export type ExerciseClip = { slug: string; approximate: boolean; substitute?: string }
 
 export function clipForExercise(id: string): ExerciseClip | null {
-  const entry = CLIP_FOR_EXERCISE[id]
+  // the exercise link parameter lands here, so the same rule: only a key of our own counts
+  const entry = Object.hasOwn(CLIP_FOR_EXERCISE, id) ? CLIP_FOR_EXERCISE[id] : undefined
   if (!entry) return null
   return {
     slug: entry.clip,
