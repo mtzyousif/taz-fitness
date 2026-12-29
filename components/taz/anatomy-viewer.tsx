@@ -609,6 +609,12 @@ function loadRig(): Promise<LoadedRig> {
       // does not, and the surface parts into a flap. Averaging the weights of coincident vertices
       // closes the seam without welding anything: the count stays at 12,010, the mask still lines
       // up, and the garment built below inherits the harmonised weights.
+      //
+      // Known limitation, accepted deliberately: at 4 mm and three passes the deadlift's flap is
+      // gone and the goblet's is down to a thin fringe at the right triceps edge. A fourth pass at
+      // 6 mm would probably take that too, but it starts to move the deltoid, and a dented shoulder
+      // is a worse defect than an edge that does not read at phone size. If it is ever chased,
+      // compare the shoulder silhouette against this commit before and after.
       if (fittedSkin?.isMesh) harmoniseSeamWeights(fittedSkin, 0.004, 3)
       if (fittedSkin?.isMesh && fittedSkin.skeleton) {
         const garment = buildShorts(fittedSkin)
