@@ -230,6 +230,77 @@ const GARMENT_MATERIAL = new THREE.MeshStandardMaterial({
  * boundary edges are given a flange, a 6 mm lip along the normal, so the hem is a fabric edge
  * with thickness rather than an open cut.
  */
+/**
+ * Taper the deltoid into the torso.
+ *
+ * The arm islands are separate shells that sit proud of the chest, which is what makes the flat
+ * plate and its hard lower edge at each shoulder. Pulling the island's boundary rim inward does
+ * nothing (measured: 1,366 vertices moved, shelf unchanged) because the visible surface is the
+ * island's outer sheet, not its rim. So the sheet itself is pulled toward the upper arm's own axis:
+ * full effect at the shoulder joint, falling to zero at mid-upper-arm, which leaves the elbow, the
+ * forearm, the hand and the grip untouched. Positions only: the count stays at 12,010.
+ */
+function taperDeltoids(skin: THREE.SkinnedMesh, depth = 0.003): number {
+  const geometry = skin.geometry as THREE.BufferGeometry
+  const position = geometry.getAttribute("position")
+  const skinIndex = geometry.getAttribute("skinIndex")
+  const skinWeight = geometry.getAttribute("skinWeight")
+  const bones = skin.skeleton?.bones ?? []
+  const dominant = (v: number) => {
+    let best = 0
+    let weight = -1
+    for (let k = 0; k < 4; k += 1) {
+      const w = skinWeight.getComponent(v, k)
+      if (w > weight) { weight = w; best = skinIndex.getComponent(v, k) }
+    }
+    return bones[best]
+  }
+  const shoulder = new THREE.Vector3()
+  const elbow = new THREE.Vector3()
+  const axes: { shoulder: THREE.Vector3; dir: THREE.Vector3; length: number }[] = []
+  for (const name of ["LeftArm", "RightArm"]) {
+    const bone = skin.getObjectByName(name)
+    if (!bone) continue
+    const child = bone.children.find((c) => /ForeArm|Radius|Ulna/i.test(c.name))
+    if (!child) continue
+    skin.worldToLocal(shoulder.copy(bone.getWorldPosition(new THREE.Vector3())))
+    skin.worldToLocal(elbow.copy(child.getWorldPosition(new THREE.Vector3())))
+    const dir = elbow.clone().sub(shoulder)
+    const length = dir.length()
+    if (length < 1e-4) continue
+    axes.push({ shoulder: shoulder.clone(), dir: dir.normalize(), length })
+  }
+  if (!axes.length) return 0
+  const armNames = new Set(["LeftArm", "RightArm"])
+  const point = new THREE.Vector3()
+  const radial = new THREE.Vector3()
+  let moved = 0
+  for (let v = 0; v < position.count; v += 1) {
+    const bone = dominant(v)
+    if (!bone || !armNames.has(bone.name)) continue
+    point.fromBufferAttribute(position, v)
+    let bestT = Infinity
+    let bestAxis: (typeof axes)[number] | null = null
+    for (const axis of axes) {
+      const t = point.clone().sub(axis.shoulder).dot(axis.dir) / axis.length
+      if (t < bestT) { bestT = t; bestAxis = axis }
+    }
+    if (!bestAxis) continue
+    const taper = Math.max(0, Math.min(1, 1 - bestT / 0.5))
+    if (taper <= 0) continue
+    radial.copy(point).sub(bestAxis.shoulder)
+    radial.addScaledVector(bestAxis.dir, -radial.dot(bestAxis.dir))
+    if (radial.lengthSq() < 1e-8) continue
+    radial.normalize().multiplyScalar(depth * taper)
+    position.setXYZ(v, point.x - radial.x, point.y - radial.y, point.z - radial.z)
+    moved += 1
+  }
+  position.needsUpdate = true
+  geometry.computeVertexNormals()
+  console.log(`anatomy: tapered ${moved} deltoid vertices inward by up to ${(depth * 1000).toFixed(1)} mm`)
+  return moved
+}
+
 function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
   const geometry = skin.geometry as THREE.BufferGeometry
   const position = geometry.getAttribute("position")
@@ -869,6 +940,7 @@ function loadRig(): Promise<LoadedRig> {
       // and are applied here, before the garment is built from this surface, so the shorts follow
       // the relief too. Positions only: the count stays at 12,010 and the mask keeps lining up.
       if (fittedSkin?.isMesh) await applyMuscleRelief(fittedSkin)
+      if (fittedSkin?.isMesh && fittedSkin.skeleton) taperDeltoids(fittedSkin)
       if (fittedSkin?.isMesh && fittedSkin.skeleton) {
         const garment = buildShorts(fittedSkin)
         if (garment) scene.add(garment)

@@ -15,6 +15,9 @@ const nextConfig = {
     unoptimized: true,
   },
   reactStrictMode: true,
+  // FAST_BUILD=1 skips the type check so a render iteration fits inside one command window.
+  // Never set in CI or release builds; the gate and tsc are run separately.
+  typescript: process.env.FAST_BUILD === "1" ? { ignoreBuildErrors: true } : undefined,
 }
 
 export default nextConfig
