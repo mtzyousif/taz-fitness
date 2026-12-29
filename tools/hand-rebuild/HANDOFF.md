@@ -721,3 +721,20 @@ reporting any angle; an angle from a skin 5 m off is meaningless.
 Also recorded: `body.fitted.glb` (the skin the app draws, `anatomy-rig.ts` MODEL_URL) has no
 "Proximal phalanx of hand-3rd finger.l" - it is `LeftFingerBase`. Any bone-name logic needs that alias
 on this file, exactly as grip-pose.js's own comment says.
+
+### 21:14 THE LOADER IS FIXED AND THE GATE PASSES. The angle is 73-82 deg, with a caveat.
+`bindcheck.py`, `reconcile4.py`.
+- **The 4898 mm was a column-major array read as row-major.** `inverseBindMatrices` reshaped (n,4,4) must be
+  TRANSPOSED: read row-major, IBM[0]'s bottom row prints [0, -1.534, 0.079, 1]; transposed it prints
+  [0, 0, 0, 1]. **The bind gate:** for all 250 joints, max |jointWorld_j x IBM_j - the first| = 7.6e-07,
+  so every joint shares one bind matrix, rest IS bind, B = identity, and skinned == raw (median 0.0 mm,
+  std 0.0). `model.Body` needs that transpose wherever it composes inverse binds.
+- **The angle:** bone normal (index knuckle - wrist) x (little knuckle - wrist) against the palm's own
+  vertices by PCA = **73.3 deg**, and against three vertex-only landmarks = **81.8 deg**; both hands,
+  identical to a tenth. Two routes in the same 73-82 band, so the geometry offset looks real.
+- **Do not sign it off yet:** the routes disagree by 8.5 deg, and the distances are impossible - the
+  wrist ring is 92.1/93.9 mm from the Hand joint and the nearest palm vertex to a knuckle is
+  128.5/129.6 mm, on a hand ~190 mm long. The palm vertex selection (dominant joint = hand/metacarpal)
+  is wrong on this file. Re-pin the vertices by landmark, re-print the angle and both distances; only
+  then decide. If the angle stays in the 70s, the workshop's rule applies: **drop the geometry fit for
+  this freeze** and take the fallback.
