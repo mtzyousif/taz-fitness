@@ -88,6 +88,8 @@ let EXERCISE_WEIGHTS: Record<string, number> = {}
 // so they are not a choice a person can see. Kept as one constant so the numbers stay in reach.
 // The colour has to travel: a one-ring feather still leaves a line you can point at, which is what
 // makes a highlight read as a decal. Five rings is roughly 40 mm of body on a 12k shell.
+// where a back-squat bar actually sits, measured from the midpoint of the clip's own hands
+const SQUAT_BAR_OFFSET = new THREE.Vector3(0, -0.095, -0.115)
 const FEATHER_PASSES = 3
 // A muscle working hard goes pink, not red. The blend is capped well short of the target colour so
 // no vertex is ever fully painted, and the shape is carried by the mask's falloff instead.
@@ -697,7 +699,7 @@ function orient(mesh: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) {
  * held between the hands, a dumbbell 0.32 m in each hand, a bench a slab, a cable a line from
  * its pulley to the hand. Anything anchored to a joint follows the animation.
  */
-function buildProp(spec: PropSpec, key: string): PropHandle {
+function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropHandle {
   const a = spec.a ? v3(spec.a) : null
   const b = spec.b ? v3(spec.b) : null
   const from = spec.from ? v3(spec.from) : null
@@ -744,6 +746,11 @@ function buildProp(spec: PropSpec, key: string): PropHandle {
           if (direction.lengthSq() < 1e-8) return
           group.position.copy(p1).addScaledVector(direction, 0.5)
           group.quaternion.setFromUnitVectors(UP, direction.clone().normalize())
+          // The clip's hands are authored at ear height with the shaft drawn through the neck, so
+          // the bar crossed in front of the throat like a floating rail. A back squat bar rests on
+          // the traps: below the shoulder joint, and behind the neck. Down and back, in the body's
+          // own frame - the clips all face +Z, which is why this is a fixed offset and not a search.
+          if (clipSlug === "back-squat") group.position.add(SQUAT_BAR_OFFSET)
         },
         dispose() {
           group.traverse((child) => {
@@ -934,8 +941,11 @@ function jointLookup(scene: THREE.Object3D): JointLookup {
   return lookup
 }
 
-function Equipment({ scene, props }: { scene: THREE.Object3D; props: PropSpec[] | undefined }) {
-  const handles = React.useMemo(() => (props ?? []).map((spec, index) => buildProp(spec, `${spec.type}-${index}`)), [props])
+function Equipment({ scene, props, clipSlug }: { scene: THREE.Object3D; props: PropSpec[] | undefined; clipSlug?: string | null }) {
+  const handles = React.useMemo(
+    () => (props ?? []).map((spec, index) => buildProp(spec, `${spec.type}-${index}`, clipSlug)),
+    [props, clipSlug],
+  )
   const lookup = React.useMemo(() => jointLookup(scene), [scene])
 
   React.useEffect(() => () => handles.forEach((handle) => handle.dispose()), [handles])
@@ -1173,7 +1183,7 @@ function RigScene({
   // a barbell seen end-on is a plate the size of the torso, sitting on the shoulder like a hole in
   // the figure. In the side camera the equipment simply does not exist.
   if (view === "side") return null
-  return <Equipment scene={scene} props={props} />
+  return <Equipment scene={scene} props={props} clipSlug={clipSlug} />
 }
 
 /* ------------------------------------------------------------------ camera */
