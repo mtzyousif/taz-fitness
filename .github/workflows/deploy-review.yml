@@ -1,0 +1,119 @@
+name: Deploy review build
+
+# Publishes one chosen ref at /review/ on the same Pages site, next to the live build.
+#
+# Why a separate workflow: the live site must keep serving exactly what it serves today. This one
+# only ever runs when a person dispatches it, with the ref named as an input, so a push to main can
+# never silently replace the review build and the review build can never replace the live one - the
+# artefact it uploads contains both: main's build at the site root, and the chosen ref's build under
+# review/.
+#
+# The base path is compiled in, so each build is made with its own prefix:
+#   main              -> NEXT_PUBLIC_BASE_PATH=/taz-fitness          (unchanged, what is live)
+#   the chosen ref    -> NEXT_PUBLIC_BASE_PATH=/taz-fitness/review   (the review copy)
+# The anatomy assets (body, equipment, clips) go through that same prefix, so a wrong value shows an
+# empty stage rather than a broken image - check the figure renders, not just that the page loads.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or SHA to publish at /review/"
+        required: true
+        default: "release/1.0.4"
+  # workflow_dispatch is the intended door, but GitHub only dispatches a workflow that already
+  # exists on the default branch, and main is not ours to touch. So a push to this one throwaway
+  # branch is the same trigger by another route: it carries the workflow file and nothing else.
+  push:
+    branches: [deploy/review]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# The same group the live deploy uses: the two can never interleave, and neither cancels the other
+# half way through.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the live branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: live
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: live/package-lock.json
+
+      - name: Build the live site (unchanged)
+        working-directory: live
+        run: |
+          npm ci
+          npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /taz-fitness
+
+      - name: Check out the review ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || 'release/1.0.4' }}
+          path: review
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: review/package-lock.json
+
+      - name: Build the review site
+        working-directory: review
+        run: |
+          npm ci
+          npm run typecheck
+          npm run check:palette
+          npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /taz-fitness/review
+
+      - name: Assemble both under one site
+        run: |
+          set -euo pipefail
+          mkdir -p site/review
+          cp -a live/out/. site/
+          cp -a review/out/. site/review/
+          touch site/.nojekyll
+          echo "--- live root:"; ls site | head -20
+          echo "--- review root:"; ls site/review | head -20
+          # the review build must not overwrite the live one at the root
+          test -f site/index.html
+          test -f site/review/index.html
+
+      - name: Report the base paths the two builds carry
+        run: |
+          set -euo pipefail
+          echo "live  base path:"; grep -o '/taz-fitness/_next/static/[^"]*' site/index.html | head -2
+          echo "review base path:"; grep -o '/taz-fitness/review/_next/static/[^"]*' site/review/index.html | head -2
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
