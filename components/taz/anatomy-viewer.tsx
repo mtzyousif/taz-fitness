@@ -443,7 +443,11 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
       position.getY(v) + oy,
       position.getZ(v) + oz,
     )
-    nor.push(normal.getX(v), normal.getY(v), normal.getZ(v))
+    // The smoothed direction, not the vertex's own normal. Two coincident twins on either side of a
+    // patch boundary carry two different normals, so the fabric shaded with a hard crease along
+    // exactly those boundaries - a bright line under the warm key that read as a tear. Same normal
+    // for both twins and the crease goes.
+    nor.push(smoothNormal[v * 3], smoothNormal[v * 3 + 1], smoothNormal[v * 3 + 2])
     sIdx.push(skinIndex.getX(v), skinIndex.getY(v), skinIndex.getZ(v), skinIndex.getW(v))
     sWgt.push(skinWeight.getX(v), skinWeight.getY(v), skinWeight.getZ(v), skinWeight.getW(v))
     return i
