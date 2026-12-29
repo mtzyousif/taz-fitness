@@ -80,7 +80,7 @@ export function AnatomyScreen() {
         <h1 className="text-xl font-bold">The figure, in 3D</h1>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           A rigged model of the muscular system. Pick a movement: the muscle that does the work is
-          red, the ones that help are amber, and the clip plays on the rig.
+          red, the ones that help are blue, and the clip plays on the rig.
         </p>
       </header>
 

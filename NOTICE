@@ -119,7 +119,8 @@ of them are released under CC BY-SA 4.0 as the licence requires:
   posterior thorax) are recorded as null and stay neutral.
 - components/taz/anatomy-viewer.tsx renders the model with three.js, plays one
   exercise clip per movement, highlights by swapping the material of the named
-  meshes (red for the working muscle, amber for the assisting ones), and draws
+  meshes (red for the working muscle, blue for the assisting ones, both from the
+  app's own tokens), and draws
   each clip's equipment as simple primitives from the manifest's prop spec. A
   mesh the manifest does not name (the shorts) is drawn with its own material
   and is never highlighted.

@@ -39,7 +39,7 @@ import type { MuscleLayer } from "@/lib/taz/muscles"
  *
  *   1  warm skin   a human tone on the body, the skin film nearly clear, warm gym light
  *   2  clinical    pale neutral, one hard key light, muscle bellies separated by form, not colour
- *   3  athletic    dark base, a cool rim light, the red and amber highlight pushed hard
+ *   3  athletic    dark base, a cool rim light, the red and blue highlight pushed hard
  */
 export type LookVariant = 1 | 2 | 3
 
@@ -48,8 +48,6 @@ type LookTone = {
   bodyRough: number
   /** how much of the file's translucent skin shell survives: 1 keeps it exactly as shipped */
   skinFilm: number
-  primary: string
-  secondary: string
   primaryGlow: number
   secondaryGlow: number
   hemiSky: string
@@ -65,10 +63,41 @@ type LookTone = {
 }
 
 /**
- * The two highlight colours live here and nowhere else. Every variant reads them, so the whole
- * figure's hue is one line to change.
+ * The two highlight colours are the app's own tokens - --muscle-primary (red, the muscle doing the
+ * work) and --muscle-secondary (blue, the muscles helping) - read from the document when the scene
+ * is built. The 2D figure and the legend already paint from those two, so the body and the map
+ * cannot disagree about which colour means work.
+ *
+ * No colour literal lives here on purpose. A hex typed into this file is a colour the palette gate
+ * cannot see, and that is exactly how the body ended up clay-on-clay while the map was red-on-blue.
  */
-const HIGHLIGHT = { primary: "#d9704c", secondary: "#d18b5c" }
+const HIGHLIGHT_TOKENS = { primary: "--muscle-primary", secondary: "--muscle-secondary" } as const
+const HIGHLIGHT = { primary: "", secondary: "" }
+
+function readToken(name: string): string {
+  if (typeof document === "undefined") return ""
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
+/**
+ * Fills the two highlight colours from the tokens and applies them to the two highlight materials
+ * and to the shell's paint targets. Called once when the scene is built, in the browser, because a
+ * module-level read would run during server rendering where there is no document to read.
+ */
+function applyHighlightTokens(): void {
+  HIGHLIGHT.primary = readToken(HIGHLIGHT_TOKENS.primary)
+  HIGHLIGHT.secondary = readToken(HIGHLIGHT_TOKENS.secondary)
+  if (!HIGHLIGHT.primary || !HIGHLIGHT.secondary) {
+    // Loud, because a silent fallback colour is how the two palettes drifted apart before.
+    console.warn("anatomy viewer: highlight tokens missing, the muscles will not be painted",
+      HIGHLIGHT_TOKENS, { primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary })
+    return
+  }
+  MATERIALS.primary.color.set(HIGHLIGHT.primary)
+  MATERIALS.secondary.color.set(HIGHLIGHT.secondary)
+  SHELL_TARGET.set(HIGHLIGHT.primary)
+  SHELL_ASSIST.set(HIGHLIGHT.secondary)
+}
 
 /**
  * The exercise's own per-muscle weights, read straight from the catalogue the card's buttons read
@@ -124,21 +153,21 @@ const dampAssist = (weight: number) => (weight > 0 ? Math.pow(weight, RAMP_GAMMA
 const LOOK_TONES: Record<LookVariant, LookTone> = {
   1: {
     body: "#c08d6b", bodyRough: 0.62, skinFilm: 0.22,
-    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.5, secondaryGlow: 0.4,
+    primaryGlow: 0.5, secondaryGlow: 0.4,
     hemiSky: "#fff1e0", hemiGround: "#2a2119", hemi: 0.72,
     keyPosition: [2.4, 3.2, 3], keyColor: "#fff0dc", key: 1.3,
     fill: 0.42, rim: 0, exposure: 1.0,
   },
   2: {
     body: "#d9d4c9", bodyRough: 0.55, skinFilm: 0,
-    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.4, secondaryGlow: 0.32,
+    primaryGlow: 0.4, secondaryGlow: 0.32,
     hemiSky: "#f4f1ea", hemiGround: "#101010", hemi: 0.28,
     keyPosition: [3.1, 2.0, 2.2], keyColor: "#ffffff", key: 1.95,
     fill: 0.14, rim: 0, exposure: 1.05,
   },
   3: {
     body: "#3f3b36", bodyRough: 0.45, skinFilm: 0.35,
-    primary: HIGHLIGHT.primary, secondary: HIGHLIGHT.secondary, primaryGlow: 0.95, secondaryGlow: 0.7,
+    primaryGlow: 0.95, secondaryGlow: 0.7,
     hemiSky: "#cfd9ea", hemiGround: "#0b0b0d", hemi: 0.32,
     keyPosition: [2.4, 3.0, 2.6], keyColor: "#ffffff", key: 0.95,
     fill: 0.25, rim: 1.15, exposure: 1.05,
@@ -180,9 +209,11 @@ const MATERIALS = {
   /** everything the movement does not work: the app's idle muscle tone, not the model's grey */
   neutral: new THREE.MeshStandardMaterial({ color: TONE.body, roughness: TONE.bodyRough, metalness: 0.02 }),
   /** the muscle that does the work */
-  primary: new THREE.MeshStandardMaterial({ color: TONE.primary, roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow, depthTest: false }),
+  // colour comes from --muscle-primary at scene start: applyHighlightTokens()
+  primary: new THREE.MeshStandardMaterial({ roughness: 0.52, metalness: 0.04, emissive: new THREE.Color("#4a0d06"), emissiveIntensity: TONE.primaryGlow, depthTest: false }),
   /** the muscles that help */
-  secondary: new THREE.MeshStandardMaterial({ color: TONE.secondary, roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow, depthTest: false }),
+  // colour comes from --muscle-secondary at scene start: applyHighlightTokens()
+  secondary: new THREE.MeshStandardMaterial({ roughness: 0.58, metalness: 0.04, emissive: new THREE.Color("#3a2606"), emissiveIntensity: TONE.secondaryGlow, depthTest: false }),
   steel: new THREE.MeshStandardMaterial({ color: "#9a9488", roughness: 0.32, metalness: 0.8 }),
   rubber: new THREE.MeshStandardMaterial({ color: "#4a5055", roughness: 0.58, metalness: 0.04 }),
   /** a weight plate. At phone size the near-black rubber read as a black disc stuck on the hand,
@@ -531,6 +562,9 @@ function smoothSeamNormals(scene: THREE.Object3D): number {
 function loadRig(): Promise<LoadedRig> {
   if (!rigPromise) {
     rigPromise = (async () => {
+      // Before anything is built: the two highlight colours come from the app's tokens, which only
+      // exist once there is a document to read them from.
+      applyHighlightTokens()
       const loader = new GLTFLoader()
       loader.setMeshoptDecoder(MeshoptDecoder)
       // The fitted body ships one mesh and no garment at all, so the figure read as nude from the
@@ -657,7 +691,8 @@ function loadClip(slug: string): Promise<THREE.AnimationClip> {
 /* ------------------------------------------------------------------ highlight */
 
 /**
- * Red for the working muscle, amber for the helpers, the neutral material for the rest.
+ * Red for the working muscle, blue for the helpers, the neutral material for the rest - the
+ * same two colours the 2D figure and the legend paint, read from the app's tokens.
  * This is a material swap on the named nodes, not a shader: a node either belongs to a layer
  * the movement works or it does not, and nothing is tinted by proximity.
  *
@@ -786,8 +821,14 @@ function paintShell(
   // DIAGNOSTIC: every tint the ramp produces is pure green, so a frame answers one question - does
   // the vertex-colour path paint the thigh at all? Green thigh = yes, this is the lever.
   // Red thigh surviving under a green ramp = the colour comes from the material, not the ramp.
-  SHELL_TARGET.set(MASK_GREEN ? "#00ff00" : TONE.primary)
-  SHELL_ASSIST.set(MASK_GREEN ? "#00ff00" : TONE.secondary)
+  if (!MASK_GREEN) {
+    // the tokens, not a local copy: the body and the 2D map paint the same two colours
+    SHELL_TARGET.set(HIGHLIGHT.primary || "#00ff00")
+    SHELL_ASSIST.set(HIGHLIGHT.secondary || "#00ff00")
+  } else {
+    SHELL_TARGET.set("#00ff00")
+    SHELL_ASSIST.set("#00ff00")
+  }
   const { r, g, b } = SHELL_BODY
   const count = mask.layer.length
   const targetField = new Float32Array(count)
