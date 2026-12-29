@@ -1200,7 +1200,7 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       // two grip joints, so the hands close on the shaft wherever the clip puts them.
       const length = spec.length ?? 2
       const group = new THREE.Group()
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, length, 16), MATERIALS.steel)
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, length, 16), MATERIALS.steel)
       group.add(shaft)
       const sleeveLength = 0.42
       const sleeveOffset = length / 2 - sleeveLength / 2

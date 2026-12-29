@@ -515,3 +515,19 @@ Measured anyway, with each phalanx's own axis (bone direction x palm normal) as 
 the bar at the crease: fingers close far past the bar (tips -65.1 / -33.7 / -70.5 / -8.8 mm), the
 proximal phalanges stand 6.2 to 20.6 mm off it, 37 vertices penetrate, worst -9.26 mm. The authored
 pose is not wrong; it is authored for a bar placed between the palms, which is where the app puts it.
+
+### 20:05 The app's bar sits 5.1 mm INSIDE the palm, and that is why the fingers float.
+`appanchor.py`, reproducing the app's own configuration on the mesh: the authored pose applied with
+each phalanx's own axis, and the bar's axis through the `palm_along` anchor that buildProp uses.
+- wrist to the index MCP: 84.2 mm; the anchor is 55 mm along that line.
+- the anchor sits **19.1 mm behind the palmar surface** at the crease, i.e. inside the palm's flesh.
+- a 14 mm bar whose axis runs through that anchor therefore has its palmar surface **5.1 mm inside
+  the palm**. The bar is buried, not resting on the hand.
+- with the bar there, the authored pose leaves the proximal phalanges **+6.4 / +35.2 / +27.3 / +3.0 mm**
+  off the bar's near side and the tips at -36.3 / +6.4 / -32.5 / +28.3. Only two digits reach past the
+  axis, which is the same "2 of 5 digits" the grip-poses.json note records.
+The 55 mm anchor is a fixed distance from the wrist along the wrist-to-knuckle line, not one radius off
+the palmar surface, so it does not move with the bar's diameter. That is the concrete defect behind
+"the hands do not sit on the bar correctly", and it is in the shipping file, not in the mesh.
+**Fixed the one-line disagreement:** the fallback primitive shaft is now radius 0.014 (28 mm) in
+components/taz/anatomy-viewer.tsx, matching grip-poses.json's authored 0.028 handle.
