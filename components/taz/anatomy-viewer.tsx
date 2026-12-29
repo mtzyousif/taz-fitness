@@ -206,6 +206,7 @@ const GARMENT_MATERIAL = new THREE.MeshStandardMaterial({
   color: "#4d5560",
   roughness: 0.78,
   metalness: 0.0,
+  side: THREE.DoubleSide,
   polygonOffset: true,
   polygonOffsetFactor: -2,
   polygonOffsetUnits: -2,
@@ -219,6 +220,12 @@ const GARMENT_MATERIAL = new THREE.MeshStandardMaterial({
  * this stage. Rather than graft another file's garment onto a body it was not cut for, take the
  * shell's own triangles in the hip band, push them out along the normals, and skin them with the
  * same indices and weights the skin already carries. They fit the body because they are the body.
+ *
+ * Selecting triangles by height leaves a boundary wherever a triangle happened to straddle the
+ * cut, which reads as a torn hem with skin showing through the gaps. So the selection is closed
+ * first - any triangle with two selected neighbours is pulled in, three passes - and then the
+ * boundary edges are given a flange, a 6 mm lip along the normal, so the hem is a fabric edge
+ * with thickness rather than an open cut.
  */
 function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
   const geometry = skin.geometry as THREE.BufferGeometry
@@ -228,36 +235,115 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
   const skinIndex = geometry.getAttribute("skinIndex")
   const skinWeight = geometry.getAttribute("skinWeight")
   if (!position || !normal || !index || !skinIndex || !skinWeight) return null
-  // the hip band, in the model's own metres: waist just above the iliac crest, hem mid-thigh
+  // the hip band, in the model's own metres: waist just above the iliac crest, hem on the lower
+  // third of the thigh so it reads as a compression short rather than underwear
   const waist = 1.02
-  const hem = 0.64
-  const lift = 0.009
-  const keep = new Set<number>()
-  for (let v = 0; v < position.count; v += 1) {
-    const y = position.getY(v)
-    if (y >= hem && y <= waist) keep.add(v)
+  const hem = 0.55
+  const lift = 0.012
+  const flange = 0.006
+  const triCount = index.count / 3
+  const tri = new Int32Array(triCount * 3)
+  for (let t = 0; t < triCount; t += 1) {
+    tri[t * 3] = index.getX(t * 3)
+    tri[t * 3 + 1] = index.getX(t * 3 + 1)
+    tri[t * 3 + 2] = index.getX(t * 3 + 2)
+  }
+  const inside = (v: number) => position.getY(v) >= hem && position.getY(v) <= waist
+  const on = new Uint8Array(triCount)
+  for (let t = 0; t < triCount; t += 1) {
+    const cy = (position.getY(tri[t * 3]) + position.getY(tri[t * 3 + 1]) + position.getY(tri[t * 3 + 2])) / 3
+    if (cy >= hem && cy <= waist) on[t] = 1
+  }
+  // neighbour table over edges, so the selection can be closed and the boundary found
+  const edgeMap = new Map<number, number[]>()
+  const edgeKey = (a: number, b: number) => (a < b ? a * 1000003 + b : b * 1000003 + a)
+  for (let t = 0; t < triCount; t += 1) {
+    for (let e = 0; e < 3; e += 1) {
+      const k = edgeKey(tri[t * 3 + e], tri[t * 3 + ((e + 1) % 3)])
+      const list = edgeMap.get(k)
+      if (list) list.push(t)
+      else edgeMap.set(k, [t])
+    }
+  }
+  const neighbours = (t: number): number[] => {
+    const out: number[] = []
+    for (let e = 0; e < 3; e += 1) {
+      const list = edgeMap.get(edgeKey(tri[t * 3 + e], tri[t * 3 + ((e + 1) % 3)]))
+      if (list) for (const n of list) if (n !== t) out.push(n)
+    }
+    return out
+  }
+  // close the selection: a hole smaller than a triangle pair is a tear, not a design
+  for (let pass = 0; pass < 3; pass += 1) {
+    const add: number[] = []
+    for (let t = 0; t < triCount; t += 1) {
+      if (on[t]) continue
+      const cy = (position.getY(tri[t * 3]) + position.getY(tri[t * 3 + 1]) + position.getY(tri[t * 3 + 2])) / 3
+      if (cy < hem - 0.05 || cy > waist + 0.03) continue
+      let shared = 0
+      for (const n of neighbours(t)) if (on[n]) shared += 1
+      if (shared >= 2) add.push(t)
+    }
+    if (!add.length) break
+    for (const t of add) on[t] = 1
+  }
+  const keep = new Uint8Array(position.count)
+  for (let t = 0; t < triCount; t += 1) {
+    if (!on[t]) continue
+    keep[tri[t * 3]] = 1
+    keep[tri[t * 3 + 1]] = 1
+    keep[tri[t * 3 + 2]] = 1
+  }
+  // vertices: the shell's own, pushed out along the normal, plus a flange ring at the boundary
+  const pos: number[] = []
+  const nor: number[] = []
+  const sIdx: number[] = []
+  const sWgt: number[] = []
+  const map = new Map<number, number>()
+  const emit = (v: number, extra: number) => {
+    const i = pos.length / 3
+    pos.push(
+      position.getX(v) + normal.getX(v) * (lift + extra),
+      position.getY(v) + normal.getY(v) * (lift + extra),
+      position.getZ(v) + normal.getZ(v) * (lift + extra),
+    )
+    nor.push(normal.getX(v), normal.getY(v), normal.getZ(v))
+    sIdx.push(skinIndex.getX(v), skinIndex.getY(v), skinIndex.getZ(v), skinIndex.getW(v))
+    sWgt.push(skinWeight.getX(v), skinWeight.getY(v), skinWeight.getZ(v), skinWeight.getW(v))
+    return i
+  }
+  const main = (v: number) => {
+    let i = map.get(v)
+    if (i === undefined) { i = emit(v, 0); map.set(v, i) }
+    return i
+  }
+  const flangeVert = new Map<number, number>()
+  const lip = (v: number) => {
+    let i = flangeVert.get(v)
+    if (i === undefined) { i = emit(v, flange); flangeVert.set(v, i) }
+    return i
   }
   const outIndex: number[] = []
-  for (let t = 0; t < index.count; t += 3) {
-    const a = index.getX(t), b = index.getX(t + 1), c = index.getX(t + 2)
-    if (keep.has(a) && keep.has(b) && keep.has(c)) outIndex.push(a, b, c)
+  for (let t = 0; t < triCount; t += 1) {
+    if (!on[t]) continue
+    outIndex.push(main(tri[t * 3]), main(tri[t * 3 + 1]), main(tri[t * 3 + 2]))
+  }
+  // boundary edges: an edge of a kept triangle whose other face was not kept
+  for (const [k, list] of edgeMap) {
+    const kept = list.filter((t) => on[t]).length
+    if (kept !== 1 || list.length !== 2) continue
+    const a = Math.floor(k / 1000003)
+    const b = k - a * 1000003
+    if (!keep[a] || !keep[b]) continue
+    const a1 = main(a), b1 = main(b), a2 = lip(a), b2 = lip(b)
+    outIndex.push(a1, b1, b2, a1, b2, a2)
   }
   if (!outIndex.length) return null
   const out = new THREE.BufferGeometry()
-  const pos = new Float32Array(position.count * 3)
-  const nor = new Float32Array(position.count * 3)
-  for (let v = 0; v < position.count; v += 1) {
-    pos[v * 3] = position.getX(v) + normal.getX(v) * lift
-    pos[v * 3 + 1] = position.getY(v) + normal.getY(v) * lift
-    pos[v * 3 + 2] = position.getZ(v) + normal.getZ(v) * lift
-    nor[v * 3] = normal.getX(v)
-    nor[v * 3 + 1] = normal.getY(v)
-    nor[v * 3 + 2] = normal.getZ(v)
-  }
-  out.setAttribute("position", new THREE.BufferAttribute(pos, 3))
-  out.setAttribute("normal", new THREE.BufferAttribute(nor, 3))
-  out.setAttribute("skinIndex", skinIndex.clone())
-  out.setAttribute("skinWeight", skinWeight.clone())
+  out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+  out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3))
+  out.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(sIdx, 4))
+  out.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sWgt, 4))
   out.setIndex(outIndex)
   const mesh = new THREE.SkinnedMesh(out, GARMENT_MATERIAL)
   mesh.name = "shorts"
