@@ -274,9 +274,32 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
     if (armJoint.has(dominantJoint(a)) || armJoint.has(dominantJoint(b)) || armJoint.has(dominantJoint(c))) continue
     on[t] = 1
   }
+  // The body is 40 separate patches whose boundary vertices are coincident but are different
+  // vertices, so an edge along a patch seam has only one triangle in index space and looked like a
+  // free boundary. Every such seam then got a hem ring dropped onto the skin - a degenerate strip
+  // lying exactly on the surface, z-fighting with it, which is the thin line along every patch
+  // boundary. Weld by position for the edge map only, so a seam edge counts as shared and only the
+  // real hem and waist are boundaries. Nothing is merged; the count is unchanged.
+  const canon = new Int32Array(position.count)
+  const canonRep: number[] = []
+  {
+    const cell = 0.002
+    const grid = new Map<string, number>()
+    for (let v = 0; v < position.count; v += 1) {
+      const k = `${Math.round(position.getX(v) / cell)},${Math.round(position.getY(v) / cell)},${Math.round(position.getZ(v) / cell)}`
+      const seen = grid.get(k)
+      if (seen === undefined) {
+        grid.set(k, canonRep.length)
+        canon[v] = canonRep.length
+        canonRep.push(v)
+      } else {
+        canon[v] = seen
+      }
+    }
+  }
   // neighbour table over edges, so the selection can be closed and the boundary found
   const edgeMap = new Map<number, number[]>()
-  const edgeKey = (a: number, b: number) => (a < b ? a * 1000003 + b : b * 1000003 + a)
+  const edgeKey = (a: number, b: number) => { const x = canon[a], y = canon[b]; return x < y ? x * 1000003 + y : y * 1000003 + x }
   for (let t = 0; t < triCount; t += 1) {
     for (let e = 0; e < 3; e += 1) {
       const k = edgeKey(tri[t * 3 + e], tri[t * 3 + ((e + 1) % 3)])
@@ -459,8 +482,8 @@ function buildShorts(skin: THREE.SkinnedMesh): THREE.SkinnedMesh | null {
   for (const [k, list] of edgeMap) {
     const kept = list.filter((t) => on[t]).length
     if (kept !== 1 || list.length !== 2) continue
-    const a = Math.floor(k / 1000003)
-    const b = k - a * 1000003
+    const a = canonRep[Math.floor(k / 1000003)]
+    const b = canonRep[k - Math.floor(k / 1000003) * 1000003]
     if (!keep[a] || !keep[b]) continue
     const a1 = main(a), b1 = main(b), a2 = lip(a), b2 = lip(b)
     outIndex.push(a1, b1, b2, a1, b2, a2)
