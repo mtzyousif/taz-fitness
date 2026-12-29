@@ -124,7 +124,11 @@ enumeration over the index buffer, drawn in `docs/renders/body-2026-12-29/` and 
 `tools/body-corrections/armhole.py`.
 
 **3.2 The arm and the torso are separate open shells.** The arm shell ends in an 80-vertex open edge; the
-torso has its own boundary. At rest the two boundary loops are 8.8 to 24.5 mm apart. Two open overlapping
+torso has its own boundary - and it has two, not one: a 66-vertex front panel and a 62-vertex back panel
+that butt at the midline, so the torso is not a single shell with an armhole cut in it. Measured on the
+current body: 44 open loops, 2,788 boundary vertices, three loops per armpit. The arm's ring is oblique,
+spanning y 951 to 1341 mm, and the nearest-neighbour gap to either torso loop is 0.0 mm at the closest pair
+and 121 mm on average, so there is no one-to-one correspondence to move the arm ring along. At rest the two boundary loops are 8.8 to 24.5 mm apart. Two open overlapping
 shells cannot produce a closed envelope through deformation, and no weight painting fixes it. A build must
 produce **one continuous outer skin surface through the shoulder and axilla**, with the axilla shaped as a
 shallow concavity rather than a flat bridge: blind stitching of the existing loops pinches under abduction,
@@ -172,13 +176,43 @@ duplicated vertices for UV splits where the surface is meant to be continuous.
 
 These are what make the rebuild hard. Verified against the repository, not quoted from memory.
 
-- **Mesh contract:** 12,010 vertices, 21,160 triangles, 250 joints, 252 nodes. A rebuild that changes these
-  numbers breaks the identity check that every downstream consumer relies on, so if it changes them, that
-  is a decision with its own migration.
-- **Skin data:** JOINTS_0, WEIGHTS_0, the index buffer and the inverse bind matrices are what the clips and
-  the muscle layer lookups depend on. Bone names and hierarchy are referenced by name from the clips.
+**Freeze the contracts before any geometry exists.** Every failure in this work came from discovering a
+construction fact after the geometry was already made, and a checksum taken first is the only thing that
+stops that happening again. So step 0 of the build, before a single vertex moves: print and archive the
+checksums over nodes, joints, hierarchy, rest transforms, inverse bind matrices and mesh-node transforms,
+and archive the 173 authored clips, the 55 shipped clips, the 442 muscle-node identities, the layer
+mappings and the garment-loading code. Those archives are what every later stage is certified against.
+
+- **The skeleton contract, absolute and checksummed:** 250 joints, 252 nodes, node names, node hierarchy,
+  rest transforms, inverse bind matrices and the mesh-node transforms, byte-for-byte. The surface is fitted
+  to the rig, never the rig to the surface, and inverse binds are never recalculated from a newly positioned
+  skeleton. Keeping the clip files while changing their skeleton's rest-space relationship is not genuine
+  compatibility.
+- **The index buffer is free.** It is not part of the identity contract, and it is the one thing that gives.
+- **The vertex count is a target, not a contract.** 12,010 vertices and 21,160 triangles are a comparison
+  line. A correct surface is the point of the rebuild; the count was only ever a proxy for the muscle mask,
+  and the mask is now provably regenerable. The arithmetic that forces this: a closed 21,160-triangle
+  manifold has exactly 10,582 distinct positions by Euler, so 12,010 is only reachable on a closed manifold
+  by keeping 1,428 split vertices, which are the same splits counted as the 1,524 coincident seam pairs. A
+  byte-identical index buffer is mathematically incompatible with the continuous topology sections 3 and 6
+  require, so the topology change is permitted explicitly here.
+- **The mask is regenerated, and accepted by test rather than by count.** `tools/bake-shell-muscles.mjs`
+  writes the per-vertex layer table (six bytes per vertex: three layer ids, three weights) and the viewer
+  throws if the bin does not match the vertex count. The bake was proven on the current body: against the
+  base at `36c5fca` it reproduces the shipped `shell-muscles.bin` byte for byte, 72,060 of 72,060, and
+  against the corrected body at `32e2d6f` it is 98.02 % identical with 749 of 12,010 vertices relabelled.
+  Acceptance is that all 22 layers light the right place on the right side, not that any count matches.
+- **Counts prove nothing about topology.** A matching vertex and triangle count says nothing about whether
+  the surface is continuous, so the new index buffer must be inspected for connectivity, manifoldness and
+  boundary edges and the result printed.
+- **Skin data:** JOINTS_0, WEIGHTS_0 and the inverse bind matrices are what the clips and the muscle layers
+  depend on. The app already harmonises the weights of coincident vertices at load
+  (`harmoniseSeamWeights`, 4 mm, three passes) and averages normals across them (`smoothSeamNormals`), so a
+  build must not treat either as a fix it still owes.
 - **Clips:** 173 authored in `public/anatomy/manifest.json`, 55 shipped in `public/anatomy/clips/`. Each
-  clip's tracks are named for this rig's bones; the 55 shipped ones are the contract.
+  clip's tracks are named for this rig's bones. **The 55 shipped clips are the acceptance contract and are
+  all tested, not a sample**; the 173 authored are the source inventory, and the remaining 118 must stay
+  compatible with the preserved skeleton.
 - **Muscle layers:** 191 muscles over 442 muscle nodes, 344 of them mapped to one of 22 app layers, 98
   unlayered (bones and connective tissue), joined by `lib/taz/anatomy-layer-map.json` and generated into
   `lib/taz/anatomy-rig-index.json` by `npm run build:anatomy`. A build must keep the node names the layer
@@ -187,11 +221,14 @@ These are what make the rebuild hard. Verified against the repository, not quote
   (CC BY-SA 2.1 JP); the fitted body is an adaptation of muscle.fyi's CC BY-SA 4.0 surface, so it is
   released under the same licence. Attribution must stay in `public/anatomy/LICENSE-model.md`, `NOTICE` and
   the `/anatomy/` page, and any modified model must be shared under the same licence.
-- **The garment pipeline:** the shorts are not in `body.fitted.glb`. They are lifted out of
-  `body.rig.glb` (741 meshes, 432,141 vertices, 809,167 triangles, 7 materials) and rebuilt at load against
-  the fitted body's bones. A build must therefore keep bone names, hierarchy and inverse bind matrices for
-  the garment as well as for the clips and the layers; a renamed or reordered skeleton breaks the shorts
-  silently, and the failure looks like a rendering bug rather than a rig one.
+- **The garment pipeline:** the shorts are not a garment in any file. `buildShorts` takes the fitted
+  body's own triangles in the hip band, y = 1.02 down to 0.55, pushes them out 12 mm along their normals,
+  closes the selection and adds a 6 mm hem flange, then skins the result with the skin's own indices and
+  weights. The rig's own shorts are loaded and discarded because they do not fit. **So the garment is the
+  surface:** a rebuilt hip band is a rebuilt garment, and the hip band must be measured and rendered on v2
+  the same way the body is, with the waist and hem heights left where the app expects them. A renamed or
+  reordered skeleton breaks the shorts silently, and the failure looks like a rendering bug rather than a
+  rig one.
 - **The shared bind matrix:** all 250 joints share one bind matrix at rest (measured max deviation
   7.6e-07), so the file's rest pose and bind pose coincide exactly. A build must print that common matrix
   and the mesh node's world matrix and keep both: if rest and bind stopped coinciding, the body would be
@@ -223,12 +260,19 @@ either a validation-only row or it does not belong in this document.
 
 1. Every binding row in section 1 measured on the built mesh, at the level and definition given, inside
    tolerance.
-2. Identity contract verified: only POSITION and NORMAL differ from the reference file, everything else
-   byte-identical; 12,010 / 21,160 / 250 / 252.
-3. Deformation test through the shipped clips at the frames that load the changed regions - lateral raise,
-   jumping-jack, shoulder press, back squat, lat pulldown, russian twist - looking for a crease, a pinch, a
-   candy-wrapper twist or a collapse, not only at rest.
-4. One continuous skin surface through the shoulder and axilla, with the boundary-loop and coincidence
+2. Skeleton contract verified against the step-0 checksums: nodes, joints, names, hierarchy, rest
+   transforms, inverse bind matrices and mesh-node transforms byte-identical; 250 joints and 252 nodes.
+   POSITION, NORMAL and the index buffer are free to differ; the vertex and triangle counts are reported
+   against 12,010 / 21,160 as a comparison line, not gated on.
+3. The new index buffer inspected and printed: connected components, non-manifold edges, boundary edges,
+   and the boundary loops that remain, each with its vertex count. Zero boundary loops in the regions meant
+   to be continuous, and a stated reason for every loop that is kept.
+4. Deformation test through **all 55 shipped clips**, with the frames that load the changed regions read
+   closely - lateral raise, jumping-jack, shoulder press, back squat, lat pulldown, russian twist - looking
+   for a crease, a pinch, a candy-wrapper twist or a collapse, not only at rest. The 118 authored clips
+   that do not ship must still resolve against the preserved skeleton.
+5. The regenerated mask tested by eye on all 22 layers, each lighting the right place on the right side.
+6. One continuous skin surface through the shoulder and axilla, with the boundary-loop and coincidence
    counts in section 3.1 and 3.8 at zero for the regions that are meant to be continuous.
-5. Front and side orthographic renders at 1 px = 1.79 mm with the floor at y=0, before and after, so any
+7. Front and side orthographic renders at 1 px = 1.79 mm with the floor at y=0, before and after, so any
    two bodies can be compared at the same scale.
