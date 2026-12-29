@@ -346,3 +346,30 @@ the hip is under the shorts in all of them. On this evidence the other joints ge
 Two of the fifteen have no clip and render in the rest pose: **superman** and **inclinpushup**
 (`clipForExercise` returns null for both). They are therefore not evidence either way, and they are a
 gap in the week in their own right - a default-week exercise with no animation.
+
+## Where the skirted body actually is, and how to install it
+
+The branch still ships the original `public/anatomy/body.fitted.glb`. The skirted body was built and
+rendered but **not installed**, deliberately: the gate (`node tools/gate.mjs`) refuses to run without
+a build, and a full build cannot complete in this sandbox, so the body change could not be verified
+against the gate before being committed. An unverified body change on a branch is worse than a
+documented command.
+
+To install it, with the artefacts this session produced:
+
+    node tools/add-arm-skirt.mjs --side left --depth 0.05 \
+      --out /tmp/skirtL.glb --mask /tmp/maskL.bin --relief /tmp/reliefL.bin
+    node tools/add-arm-skirt.mjs --side right --depth 0.05 \
+      --in /tmp/skirtL.glb --mask-in /tmp/maskL.bin --relief-in /tmp/reliefL.bin \
+      --out public/anatomy/body.fitted.glb \
+      --mask public/anatomy/shell-muscles.bin --relief public/anatomy/body-relief.bin
+
+Then build, then run the gate. Expected: 12,128 vertices, 21,392 triangles, mask 72,768 bytes,
+relief 145,536 bytes. The two length checks in the viewer are what catch a mistake here - the mask
+throws, the relief logs and bails - so a body installed without its bins renders plain and says so in
+the console.
+
+The rendered artefacts from this session are `/downloads/body.skirt.glb`,
+`/downloads/shell-muscles.skirt.bin`, `/downloads/body-relief.skirt.bin`, and the harness serves them
+in place of the shipped ones with `--body`, `--mask` and `--relief`, which is how every comparison in
+this document was made without touching the app.
