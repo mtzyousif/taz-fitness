@@ -187,7 +187,7 @@ const CLIP_FOR_EXERCISE: Record<string, { clip: string; approximate?: boolean; c
   // readable and lets both the bar and the working legs be seen.
   "barbellsquat": { clip: "goblet-squat", camera: "quarter" },
   "benchdip": { clip: "dips", approximate: true },
-  "benchpress": { clip: "bench-press", camera: "side" },
+  "benchpress": { clip: "bench-press", camera: "quarter" },
   "cablepushdown": { clip: "triceps-pushdown" },
   "cablerow": { clip: "seated-cable-row" },
   "calfraise": { clip: "calf-raise" },
