@@ -79,8 +79,14 @@ let EXERCISE_WEIGHTS: Record<string, number> = {}
  * gives it. "raw" is the catalogue's own number, "half" and "squared" damp it. The comparison
  * image renders these side by side; his answer is a one-line change here.
  */
-/** Laplacian passes over the painted field, after the bake's majority smoothing. */
-const FEATHER_PASSES = 3
+/**
+ * Feather width, as the number of Laplacian passes over the painted field after the bake's
+ * majority smoothing. Narrow is the crisp read, wide is the soft wash; the comparison image
+ * switches between them with taz.feather, and his answer is one line here.
+ */
+const FEATHER = { narrow: 1, wide: 5 }
+const FEATHER_WIDTH = (typeof window !== "undefined" && window.localStorage.getItem("taz.feather")) === "wide" ? "wide" : "narrow"
+const FEATHER_PASSES = FEATHER[FEATHER_WIDTH]
 
 /** Diagnostic: taz.garment=off hides the shorts, to tell a garment edge from a shell defect. */
 const HIDE_GARMENT = typeof window !== "undefined" && window.localStorage.getItem("taz.garment") === "off"
