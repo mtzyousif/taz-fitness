@@ -292,3 +292,37 @@ not a placement gap - so it is left as it is; the grip is final.
 Note for whoever picks this up: an instruction was given to take the band "out of the accent colour",
 and it was wrong. The accent in this app is cyan, so the first neutral grey band followed the brief
 exactly and made the frame worse. Follow the brightness test above, not the category.
+
+### A hand bone is not a hand: measure the drawn surface
+
+Nothing in the fitted body is weighted to the hand joint. Counted on `SkinFitted`, which carries the
+whole figure: zero vertices have `LeftHand` or `RightHand` as their dominant influence. The hand the
+figure is drawn with is built from the metacarpal and phalanx chain, and those weights are smoothed
+back toward the wrist, so the drawn hand sits *inside* the bone chain, 30 to 50 mm from the joint.
+
+Two consequences, and the second is the one that costs time:
+
+1. Anything anchored to a hand bone is anchored to a point with no geometry behind it. A prop placed
+   there floats short of the hand, and it floats by a different amount on each side, because the two
+   hands sit at different angles to the camera. That reads as "not symmetric" even when the code is
+   perfectly symmetric - and it is what made `band-row`'s strap look like it ended in mid-air.
+2. Chasing it as a symmetry bug is a dead end. The code is symmetric; the bone is in the wrong place.
+
+The rule: for anything that must be held, measure the drawn hand from the mesh, not from the joint.
+`drawnHandOffset` in `components/taz/anatomy-viewer.tsx` skins the vertices the chain actually
+carries and returns their centroid in the hand bone's own frame - once, not per frame - so the anchor
+is one matrix multiply per frame afterwards. The same measurement will be needed by any future prop
+that has to sit in a hand. Feet are the same story: a foot bone sits at ankle height, above the sole.
+
+### The number in the corner of a frame is the clip's duration, not the playhead
+
+Every screenshot from `/anatomy/` carries a label in the bottom-left. It is the clip's duration, not
+the time the frame was taken. `band-row` reads 3.2 s and `step-up` reads 5.0 s on every frame of that
+clip, whatever `?t=` was passed.
+
+The viewer does read `?t=` and `?paused=1` (`components/taz/anatomy-screen.tsx`), so frames *can* be
+chosen - but the label will not tell you which moment you got. Two agents read that label as the
+playhead in one morning and both drew a wrong conclusion from it: one judged a step-up's whole motion
+by its rest frame, and one concluded the viewer had no time parameter at all. When a frame's moment
+matters, step the mixer through the clip and record the numbers, or say plainly that the moment is
+unknown.
