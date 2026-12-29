@@ -15,6 +15,7 @@
  */
 
 import * as React from "react"
+import { CATALOGUE_EXERCISES } from "@/lib/taz/exercises-catalogue"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei"
 import * as THREE from "three"
@@ -65,6 +66,22 @@ type LookTone = {
  * figure's hue is one line to change.
  */
 const HIGHLIGHT = { primary: "#d63a2a", secondary: "#e0a83a" }
+
+/**
+ * The exercise's own per-muscle weights, read straight from the catalogue the card's buttons read
+ * from - never duplicated here, so retuning the squat changes the render with no second edit.
+ * Set by the viewer on every render, before the paint effect runs.
+ */
+let EXERCISE_WEIGHTS: Record<string, number> = {}
+
+/**
+ * How hard an assisting muscle is allowed to speak, relative to the weight the exercise catalogue
+ * gives it. "raw" is the catalogue's own number, "half" and "squared" damp it. The comparison
+ * image renders these side by side; his answer is a one-line change here.
+ */
+const ASSIST_DAMPING = (typeof window !== "undefined" && window.localStorage.getItem("taz.damp")) || "raw"
+const dampAssist = (weight: number) =>
+  ASSIST_DAMPING === "half" ? weight * 0.5 : ASSIST_DAMPING === "squared" ? weight * weight : weight
 
 const LOOK_TONES: Record<LookVariant, LookTone> = {
   1: {
@@ -399,7 +416,7 @@ async function attachShellMask(scene: THREE.Object3D) {
     paintFlatMask(shell)
     return
   }
-  paintShell(scene, new Set(), new Set())
+  paintShell(scene, new Set(), new Set(), {})
 }
 
 /** One hue per layer, no lighting, no feather: what the bake actually decided, and nothing else. */
@@ -423,7 +440,12 @@ const SHELL_BODY = new THREE.Color()
 const SHELL_TARGET = new THREE.Color()
 const SHELL_ASSIST = new THREE.Color()
 
-function paintShell(scene: THREE.Object3D, primary: Set<MuscleLayer>, secondary: Set<MuscleLayer>) {
+function paintShell(
+  scene: THREE.Object3D,
+  primary: Set<MuscleLayer>,
+  secondary: Set<MuscleLayer>,
+  weights: Record<string, number> = {},
+) {
   if (MASK_FLAT) return
   const shell = scene.userData.shell as THREE.Mesh | undefined
   const mask = shell?.userData.mask as ShellMask | undefined
@@ -433,29 +455,29 @@ function paintShell(scene: THREE.Object3D, primary: Set<MuscleLayer>, secondary:
   SHELL_BODY.set(TONE.body)
   SHELL_TARGET.set(TONE.primary)
   SHELL_ASSIST.set(TONE.secondary)
+  const { r, g, b } = SHELL_BODY
   for (let i = 0; i < mask.layer.length; i++) {
-    // weighted blend over up to three layers, so a border vertex is a mix of the muscles around it
-    // rather than a hard switch. The bake already majority-smoothed the layers, so the blend only
-    // has a few millimetres to cover: no wide feather, and no painted-on ring either.
-    let r = 0, g = 0, b = 0
+    // Two accumulators: how much of the target colour this vertex carries and how much of the
+    // assisting colour. Both are the sum over the three influences of the influence weight times
+    // the exercise's own weight for that layer, so a vertex split between quads (0.4) and glutes
+    // (0.85) lands between the two instead of taking whichever won at full strength.
+    let target = 0, assist = 0
     for (let k = 0; k < 3; k++) {
-      const weight = mask.weights[i * 3 + k] / 255
-      if (weight <= 0) continue
+      const influence = mask.weights[i * 3 + k] / 255
+      if (influence <= 0) continue
       const index = mask.layers[i * 3 + k]
       const name = index ? mask.order[index - 1] : ""
-      const to = name && primary.has(name as MuscleLayer)
-        ? SHELL_TARGET
-        : name && secondary.has(name as MuscleLayer)
-          ? SHELL_ASSIST
-          : SHELL_BODY
-      r += to.r * weight
-      g += to.g * weight
-      b += to.b * weight
+      if (!name) continue
+      const exerciseWeight = weights[name] ?? 0
+      if (primary.has(name as MuscleLayer)) target += influence * exerciseWeight
+      else if (secondary.has(name as MuscleLayer)) assist += influence * dampAssist(exerciseWeight)
     }
+    target = Math.min(1, target)
+    assist = Math.min(1, assist)
     const at = i * 3
-    array[at] = r
-    array[at + 1] = g
-    array[at + 2] = b
+    array[at] = r + (SHELL_TARGET.r - r) * target + (SHELL_ASSIST.r - r) * assist
+    array[at + 1] = g + (SHELL_TARGET.g - g) * target + (SHELL_ASSIST.g - g) * assist
+    array[at + 2] = b + (SHELL_TARGET.b - b) * target + (SHELL_ASSIST.b - b) * assist
   }
   attribute.needsUpdate = true
 }
@@ -514,7 +536,7 @@ function applyHighlight(
     mesh.visible = false
   })
 
-  paintShell(scene, primary, secondary)
+  paintShell(scene, primary, secondary, EXERCISE_WEIGHTS)
 }
 
 /* ------------------------------------------------------------------ equipment */
@@ -1122,6 +1144,11 @@ export function AnatomyViewer({
   onClipRef.current = onClip
 
   const clip = React.useMemo(() => clipForExercise(exerciseId), [exerciseId])
+  // the same numbers the card's muscle buttons read, handed to the shell painter
+  EXERCISE_WEIGHTS = React.useMemo(
+    () => CATALOGUE_EXERCISES.find((exercise) => exercise.id === exerciseId)?.muscles ?? {},
+    [exerciseId],
+  )
 
   React.useEffect(() => {
     let alive = true
