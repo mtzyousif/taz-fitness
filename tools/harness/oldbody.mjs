@@ -28,7 +28,7 @@ root.updateMatrixWorld(true);
 // several layers, and the serratus is one of the three low-confidence entries.
 const ARMS = ['LeftArm', 'RightArm'];
 const TORSO = ['Spine', 'Spine1'];
-const COLORS = { biceps: [0.92, 0.36, 0.16], triceps: [0.16, 0.45, 0.92], abs: [0.95, 0.78, 0.15], serratus: [0.2, 0.8, 0.45] };
+const COLORS = { biceps: [0.92, 0.36, 0.16], triceps: [0.16, 0.45, 0.92], abs: [0.95, 0.78, 0.15], obliques: [0.75, 0.35, 0.85], serratus: [0.2, 0.8, 0.45] };
 
 let mesh = null;
 root.traverse((o) => { if (o.isSkinnedMesh && !mesh) mesh = o; });
@@ -51,10 +51,15 @@ for (let i = 0; i < n; i++) {
   const paint = (layer) => { const c = COLORS[layer]; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; counts[layer] = (counts[layer] || 0) + 1; };
   if (ARMS.includes(name) && boneAt[name]) {
     paint(vv.z >= boneAt[name].z ? 'biceps' : 'triceps');
-  } else if (TORSO.includes(name) && boneAt[name]) {
-    const dx = Math.abs(vv.x - boneAt[name].x);
-    if (dx < 0.055 && vv.z > boneAt[name].z) paint('abs');
-    else if (dx > 0.09 && vv.z > boneAt[name].z - 0.02) paint('serratus');
+  } else {
+    // the torso: bones do not reach it on this body (Head alone dominates 3,692 of 12,010
+    // vertices), so the bands are parametric in the body's own space. Measured: height 1.716 m,
+    // front is +Z, depth -0.144 to 0.149.
+    const x = posA.getX(i), y = posA.getY(i), z = posA.getZ(i);
+    const ax = Math.abs(x);
+    if (z > 0.02 && y > 0.92 && y < 1.27 && ax < 0.105) paint('abs');
+    else if (z > 0.0 && y > 0.92 && y < 1.22 && ax >= 0.105 && ax < 0.165) paint('obliques');
+    else if (z > 0.01 && y >= 1.22 && y < 1.40 && ax >= 0.09 && ax < 0.175) paint('serratus');
   }
 }
 mesh.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
