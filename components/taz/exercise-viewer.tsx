@@ -269,6 +269,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 className="h-full w-full"
                 onMode={setStageMode}
                 onClip={setClipInfo}
+                noClipNote={dict.no3dClip}
               />
             </div>
             {(shown?.adapted || adaptation?.conflicted) && (
@@ -281,13 +282,20 @@ export function ExerciseViewer({ exercise, open, onClose }: {
                 ))}
               </div>
             )}
-            <div className="absolute top-2 end-2">
-              <Pill tone={done ? "success" : "neutral"}>
-                {view === "front" ? dict.wFront : view === "back" ? dict.wBack : view === "side" ? ui.sideView : ui.quarterView}
-              </Pill>
-            </div>
+            {/* No 3D stage, no camera: a drawn figure has no three-quarter view to name. */}
+            {stageMode === "3d" ? (
+              <div className="absolute top-2 end-2">
+                <Pill tone={done ? "success" : "neutral"}>
+                  {view === "front" ? dict.wFront : view === "back" ? dict.wBack : view === "side" ? ui.sideView : ui.quarterView}
+                </Pill>
+              </div>
+            ) : null}
           </div>
-          <p className="border-t border-border/40 py-1.5 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
+          {/* The drag hint only belongs to a figure you can turn. With no clip the drawn figure
+              fills the card and this strip was clipped to its last letters, so it is not shown. */}
+          {stageMode === "3d" || clipInfo ? (
+            <p className="border-t border-border/40 py-1.5 text-center text-[10px] text-muted-foreground">{dict.wRotate}</p>
+          ) : null}
         </Card>
 
         {clipInfo?.approximate ? (

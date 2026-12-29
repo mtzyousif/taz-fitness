@@ -39,11 +39,13 @@ export type AnatomyStageProps = {
   skinOpacity?: number
   className?: string
   onMode?: (mode: StageMode, reason?: string) => void
+  /** localised sentence shown when the movement has no clip */
+  noClipNote?: string
   onClip?: (info: { slug: string; approximate: boolean; substitute?: string; substituteId?: string; duration: number } | null) => void
 }
 
 export function AnatomyStage({
-  exerciseId, view, primary, secondary, heat, injured, playing, slow, zoom = 1, startAt, skinOpacity = 0.55, className, onMode, onClip,
+  exerciseId, view, primary, secondary, heat, injured, playing, slow, zoom = 1, startAt, skinOpacity = 0.55, className, onMode, onClip, noClipNote,
 }: AnatomyStageProps) {
   const [mode, setMode] = React.useState<StageMode>("svg")
   const [reason, setReason] = React.useState<string | null>(null)
@@ -57,14 +59,15 @@ export function AnatomyStage({
     }
   }, [])
 
-  React.useEffect(() => {
-    onMode?.(mode, reason ?? undefined)
-  }, [mode, reason, onMode])
-
   // A movement with no clip has nothing to play. Mounting the viewer anyway leaves the body in its
   // rest pose, which looks like the exercise and is not: a still man labelled Superman. The SVG
   // figure is the honest surface for those movements, so the 3D stage does not mount at all.
   const hasClip = React.useMemo(() => clipForExercise(exerciseId) !== null, [exerciseId])
+
+  React.useEffect(() => {
+    // A movement with no clip is drawn, so the sheet must not name a camera for it.
+    onMode?.(hasClip ? mode : "svg", hasClip ? reason ?? undefined : noClipNote)
+  }, [mode, reason, onMode, hasClip, noClipNote])
 
   const fallBack = React.useCallback((message: string) => {
     setReason(`The 3D model could not load (${message}), so the figure is drawn instead.`)
@@ -72,9 +75,9 @@ export function AnatomyStage({
   }, [])
 
   if (!hasClip || mode === "svg") {
-    const why = hasClip ? reason : "This movement has no 3D clip, so the figure is drawn instead."
+    const why = hasClip ? reason : (noClipNote ?? "This movement has no 3D clip, so the figure is drawn instead.")
     return (
-      <div className={`relative h-full w-full ${className ?? ""}`}>
+      <div className={`relative flex h-full w-full items-center justify-center overflow-hidden [&>svg]:h-full [&>svg]:w-auto [&>svg]:max-w-full ${className ?? ""}`}>
         <BodyFigure
           view={view === "back" ? "back" : "front"}
           heat={heat}
