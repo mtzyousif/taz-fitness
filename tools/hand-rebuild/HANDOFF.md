@@ -431,3 +431,32 @@ The three digit groups are a pose defect, not a shape one: the solve scales one 
 ratio (0/88/100/65 deg), so each finger's PIP/DIP folds into the bar while its proximal phalanx sits
 correctly 2 mm clear. Freeing the three angles per finger is the next lever and it needs no shape
 change. The palm's 14 are the compression question for the specialist.
+
+### 20:02 Per-joint angles clear the penetration and cost the wrap. Two numbers that fight.
+Ruled pass with the palm at a 5 mm allowance in the crease band and the bar's tilt free to 10 deg.
+`fingers.py` (per-finger grid over MCP/PIP/DIP), `thumb4.py`, `rendfinal.py`.
+Best configuration: **bar depth 9.0 mm, tilt +5 deg off the MCP row**, thumb phi 10 / swing 120 /
+flex 0.8, per-joint angles
+| digit label | MCP | PIP | DIP |
+|---|---|---|---|
+| 2 | 80 | 25 | 55 |
+| 3 | 77 | 55 | 62 |
+| 4 | 72 | 49 | 78 |
+| 5 | 55 | 15 | 55 |
+Checks there: proximal phalanges +0.02 / -0.51 / +0.01 / +0.01 (contact, pass); palm 0 vertices beyond
+the 5 mm allowance, worst -0.31 (pass); digits 1 to 4 clean; digit label 5 **11 vertices, worst
+-5.59 mm** (fail); axis between the MCPs pass. But check 2 collapses: only 2 of 4 tips are past the
+axis (+27.1 / -1.5 / -11.6 / +7.2 against +22.6 / -18.1 / -19.4 / -34.1 at the accepted pose).
+**The finding:** freeing the three angles per finger fixes penetration by straightening the PIPs, and
+the wrap pays for it. Palm clearance wants the bar 5.5 mm further out; finger wrap wants it in. Depth
+3 mm gives the wrap and cuts the palm 7.49 mm; 9 mm clears the palm and the fingers stop wrapping.
+Depth 5.5 mm, where the palm sits at exactly its 5 mm allowance, is the compromise to solve at next.
+**Thumb regression:** at 9 mm the crossing is lost. Its numbers pass (tip 3.78 mm from the bar, 16.2 mm
+past the axis) while the frame shows it standing alongside the bar. So "tip past the axis" is not a
+sufficient check for the crossing; the pad has to land on the index's middle phalanx. Targeting that
+is confounded by the digit-label swap: the two candidate middle phalanges sit 63 mm and 130 mm from
+the thumb, so neither is obviously the index. Resolve the label swap by bone tip distance first.
+`g_thumb.png` is the frame; it shows the defect, not a deliverable.
+**Body base:** every GLB here is built on the UNCORRECTED body - branch fix/hand-rebuild off
+6a9120a. None of them carries fix/body-proportions-corrections (e5bf40c). Do not let one replace the
+corrected body in the app.
