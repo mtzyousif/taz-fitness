@@ -89,6 +89,15 @@ const FEATHER_WIDTH = (typeof window !== "undefined" && window.localStorage.getI
 const FEATHER_PASSES = FEATHER[FEATHER_WIDTH]
 
 /** Diagnostic: taz.garment=off hides the shorts, to tell a garment edge from a shell defect. */
+/**
+ * Diagnostic: taz.bare=1 draws the shell alone - no colour, no garment, no muscle, flat neutral
+ * grey - to answer whether the body underneath reads as a fit human at all.
+ */
+const BARE = typeof window !== "undefined" && window.localStorage.getItem("taz.bare") === "1"
+
+/** Diagnostic: taz.shellonly=1 hides every mesh except the skin shell, colours untouched. */
+const SHELL_ONLY = typeof window !== "undefined" && window.localStorage.getItem("taz.shellonly") === "1"
+
 const HIDE_GARMENT = typeof window !== "undefined" && window.localStorage.getItem("taz.garment") === "off"
 
 const ASSIST_DAMPING = (typeof window !== "undefined" && window.localStorage.getItem("taz.damp")) || "raw"
@@ -588,6 +597,28 @@ function applyHighlight(
     // rejected. The colour goes on the shell instead, a few lines below.
     mesh.visible = false
   })
+
+  if (SHELL_ONLY) {
+    scene.traverse((object) => {
+      const mesh = object as THREE.Mesh
+      if (mesh.isMesh && mesh.userData.anatomy !== "skin") mesh.visible = false
+    })
+  }
+
+  if (BARE) {
+    scene.traverse((object) => {
+      const mesh = object as THREE.Mesh
+      if (!mesh.isMesh) return
+      const kind = mesh.userData.anatomy
+      if (kind === "skin") {
+        mesh.visible = true
+        mesh.material = new THREE.MeshStandardMaterial({ color: "#b9b9b9", roughness: 0.62, metalness: 0.02 })
+      } else {
+        mesh.visible = false
+      }
+    })
+    return
+  }
 
   paintShell(scene, primary, secondary, EXERCISE_WEIGHTS)
 }
