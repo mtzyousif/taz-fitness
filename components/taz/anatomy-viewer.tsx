@@ -259,7 +259,7 @@ function taperDeltoids(skin: THREE.SkinnedMesh, depth = 0.003): number {
   const elbow = new THREE.Vector3()
   const axes: { shoulder: THREE.Vector3; dir: THREE.Vector3; length: number }[] = []
   for (const name of ["LeftArm", "RightArm"]) {
-    const bone = skin.getObjectByName(name)
+    const bone = bones.find((b) => b.name === name)
     if (!bone) continue
     const child = bone.children.find((c) => /ForeArm|Radius|Ulna/i.test(c.name))
     if (!child) continue
@@ -940,7 +940,13 @@ function loadRig(): Promise<LoadedRig> {
       // and are applied here, before the garment is built from this surface, so the shorts follow
       // the relief too. Positions only: the count stays at 12,010 and the mask keeps lining up.
       if (fittedSkin?.isMesh) await applyMuscleRelief(fittedSkin)
-      if (fittedSkin?.isMesh && fittedSkin.skeleton) taperDeltoids(fittedSkin)
+      // Off unless asked for, so an unmarked render is always the untapered frame. The flag is
+      // read from the hash as well as the query: a static export can redirect a trailing-slash
+      // path and drop the search string. #taper=1 turns it on.
+      const taperFlag = typeof window !== "undefined"
+        ? `${window.location.search}${window.location.hash}`.includes("taper=1")
+        : false
+      if (fittedSkin?.isMesh && fittedSkin.skeleton && taperFlag) taperDeltoids(fittedSkin)
       if (fittedSkin?.isMesh && fittedSkin.skeleton) {
         const garment = buildShorts(fittedSkin)
         if (garment) scene.add(garment)
@@ -1890,6 +1896,23 @@ function CameraRig({
   React.useEffect(() => {
     const preset = CAMERA_PRESETS[view] ?? CAMERA_PRESETS.front
     const perspective = camera as THREE.PerspectiveCamera
+    // A pinned camera, for comparison renders only. #cam=x,y,z,tx,ty,tz places the camera at an
+    // absolute point aimed at an absolute target and skips the automatic fit entirely, so two
+    // builds render in exactly the same frame and the only difference between them is geometry.
+    // Without a pin the fitted camera is used, as shipped.
+    const pinned = typeof window !== "undefined" ? /cam=(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)/.exec(window.location.hash) : null
+    if (pinned) {
+      if (Math.abs(perspective.fov - 32) > 0.01) {
+        perspective.fov = 32
+        perspective.updateProjectionMatrix()
+      }
+      const [px, py, pz, tx, ty, tz] = pinned.slice(1).map(Number)
+      camera.position.set(px, py, pz)
+      camera.lookAt(new THREE.Vector3(tx, ty, tz))
+      camera.updateMatrixWorld(true)
+      document.body.dataset.cam = `${px.toFixed(4)},${py.toFixed(4)},${pz.toFixed(4)},${tx.toFixed(4)},${ty.toFixed(4)},${tz.toFixed(4)}`
+      return
+    }
     // 32 degrees vertical: long enough that the near limb is not inflated and the body does not
     // warp at the frame edge.
     if (Math.abs(perspective.fov - 32) > 0.01) {
@@ -1934,6 +1957,8 @@ function CameraRig({
       camera.position.copy(target).addScaledVector(direction, d)
       camera.lookAt(target)
       camera.updateMatrixWorld(true)
+      // the fitted camera, published so a comparison can pin to exactly these numbers
+      document.body.dataset.cam = `${camera.position.x.toFixed(4)},${camera.position.y.toFixed(4)},${camera.position.z.toFixed(4)},${target.x.toFixed(4)},${target.y.toFixed(4)},${target.z.toFixed(4)}`
     }
     // Solve the distance by bisection: the projected overflow only shrinks as the camera pulls
     // back, so a bracket plus a fixed number of halvings lands the box on the fill exactly
