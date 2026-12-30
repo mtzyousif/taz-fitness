@@ -1,0 +1,20 @@
+{
+ "mode": "constrained",
+ "proportions": 1.0,
+ "age": 0.5339057984948162,
+ "weight": 0.45,
+ "muscle": 0.9,
+ "height": 0.44815635681152344,
+ "segments": {
+  "upper_arm": 330.16605108118074,
+  "forearm": 251.50930502213546,
+  "thigh": 396.66117791887416,
+  "shank": 409.035530818531
+ },
+ "residual_mm": {
+  "upper_arm": 3.8,
+  "forearm": -10.0,
+  "thigh": -3.7,
+  "shank": -1.9
+ }
+}

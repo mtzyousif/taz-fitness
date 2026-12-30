@@ -42,3 +42,43 @@ the ruler fix and the comparison renders.
 - Every digit has three finger bones, so the middle finger does have its own proximal
   (`finger3-1.L`, 33.6 mm to `finger3-2`).
 - Feet: `toe1-1..2` (two bones) and `toe2..5-1..3` (three bones each).
+
+## Round 2 (same evening): the 26 mm, the boundaries, the fit, the humerus
+
+THE 26 MM. Anny's vertex list carries 19,158 vertices of which 13,750 are attached to a face and
+5,408 are unattached helper vertices. At the exported phenotype the highest helper sits 26.1 mm above
+the crown, so a bisection over ALL vertices reports 1716.0 mm for a surface of 1689.9 mm. The
+bisection was reporting a parameter measured on geometry that is not the body. Fixed in
+export_skinned.py: the height parameter is now solved on the attached vertices only. Both committed
+files measure 1716.0 mm floor to crown when read back from the file (floor 0.000).
+
+THE BOUNDARY EDGES, BOTH NUMBERS. As exported: 2,354 boundary edges in 17 loops - a 462-edge
+longitudinal UV seam running y 88 to 1505, two 436-edge seams at x +/-497 (the arm UV islands), two
+302-edge seams at the feet, and head/face loops (mouth 94, eye 56 and 38, brow 28 pairs). Welded by
+position at 1e-6 m: 13,750 vertices, 0 boundary edges, 0 non-manifold edges, 0 degenerate. The
+surface is closed; the vertex list carries UV splits, which glTF requires because it allows one UV
+per vertex and MakeHuman's UVs are per corner. Both numbers are correct answers to different
+questions and neither is a defect.
+
+THE FIT. tools/rebuild/fit_phenotype.py, free parameters proportions and age, weight 0.45 and muscle
+0.90 held, stature held at 1716.0 mm on the surface:
+  unfitted: upper arm 333.4 (+7.0), forearm 242.5 (-19.0), thigh 411.4 (+11.0), shank 415.9 (+5.0)
+  fitted (proportions 1.000, age 0.534, height parameter from the surface solve):
+            upper arm 330.2 (+3.8) PASS, forearm 251.5 (-10.0) PASS, thigh 396.7 (-3.7) PASS,
+            shank 409.0 (-1.9) PASS. Sum of squared residuals 557.0 -> 131.5.
+Proportions sits at its upper bound, so the fit is at the edge of the phenotype space. The visual
+cost is a lankier figure with a relatively smaller head; docs/rebuild/renders/fit_before_after_320.png
+is the before and after at 320 px, same camera.
+
+THE HUMERUS IS NOT SHORT, THE SHOULDER JOINT IS LOW. Measured on the chain: shoulder01 -> upperarm01
+78.7 mm, upperarm01 -> upperarm02 73.1, upperarm02 -> lowerarm01 184.9, lowerarm01 -> lowerarm02
+118.0, lowerarm02 -> wrist 124.5. So the humerus (glenohumeral centre to elbow) is 258.0 mm against
+the 320 mm Drillis figure, while the acromion-side measure shoulder01 -> elbow is 336.7 against the
+ANSUR 326.4. Both numbers are right; the difference is that the glenohumeral centre sits 78.7 mm from
+shoulder01 where the anatomical offset is roughly 30 to 40 mm. The phenotype cannot close it: sweeping
+proportions from 0 to 1 moves the humerus by -12.7 mm. It is a joint-centre placement problem, which
+is what the skeleton contract re-proportions, not a limb-length problem.
+
+VERIFICATION OF THE FITTED BODY. Rest skinning error 0.0001 mm; rigid-rotation ratio 0.999 elbow
+120 deg (752.4 mm at 435 mm), 0.999 shoulder 90 deg (913.9 mm at 647 mm), 1.000 finger 60 deg,
+0.997 knee 100 deg; edge lengths median 6.62, p99 40.4 to 40.9, max 62 to 65 mm.
