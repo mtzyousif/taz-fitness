@@ -18,6 +18,7 @@ SHOULDER_DROP = 0.032        # metres the acromion and clavicle line come down
 SHOULDER_SIGMA = 0.035
 ARM_EDIT = True
 HAND_EDIT = True
+PARENT_FIX = True          # every finger's MCP hangs off the wrist, not off the previous finger's metacarpal
 HAND_SCALE = 0.93806          # hand length 200.2 -> 187.8 mm along the hand own axis
 ARM_GROW = 0.035            # metres added to the upper arm only
 ELBOW_BLEND = True          # smooth two-bone blend across the elbow crease
@@ -188,6 +189,18 @@ labels = list(m.bone_labels)
 parents = list(m.bone_parents) if hasattr(m, "bone_parents") else None
 if parents is None:
     parents = [int(p) for p in m.bone_parents]
+if PARENT_FIX:
+    _fix = 0
+    for side in (".L", ".R"):
+        for X in (2, 3, 4, 5):
+            b = "finger%d-1%s" % (X, side)
+            if b in labels and "wrist" + side in labels:
+                j = labels.index(b); wj = labels.index("wrist" + side)
+                if parents[j] != wj:
+                    print("parent fix: %s was a child of %s, now a child of wrist%s" % (b, labels[parents[j]], side))
+                    parents[j] = wj; _fix += 1
+    print("parent fix applied to %d bones" % _fix)
+
 W0 = m.dense_vertex_bone_weights.detach().numpy().reshape(-1, len(labels)).astype(np.float64)
 SRC = np.array([k[0] for k in sorted(key, key=lambda k: key[k])]) if 'key' in dir() else None
 
