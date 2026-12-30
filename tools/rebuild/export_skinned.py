@@ -15,7 +15,9 @@ TORSO_DEPTH = 0.12                   # extra depth at the waist, Gaussian in hei
 TORSO_WAIST_Z = 1.025
 SHOULDER_EDIT = True
 SHOULDER_DROP = 0.032        # metres the acromion and clavicle line come down
-SHOULDER_SIGMA = 0.035       # metres; the falloff, chosen so the glenohumeral centre barely moves
+SHOULDER_SIGMA = 0.035
+ARM_EDIT = True
+ARM_STRETCH = 1.1213        # acromion->radiale 291.1 -> 326.4, the 35.3 mm the arm is short       # metres; the falloff, chosen so the glenohumeral centre barely moves
 HEIGHT_PARAM = 0.5577          # solved by bisection in final.py for the male phenotype below
 
 m = anny.Anny(topology="makehuman")
@@ -37,6 +39,27 @@ _HEADMASK = np.array([_L[b] in ("head", "eye.L", "eye.R") for b in _dom])
 _TORSO = np.array([(_L[b].startswith("spine") or _L[b].startswith("pelvis")) for b in _dom])
 _SPINE = np.array([_L[b].startswith("spine") for b in _dom])
 _GIRDLE = np.array([(_L[b].startswith(("clavicle", "shoulder"))) for b in _dom])
+def _arm_stretched(V, H):
+    """Stretch the arm along its own axis from the acromion to the wrist. The hand translates rigidly."""
+    V = V.copy(); H = H.copy()
+    for side, sgn in ((".L", 1.0), (".R", -1.0)):
+        A = H[_L.index("shoulder01" + side)] + np.array([0.085 * sgn, 0.0, 0.010])
+        W = H[_L.index("wrist" + side)].copy()
+        ax = (W - A) / np.linalg.norm(W - A)
+        armb = [b + side for b in ("upperarm01", "upperarm02", "lowerarm01", "lowerarm02")]
+        handb = [b for b in _L if b.endswith(side) and (b.startswith(("finger", "metacarpal")) or b.startswith("wrist"))]
+        vs = np.array([(_L[b] in armb) for b in _dom]); hs = np.array([(_L[b] in handb) for b in _dom])
+        proj = (V[vs] - A) @ ax
+        V[vs] += np.outer((ARM_STRETCH - 1.0) * proj, ax)
+        V[hs] += (ARM_STRETCH - 1.0) * np.linalg.norm(W - A) * ax
+        for b in armb:
+            i = _L.index(b)
+            H[i] += (ARM_STRETCH - 1.0) * float((H[i] - A) @ ax) * ax
+        for b in handb:
+            i = _L.index(b)
+            H[i] += (ARM_STRETCH - 1.0) * np.linalg.norm(W - A) * ax
+    return V, H
+
 def _shoulder_dropped(V, H):
     """Lower the acromion and clavicle line, leaving the glenohumeral centre and the deltoid origin."""
     V = V.copy()
@@ -98,6 +121,12 @@ if SHOULDER_EDIT:
     print("shoulder edit applied: drop %.0f mm, sigma %.0f mm" % (SHOULDER_DROP * 1000, SHOULDER_SIGMA * 1000))
 if TORSO_EDIT:
     V0 = _torso_scaled(V0)
+if ARM_EDIT:
+    _H = out["bone_poses"].detach().numpy().reshape(-1, 4, 4).copy()
+    V0, _Hn = _arm_stretched(V0, _H[:, :3, 3].astype(np.float64))
+    _H[:, :3, 3] = _Hn
+    out = dict(out); out["bone_poses"] = torch.from_numpy(_H)
+    print("arm edit applied: stretch %.4f along the acromion-to-wrist axis" % ARM_STRETCH)
     print("torso edit applied: lateral %.2f, waist depth +%.0f per cent" % (TORSO_X, TORSO_DEPTH * 100))
 F0 = m.faces.numpy().astype(np.int64)
 UVT = m.texture_coordinates.numpy().astype(np.float64)

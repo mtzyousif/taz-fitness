@@ -163,3 +163,25 @@ measuring the exported acromion rather than trusting the print that said the edi
 The ruler's own acromion row still reads 1464.4 and biacromial 196.1 on this file because its rule
 anchors to the shoulder joint, which by design has not moved; the vertex the tightened rule reads is
 the 1410.5 above.
+
+## Round 6: the arm lengthened 35 mm, and the elbow crease measured either side
+
+ARM_EDIT in export_skinned.py stretches the arm 12.13 per cent along its own axis from the acromion to
+the wrist. The hand translates rigidly and does not scale: hand length wrist to fingertip 198.3 mm
+before, 195.2 after (the 3 mm is the wrist-adjacent forearm vertices moving, not the hand scaling).
+Fingertip x 550.4 -> 585.3, i.e. 34.9 mm of arm.
+  acromion to radiale, joint-relative bands: 273.6 -> 313.8 mm
+  with fixed height bands (1390-1450 / 1170-1210): 291.1 -> 326.0 mm
+The endpoint definition still moves this figure by 12 to 15 mm, so the arm is at target on one band
+choice and 13 mm short on another; the bands have to be pinned before the row is graded.
+
+VERIFY AFTER: rest error 0.0001 mm; rigid-rotation ratios 0.998 to 1.000; edge lengths median 6.53,
+p99 42.7 to 43.1 (up from 41.4 to 42.2 because arm edges are now 12 per cent longer), max 65.9 to 70.2.
+
+ELBOW CREASE, first face that inverts, driven 0 to 145 degrees (tools/rebuild/elbow_crease.py):
+  axis x: 40 deg before the stretch, 45 deg after
+  axis y: 60 deg before, 60 deg after
+  axis z: 65 deg before, 70 deg after
+So the stretch did not worsen the crease - it moved it 5 degrees later on two axes. But the elbow folds
+at 40 to 70 degrees on this base against a 144.6 degree range, which is a deformation limit of the
+generated mesh that no amount of stretching fixes, and the gate will fail the elbow on range.
