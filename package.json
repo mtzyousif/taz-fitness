@@ -27,7 +27,11 @@
     "build:equipment": "node --experimental-loader ./tools/json-module-loader.mjs tools/build-equipment.mjs",
     "check:log-entry": "node tools/log-entry-check.mjs",
     "check:weights": "python3 tools/build-exercise-weights.py --check",
-    "weights:emit": "python3 tools/build-exercise-weights.py"
+    "weights:emit": "python3 tools/build-exercise-weights.py",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "verify": "tsx tools/verify-coach.ts",
+    "verify:all": "npm run typecheck && npm test && npm run verify",
+    "note:python3": "echo \"The table checks (tables:check, plan:check) run python3 and live on the branch that carries them; verify:all itself needs only node.\""
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -49,6 +53,7 @@
     "postcss": "8.5.35",
     "puppeteer-core": "^26.3.0",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
     "tw-animate-css": "1.3.3",
     "typescript": "5.9.3"
   },

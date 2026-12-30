@@ -4,6 +4,11 @@ import type { MuscleLayer } from "./muscles"
 import { isBodyShape, type BodyShape } from "./shape"
 import type { BodyBasics, LoadInput, Screening, Sex } from "./load"
 import { clampGoal, type DailyGoal } from "./goals"
+import {
+  defaultSetup, needsEquipmentReview, owns, sanitizeEquipmentItems, sanitizeSetup,
+  type EquipmentId, type EquipmentSetup, type UnitSystem,
+} from "./equipment"
+import { equipmentNeedsFor, missingEquipmentFor } from "./exercise-equipment"
 
 export const APP_NAME = "Taz Fitness"
 
@@ -64,8 +69,16 @@ export interface Profile {
   onboarded: boolean
   injuries: Injury[]
   equipment: EquipMode
-  /** equipment items the user actually has; "home" plus this drives exercise selection */
-  equipmentItems?: string[]
+  /**
+   * The canonical equipment the user actually ticked, one identity per machine and per cable
+   * station. This - not the home/gym mode - decides what the plan and the library may prescribe.
+   * Picking "gym" grants nothing: a gym is not a claim about which machines are in it.
+   */
+  equipmentItems?: EquipmentId[]
+  /** the unit their gym reads, the pulley ratio of each cable, and the weight of their own bar */
+  equipmentSetup?: EquipmentSetup
+  /** true when a saved profile used the old catch-all "machine" item and the user must confirm */
+  equipmentReviewNeeded?: boolean
   /** interview answers; absent until the plan interview has been run */
   answers?: PlanAnswers
   /** body weight in kg. Derived from the latest entry in `weights`; when there are no
@@ -114,11 +127,15 @@ export interface WorkoutLogEntry {
   /** estimated energy for this entry, kcal */
   energy: number
   /**
-   * The weight actually used, kg. Optional on purpose: every entry written before the loop
-   * existed has none, and a bodyweight movement never has one. The closed loop
-   * (lib/coach/progression.ts) reads it and says "no weight recorded" rather than guessing.
+   * The load actually lifted, stored once in kilograms whatever unit the user typed it in. Absent
+   * for a movement that carries no kilograms (body weight, a band, a bike). Without this the
+   * coach's "add load at the top of the rep range" rule had nowhere to read from or write to.
    */
-  loadKg?: number
+  weightKg?: number
+  /** the number the user typed, kept so the log reads back the way their gym does */
+  weightEntered?: number
+  /** which unit `weightEntered` is in; the stored load never changes when the display does */
+  weightUnit?: UnitSystem
 }
 
 export interface Progress {
@@ -705,11 +722,40 @@ export function difficultyLabel(d: Difficulty, dict: Dict): string {
   return d === "beginner" ? dict.diffBeginner : d === "intermediate" ? dict.diffIntermediate : dict.diffAdvanced
 }
 
-// exercises available for an equipment mode. A gym has body weight and bands too, so "gym"
-// shows the whole library; "home" shows what needs nothing beyond a home.
-export function exercisesForMode(mode: EquipMode): Exercise[] {
-  if (mode === "gym") return EXERCISES
-  return EXERCISES.filter((e) => e.equipment === "both" || e.equipment === "home")
+// ---------- what the user's own equipment can actually do ----------
+
+/** The canonical items this profile owns, already migrated from the old seven-item names. */
+export function ownedEquipment(p: Profile): EquipmentId[] {
+  return sanitizeEquipmentItems(p.equipmentItems ?? [])
+}
+
+/** The unit the user's gym reads. */
+export function unitSystemFor(p: Profile): UnitSystem {
+  return p.equipmentSetup?.unitSystem ?? "metric"
+}
+
+/** The setup, filled in with the defaults for anything a saved profile predates. */
+export function setupFor(p: Profile): EquipmentSetup {
+  return sanitizeSetup(p.equipmentSetup ?? defaultSetup())
+}
+
+/** Can this movement be done with these items? Body weight is always available. */
+export function canDo(e: Exercise, items: readonly EquipmentId[]): boolean {
+  return owns(items, equipmentNeedsFor(e.id))
+}
+
+/**
+ * The library for a set of owned items. This is the fix for a home user who ticked only a band and
+ * was still shown barbell and machine work: an exercise is listed when its own requirements are
+ * met, not when a coarse home/gym mode happens to match.
+ */
+export function exercisesForEquipment(items: readonly EquipmentId[]): Exercise[] {
+  return EXERCISES.filter((e) => canDo(e, items))
+}
+
+/** What is missing before this movement can be done. Empty for a movement the user can do. */
+export function missingEquipment(e: Exercise, items: readonly EquipmentId[]): EquipmentId[] {
+  return missingEquipmentFor(e.id, items)
 }
 
 // ---------- plan generation (deterministic, equipment + injury aware) ----------
@@ -795,13 +841,16 @@ export interface Adaptation {
 export function adaptationFor(
   e: Exercise,
   p: Profile,
-  pool: Exercise[] = exercisesForMode(p.equipment),
+  pool: Exercise[] = exercisesForEquipment(ownedEquipment(p)),
 ): Adaptation {
   const injuries = injuryMap(p)
   const regions = e.regions.filter((r) => injuries.has(r))
   if (!conflicts(e, injuries)) return { clicked: e, shown: e, adapted: false, conflicted: false, regions: [] }
+  // The swap has to be something the person can actually do with the kit they ticked: the old
+  // "both or the profile's one of seven" test was the model the equipment branch replaced.
+  const kit = ownedEquipment(p)
   const usable = (x: Exercise | undefined): x is Exercise =>
-    Boolean(x) && x!.id !== e.id && (x!.equipment === "both" || x!.equipment === p.equipment) && !conflicts(x!, injuries)
+    Boolean(x) && x!.id !== e.id && canDo(x!, kit) && !conflicts(x!, injuries)
   // 1. the movement's own declared swap, when it is usable and stays in the same region
   const declared = e.swapFor ? getExercise(e.swapFor) : undefined
   if (declared && usable(declared) && primaryRegion(declared) === primaryRegion(e)) {
@@ -818,7 +867,7 @@ export function adaptationFor(
 export function adaptExercise(
   e: Exercise,
   p: Profile,
-  pool: Exercise[] = exercisesForMode(p.equipment),
+  pool: Exercise[] = exercisesForEquipment(ownedEquipment(p)),
 ): { exercise: Exercise; adapted: boolean } {
   const a = adaptationFor(e, p, pool)
   return { exercise: a.shown, adapted: a.adapted }
@@ -867,12 +916,13 @@ export function safePool(p: Profile): Exercise[] {
     seen.add(e.id)
     out.push(e)
   }
-  for (const e of exercisesForMode(p.equipment)) {
+  const items = ownedEquipment(p)
+  for (const e of exercisesForEquipment(items)) {
     if (!allowed.has(e.difficulty)) continue
     if (!conflicts(e, injuries)) { push(e); continue }
     const alt = e.swapFor ? getExercise(e.swapFor) : undefined
     if (!alt) continue
-    const altUsable = alt.equipment === "both" || alt.equipment === p.equipment
+    const altUsable = canDo(alt, items)
     if (altUsable && allowed.has(alt.difficulty) && !conflicts(alt, injuries)) push(alt)
   }
   return out
@@ -891,9 +941,8 @@ export function buildWeekPlan(p: Profile): DayPlan[] {
     p.level === "beginner" ? 3 : p.level === "intermediate" ? 4 : 5,
     Math.max(pool.length, 1),
   )
-  const cardioId = p.equipment === "gym" ? "burpee" : "jumpingjack"
-  const cardio = p.plan?.cardio ? getExercise(cardioId) : undefined
-  const cardioUsable = cardio && (cardio.equipment === "both" || cardio.equipment === p.equipment)
+  // both cardio finishers need nothing at all, so the mode no longer decides which one appears
+  const cardio = p.plan?.cardio ? getExercise("burpee") : undefined
 
   const days: DayPlan[] = []
   let cursor = 0
@@ -906,7 +955,7 @@ export function buildWeekPlan(p: Profile): DayPlan[] {
       cursor++
       if (!ids.includes(next.id)) ids.push(next.id)
     }
-    if (cardioUsable && !ids.includes(cardio.id)) ids.push(cardio.id)
+    if (cardio && !ids.includes(cardio.id)) ids.push(cardio.id)
     days.push({ rest: false, exerciseIds: ids })
   }
   return days
@@ -1010,12 +1059,23 @@ export function estimateEnergyKcal(e: Exercise, sets: number, reps: number, weig
 }
 
 // ---------- 1RM (Epley) ----------
+/**
+ * Epley's estimate, in kilograms, to one decimal.
+ *
+ * Two limits the app used to miss: it accepted 1-30 reps, where the estimate drifts far enough to
+ * mislead, and it rounded to a whole kilogram, which is not a load any bar can be set to. The
+ * estimate stays unrounded here; `loadableEstimate` in the same module turns it into something the
+ * user's own equipment can actually be loaded to.
+ */
 export function estimate1rm(weight: number, reps: number): number {
   const w = clampNum(weight, 0, 1000, 0)
-  const r = clampNum(reps, 1, 30, 1)
+  const r = clampNum(reps, 1, 10, 1)
   if (w <= 0) return 0
-  return Math.round(w * (1 + r / 30))
+  return Math.round(w * (1 + r / 30) * 10) / 10
 }
+
+/** The highest number of reps an Epley estimate is offered for. Past ten it is not a 1RM. */
+export const ONERM_MAX_REPS = 10
 
 // ---------- solo challenges ----------
 /** What counts toward a challenge. Solo only: nobody else is credited. */
@@ -1279,8 +1339,12 @@ export function sanitizeProfile(blob: unknown): Profile {
     weights.push({ id, at: clampNum(o.at, 0, 4e12, Date.now()), kg: clampNum(o.kg, 25, 350, 70) })
   }
   weights.sort((x, y) => x.at - y.at)
-  const itemsRaw = Array.isArray(b.equipmentItems) ? b.equipmentItems : []
-  const equipmentItems = itemsRaw.filter((x): x is string => typeof x === "string").slice(0, 8)
+  // A saved profile may carry the old seven-item names. They are migrated to canonical items;
+  // the old catch-all "machine" cannot be resolved to real machines, so it flags a review instead
+  // of granting twelve machines the user may not have.
+  const equipmentItems = sanitizeEquipmentItems(b.equipmentItems)
+  const equipmentSetup = sanitizeSetup(b.equipmentSetup)
+  const equipmentReviewNeeded = b.equipmentReviewNeeded === true || needsEquipmentReview(b.equipmentItems)
   return {
     onboarded: b.onboarded === true,
     injuries,
@@ -1299,6 +1363,8 @@ export function sanitizeProfile(blob: unknown): Profile {
       cardio: planRaw.cardio === true,
     },
     equipmentItems,
+    equipmentSetup,
+    equipmentReviewNeeded,
     answers,
     createdAt: clampNum(b.createdAt, 0, 1e15, 0),
   }
@@ -1412,11 +1478,20 @@ export function sanitizeProgress(blob: unknown): Progress {
     seen.add(id)
     const exerciseId = cleanStr(o.exerciseId, 32)
     if (!EXERCISE_ID_SET.has(exerciseId)) continue
-    // A stored weight is kept only when it is a real number inside the range a person can
-    // lift; anything else is dropped rather than clamped, so a corrupt value cannot become a
-    // suggestion the user then tries to lift. Absent stays absent: old entries are valid.
-    const loadRaw = typeof o.loadKg === "number" && Number.isFinite(o.loadKg) ? o.loadKg : 0
-    const loadKg = loadRaw >= 0.5 && loadRaw <= 500 ? Math.round(loadRaw * 2) / 2 : undefined
+    // a load is stored once in kilograms; the unit the user typed it in rides along for display
+    const rawKg = typeof o.weightKg === "number" ? o.weightKg : Number(o.weightKg)
+    // two decimals of a kilogram is finer than any plate; keeping the raw float would let a
+    // converted pound value drift into the log
+    const weightKg = Number.isFinite(rawKg) && rawKg > 0
+      ? Math.round(clampNum(rawKg, 0, 1000, 0) * 100) / 100
+      : undefined
+    const rawEntered = typeof o.weightEntered === "number" ? o.weightEntered : Number(o.weightEntered)
+    const weightEntered = weightKg !== undefined && Number.isFinite(rawEntered) && rawEntered > 0
+      ? clampNum(rawEntered, 0, 2200, 0)
+      : undefined
+    const weightUnit: UnitSystem | undefined = weightKg !== undefined
+      ? (o.weightUnit === "imperial" ? "imperial" : "metric")
+      : undefined
     logs.push({
       id,
       at: clampNum(o.at, 0, 1e15, Date.now()),
@@ -1425,7 +1500,9 @@ export function sanitizeProgress(blob: unknown): Progress {
       reps: clampNum(o.reps, 0, 5000, 0),
       unit: o.unit === "seconds" ? "seconds" : "reps",
       energy: clampNum(o.energy, 0, 5000, 0),
-      ...(loadKg === undefined ? {} : { loadKg }),
+      weightKg,
+      weightEntered,
+      weightUnit,
     })
   }
   logs.sort((a, b2) => a.at - b2.at)

@@ -2,7 +2,9 @@
 
 import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
-import { exName, loadInputFrom, weeksTraining } from "@/lib/taz/data"
+import { exName, loadInputFrom, ownedEquipment, weeksTraining } from "@/lib/taz/data"
+import { owns } from "@/lib/taz/equipment"
+import { equipmentNeedsFor } from "@/lib/taz/exercise-equipment"
 import { exercisesForProfile } from "@/lib/coach/engine"
 import { equipmentFor } from "@/lib/coach/progression"
 import { personalizedNumberAllowed } from "@/lib/coach/starting-load"
@@ -55,8 +57,7 @@ export function LoadTool() {
   const row = useMemo(() => knowledge.exercises.find((k) => k.id === exId), [knowledge, exId])
   const equipmentOwned = useMemo(() => {
     if (!row) return false
-    const kit = equipmentFor(profile.equipment, profile.equipmentItems ?? [])
-    return row.needs.every((n) => n === "bodyweight" || kit.includes(n))
+    return owns(ownedEquipment(profile), equipmentNeedsFor(exId))
   }, [row, profile])
   const planSets = selected ? setsFor(selected) : undefined
   const planReps = selected ? repsFor(selected) : undefined

@@ -20,7 +20,8 @@ const DEMO_PROFILE: Profile = {
   goal: "strength",
   targetDate: dayOffsetKey(56),
   plan: { setDelta: 0, cardio: false },
-  equipmentItems: ["bodyweight", "band", "dumbbell", "barbell", "bench"],
+  equipmentItems: ["band", "band_anchor", "dumbbells_fixed", "bench_flat"],
+  equipmentSetup: { unitSystem: "metric", cableRatio: { cable_high: 2, cable_low: 2, cable_functional: 2 }, barWeightKg: 5 },
   answers: { goal: "strength", daysPerWeek: 4, sessionMinutes: 50, experience: "intermediate", sleepHours: 7.5, activity: "moderate", diet: "none" },
   createdAt: 1766000000000,
 }
@@ -29,11 +30,14 @@ const DEMO_PROFILE: Profile = {
 const DEMO_LOGS = [1, 2, 4, 5].map((daysAgo) => ({
   id: `demo-${daysAgo}`,
   at: Date.now() - daysAgo * 86400000,
-  exerciseId: "squat",
+  exerciseId: "dbcurl",
   sets: 3,
   reps: 12,
   unit: "reps" as const,
   energy: 34,
+  weightKg: 10,
+  weightEntered: 10,
+  weightUnit: "metric" as const,
 }))
 
 const DEMO_PROGRESS: Partial<Progress> = {

@@ -3,34 +3,48 @@
 import React, { useMemo, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
-  exName, regionLabel, difficultyLabel, exercisesForMode, adaptExercise, bodyViewFor,
-  type Exercise, type EquipMode, type RegionId,
+  exName, regionLabel, difficultyLabel, exercisesForEquipment, missingEquipment, adaptExercise, bodyViewFor,
+  EXERCISES, type Exercise, type RegionId,
 } from "@/lib/taz/data"
+import { equipmentLabel } from "@/lib/taz/equipment"
+import { equipFor } from "@/lib/taz/equipment-strings"
 import { extrasFor } from "@/lib/taz/i18n"
 import { uiFor } from "@/lib/taz/strings"
 import { BodyFigure } from "@/components/taz/body-figure"
 import { ExerciseViewer } from "@/components/taz/exercise-viewer"
-import { Card, Pill, Segmented, SectionTitle, cx } from "@/components/taz/ui"
-import { IconChevronRight, IconCheckCircle, IconBolt, IconFlame } from "@/components/taz/icons"
+import { EquipmentPicker } from "@/components/taz/equipment-picker"
+import { Button, Card, Pill, Segmented, SectionTitle, cx } from "@/components/taz/ui"
+import { Sheet } from "@/components/taz/feedback"
+import { IconChevronRight, IconCheckCircle, IconBolt, IconFlame, IconLock } from "@/components/taz/icons"
 
 const REGION_FILTERS: Array<RegionId | "all"> = ["all", "chest", "back", "arms", "core", "quads", "hamstrings", "glutes"]
 
+type Scope = "mine" | "all"
+
 export function WorkoutsScreen() {
-  const { dict, lang, profile, isCompletedToday, planToday, setsFor, repsFor, unitFor, isFinisher } = useTaz()
+  const {
+    dict, lang, profile, equipmentItems, equipmentSetup, updateEquipment,
+    isCompletedToday, planToday, setsFor, repsFor, unitFor, isFinisher,
+  } = useTaz()
   const ex = extrasFor(lang)
   const ui = uiFor(lang)
-  const [mode, setMode] = useState<EquipMode>(profile.equipment)
+  const eq = equipFor(lang)
+  const [scope, setScope] = useState<Scope>("mine")
   const [region, setRegion] = useState<RegionId | "all">("all")
   const [selected, setSelected] = useState<Exercise | null>(null)
   const [open, setOpen] = useState(false)
+  const [editKit, setEditKit] = useState(false)
 
   const today = planToday.exercises
 
+  // "My equipment" is the default list and it is filtered by what the user ticked - a home user
+  // with only a band no longer sees barbell and machine work. "All exercises" still lets them
+  // browse, and marks what they would need for the rest.
   const list = useMemo(() => {
-    const pool = exercisesForMode(mode)
+    const pool = scope === "mine" ? exercisesForEquipment(equipmentItems) : EXERCISES
     const filtered = region === "all" ? pool : pool.filter((e) => e.regions.includes(region))
     return filtered.filter((e, i, arr) => arr.findIndex((x) => x.id === e.id) === i)
-  }, [mode, region])
+  }, [scope, region, equipmentItems])
 
   const openEx = (e: Exercise) => { setSelected(e); setOpen(true) }
 
@@ -42,9 +56,18 @@ export function WorkoutsScreen() {
       </header>
 
       <div className="mb-4">
-        <Segmented value={mode} onChange={(v) => setMode(v as EquipMode)}
-          options={[{ id: "home", label: dict.wHomeMode }, { id: "gym", label: dict.wGymMode }]} />
+        <Segmented value={scope} onChange={(v) => setScope(v as Scope)}
+          options={[{ id: "mine", label: eq.myKit }, { id: "all", label: eq.allExercises }]} />
       </div>
+
+      {profile.equipmentReviewNeeded && (
+        <Card gold className="p-4 mb-4">
+          <p className="text-sm font-semibold">{eq.reviewNeeded}</p>
+          <div className="mt-3">
+            <Button onClick={() => setEditKit(true)}><IconBolt width={16} height={16} /> {eq.review}</Button>
+          </div>
+        </Card>
+      )}
 
       {today.length > 0 && (
         <section className="mb-5">
@@ -86,7 +109,7 @@ export function WorkoutsScreen() {
         ))}
       </div>
 
-      <SectionTitle>{ex.library} <span className="text-muted-foreground font-medium">({list.length})</span></SectionTitle>
+      <SectionTitle>{scope === "mine" ? eq.myKit : eq.allExercises} <span className="text-muted-foreground font-medium">({list.length})</span></SectionTitle>
       <div className="grid grid-cols-2 gap-3">
         {list.map((e) => (
           <ExerciseCard key={e.id} exercise={e} onClick={() => openEx(e)} done={isCompletedToday(e.id)} />
@@ -94,6 +117,14 @@ export function WorkoutsScreen() {
       </div>
 
       <ExerciseViewer exercise={selected} open={open} onClose={() => setOpen(false)} />
+
+      <Sheet open={editKit} onClose={() => setEditKit(false)} title={eq.pickTitle}>
+        <div className="px-4 pb-10 pt-2">
+          <p className="mb-3 text-xs text-muted-foreground text-pretty">{eq.pickBody}</p>
+          <EquipmentPicker items={equipmentItems} setup={equipmentSetup}
+            onChange={(next, nextSetup) => updateEquipment(next, nextSetup)} />
+        </div>
+      </Sheet>
     </div>
   )
 }
@@ -101,8 +132,10 @@ export function WorkoutsScreen() {
 function ExerciseCard({ exercise, onClick, done }: {
   exercise: Exercise; onClick: () => void; done: boolean
 }) {
-  const { dict, lang, profile } = useTaz()
+  const { dict, lang, profile, equipmentItems } = useTaz()
+  const eq = equipFor(lang)
   const adapted = adaptExercise(exercise, profile).adapted
+  const missing = missingEquipment(exercise, equipmentItems)
   return (
     <button onClick={onClick} className="tz-press text-left">
       <Card className="overflow-hidden h-full">
@@ -113,6 +146,11 @@ function ExerciseCard({ exercise, onClick, done }: {
         </div>
         <div className="p-3">
           <p className="font-semibold text-sm tz-clamp-1">{exName(exercise, lang)}</p>
+          {missing.length > 0 ? (
+            <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
+              <IconLock width={10} height={10} /> {eq.needs}: {missing.map((m) => equipmentLabel(m, lang)).join(", ")}
+            </p>
+          ) : null}
           <div className="mt-1 flex items-center justify-between">
             <span className="text-[11px] text-muted-foreground">{difficultyLabel(exercise.difficulty, dict)}</span>
             <IconChevronRight width={15} height={15} className="text-muted-foreground" />

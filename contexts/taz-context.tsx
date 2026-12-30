@@ -21,6 +21,7 @@ import {
   KEY_PROFILE, KEY_SETTINGS, KEY_PROGRESS, KEY_COACH, KEY_CHALLENGES, KEY_ONERM,
   todayKey, planSets, planReps, estimateEnergyKcal, estimate1rm, computeStreak,
   WEIGHT_CAP,
+  ownedEquipment, setupFor, unitSystemFor,
   uid, cleanStr, clampNum, regionLabel, creditMatches, challengeCredit, challengeActive,
   challengeGoal, challengeDays,
   earnedBadgeIds,
@@ -35,6 +36,11 @@ import type { Program } from "@/lib/coach/engine"
 import { uiFor } from "@/lib/taz/strings"
 import { oneRmFromSet } from "@/lib/taz/load"
 import { energyTodayOf } from "@/lib/taz/goals"
+import {
+  formatLoad, roundToStep, sanitizeEquipmentItems, sanitizeSetup, toKg,
+  type EquipmentId, type EquipmentSetup, type UnitSystem,
+} from "@/lib/taz/equipment"
+import { loadModelFor } from "@/lib/taz/exercise-equipment"
 import { LANG_KEY, type StorageAdapter } from "@/lib/taz/storage"
 
 /**
@@ -149,6 +155,11 @@ interface TazContextValue {
   updateProfile: (patch: Partial<Profile>) => void
   resetOnboarding: () => void
   hasPlan: boolean
+  // equipment: the canonical items the user ticked, the unit their gym reads, and the editor
+  equipmentItems: EquipmentId[]
+  equipmentSetup: EquipmentSetup
+  unitSystem: UnitSystem
+  updateEquipment: (items: EquipmentId[], setup: EquipmentSetup) => void
   // plan
   planToday: { rest: boolean; exercises: Exercise[] }
   program: Program | null
@@ -162,7 +173,10 @@ interface TazContextValue {
   progress: Progress
   /** consecutive days followed (trained, or rested as prescribed) */
   streak: number
-  logExercise: (ex: Exercise, sets: number, reps: number, loadKg?: number) => boolean
+  /** the load is the number the user typed, in the unit they read; it is stored once in kg */
+  logExercise: (ex: Exercise, sets: number, reps: number, load?: { kg: number; entered: number; unit: UnitSystem }) => boolean
+  /** the last logged load for a movement, or null when it has never carried one */
+  lastLoadFor: (exerciseId: string) => { kg: number; entered: number; unit: UnitSystem } | null
   isCompletedToday: (id: string) => boolean
   doneToday: number
   // 1RM
@@ -495,7 +509,7 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
    * Log a completed exercise. Idempotent: the same exercise cannot be logged twice in the
    * same local day, so taps and reloads cannot inflate reps or energy.
    */
-  const logExercise = (ex: Exercise, sets: number, reps: number, loadKg?: number): boolean => {
+  const logExercise = (ex: Exercise, sets: number, reps: number, load?: { kg: number; entered: number; unit: UnitSystem }): boolean => {
     const tk = todayKey()
     const pr = progressRef.current
     const alreadyToday = pr.completedDate === tk && pr.completedToday.includes(ex.id)
@@ -519,14 +533,15 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
       next.lastWorkoutDate = tk
       next.totalWorkouts = next.totalWorkouts + 1
     }
-    // The weight is part of the record now, because the next session reads it. A value outside
-    // what a person can lift is dropped, not clamped: a corrupt number must not become advice.
-    const load = typeof loadKg === "number" && Number.isFinite(loadKg) && loadKg > 0 && loadKg <= 500
-      ? Math.round(loadKg * 2) / 2
-      : undefined
+    // The lifted weight is stored with the set. Without it the coach's second progression step -
+    // "add the smallest load you can" once the top of the rep range is reached - had nowhere to
+    // read the last load from and nowhere to write the next one.
+    const weightKg = load && load.kg > 0 ? Math.round(clampNum(load.kg, 0, 1000, 0) * 100) / 100 : undefined
     const entry = {
       id: uid(), at: Date.now(), exerciseId: ex.id, sets: s, reps: r, unit: ex.unit, energy,
-      ...(load === undefined ? {} : { loadKg: load }),
+      weightKg,
+      weightEntered: weightKg !== undefined ? Math.round(clampNum(load?.entered ?? 0, 0, 2200, 0) * 10) / 10 : undefined,
+      weightUnit: weightKg !== undefined ? (load?.unit ?? "metric") : undefined,
     }
     next.logs = [...next.logs, entry].slice(-60)
     next.streak = computeStreak(profileRef.current, next.logs)
@@ -577,10 +592,10 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   }
 
   const addOneRm = (exerciseId: string, weight: number, reps: number): number => {
-    // Inside the 3 to 8 rep calibration window the estimate averages the two published
-    // equations (TRAINING-LOAD-SPEC §2.3); outside it, the single Epley estimate the app has
-    // always used, so an old record keeps its meaning.
-    const value = oneRmFromSet(weight, reps) ?? estimate1rm(weight, reps)
+    // an estimate that cannot be loaded is a wrong answer even when the arithmetic is right, so it
+    // is rounded to the smallest step of the equipment the movement is actually done on
+    const model = loadModelFor(exerciseId)
+    const value = roundToStep(estimate1rm(weight, reps), model, unitSystemFor(profileRef.current))
     const rec: OneRmRecord = { id: uid(), exerciseId, value, at: Date.now() }
     const next = [...oneRmRef.current, rec].slice(-40)
     setOneRm(next)
@@ -621,12 +636,36 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
     [progress, streak, challenges, hasPlan],
   )
 
+  const equipmentItems = useMemo(() => ownedEquipment(profile), [profile])
+  const equipmentSetup = useMemo(() => setupFor(profile), [profile])
+  const updateEquipment = (items: EquipmentId[], setup: EquipmentSetup) => {
+    const next = {
+      ...profileRef.current,
+      equipmentItems: sanitizeEquipmentItems(items),
+      equipmentSetup: sanitizeSetup(setup),
+      equipmentReviewNeeded: false,
+    }
+    setProfile(next)
+    saveProfile(next, true)
+  }
+
+  const lastLoadFor = (exerciseId: string) => {
+    const logs = progressRef.current.logs
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const l = logs[i]
+      if (l.exerciseId !== exerciseId || !l.weightKg) continue
+      return { kg: l.weightKg, entered: l.weightEntered ?? l.weightKg, unit: l.weightUnit ?? "metric" }
+    }
+    return null
+  }
+
   const value: TazContextValue = {
     mode, ready, bootError, retryBoot, storageTrouble, dict, lang: settings.lang, dir, setLang,
     profile, completeOnboarding, updateProfile, resetOnboarding, hasPlan,
+    equipmentItems, equipmentSetup, unitSystem: equipmentSetup.unitSystem, updateEquipment,
     planToday, program, knowledge, saveAnswers, setsFor, repsFor, unitFor, isFinisher,
-    progress, streak, logExercise, isCompletedToday, doneToday,
-    oneRm, addOneRm, addWeight, energyToday,
+  progress, streak, logExercise, lastLoadFor, isCompletedToday, doneToday,
+  oneRm, addOneRm, addWeight, energyToday,
     assistant, adjustPlan, addInjury, setInjurySeverity, removeInjury,
     challenges, joinTemplate, leaveChallenge, createChallenge,
     earnedBadges,

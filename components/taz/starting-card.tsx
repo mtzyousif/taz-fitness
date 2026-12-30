@@ -3,6 +3,7 @@
 import React, { useMemo } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import { blockedJointsFrom, equipmentFor } from "@/lib/coach/progression"
+import { equipmentNeedsFor } from "@/lib/taz/exercise-equipment"
 import { startingLoad } from "@/lib/coach/starting-load"
 import { startingLabel } from "@/lib/coach/starting-load-strings"
 import { sourceLabels } from "@/lib/coach/starting-load-sources"
@@ -30,7 +31,7 @@ export function StartingCard({ exerciseId, unit, planReps }: {
     if (!row) return null
     return startingLoad(
       {
-        id: exerciseId, unit, needs: row.needs, jointLoad: row.jointLoad,
+        id: exerciseId, unit, needs: equipmentNeedsFor(exerciseId), jointLoad: row.jointLoad,
         compound: row.compound, primary: row.primary, planReps,
       },
       {

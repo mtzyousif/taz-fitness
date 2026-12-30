@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useTaz } from "@/contexts/taz-context"
 import {
   exName, getExercise, regionLabel, difficultyLabel, adaptationFor, bodyViewFor, injuredRegions,
-  loadInputFrom, weeksTraining, type Exercise,
+  loadInputFrom, weeksTraining, ownedEquipment, setupFor, type Exercise,
 } from "@/lib/taz/data"
 import type { Dict } from "@/lib/taz/i18n"
 import { AnatomyStage, type StageMode } from "@/components/taz/anatomy-stage"
@@ -15,6 +15,8 @@ import { Button, Card, Pill, cx } from "@/components/taz/ui"
 import { uiFor } from "@/lib/taz/strings"
 import { asset } from "@/lib/site"
 import { canLog, logEntryDefaults } from "@/lib/taz/log-entry"
+import { cableStationFor, startingLoadKg, toDisplay } from "@/lib/taz/equipment"
+import { equipmentNeedsFor, loadModelFor } from "@/lib/taz/exercise-equipment"
 import {
   blockedJointsFrom, describeLast, equipmentFor, isLoaded, lastLogFor, nextSession, stepFor,
   type ProgressionExercise,
@@ -55,7 +57,10 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   open: boolean
   onClose: () => void
 }) {
-  const { dict, lang, profile, knowledge, progress, logExercise, isCompletedToday, setsFor, repsFor, pushToast } = useTaz()
+  const {
+    dict, lang, profile, knowledge, progress, logExercise, lastLoadFor, isCompletedToday, setsFor, repsFor,
+    pushToast, unitSystem,
+  } = useTaz()
   const ui = uiFor(lang)
   const altName = exercise ? exName(exercise, OTHER_NAME[lang]) : null
   // The angle that shows the movement comes first: side for a hinge, front for symmetry work,
@@ -98,6 +103,18 @@ export function ExerciseViewer({ exercise, open, onClose }: {
       const entry = logEntryDefaults(repsFor(shown?.exercise ?? exercise))
       setSets(entry.sets)
       setReps(entry.reps)
+      // The load opens where the last set left off; failing that, at the lightest load this
+      // equipment can be set to, which is the only number guaranteed to be loadable.
+      const last = lastLoadFor(exercise.id)
+      const start = startingLoadKg(
+        loadModelFor(exercise.id),
+        ownedEquipment(profile),
+        setupFor(profile),
+        cableStationFor(equipmentNeedsFor(exercise.id)),
+      )
+      const opened = last ? toDisplay(last.kg, unitSystem) : start !== null ? toDisplay(start, unitSystem) : 0
+      setLoad(opened)
+      setLoadText(opened > 0 ? String(Math.round(opened * 10) / 10) : "")
       // open on the side that shows the muscle this exercise actually works
       setView(cameraForExercise(exercise.id))
       setAngle(0); setZoom(1); setPlaying(true); setSlow(false)
@@ -121,11 +138,9 @@ export function ExerciseViewer({ exercise, open, onClose }: {
     return () => cancelAnimationFrame(raf)
   }, [playing, slow, open])
 
-  // The catalogue's own equipment list, the same one the plan is built from.
-  const needs = useMemo(
-    () => knowledge.exercises.find((k) => k.id === ex?.id)?.needs,
-    [knowledge, ex?.id],
-  )
+  // The equipment table, the same one the plan gates on. The coaching knowledge no longer
+  // carries a needs list: a requirement that a published knowledge file can change is not one.
+  const needs = useMemo(() => (ex ? equipmentNeedsFor(ex.id) : undefined), [ex?.id])
   const knowledgeRow = useMemo(
     () => knowledge.exercises.find((k) => k.id === ex?.id),
     [knowledge, ex?.id],
@@ -134,7 +149,7 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   // the last thing they logged. Everything below is that one pure call, not a second engine.
   const progressionExercise = useMemo<ProgressionExercise | null>(
     () => (knowledgeRow && ex ? {
-      id: ex.id, unit: ex.unit, needs: knowledgeRow.needs, jointLoad: knowledgeRow.jointLoad,
+      id: ex.id, unit: ex.unit, needs: equipmentNeedsFor(ex.id), jointLoad: knowledgeRow.jointLoad,
     } : null),
     [knowledgeRow, ex],
   )
@@ -212,7 +227,11 @@ export function ExerciseViewer({ exercise, open, onClose }: {
   const complete = () => {
     // Nothing is recorded until there are reps to record; the bar opens at the plan's target.
     if (!canLog({ sets, reps })) return
-    const logged = logExercise(ex, sets, reps, loaded && load > 0 ? load : undefined)
+    // The stored value is always kilograms; the number the user typed rides along so the log
+    // reads back in the unit their gym uses.
+    const logged = logExercise(ex, sets, reps, loaded && load > 0
+      ? { kg: load, entered: toDisplay(load, unitSystem), unit: unitSystem }
+      : undefined)
     if (logged) pushToast(dict.wSetLogged, "success")
   }
 
