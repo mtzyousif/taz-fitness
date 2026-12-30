@@ -36,34 +36,80 @@ millimetres unless stated.
 
 ---
 
-## 2. Why the old rig cannot be built on: the joint positions are wrong
+## 2. Why the old rig cannot be built on, and the correction to how this was first stated
 
-Every member is built between two joints, so the joints come first. The old rig's joint centres were
-measured and compared against ANSUR. They do not agree, and the disagreement is not small.
+**Correction, 30 December, after an outside review.** The first version of this section compared the old rig's
+joint-to-joint distances with four ANSUR distances and called them the same kind of number. They are not. The
+four ANSUR figures - `acromionradialelength`, `radialestylionlength`, and the two differences of heights
+(trochanterion to lateral epicondyle, lateral epicondyle to lateral malleolus) - are **distances between
+surface landmarks**, and a surface landmark is not a joint centre. The acromion sits above the
+glenohumeral centre, the radiale sits below the elbow's flexion axis, the trochanterion sits above the hip
+centre, and the malleolus sits distal to the ankle's axis. Comparing them with a rig's joint positions
+overstated some errors and understated others.
 
-| Segment | Old rig | ANSUR @1716 | Difference |
+So the four numbers are re-derived here as joint-to-joint distances, by two methods, and both are shown.
+
+| Segment | ANSUR surface distance | Published joint-to-joint fraction | At 1716 | **Adopted joint target** |
+|---|---:|---|---:|---:|
+| Shoulder to elbow | 326.4 (acromion → radiale) | D&C 0.189 H, Winter 0.186 H, de Leva 0.186 H | 319 to 324 | **320 ± 12** |
+| Elbow to wrist | 261.5 (radiale → stylion) | D&C 0.145 H, Winter and de Leva 0.146 H | 249 to 251 | **250 ± 10** |
+| Hip to knee | 400.4 (trochanterion → lateral epicondyle) | D&C, Winter, de Leva 0.245 H | 420 | **380 to 428, see below** |
+| Knee to ankle | 410.9 (lateral epicondyle → lateral malleolus) | D&C, Winter, de Leva 0.246 H | 422 | **411 ± 10** |
+
+The surface distances and the published fractions agree within 6 to 12 mm for the arm, which is the size of the
+offsets between the surface landmarks and the joint centres, so the arm targets are settled: **320 and 250**.
+
+**The thigh is the one that does not settle, and it is not settled here.** ANSUR's own heights give
+trochanterion 881.5 and lateral epicondyle 481.1, so a thigh of 400.4 surface and about 380 to 400 joint-to-joint
+depending on where the hip centre is taken. The published fraction says 420. The difference is entirely the
+hip joint centre, which is the least certain joint in the body:
+
+| Hip centre candidate | Height | Thigh length | Against the published 0.245 H |
+|---|---:|---:|---|
+| trochanterion − 20 (the old rig's convention) | 861.5 | 380.4 | 40 mm short |
+| trochanterion (femoral head level with the trochanter tip) | 881.5 | 400.4 | 20 mm short |
+| Winter 0.530 H | 909.5 | 428.4 | 8 mm long |
+
+The spread is 48 mm, which is 12 % of the thigh. **No bone moves until the hip convention is chosen**, and the
+choice is a decision for the build, not a measurement I can make from these sources.
+
+**What survives the correction, and it is the finding that matters.** Whatever convention is taken, the old
+rig's **knee sits 36 mm too high**: its knee joint is at 517.6 and the lateral epicondyle - the surface
+landmark that the knee joint line sits on, within about 5 mm - is at 481.1. That is not a surface-versus-joint
+artefact; it is a comparison of the same kind of height with the same kind of height, and it is why the shins
+looked long and the thighs short.
+
+And the arm is short, by less than first stated but still short: joint-to-joint the rig has 288.7 against 320
+(−31) and 237.9 against 250 (−12), so **43 mm of arm**, not 61.
+
+| Segment | Old rig (joint to joint) | Adopted target | Difference |
 |---|---:|---:|---:|
-| Shoulder joint height | 1389.8 | 1401.6 (acromion) − 12 = 1389.6 | 0.2 mm, agrees |
-| Shoulder to elbow | 288.7 | 326.4 | **−37.7 mm short** |
-| Elbow to wrist | 237.9 | 261.5 | **−23.6 mm short** |
-| Shoulder to wrist | 526.6 | 587.9 | **−61.3 mm short (10 %)** |
-| Hip joint height | 861.4 | 881.5 (trochanterion) − 20 = 861.5 | 0.1 mm, agrees |
-| Hip to knee | 343.8 | 400.4 | **−56.6 mm short** |
-| Knee to ankle | 445.3 | 410.9 | **+34.4 mm long** |
-| Knee joint height | 517.6 | 481.1 (lateral epicondyle) | **33 mm too high** |
-| Ankle height | 72.3 | 70.2 (lateral malleolus) | 2.1 mm, agrees |
+| Shoulder to elbow | 288.7 | 320 | −31.3 |
+| Elbow to wrist | 237.9 | 250 | −12.1 |
+| Shoulder to wrist | 526.6 | 570 | −43.4 |
+| Hip to knee | 343.8 | 380 to 428, undecided | −36 to −84 |
+| Knee to ankle | 445.3 | 411 | +34.3 |
+| Knee joint height | 517.6 | 481.1 | **+36.5, too high** |
 
-So the old rig's shoulders and hips sit in the right place and everything between them does not: the arms
-are 61 mm short, the thighs 57 mm short and the shins 34 mm long. A body built on those joints cannot
-measure right however carefully it is modelled, which is why the eight corrections kept chasing numbers
-that moved back.
+**On the reviewer's de Leva figure of 278 mm for the upper arm:** that is 0.162 H, and no table I can cite
+gives the upper arm as 0.162 H - Drillis and Contini give 0.189 H, Winter 0.186 H, and de Leva as commonly
+tabulated 0.186 H, which is 319 to 324 mm at this stature. The reviewer's challenge to the *kind* of
+measurement was right and is accepted; that one number does not reproduce from the sources, and it is worth
+checking its scaling before it is used.
 
-**Ruling for the rebuild: the joint centres in section 5 are the targets, taken from ANSUR, not from the
-old rig.** The rig is re-proportioned to them. Clips animate rotations, not positions, so they survive a
-re-proportioning; the inverse bind matrices are recomputed and the mesh is re-skinned, and no clip file
-changes. This is a decision for the whole build and it is taken here, once.
+### 2.1 The mechanics, if and when the rig is re-proportioned
 
----
+Three things a re-proportion must do, none of them obvious:
+
+1. **Moving joints does not move the mesh.** Set the inverse bind to the inverse of the new bind and the rest
+   surface is unchanged, with the joints sitting somewhere else inside it. The vertices have to be carried:
+   `v_new = sum over influences of w · G_new · IBM_old · v_old`, and only then `IBM_new = inverse(G_new)`. The
+   result is a starting shape, not a finished one: girths, joint creases and weights still need checking.
+2. **Rotations survive, translations do not.** The clips are rotations and they retarget; any translation
+   track - the squat's Hips track and its per-joint offsets - must be rebuilt from the new rest pose, and root
+   motion scaled deliberately.
+3. **The contacts move.** On these targets each arm gains about 43 mm and each leg changes by 36 to 84 mm, so
+   foot-floor contact, grip spacing and bar placement have to be re-checked on every shipped clip, not once.
 
 ## 3. Regional proportions
 
@@ -248,14 +294,18 @@ everywhere. The `_l` suffix in this document and in the script means the +x side
 | Atlanto-occipital | 0 | 1544.0 | −20 | cervicale + 65 (derived, ±10, verify on the neck member) |
 | C7 / neck base | 0 | 1479.2 | −30 | ANSUR cervicale |
 | Glenohumeral, left (+x) | 164.6 | 1389.6 | −22 | acromion 1401.6 − 12 mm, x from bicristal-scaled old rig, confirmed against shoulder length |
-| Elbow, left | 216.7 | 1075.2 | −31 | acromion − 326.4 (upper arm length) |
-| Wrist, left | 261.8 | 813.7 | 15 | elbow − 261.5; measured wrist height 821.3 differs by 7.6 mm, within 1 % H |
-| Hip, left | 83.1 | 861.5 | −4 | trochanterion 881.5 − 20; separation 166.2 = 0.635 × bicristal 261.9 |
+| Elbow, left | 216.7 | 1069.6 | −31 | shoulder centre − 320 (section 2) |
+| Wrist, left | 261.8 | 819.6 | 15 | elbow − 250; the measured wrist height is 821.3, so the two agree within 1.7 mm |
+| Hip, left | 83.1 | **undecided: 861.5 / 881.5 / 909.5** | −4 | see section 2: the hip centre moves the thigh by 48 mm and no bone moves until it is chosen. Separation 166.2 = 0.635 × bicristal 261.9 |
 | Knee, left | 81.0 | 481.1 | −23 | lateral femoral epicondyle |
 | Ankle, left | 75.8 | 70.2 | −40 | lateral malleolus |
 | MTP (ball), left | 92.8 | 25.0 | 78 | derived, ±5, verify on the foot member |
 | Spine (L5/S1) | 0 | 1116.2 | −38 | old rig, checked against omphalion 1039.5 (77 mm above the navel) |
 | Pelvis centre | 0 | 936.2 | −27 | old rig, checked against trochanterion 881.5 (55 mm below) |
+
+**The hip height is deliberately blank** until the build decides the convention in section 2. Everything
+distal to it inherits the uncertainty, so a member built below the hip is built to a provisional number and
+must say so.
 
 The lateral x values are the one place a measurement does not exist in ANSUR: the survey measures breadths,
 not joint centres. They are taken from the old rig, which agrees with the breadths where a check exists
@@ -490,16 +540,22 @@ Stated plainly so nobody mistakes an inference for a measurement.
 1. **The lateral positions of the joints** (section 5.1, x values) are inherited from the old rig and checked
    against breadths. ANSUR measures breadths, not joint centres. The checks that exist agree; the ones that do
    not exist are marked.
-2. **Head height 223 mm** is Drillis and Contini's 0.130 H, a single source. ANSUR's head measures are length,
+2. **The hip joint centre**, and with it the thigh length: three defensible conventions span 48 mm (section 2).
+   Undecided by design, and nothing below the hip is final until it is chosen.
+3. **Surface landmarks are not joint centres.** The four segment figures first used as joint targets were
+   surface distances; section 2 now derives the joint targets and shows both. Any other figure in this
+   document that came from an ANSUR landmark is a surface measurement and is labelled as one.
+4. **Head height 223 mm** is Drillis and Contini's 0.130 H, a single source. ANSUR's head measures are length,
    breadth and circumference, and none of them is chin-to-crown. The figure is consistent with all three and
    is the one to build to, but it is the weakest number in section 3.
-3. **The thoraco-lumbar ranges** (note A) are the one place where the number is a judgement between two
-   conventions rather than a single published value.
-4. **The atlanto-occipital and MTP joint centres** are derived, not measured, and are marked so in the table.
-5. **The old rig's proportion errors** (section 2) mean the rebuild needs a decision above my pay grade: the
-   rig is re-proportioned to the numbers in section 5, or the body is built on the old joints and stays 61 mm
-   short in the arm and 33 mm high at the knee. I recommend re-proportioning; it is the only way a member
-   built to this document can pass.
+5. **The thoraco-lumbar ranges** (note A) are the one place in section 6 where the number is a judgement
+   between two conventions rather than a single published value.
+6. **The atlanto-occipital and MTP joint centres** are derived, not measured, and are marked so in the table.
+7. **The old rig's proportion errors** (section 2) mean the rebuild needs a decision above my pay grade: the
+   rig is re-proportioned to the numbers in section 5, or the body is built on the old joints and stays 43 mm
+   short in the arm and 36 mm high at the knee. I recommend re-proportioning; it is the only way a member
+   built to this document can pass, and section 2.1 states what a re-proportion has to do to the mesh, the
+   translation tracks and the contacts.
 
 ## Sources
 
