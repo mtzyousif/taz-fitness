@@ -426,9 +426,10 @@ committed beside this document as `docs/rebuild/measure-tagged-v2-run.txt`.
 
 It prints the same table as the previous artifact, to 0.1 mm on every row: 10 PASS, 11 OUT of 21
 figures, the same eleven OUT rows, the same topology line. That is the expected result and worth
-stating plainly - the torso edit moved geometry the ruler does not measure in any of its 21 figures,
-so it neither improves nor worsens the table. The outstanding rows are unchanged and are the ones
-already named above: the acromion/stylion family, the menton band, the hand, and the two hip
+stating precisely: this instrument reads a fixed set of 21 figures, most of them skeleton-anchored,
+and a skeleton-anchored rule is blind to a surface edit. The torso edit changed surfaces those rules
+do not read, so it neither improves nor worsens the table. The outstanding rows are unchanged and are
+the ones already named above: the acromion/stylion family, the menton band, the hand, and the two hip
 landmarks left open.
 
 ### Still open: waist breadth
@@ -489,9 +490,14 @@ The full ruler table on `anny_body_v3_tagged.glb` (sha256
 74f2037f7668a200132d2a6dad52a7d818f0e92bd8bdf326b45e20205a7226c9; untagged companion
 73a79c20d54a2bd5423601e80b9773d54fda2806399522f3938f11eb20e633ae) is identical to the v2 table to
 0.1 mm on every row, 10 PASS and 11 OUT, the same eleven rows. Raw output committed as
-`docs/rebuild/measure-tagged-v3-run.txt`. Two rounds of real shape edits have now left the ruler's 21
-figures untouched, which is the clearest possible statement that those 21 figures are not measuring
-the parts of the body that were wrong.
+`docs/rebuild/measure-tagged-v3-run.txt`.
+
+That identity is a statement about the instrument, not about the body. Two rounds of real shape edits
+left all 21 figures unchanged because most of those figures are skeleton-anchored, and a
+skeleton-anchored rule is blind to a surface edit. The acromion is the worked case: the deltoid and
+acromion surface moved 19 to 31 mm down, the joint stayed, and the rule reported the joint. A rule of
+that kind answers "where is the joint", which is a real question and not the one the edit was
+answering.
 
 ### The class: an edit that reports success and changes nothing
 
@@ -515,3 +521,30 @@ Coherent generation parameters (male, age 0.60, 1716.0 mm surface), the head edi
 edit, the shoulder girdle edit, a 104-joint rig with inverse binds and weights, UVs, a surface that is
 watertight once welded, and a tagged companion the ruler can measure. Not yet: muscle fields, clothes,
 correctives, and any clip solved onto its hierarchy.
+
+## Which instrument made these numbers
+
+Two different rulers have been in play tonight and the tables in this document come from only one of
+them, so this is the place to say which.
+
+`tools/rebuild/measure_body_multinode.py`, the parametric agent's tool, is what produced every table
+above. It reads a fixed set of 21 figures - 12 heights, a few breadths and lengths, four segment
+lengths, the topology line - and most of those are skeleton-anchored. It has no girths, no corner
+rows, and no pinned levels. It is a good second opinion on a body and it is not sufficient as the
+instrument of record, because it cannot see a surface edit that leaves the skeleton alone. That is
+exactly what happened to the torso and girdle rounds: real shape changes, identical table.
+
+The rules lead's ruler is a different instrument. It carries chest breadth, waist depth, the four
+girths, the corner rows and pinned levels, and it reads the surfaces the edits were made to. It is
+**not on this branch**, which is a fault in this branch and not a fault in the instrument. When it
+lands here it becomes the instrument of record, this document's tables are re-read with it, and
+`measure_body_multinode.py` stays beside it as the second opinion. Until then, no conclusion should be
+drawn from these tables about a surface edit - including the conclusion that the edits were invisible
+to measurement, which is true of one instrument and unproven of the other.
+
+The correction this section exists for: earlier commits on this branch (e891188, 4a92269) put the
+observation more strongly than the evidence supports, saying the 21 figures were not measuring the
+parts of the body that were wrong. What is supported is narrower and more useful - those 21 figures
+are mostly skeleton-anchored, and a skeleton-anchored rule is blind to a surface edit. The commits are
+left as they are, because this branch does not rewrite history; this section is the correction of
+record.
