@@ -108,3 +108,103 @@ coincident vertex pairs within 0.5 mm: 1223  FAIL
 
 FAIL (2 failure(s))
 ```
+
+## Round 2, same evening: the loops named, the height solved, the body tagged
+
+Everything above was written before the second pass. Two of its statements are now superseded and are
+kept in place rather than edited: the body **is** taggable and has been tagged, and the 26 mm height
+discrepancy is explained and fixed. The numbers below are on the files committed after this document.
+
+### The 17 boundary loops, named
+
+The 2,354 boundary edges are not holes. They are 17 closed loops of split vertices. I re-derived the
+loop list from the committed bytes myself (edge adjacency over the exported index buffer, no welding),
+and it reproduces 2,354 boundary edges, 0 non-manifold edges and 17 loops exactly:
+
+     edges  y_min    y_max    x range        what it is
+       462   89.5   1529.1   -495.9  495.9   longitudinal UV seam, crotch up to the neck
+       436  930.6   1073.4    431.4  549.8   right arm UV island
+       436  930.6   1073.4   -549.8 -431.4   left arm UV island
+       302   12.3    105.3    157.6  246.9   right foot UV island
+       302   12.3    105.3   -246.9 -157.6   left foot UV island
+        94 1527.1   1572.7    -25.7   25.7   mouth
+        84 1482.3   1716.0    -57.1   56.8   head UV island, from the crown down to 1482 mm
+        56 1514.2   1524.9    -18.4   18.4   eye (name from the exporter; see note)
+        38 1527.1   1530.7    -22.3   22.3   eye (second loop)
+        28 1595.4   1605.4     21.0   44.4   brow, upper right
+        28 1595.4   1605.4     21.0   44.4   brow, upper right (second loop)
+        28 1595.4   1605.4    -44.4  -21.0   brow, upper left
+        28 1595.4   1605.4    -44.4  -21.0   brow, upper left (second loop)
+         8 1586.9   1616.6     15.1   46.1   brow, lower right
+         8 1586.9   1616.6     15.1   46.1   brow, lower right (second loop)
+         8 1586.9   1616.6    -46.1  -15.1   brow, lower left
+         8 1586.9   1616.6    -46.1  -15.1   brow, lower left (second loop)
+
+Two corrections to the list as it was first reported to me, both from my own count: the brow band is
+four 28-edge loops and four 8-edge loops, not "28 pairs", and there is an 84-edge head loop running
+from 1482 mm up to the crown at 1716 mm that the first list did not name. The names in the
+right-hand column are the exporter's; the coordinates are mine, and they put the two loops called
+"eye" at 1514 to 1531 mm, which overlaps the range of the loop called "mouth" at 1527 to 1573 mm,
+so read the coordinates as the fact and the labels as a convenience. The crown vertex itself is
+an endpoint of that loop, which is why the head's topmost point sits on a seam.
+
+Welded by position at 1e-6 m the surface closes completely: 13,750 vertices, 0 boundary edges,
+0 non-manifold edges, 0 degenerate triangles. glTF allows one UV per vertex and MakeHuman's UVs are
+per corner, so the splits are what the format requires. The 10 non-manifold edges my earlier 0.5 mm
+grid weld produced are a method artefact of snapping to a grid; an exact-position weld gives 0, which
+agrees with the gate. Both boundary numbers stand as the record - 2,354 as exported, 0 welded.
+
+### The 26 mm height gap, and why it was never the body
+
+Anny's vertex list holds 19,158 vertices. 13,750 of them are attached to a face; the other 5,408 are
+unattached helper vertices that carry no surface. The highest helper sits 26.1 mm above the crown, so
+a bisection over *all* vertices solved for a stature of 1716.0 mm on geometry that included a point
+which is not part of the body - and the surface it produced measured 1689.9 mm.
+
+`export_skinned.py` now solves the height parameter on attached vertices only. Read back from the
+files at this commit, all four measure 1716.0 mm floor to crown, floor at y = 0.000:
+
+    anny_body_1716_male_skinned.glb         y 0.0 .. 1716.0 mm   14,930 verts   27,484 tris
+    anny_body_1716_male_fitted_skinned.glb  y 0.0 .. 1716.0 mm   14,930 verts   27,484 tris
+    anny_body_1716_male_skinned_tagged.glb  y 0.0 .. 1716.0 mm   15,606 verts   27,484 tris
+    anny_body_1716_male_fitted_tagged.glb   y 0.0 .. 1716.0 mm   15,606 verts   27,484 tris
+
+The tagged files carry 18 region nodes, each with `extras.member`: arm_l, arm_r, foot_l, foot_r,
+forearm_l, forearm_r, hand_l, hand_r, head, neck, pelvis, shank_l, shank_r, shoulder_l, shoulder_r,
+thigh_l, thigh_r, torso. Their vertex total is higher than the single-mesh export because a vertex
+shared by two regions appears in both.
+
+### The body is now gradeable
+
+The "still outstanding" section above is closed: the ruler refuses to print a figure table on a file
+without member tags, and the tagged export is in the tree, so figures can be graded per member from a
+committed file. The 8 PASS / 13 OUT table beside the original body still came from a tagged export
+that was never committed, and is still not re-derivable; what is re-derivable now is a fresh table on
+these tagged files.
+
+### The phenotype fit, all four segments in tolerance
+
+`tools/rebuild/fit_phenotype.py`, free parameters proportions and age, weight 0.45 and muscle 0.90
+held, stature held at 1716.0 mm on the surface:
+
+    segment      target   unfitted            fitted              residual   result
+    upper arm     326.4   333.4 (+7.0)        330.2                 +3.8     PASS
+    forearm       261.5   242.5 (-19.0)       251.5                -10.0     PASS
+    thigh         400.4   411.4 (+11.0)       396.7                 -3.7     PASS
+    shank         410.9   415.9 (+5.0)        409.0                 -1.9     PASS
+
+Sum of squared residuals 557.0 -> 131.5, at proportions 1.000 and age 0.534. Proportions is at its
+upper bound, so the fit sits at the edge of the phenotype space, and the visual cost is a lankier
+figure with a relatively smaller head. `docs/rebuild/renders/fit_before_after_320.png` is the before
+and after at 320 px from the same camera.
+
+### The files at this commit
+
+    anny_body_1716_male_skinned.glb         1,196,100 B  sha256 43cfbec7a791940bb0895b9f053082fed300c492d9c3b3613a11a4f656dd4943
+    anny_body_1716_male_skinned_tagged.glb  1,251,708 B  sha256 bcbedd600c18f0f1f902c78485bd814b3426b0878ee8444bd7385d563d01c3dc
+    anny_body_1716_male_fitted_skinned.glb  1,196,072 B  sha256 2b0c69581111f75aeb0d16a9300ec053da0053ca91e1befe765c197e697a173c
+    anny_body_1716_male_fitted_tagged.glb   1,251,684 B  sha256 6a858664b383f458e01c7b8e5723c4e6f3d7e96f3b8c90baf41febe9f138da0a
+
+The sha256 quoted at the top of this document, 6e4bbb45..., is the export this document measured. The
+untagged file was re-exported for the attached-vertices height solve and is 4 bytes larger; its hash
+is the 43cfbec7... above.
