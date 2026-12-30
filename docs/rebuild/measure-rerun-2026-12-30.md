@@ -1057,3 +1057,51 @@ of 6.5 mm, so it is faceted, and its own normals are what hide that at phone siz
 shades per facet will make this body look blotchy every time, and the next person to see that should
 check the shading before the mesh - which is the same lesson as the edit that reports success and
 changes nothing, one layer out again.
+
+## Gate: this body is faceted, and its normals are what hide it
+
+**This body is 27,484 triangles with a 6.5 mm median edge, so it is faceted, and its own smooth normals
+are the only thing hiding that at phone size. Any renderer that shades per facet will make it look
+blotchy, and the next person to see blotches should check the shading before the mesh.** That is the
+third time tonight a renderer has been mistaken for a body, and it is a gate rather than a note: a
+render is not evidence about a surface until the shading path is known.
+
+### What the normals actually are, measured
+
+The asset's smoothness is a property of its normal attribute, not of its geometry, so it is worth
+recording precisely - and precisely is not "smooth everywhere", which is what I would have written
+before checking:
+
+    normal lengths            all exactly 1.0000
+    hard edges inside a group 935 of 43,049, and they are where the features are:
+        head      495 (y 1497-1628: eyes, lips, brows, ears)
+        feet      302 (y 4-35: toes)
+        hands     112 (y 928-1047: fingers)
+        arms       14, shanks 10, thighs 2
+        torso 0, neck 0, pelvis 0, forearms 0, shoulders 0
+    split copies at seams    1,856 duplicate vertices at 13,750 unique positions
+    seam normal disagreement 1,191 pairs disagree by more than 5 deg, worst 136.7 deg
+    edge normal jump across the welded surface: median 13.9 deg, p99 57.7, max 115.7
+
+So: the large surfaces - torso, neck, pelvis, forearms, shoulders - carry **no** hard edges at all, and
+the hard edges that exist are on eyes, lips, brows, fingers and toes, where a hard edge is a feature and
+not a defect. But the 18-group export splits the surface into region nodes and those splits are not
+normal-continuous: 1,191 pairs of duplicated vertices disagree, some by 136 degrees. The shading is
+therefore smooth across the body and discontinuous at the group seams.
+
+### What the export must therefore preserve
+
+The NORMAL attribute is load-bearing, exactly as it arrives. An exporter that recomputes normals per
+face, or that re-welds and re-splits vertices without carrying the original normals across, will change
+the shading: the large surfaces go faceted and the group seams change their crease. The member then
+looks blotchy in the app and nobody knows why, because the geometry is byte-identical.
+
+Two concrete requirements to carry into any re-export:
+
+1. preserve the `NORMAL` attribute as stored; never recompute it from face winding;
+2. preserve the vertex split pattern - 15,606 vertices in 18 groups, 13,750 unique positions - so the
+   seams keep the normals they were given rather than being re-welded into one smooth value.
+
+A check that costs one command: recompute this document's numbers on the exported file. If the hard-edge
+count inside a group moves off 935, or the seam disagreement pairs move off 1,191, the normals were
+recomputed or the splits were lost, whatever the geometry says.
