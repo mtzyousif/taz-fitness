@@ -738,3 +738,46 @@ on this file, exactly as grip-pose.js's own comment says.
   is wrong on this file. Re-pin the vertices by landmark, re-print the angle and both distances; only
   then decide. If the angle stays in the 70s, the workshop's rule applies: **drop the geometry fit for
   this freeze** and take the fallback.
+
+### 30 Dec, end of the arm work: THE ARM HAS NO ARMHOLET. Recorded as a finding, not a blocker.
+
+**What the arm component actually is.** Its only boundary loop is **80 vertices spanning u = -233 to
++167 mm** - the full 400 mm length of the arm - and **27 of those 80 sit in the cap region**. So the
+component is not a closed tube with a ring at the shoulder. It is **an open shell with a slit down its
+entire length**, the two lips of the slit being what the boundary loop is made of. There is no armhole
+anywhere in it.
+
+**Why that defeated the field, three times.** A field that is zero at the armhole cannot be written as
+a distance from a loop, because the loop is not at the armhole: pinning the loop pins a line down the
+whole length of the arm, and any cap vertex that happens to lie on the loop can never move at all. That
+is the whole explanation for **23 of the 28 cap vertices not moving**: they were pinned, not badly
+weighted, and no amount of retuning the falloff could have moved them.
+
+**What that means for the next agent.** The torso almost certainly carries the matching edge, so this
+is the same class of defect as the sleeve shells - a piece of the body that is drawn closed and is not.
+**Stitch a real armhole before applying any field to this arm.** Until there is a loop around the
+shoulder opening and a matching loop on the torso, a shoulder field has nothing to be zero at.
+
+**The pairing test, so nobody guesses which edges match.** For each boundary loop on the arm against
+each boundary loop on the torso:
+
+1. **Vertex count first.** A true pair matches exactly. If the counts differ the loops cannot be stitched
+   without retopology, and that is the answer - do not interpolate.
+2. **Register rigidly, then measure the residual.** Kabsch-align loop A onto loop B using the two loops'
+   vertices in order, and report the RMS residual. A true pair sits under **0.01 mm**; a false pair is
+   millimetres out even when the counts agree.
+3. **Perimeter and edge-length sequence.** Compare the two loops' perimeters and the ordered sequence of
+   edge lengths. A true pair matches both to floating-point noise; a false pair usually matches the
+   perimeter and fails the sequence.
+4. **Ordering direction.** A true pair traverses in opposite directions when seen from outside the solid.
+   If both run the same way, one of them is inverted and the stitch would fold the surface.
+5. **Coincidence, not similarity.** Check whether the loops are already geometrically coincident within
+   0.5 mm. If they are, the mesh is stitched and only the vertex list is duplicated - then the fix is a
+   **weld**, not a stitch, and the edge count of the merged surface proves it: 0 boundary edges after
+   welding means the shells met exactly.
+
+**What the arm work taught, in one sentence.** A mesh defect looks exactly like a parameter problem when
+the parameter is being tuned against a surface that cannot respond to it: the numbers move a little, the
+picture changes a little, and every attempt produces a plausible result, so the fault reads as "not
+tuned yet" rather than "cannot be tuned" - and the way out is not a better parameter but counting the
+boundary loops before touching the field.
