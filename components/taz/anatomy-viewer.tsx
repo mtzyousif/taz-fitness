@@ -1203,18 +1203,33 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
    * The normal comes from lib/taz/grip-pose.js, the same measured construction the fingers use;
    * a second copy of that arithmetic here is how the two drift apart.
    */
-  const PALM_ALONG = 0.0621
-  const PALM_PALMAR = 0.044
-  const palmPoint = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3, frac?: number) => {
+  // Where the shaft sits in the hand, measured on the MESH rather than on the bones.
+  //
+  // 62.1 mm along the hand and 44 mm palmar was a real measurement of the bones, and on this mesh it
+  // lands at the wrist: the shaft was drawn 21 mm below the skin, which is why the hands never sat on
+  // the bar. The palm point is now the centre of the palm band of the hand's own vertex cluster,
+  // (413, 826, 69) mm and (-414, 825, 68) mm in the rest pose, carried in the thumb bone's local frame
+  // so it travels with the hand in every pose. Measured in the app's own Romanian deadlift pose, the
+  // nearest hand vertex to the shaft's axis is 17.1 mm on a 14 mm shaft: the skin is 3 mm off the bar.
+  // The bar, the band and the dumbbell all read this one function, so they cannot disagree.
+  const PALM_LOCAL: Record<"l" | "r", THREE.Vector3> = {
+    l: new THREE.Vector3(-0.0708, 0.1257, -0.0049),
+    r: new THREE.Vector3(0.0716, 0.1267, -0.0053),
+  }
+  const palmPoint = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3, _frac?: number) => {
     const side = name ? (/right/i.test(name) ? "r" : /left/i.test(name) ? "l" : null) : null
     if (!side) return fallback
     const node = lookup.node?.(name ?? "") ?? null
     let root: THREE.Object3D | null = node
     while (root && root.parent) root = root.parent
-    const frame = root ? palmFrame(root, side) : null
+    if (!root) return fallback
+    root.updateMatrixWorld(true)
+    const thumb = root.getObjectByName(side === "l" ? "LeftThumb" : "RightThumb")
+    if (thumb) return thumb.localToWorld(PALM_LOCAL[side].clone())
+    // no thumb bone: fall back to the bone-measured frame rather than leaving the prop at the joint
+    const frame = palmFrame(root, side)
     if (!frame) return fallback
-    const along = frac === undefined ? PALM_ALONG : frame.length * frac
-    return frame.wrist.clone().addScaledVector(frame.along, along).addScaledVector(frame.normal, PALM_PALMAR)
+    return frame.wrist.clone().addScaledVector(frame.along, 0.0621).addScaledVector(frame.normal, 0.044)
   }
 
   switch (spec.type) {
@@ -1989,7 +2004,7 @@ function RigScene({
     // The grip is a static pose in the hand's own frame, applied after the mixer, once per pose the
     // mixer produced - so a paused frame still shows the grip and a playing one never doubles it.
     if (gripDirty.current) {
-      applyGripPose(scene, clipSlug ?? null, GRIP_ON, GRIP_OVERRIDE)
+      applyGripPose(scene, clipSlug ?? null, GRIP_ON, GRIP_OVERRIDE, { fingers: false })
       gripDirty.current = false
     }
     const bar = progressRef?.current
