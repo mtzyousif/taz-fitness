@@ -17,6 +17,8 @@ SHOULDER_EDIT = True
 SHOULDER_DROP = 0.032        # metres the acromion and clavicle line come down
 SHOULDER_SIGMA = 0.035
 ARM_EDIT = True
+HAND_EDIT = True
+HAND_SCALE = 0.93806          # hand length 200.2 -> 187.8 mm along the hand own axis
 ARM_GROW = 0.035            # metres added to the upper arm only
 ELBOW_BLEND = True          # smooth two-bone blend across the elbow crease
 ELBOW_BAND = 0.070          # metres either side of the joint       # metres; the falloff, chosen so the glenohumeral centre barely moves
@@ -67,6 +69,30 @@ def _arm_stretched(V, H):
             i = _L.index(b); H[i] += (k - 1.0) * float((H[i] - A) @ ax) * ax
         for b in down:
             i = _L.index(b); H[i] += (k - 1.0) * L1 * ax
+    return V, H
+
+def _hand_scaled(V, H):
+    """Shorten the hand along its own axis about the wrist; girth untouched.
+
+    Hand length (wrist to fingertip) measured 202.6 mm against a 187.8 mm target, so the 14.8 mm is
+    taken out along the axis only: a girth change would show as a thinner palm.
+    """
+    V = V.copy(); H = H.copy()
+    for side in (".L", ".R"):
+        Wr = H[_L.index("wrist" + side)].copy()
+        hb = [b for b in _L if b.endswith(side) and b.startswith(("finger", "metacarpal"))]
+        mask = np.array([_L[b] in hb for b in _dom])
+        d = V[mask] - Wr
+        r = np.linalg.norm(d, axis=1)
+        ax = d[r > np.percentile(r, 95)].mean(0); ax /= np.linalg.norm(ax)
+        along = d @ ax
+        before = float(along.max() * 1000)
+        V[mask] = Wr + d + np.outer((HAND_SCALE - 1.0) * along, ax)
+        after = float(((V[mask] - Wr) @ ax).max() * 1000)
+        for b in hb:
+            i = _L.index(b); dd = H[i] - Wr
+            H[i] = Wr + dd + (HAND_SCALE - 1.0) * float(dd @ ax) * ax
+        print("hand edit %s: wrist to fingertip %.1f -> %.1f mm (target 187.8)" % (side, before, after))
     return V, H
 
 def _shoulder_dropped(V, H):
@@ -137,6 +163,11 @@ if ARM_EDIT:
     out = dict(out); out["bone_poses"] = torch.from_numpy(_H)
     print("arm edit applied: +%.0f mm to the upper arm, forearm and hand translated" % (ARM_GROW * 1000))
     print("torso edit applied: lateral %.2f, waist depth +%.0f per cent" % (TORSO_X, TORSO_DEPTH * 100))
+if HAND_EDIT:
+    _H = out["bone_poses"].detach().numpy().reshape(-1, 4, 4).astype(np.float64)
+    V0, _Hn = _hand_scaled(V0, _H[:, :3, 3].astype(np.float64))
+    _H[:, :3, 3] = _Hn
+    out = dict(out); out["bone_poses"] = torch.from_numpy(_H)
 F0 = m.faces.numpy().astype(np.int64)
 UVT = m.texture_coordinates.numpy().astype(np.float64)
 FU = m.face_texture_coordinate_indices.numpy().astype(np.int64)
