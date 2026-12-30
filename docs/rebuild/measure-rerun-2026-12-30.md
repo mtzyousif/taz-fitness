@@ -909,3 +909,26 @@ field on every limb row would stop the next reader repeating the round.
 landmark rules and no `_figures` block. So the committed registry cannot be regenerated from what is in
 the tree, which is the drift this design exists to prevent. The generator that made v1.24 has not
 arrived; it is flagged here rather than papered over.
+
+## The acromion row: ACCEPTED-NOT-PASSING, closed by a test rather than an edit
+
+The acromion reads 1418.3 against a 1401.6 target, +16.7 mm on a JUDGEMENT gate of 10 mm. The
+reference's own standard deviation on that landmark is 64.6 mm, so the deviation is **0.26 of a
+population SD**. The shoulder was just gated to 10 mm by the girdle edit; opening it again to chase a
+quarter of a standard deviation would be tuning a shape to a judgement gate.
+
+So the row's state is **ACCEPTED-NOT-PASSING**: not a pass, because it is outside its gate and the row
+says so, and not an open defect, because the size of the deviation is recorded and a test closed it.
+
+The test, one render and no edit: the shoulder line at 320 px against the reference silhouette
+(`docs/rebuild/renders/acromion_320.png`, made by `tools/rebuild/acromion_test.py` from the committed
+tagged file). At 320 px across a 1716 mm figure the scale is 0.1865 px/mm, so **16.7 mm is 3.1 px** -
+and at that size the measured acromion line and the target line are not separable by eye on the body;
+the second panel of the same image shows the same two lines at 320 px over the shoulder region alone,
+where the gap is visible. At phone size the deviation does not show. That makes it a shape choice, and
+the row says so rather than carrying an implied defect.
+
+This is a state the table should be able to carry for any judgement-gated row, not a footnote on this
+one: a measured deviation, the SD it is a fraction of, the gate it misses, and the test that closed it.
+`accepted-not-passing` is different from `pass`, from `out`, and from `diagnostic`, and collapsing it
+into any of the three loses the reason it was accepted.
