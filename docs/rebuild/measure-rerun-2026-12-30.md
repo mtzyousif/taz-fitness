@@ -741,3 +741,55 @@ first one made with a ruler that reads it. The chest row is the clearest example
 the girth is 120 mm out while its depth passes and its breadth is 13.7 mm out, and the section-shape
 row says the missing mass is corner mass inside both axes - which is a shape instruction, not a
 scaling one.
+
+## Round 6: the arm is not measured, and two rows above are withdrawn
+
+Ruler v1.21 changes what three rows above mean. Two of them were graded and are not any more, and one
+finding is withdrawn rather than qualified. The earlier text stays where it is, because this document
+does not rewrite its own history; this section is what governs.
+
+### The joint chain is a diagnostic, not a grade
+
+The joint-to-joint rows - `shoulder_elbow_l 268.0 against 320.0 (-52.0 OUT)` and the rest - are now
+printed as a diagnostic with DRILLIS named on every row, and the reason is stated with them: the two
+references cannot both be satisfied. ANSUR's acromion-to-radiale is 326.4 mm and 0.186 H is 319 mm,
+and satisfying either from the glenohumeral centre would need that centre 7 mm from the acromion, where
+anatomy allows 30 to 40 mm. A row that cannot be satisfied by any real arm is not a grade.
+
+So `shoulder_elbow_l -52.0 OUT` is not a graded row and the arm is **not established as short**.
+
+It cannot be replaced by a PASS either, and that is the part worth keeping: on the same tagged file one
+rule reads the acromion-to-radiale at 287.9 mm where another reads 336.7, a 49 mm gap that is the
+definition of the two endpoints rather than a tolerance. **The honest state is that the arm is not yet
+measured on the governing measure**: one rule says 287.9, another says 336.7, and neither can be graded
+until the acromion's surface rule exists and the radiale is defined as the top of the radial head rather
+than as the vertex nearest the joint centre. An unmeasured arm is worth more than a -52 that a reader
+will believe.
+
+### The "upper arm 62 mm short" finding is withdrawn
+
+That finding was that row. It remains true that the joint-to-joint humerus is 258.0 mm from the
+glenohumeral centre against the 320 mm Drillis figure, and true that the old rig's arm was short on
+every measure. But on the governing ANSUR surface measure this body's arm is **not established as
+short at all**, and the two statements cannot stand side by side as if they agreed.
+
+`docs/rebuild/generated-body.md` carries the same claim in its humerus paragraph, written before this
+correction existed. It is the parametric agent's file and the correction there is theirs to make; it is
+flagged rather than edited from here, so that their next bundle does not collide with a line I changed
+underneath them.
+
+### The two ruler fixes, and the numbers they produce
+
+1. **The weld tolerance is a quarter of the mesh's own shortest edge** instead of a fixed 0.5 mm, and
+   the post-weld line prints the welded vertex count rather than the pre-weld array length. On the
+   tagged file: shortest edge 0.2476 mm, welded at 0.0619 mm, 13,750 vertices remain of 15,606, 0
+   collapsed, 0 boundary, 0 non-manifold, gate PASS. That 13,750 is the number this document derived by
+   hand two sections above; it now appears in the tool where a reader can see it, which is the point.
+2. **The acromion row is labelled NOT INVARIANT in its own provenance**, with x 197.3 to x 173.2
+   beside it, and the instruction to take the joint itself from the joint chain. So the 6.0 mm widening
+   of the acromion gap is recorded as a property of the row and not of the body, which is where it
+   belongs.
+
+The re-run on v1.21 is not done: the ruler and its registry have not arrived on this branch. Three rows
+will change when it is - the arm's status, the topology gate, and the acromion's label - and everything
+else in the v1.20 table stands.
