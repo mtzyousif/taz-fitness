@@ -17,7 +17,9 @@ SHOULDER_EDIT = True
 SHOULDER_DROP = 0.032        # metres the acromion and clavicle line come down
 SHOULDER_SIGMA = 0.035
 ARM_EDIT = True
-ARM_STRETCH = 1.1213        # acromion->radiale 291.1 -> 326.4, the 35.3 mm the arm is short       # metres; the falloff, chosen so the glenohumeral centre barely moves
+ARM_GROW = 0.035            # metres added to the upper arm only
+ELBOW_BLEND = True          # smooth two-bone blend across the elbow crease
+ELBOW_BAND = 0.070          # metres either side of the joint       # metres; the falloff, chosen so the glenohumeral centre barely moves
 HEIGHT_PARAM = 0.5577          # solved by bisection in final.py for the male phenotype below
 
 m = anny.Anny(topology="makehuman")
@@ -40,24 +42,31 @@ _TORSO = np.array([(_L[b].startswith("spine") or _L[b].startswith("pelvis")) for
 _SPINE = np.array([_L[b].startswith("spine") for b in _dom])
 _GIRDLE = np.array([(_L[b].startswith(("clavicle", "shoulder"))) for b in _dom])
 def _arm_stretched(V, H):
-    """Stretch the arm along its own axis from the acromion to the wrist. The hand translates rigidly."""
+    """Stretch the UPPER arm only along the acromion-to-wrist axis; the forearm and hand translate.
+
+    The forearm was already at target (elbow to wrist 262.2 mm against 261.5), so lengthening it was
+    wrong: the 35 mm belongs in the upper arm alone.
+    """
     V = V.copy(); H = H.copy()
     for side, sgn in ((".L", 1.0), (".R", -1.0)):
         A = H[_L.index("shoulder01" + side)] + np.array([0.085 * sgn, 0.0, 0.010])
         W = H[_L.index("wrist" + side)].copy()
+        E = H[_L.index("lowerarm01" + side)].copy()
         ax = (W - A) / np.linalg.norm(W - A)
-        armb = [b + side for b in ("upperarm01", "upperarm02", "lowerarm01", "lowerarm02")]
-        handb = [b for b in _L if b.endswith(side) and (b.startswith(("finger", "metacarpal")) or b.startswith("wrist"))]
-        vs = np.array([(_L[b] in armb) for b in _dom]); hs = np.array([(_L[b] in handb) for b in _dom])
-        proj = (V[vs] - A) @ ax
-        V[vs] += np.outer((ARM_STRETCH - 1.0) * proj, ax)
-        V[hs] += (ARM_STRETCH - 1.0) * np.linalg.norm(W - A) * ax
-        for b in armb:
-            i = _L.index(b)
-            H[i] += (ARM_STRETCH - 1.0) * float((H[i] - A) @ ax) * ax
-        for b in handb:
-            i = _L.index(b)
-            H[i] += (ARM_STRETCH - 1.0) * np.linalg.norm(W - A) * ax
+        L1 = float((E - A) @ ax)
+        grow = ARM_GROW                                  # metres added to the upper arm
+        k = (L1 + grow) / L1
+        up = [b + side for b in ("upperarm01", "upperarm02")]
+        down = [b + side for b in ("lowerarm01", "lowerarm02", "wrist")] + \
+               [b for b in _L if b.endswith(side) and b.startswith(("finger", "metacarpal"))]
+        vup = np.array([_L[b] in up for b in _dom]); vdown = np.array([_L[b] in down for b in _dom])
+        s_up = (V[vup] - A) @ ax
+        V[vup] += np.outer((k - 1.0) * s_up, ax)
+        V[vdown] += (k - 1.0) * L1 * ax
+        for b in up:
+            i = _L.index(b); H[i] += (k - 1.0) * float((H[i] - A) @ ax) * ax
+        for b in down:
+            i = _L.index(b); H[i] += (k - 1.0) * L1 * ax
     return V, H
 
 def _shoulder_dropped(V, H):
@@ -126,7 +135,7 @@ if ARM_EDIT:
     V0, _Hn = _arm_stretched(V0, _H[:, :3, 3].astype(np.float64))
     _H[:, :3, 3] = _Hn
     out = dict(out); out["bone_poses"] = torch.from_numpy(_H)
-    print("arm edit applied: stretch %.4f along the acromion-to-wrist axis" % ARM_STRETCH)
+    print("arm edit applied: +%.0f mm to the upper arm, forearm and hand translated" % (ARM_GROW * 1000))
     print("torso edit applied: lateral %.2f, waist depth +%.0f per cent" % (TORSO_X, TORSO_DEPTH * 100))
 F0 = m.faces.numpy().astype(np.int64)
 UVT = m.texture_coordinates.numpy().astype(np.float64)
@@ -175,6 +184,22 @@ for k in range(3):
     np.add.at(N, tri[:, k], fn)
 ln = np.linalg.norm(N, axis=1); ln[ln == 0] = 1
 N = N / ln[:, None]
+
+if ELBOW_BLEND:
+    _Hw = out["bone_poses"].detach().numpy().reshape(-1, 4, 4)[:, :3, 3].astype(np.float64)
+    for side in (".L", ".R"):
+        E = _Hw[_L.index("lowerarm01" + side)]
+        A = _Hw[_L.index("shoulder01" + side)] + np.array([0.085 if side == ".L" else -0.085, 0.0, 0.010])
+        Wr = _Hw[_L.index("wrist" + side)]
+        ax = (Wr - A) / np.linalg.norm(Wr - A)
+        sdist = (V - E) @ ax
+        band = np.abs(sdist) < ELBOW_BAND
+        t = np.clip((sdist + ELBOW_BAND) / (2 * ELBOW_BAND), 0.0, 1.0)   # 0 at the upper end, 1 at the lower
+        iu = _L.index("upperarm02" + side); il = _L.index("lowerarm01" + side)
+        W[band] = 0.0
+        W[band, iu] = 1.0 - t[band]
+        W[band, il] = t[band]
+    print("elbow blend applied: %d mm band either side of the joint" % (ELBOW_BAND * 1000))
 
 # top-4 influences per vertex
 idx = np.argsort(-W, axis=1)[:, :4]
