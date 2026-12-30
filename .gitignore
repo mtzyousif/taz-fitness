@@ -24,5 +24,8 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts__pycache__/
+next-env.d.ts
+
+# python bytecode from the rebuild tools - the .pyc files are build output, never source
+__pycache__/
 *.pyc
