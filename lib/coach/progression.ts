@@ -24,6 +24,7 @@
  * one. When the log has no weight, the answer says so instead of guessing.
  */
 import { roundToStep } from "../taz/load"
+import { EQUIPMENT_MAP, carriesLoad, type LoadModel } from "../taz/equipment"
 import type { Lang } from "../taz/i18n"
 import { progressionTextAll, type ProgressionKey } from "./progression-strings"
 
@@ -134,14 +135,31 @@ export function blockedJointsFrom(
 }
 
 /** Does this movement take an external load at all? */
+/**
+ * The implement models a movement's needs name. The needs are canonical equipment ids now, so the
+ * answer comes from the item's own load model; the three old names stay mapped because a coaching
+ * knowledge file written before the equipment model still carries them.
+ */
+const LEGACY_MODEL: Record<string, LoadModel> = { barbell: "barbell_total", dumbbell: "dumbbell_per_hand", machine: "machine_stack" }
+
+function modelsOf(ex: ProgressionExercise): LoadModel[] {
+  const out: LoadModel[] = []
+  for (const need of ex.needs) {
+    const model = EQUIPMENT_MAP[need]?.load ?? LEGACY_MODEL[need]
+    if (model && !out.includes(model)) out.push(model)
+  }
+  return out
+}
+
 export function isLoaded(ex: ProgressionExercise): boolean {
-  return ex.needs.some((n) => n === "barbell" || n === "dumbbell" || n === "machine")
+  return modelsOf(ex).some((model) => carriesLoad(model))
 }
 
 /** The smallest step the movement's implement can express. Same numbers as the load model. */
 export function stepFor(ex: ProgressionExercise): number {
-  if (ex.needs.includes("barbell")) return 5
-  if (ex.needs.includes("machine")) return 5
+  const models = modelsOf(ex)
+  // a bar moves by a plate pair, a stack by its pin: the same numbers the load model states
+  if (models.includes("barbell_total") || models.includes("machine_stack")) return 5
   return 2.5
 }
 

@@ -39,6 +39,7 @@
  * source that is not in the registry.
  */
 import { prescribeLoad, roundToStep, type LoadInput } from "../taz/load"
+import { EQUIPMENT_MAP, carriesLoad, type LoadModel } from "../taz/equipment"
 import type { Lang } from "../taz/i18n"
 import { startingTextAll, type StartingKey } from "./starting-load-strings"
 import type { StartingSourceId } from "./starting-load-sources"
@@ -104,18 +105,27 @@ export const FALLBACK_REPS: [number, number] = [8, 12]
 
 /** Which implement a movement actually uses, first match wins, the same order the pill uses. */
 export function implementFor(needs: readonly string[]): StartingImplement {
-  const set = new Set(needs)
-  if (set.has("barbell")) return "barbell"
-  if (set.has("dumbbell")) return "dumbbell"
-  if (set.has("machine")) return "machine"
-  if (set.has("pullup_bar")) return "pullup_bar"
-  if (set.has("band")) return "band"
+  // the needs are canonical equipment ids; the load model says what kind of implement it is, and
+  // the old seven names still resolve so a knowledge row written before the model keeps working
+  const models = needs.map((n) => EQUIPMENT_MAP[n]?.load ?? LEGACY_IMPLEMENT[n]).filter(Boolean)
+  if (models.includes("barbell_total")) return "barbell"
+  if (models.includes("dumbbell_per_hand")) return "dumbbell"
+  if (models.includes("machine_stack") || models.includes("cable_effective")) return "machine"
+  if (needs.includes("pullup_bar")) return "pullup_bar"
+  if (models.includes("band") || needs.includes("band")) return "band"
   return "bodyweight"
+}
+
+const LEGACY_IMPLEMENT: Record<string, "barbell_total" | "dumbbell_per_hand" | "machine_stack"> = {
+  barbell: "barbell_total", dumbbell: "dumbbell_per_hand", machine: "machine_stack",
 }
 
 /** Does this movement take an external load at all? */
 export function isLoaded(needs: readonly string[]): boolean {
-  return needs.some((n) => n === "barbell" || n === "dumbbell" || n === "machine")
+  return needs.some((n) => {
+    const model = EQUIPMENT_MAP[n]?.load ?? LEGACY_IMPLEMENT[n]
+    return Boolean(model) && carriesLoad(model as LoadModel)
+  })
 }
 
 /** The equipment's own increment, for the stepper. A machine's increment is its own. */
