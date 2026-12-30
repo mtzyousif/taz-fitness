@@ -932,3 +932,89 @@ This is a state the table should be able to carry for any judgement-gated row, n
 one: a measured deviation, the SD it is a fraction of, the gate it misses, and the test that closed it.
 `accepted-not-passing` is different from `pass`, from `out`, and from `diagnostic`, and collapsing it
 into any of the three loses the reason it was accepted.
+
+## Round 9: ruler v1.26 - the exit code fixed, the registry reproducible, and two defects found by running it
+
+    tools/rebuild/measure_body.py       87,355 B  v1.26  md5 17ca5a25d52672be9c317893e7e0293e
+    tools/rebuild/emit_rules.py          8,607 B         md5 9b09fa5c61d0050fcd98a0583ed8f084
+    tools/rebuild/landmark-rules.json   29,183 B  v1.26  md5 8a128ee167f94bfae781dc5b804aed52
+    file measured: anny_body_v3_tagged.glb, sha256 74f2037f..., 15,606 verts, 18 groups
+    raw output: docs/rebuild/measure-ruler-v126-run.txt
+
+**The generator gap is closed.** `emit_rules.py` and the ruler now reproduce the committed registry
+byte for byte in a clean directory (md5 8a128ee1..., same hash from both), which is the check Round 8
+could not pass.
+
+**The diagnostic row no longer decides the exit code.** The summary reads
+`6 PASS, 12 OUT of 18 graded, 3 not graded (the exit code follows the graded rows only)`, and the
+acromion prints under `not graded, and therefore not a failure` with the state `ACCEPTED`. That is the
+defect from Round 8 fixed at the source: a state that is documentation no longer overrides itself.
+
+### Defect 1: the pinned arm cannot be measured on this body
+
+    radiale_l DECLINED  the extremum sits 2.6 mm from the edge of its band (1165.1 to 1205.1 mm),
+                        so the band clips the feature instead of containing it
+
+The pinned radiale band is 40 mm wide around the elbow joint's height, and on this body the lateral
+extremum lands 2.6 mm from its edge, so the edge rule declines it. `upper_arm_l` and `forearm_l` are
+not printed at all - they need that vertex - so **the arm is ungraded on this body**, and the
+"310.7 to 313.8, about 13 mm short" figure of record cannot be reproduced from this file. The rule is
+not wrong to decline; a band that clips its feature should say so. But the consequence has to be
+stated: on the body in this branch the governing arm row does not exist yet, and a number from another
+mesh is not a substitute for it.
+
+### Defect 2: the run crashes after the table
+
+    Traceback (most recent call last):
+      File "tools/rebuild/measure_body.py", line 1649, in <module>
+        sys.exit(main())
+      File "tools/rebuild/measure_body.py", line 1598, in main
+        if norule:
+    NameError: name 'norule' is not defined
+
+The block that prints the 14 figures with no rule never runs, and the process exits **1 because of the
+traceback, not because a figure is out**. Any script that reads the exit code cannot tell a crash from
+a failed gate, which is the same silent-failure class as the edit that reports success and changes
+nothing: here a tool that crashes reports "a figure is out". The table above the crash is intact and is
+what this section quotes; the run is not a clean gate result and is not recorded as one.
+
+### The acromion row's pinned definition
+
+    acromion_l: most lateral vertex in 1418.0 to 1424.0 mm, a band centred on the shoulder joint's
+    height 1391.0 plus 30 mm; PINNED to the joint's height, so a shape edit moves the body and not the
+    band. Measured 1418.3 against 1401.6, +16.7, state ACCEPTED.
+
+The band is pinned to the joint's height, which is the fix that matters: the row no longer moves when
+the surface under it moves. It still reads 1418.3 here because the band is 6 mm deep and the vertex it
+selects is the same one.
+
+### The 320 px test, redone: the first render was not evidence
+
+The first attempt at this test was a point cloud, and it was withdrawn for a good reason: at 320 px a
+point cloud has gaps wider than the difference being tested, and its two labels were drawn on top of
+each other. It proved nothing. The scale in that attempt was also wrong - it computed px/mm against
+1716 mm as if the figure were 320 px tall, when the panel is 320 px across the body's 1120 mm arm span.
+
+Redone properly: `docs/rebuild/renders/acromion_320.png`, from `tools/rebuild/acromion_test.py`, a
+z-buffered render with one Lambert light and no texture, three-quarter view (a front view hides an
+acromion height error behind the trapezius and a side view hides it behind the clavicle), exported at
+its true size rather than scaled for display.
+
+    full-body panel   320 px across 1120 mm  = 0.2857 px/mm, figure 490 px tall for 1716 mm
+                      16.7 mm = 4.8 px
+    shoulder panel    320 px across 660 mm   = 0.4848 px/mm, deltoid to deltoid, neck to mid-chest
+                      16.7 mm = 8.1 px
+
+Checked in the pixels rather than by eye: the measured line (red) sits at rows 85 and 39, the target
+line (green) at rows 89 and 47 - 4 px apart in the body panel, 8 px apart in the shoulder panel, in the
+right order (measured above target, since 1418.3 > 1401.6).
+
+**Result: at phone size the deviation does not read as a defect.** Four pixels at the shoulder is the
+width of the outline; the shoulder line looks normal in the full-body panel and the gap only becomes
+legible in the shoulder panel. So the row's state stands as ACCEPTED-NOT-PASSING: outside its
+judgement gate, 0.26 of a population SD, and not visible at the size the body is actually seen.
+
+What this test does not answer, and cannot: whether this shoulder differs in shape from the reference.
+The reference is a table of measurements - ANSUR II is 4,082 bodies measured with tape, caliper and
+anthropometer - so there is no reference mesh to render against, and that question is out of scope by
+construction rather than pending an asset.

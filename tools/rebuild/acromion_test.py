@@ -1,49 +1,155 @@
-import json,struct,sys
-import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from PIL import Image
+#!/usr/bin/env python3
+"""Render a filled three-quarter view of a body and draw two acromion levels on it.
 
-def load(p):
-    b=open(p,'rb').read(); off=12; js=None; bin_=None
-    while off<len(b):
-        ln,ty=struct.unpack_from('<II',b,off); c=b[off+8:off+8+ln]
-        if ty==0x4E4F534A: js=json.loads(c)
-        elif ty==0x004E4942: bin_=c
-        off+=8+ln
+The question this answers: at phone size, is the difference between the measured acromion height and
+its target visible on this figure? It is a visibility test, not a shape comparison - the reference is a
+table of measurements (ANSUR II is 4,082 bodies measured with tape, caliper and anthropometer), so there
+is no reference mesh to render against and "does this shoulder differ from the reference shape" is out
+of scope by construction.
+
+    python3 tools/rebuild/acromion_test.py body.glb measured_mm target_mm out.png
+
+Rasterised with a z-buffer, one Lambert light, matte, no texture: the outline is what the question is
+about, and a point cloud has gaps wider than the difference being tested.
+"""
+import json, struct, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+BASE = np.array([0.84, 0.78, 0.72])
+LIGHT = np.array([-0.35, 0.55, 1.0]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
+THETA = np.radians(35.0)          # three-quarter view; y stays vertical so height lines stay horizontal
+
+
+def load_glb(path):
+    b = open(path, 'rb').read()
+    off, js, bin_ = 12, None, None
+    while off < len(b):
+        ln, ty = struct.unpack_from('<II', b, off)
+        c = b[off + 8:off + 8 + ln]
+        if ty == 0x4E4F534A: js = json.loads(c)
+        elif ty == 0x004E4942: bin_ = c
+        off += 8 + ln
+
     def acc(i):
-        a=js['accessors'][i]; bv=js['bufferViews'][a['bufferView']]
-        n={'VEC3':3,'SCALAR':1}[a['type']]; ct={5126:('f',4),5125:('I',4),5123:('H',2)}[a['componentType']]
-        st=bv.get('byteOffset',0)+a.get('byteOffset',0)
-        return np.array([struct.unpack_from('<'+ct[0]*n,bin_,st+k*n*ct[1]) for k in range(a['count'])])
-    P=[];T=[]
+        a = js['accessors'][i]; bv = js['bufferViews'][a['bufferView']]
+        n = {'VEC3': 3, 'SCALAR': 1}[a['type']]
+        ct = {5126: ('f', 4), 5125: ('I', 4), 5123: ('H', 2)}[a['componentType']]
+        st = bv.get('byteOffset', 0) + a.get('byteOffset', 0)
+        return np.array([struct.unpack_from('<' + ct[0] * n, bin_, st + k * n * ct[1])
+                         for k in range(a['count'])])
+
+    P, T = [], []
+    base = 0
     for m in js['meshes']:
         for pr in m['primitives']:
-            base=len(P); P.append(acc(pr['attributes']['POSITION']))
-            I=[x[0] for x in acc(pr['indices'])]
-            T+= [(I[i]+base,I[i+1]+base,I[i+2]+base) for i in range(0,len(I),3)]
-    return np.vstack(P)*1000.0, np.array(T)
+            pos = acc(pr['attributes']['POSITION']) * 1000.0
+            idx = [x[0] for x in acc(pr['indices'])]
+            P.append(pos)
+            T += [(idx[i] + base, idx[i + 1] + base, idx[i + 2] + base) for i in range(0, len(idx), 3)]
+            base += len(pos)
+    return np.vstack(P), np.array(T)
 
-P,T=load(sys.argv[1])
-MEAS=1418.3; TARGET=1401.6
-def panel(xlim,ylim,fname,px_w,title,labels):
-    h=(ylim[1]-ylim[0])/(xlim[1]-xlim[0])*px_w
-    fig=plt.figure(figsize=(px_w/100.0, h/100.0), dpi=100)
-    ax=fig.add_axes([0,0,1,1]); ax.set_xlim(*xlim); ax.set_ylim(*ylim); ax.axis("off")
-    ax.scatter(P[:,0],P[:,1],s=0.6,c="#b9a89a",linewidths=0,alpha=0.9)
-    for y,c,lab in ((TARGET,"#1b7f3a","target 1401.6"),(MEAS,"#b02020","measured 1418.3")):
-        ax.axhline(y,color=c,lw=1.2)
-        if labels: ax.text(xlim[0]+ (xlim[1]-xlim[0])*0.02, y+4, lab, color=c, fontsize=5)
-    if title: ax.set_title(title,fontsize=5,pad=1)
-    fig.savefig(fname,dpi=100); plt.close(fig)
-    return Image.open(fname).convert("RGB")
 
-a=panel((-560,560),(0,1716),"/tmp/acr_full.png",320,"v3 front, 320 px, full body",True)
-b=panel((90,320),(1330,1490),"/tmp/acr_zoom.png",320,"shoulder, same 320 px width",True)
-W=a.width+b.width; H=max(a.height,b.height)
-out=Image.new("RGB",(W,H),"white"); out.paste(a,(0,0)); out.paste(b,(a.width,0))
-out.save("/tmp/acromion_320.png")
-px_per_mm=320.0/1716.0
-print("full-body scale: %.4f px/mm -> 16.7 mm = %.1f px at 320 px width"%(px_per_mm,16.7*px_per_mm))
-print("image /tmp/acromion_320.png", out.size)
+def project(P):
+    c, s = np.cos(THETA), np.sin(THETA)
+    u = P[:, 0] * c + P[:, 2] * s
+    v = P[:, 1]
+    d = -P[:, 0] * s + P[:, 2] * c
+    return u, v, d
+
+
+def render(P, T, width_px, ulim, vlim, fname):
+    u, v, d = project(P)
+    h_px = int(round((vlim[1] - vlim[0]) / (ulim[1] - ulim[0]) * width_px))
+    img = np.ones((h_px, width_px, 3), dtype=np.float32)
+    zbuf = np.full((h_px, width_px), -1e9, dtype=np.float32)
+    sx = width_px / (ulim[1] - ulim[0])
+    sy = h_px / (vlim[1] - vlim[0])
+    px = (u - ulim[0]) * sx
+    py = (vlim[1] - v) * sy
+    # face normals in view space, light in view space
+    Lv = np.array([LIGHT[0] * np.cos(THETA) + LIGHT[2] * np.sin(THETA), LIGHT[1],
+                   -LIGHT[0] * np.sin(THETA) + LIGHT[2] * np.cos(THETA)])
+    A = np.stack([px[T[:, 0]], py[T[:, 0]], -d[T[:, 0]]], 1)
+    B = np.stack([px[T[:, 1]], py[T[:, 1]], -d[T[:, 1]]], 1)
+    C = np.stack([px[T[:, 2]], py[T[:, 2]], -d[T[:, 2]]], 1)
+    n = np.cross(B - A, C - A)
+    nrm = np.linalg.norm(n, axis=1, keepdims=True); nrm[nrm == 0] = 1
+    n = n / nrm
+    shade = np.clip(n @ Lv, 0, 1) * 0.75 + 0.25
+    order = np.argsort(-((A[:, 2] + B[:, 2] + C[:, 2]) / 3.0))  # far first, painter's as a tie-break
+    for i in order:
+        a, b_, c_ = A[i], B[i], C[i]
+        x0 = max(int(np.floor(min(a[0], b_[0], c_[0]))), 0); x1 = min(int(np.ceil(max(a[0], b_[0], c_[0]))), width_px - 1)
+        y0 = max(int(np.floor(min(a[1], b_[1], c_[1]))), 0); y1 = min(int(np.ceil(max(a[1], b_[1], c_[1]))), h_px - 1)
+        if x1 < x0 or y1 < y0:
+            continue
+        xs = np.arange(x0, x1 + 1) + 0.5; ys = np.arange(y0, y1 + 1) + 0.5
+        X, Y = np.meshgrid(xs, ys)
+        den = (b_[1] - c_[1]) * (a[0] - c_[0]) + (c_[0] - b_[0]) * (a[1] - c_[1])
+        if abs(den) < 1e-12:
+            continue
+        w0 = ((b_[1] - c_[1]) * (X - c_[0]) + (c_[0] - b_[0]) * (Y - c_[1])) / den
+        w1 = ((c_[1] - a[1]) * (X - c_[0]) + (a[0] - c_[0]) * (Y - c_[1])) / den
+        w2 = 1.0 - w0 - w1
+        m = (w0 >= 0) & (w1 >= 0) & (w2 >= 0)
+        if not m.any():
+            continue
+        z = w0 * a[2] + w1 * b_[2] + w2 * c_[2]
+        sub_z = zbuf[y0:y1 + 1, x0:x1 + 1]
+        m &= z > sub_z
+        if not m.any():
+            continue
+        sub_z[m] = z[m]
+        img[y0:y1 + 1, x0:x1 + 1][m] = BASE * shade[i]
+    return Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)), (px, py, sx, sy, ulim, vlim)
+
+
+def draw_levels(im, meas, target, geom, note, margin=104):
+    px, py, sx, sy, ulim, vlim = geom
+    fig_w = im.width
+    sheet = Image.new('RGB', (fig_w + margin, im.height + 16), 'white')
+    sheet.paste(im.convert('RGB'), (0, 0))
+    d = ImageDraw.Draw(sheet)
+    try:
+        f = ImageFont.load_default(size=11)
+    except TypeError:
+        f = ImageFont.load_default()
+    yt = (vlim[1] - target) * sy
+    ym = (vlim[1] - meas) * sy
+    # labels stacked in the margin so the two numbers are never on top of each other
+    rows = sorted(((yt, target, (27, 127, 58), 'target'), (ym, meas, (176, 32, 32), 'measured')),
+                  key=lambda r: r[0])
+    ly = -1e9
+    for y, val, col, tag in rows:
+        ly = max(y, ly + 15)          # keep the order of the lines and never let two labels meet
+        d.line([(0, y), (fig_w - 1, y)], fill=col, width=1)
+        d.line([(fig_w - 1, y), (fig_w + 10, ly)], fill=col, width=1)
+        d.text((fig_w + 13, ly), '%s %0.1f' % (tag, val), fill=col, font=f, anchor='lm')
+    d.text((4, im.height + 2), note, fill=(40, 40, 40), font=f)
+    return sheet
+
+
+def main():
+    glb, meas, target, out = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
+    P, T = load_glb(glb)
+    full, g1 = render(P, T, 320, (-560, 560), (0, 1716), None)
+    full = draw_levels(full, meas, target, g1, 'full body, 320 px, 1716 mm')
+    zoom, g2 = render(P, T, 320, (-330, 330), (1230, 1500), None)
+    zoom = draw_levels(zoom, meas, target, g2, 'shoulder, 320 px wide, 660 mm across')
+    gap = max(full.height, zoom.height)
+    sheet = Image.new('RGB', (full.width + 12 + zoom.width, gap), 'white')
+    sheet.paste(full, (0, 0)); sheet.paste(zoom, (full.width + 12, 0))
+    sheet.save(out)
+    sx_full = 320.0 / 1120.0      # the full panel is 320 px across the body's 1120 mm arm span
+    sx_zoom = 320.0 / 660.0
+    print('%s  %dx%d  measured %.1f target %.1f' % (out, sheet.width, sheet.height, meas, target))
+    print('  gap %.1f mm = %.1f px in the full-body panel (%.4f px/mm, figure 490 px tall for 1716 mm)'
+          % (abs(meas - target), abs(meas - target) * sx_full, sx_full))
+    print('  gap %.1f mm = %.1f px in the shoulder panel (%.4f px/mm, 320 px across 660 mm)'
+          % (abs(meas - target), abs(meas - target) * sx_zoom, sx_zoom))
+
+
+if __name__ == '__main__':
+    main()

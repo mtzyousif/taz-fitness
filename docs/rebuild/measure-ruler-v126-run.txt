@@ -1,0 +1,101 @@
+measure_body.py v1.26
+public/anatomy/candidates/anny_body_v3_tagged.glb  sha256:74f2037f7668a200...: 15606 vertices, 27484 triangles, 18 groups, units metres
+  the document is millimetres; this file was read as metres and converted, so export in whatever your tool exports and do not rescale it
+  groups: arm_l=353, arm_r=353, foot_l=1231, foot_r=1231, forearm_l=301, forearm_r=301, hand_l=1835, hand_r=1835, head=4746, neck=285, pelvis=118, shank_l=286
+  landmarks found: 19; registry written to tools/rebuild/landmark-rules.json
+
+            landmark status       vertex  detail
+              vertex found          8449  (-0.1, 1716.0)  ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716
+              menton found          8339  (-0.1, 1470.3)  no external source: SELF-DERIVED
+            glabella found          7683  (-0.1, 1634.5)  no external source: SELF-DERIVED
+      opisthocranion found          8437  (-0.1, 1652.2)  no external source: SELF-DERIVED
+            euryon_l found         11498  (75.0, 1610.9)  no external source: SELF-DERIVED
+           tragion_l deleted              not an extremum: the rule returned the euryon under another name (section 4)
+           cervicale found         12303  (-21.5, 1471.0)  ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716
+       suprasternale found         14871  (28.2, 1390.9)  ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716
+          acromion_l found            96  (173.2, 1418.3)  most lateral vertex in 1418.0 to 1424.0 mm, a band centred on the shoulder joint's height 1391.0 plus 30 mm; PINNED to the joint's height, so a shape edit moves the body and not the band
+            axilla_l DECLINED             the extremum sits 0.1 mm from the edge of its band (1201.2 to 1372.8 mm), so the band clips the feature instead of containing it
+           radiale_l DECLINED             the extremum sits 2.6 mm from the edge of its band (1165.1 to 1205.1 mm), so the band clips the feature instead of containing it
+           stylion_l found          3377  (483.0, 1065.8)  forearm vertex nearest the wrist joint at (472.5, 1052.3), anchored to the joint so the arm's posture does not matter
+         dactylion_l found          4181  (533.5, 928.9)  hand vertex farthest from the wrist joint at (472.5, 1052.3) - the fingertip, not the lowest point of a hanging hand
+      iliocristale_l found         12536  (129.3, 963.6)  ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716
+           omphalion found         14637  (-20.5, 1025.6)  ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716
+     trochanterion_l found         13270  (177.5, 875.9)  most lateral thigh vertex within 871.9 to 921.9 mm, the band set from the hip joint centre at 896.9 mm (skeleton)
+              crotch found         12500  (-5.8, 853.7)  lowest midline pelvis vertex in the 0.44 to 0.55 H band: the thighs do not reach the midline on this body, so the saddle rule has nothing to close on
+    epicondyle_lat_l DECLINED             found at (217.4, 471.0), -25.2 mm from the knee l at 496.2; the rule found the lower thigh, not the condyle
+     malleolus_lat_l DECLINED             the extremum sits 1.2 mm from the edge of its band (93.1 to 140.1 mm), so the band clips the feature instead of containing it
+              ball_l found          1444  (189.7, 54.6)  no external source: SELF-DERIVED
+              heel_l found           709  (206.5, 45.0)  no external source: SELF-DERIVED
+           toe_tip_l found           802  (177.6, 18.6)  no external source: SELF-DERIVED
+           tragion_l deleted              not an extremum: the rule returned the euryon under another name (section 4)
+
+posture: ankle_from_midline_mm 202.8, arm_abduction_deg 42.1, leg_splay_deg 5.7, stance_width_mm 405.5
+  this body is not in the measurement posture of section 3 (arms hanging, feet a hand's width
+  apart), so its arm and leg HEIGHTS cannot be graded against that table. Its joint LENGTHS can,
+  and they are below. A height declined here is a posture difference unless it says otherwise.
+
+joint chain from the skeleton (posture-invariant). These are DIAGNOSTIC, not the governing measure:
+  the fractions are Drillis and Contini's, and section 2 ruled that ANSUR governs this body's segments.
+  The two cannot both be satisfied - ANSUR's acromion-to-radiale is 326.4 and 0.186 H is 319, so a body
+  meeting both would need the glenohumeral centre 7 mm from the acromion where anatomy allows 30 to 40.
+           segment  measured   target     tol     diff  result   read from
+  shoulder_elbow_l     268.0    320.0    diag    -52.0  DRILLIS upperarm01.L to lowerarm01.L
+     elbow_wrist_l     262.2    250.0    diag    +12.2  DRILLIS lowerarm01.L to wrist.L
+  shoulder_wrist_l     492.3    570.0    diag    -77.7  DRILLIS upperarm01.L to wrist.L
+      knee_ankle_l     422.9    411.0    diag    +11.9  DRILLIS lowerleg01.L to foot.L
+        hip_knee_l     404.5 undecided                   --     hip convention open, section 5.1
+acromion: joint-anchored 1418.3 mm at x=173.2; surface-anchored 1453.2 mm at x=113.9 - a gap of +34.9 mm in height, which is what a surface edit to the girdle does and the joint rule cannot see  DIAGNOSTIC ONLY: that x is too small for an acromion, so this band is still catching the trapezius and the surface rule needs a better anchor
+shoulder joint height    1391.0 mm from the floor   (upperarm01.L)
+  hip joint height     896.9 mm from the floor   (upperleg01.L)
+ knee joint height     496.2 mm from the floor   (lowerleg01.L)
+ankle joint height      75.6 mm from the floor   (foot.L)
+
+target population: ANSUR II athletic subset, MALE, age 20-32, n=990, stature 1757.3 mm scaled to 1716.0.
+this body: 1716.0 mm, so every height target above is scaled to a body +0.0 mm different from this one.
+age: the reference is male 20-32. The body is set on the generator's developmental curve, whose age has no
+year labels; the age half of the population rule is satisfied by limb PROPORTION (thigh 399.2, shank 435.6
+at age 0.60 against the ANSUR surface thigh 400.4), not by years, and no conversion to years exists.
+the file records no sex. Its biacromial to bicristal ratio, measured, is 1.34 where the male reference is 1.53; that is a proportion, not a sex.
+
+                figure  measured   target     tol     diff  result   band / provenance
+
+                figure  measured   target    gate     diff  result   band / provenance
+            biacromial     346.3    401.4     8.0    -55.1  OUT    ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716 [gate, with a surface offset: a caliper on a bony landmark, so the compression is skin over bone - biacromial breadth: spreading caliper, acromion to acromion]
+             bicristal     258.6    261.9     8.0     -3.3  PASS   ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716 [gate, with a surface offset: a caliper on a bony landmark, so the compression is skin over bone - bicristal breadth: caliper on the iliac crests]
+          buttock_circ     946.0    941.8    12.0     +4.2  PASS   horizontal section at y=871.8 mm, the buttock point is vertex 12480, the most posterior vertex on the right side between 0.45 and 0.55 H; the loop is the one on the midline, 38 crossings, region 1686 vertices of the trunk; perimeter from the boundary edges of the section's Delaunay triangulation on the welded surface; ANSUR II Measurer's Handbook 6.4.17: horizontal circumference of the trunk at the level of the maximum protrusion of the right buttock, heels together [target level: the most posterior point of the right buttock, measured over torso AND pelvis]
+             cervicale    1471.0   1479.2     7.0     -8.2  OUT    ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716
+            chest_circ     847.0    967.3    14.0   -120.3  OUT    horizontal section at y=1261.6 mm, level pinned at 0.7352 of stature (1261.6 mm); the body's own chest point is vertex 14352 at 1260.0 mm, -1.6 mm from the pin; the loop is the one on the midline, 74 crossings, region 1568 vertices of the trunk; perimeter from the boundary edges of the section's Delaunay triangulation on the welded surface; ANSUR II Measurer's Handbook 6.4.25 and TR-15-007: horizontal circumference at the level of the chest point, the most anterior point of the chest [target level: the chest point, the most anterior point of the chest]
+           chest_depth     225.8    228.2     4.0     -2.4  PASS   z span of the chest section loop at y=1261.6 mm, the same loop the chest girth and breadth use; source: ANSUR chest depth, the horizontal depth of the chest at the level of the chest point [target level: the chest point, the most anterior point of the chest]
+                crotch     853.7    831.3    10.0    +22.4  OUT    lowest midline pelvis vertex in the 0.44 to 0.55 H band: the thighs do not reach the midline on this body, so the saddle rule has nothing to close on [gate is JUDGEMENT, 10 mm; the reference's own SD is 47.6 mm]
+         foot_length_l     275.5    263.6    10.0    +11.9  OUT    ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716 [gate is JUDGEMENT, 10 mm; the reference's own SD is 12.8 mm]
+         hand_length_l     202.6    187.8     3.0    +14.8  OUT    3D distance from the stylion vertex to the dactylion vertex
+           head_height     245.7    223.1    10.0    +22.6  OUT    Drillis and Contini 1966, 0.130 H [gate is JUDGEMENT, 10 mm; the reference's own SD is 8.0 mm]
+           head_length     177.0    193.8     2.0    -16.8  OUT    ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716 (glabella to opisthocranion)
+        iliocristale_l     963.6   1038.9     5.0    -75.3  OUT    ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716
+             omphalion    1025.6   1039.5    10.0    -13.9  OUT    ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716 [gate is JUDGEMENT, 10 mm; the reference's own SD is 52.4 mm]
+         suprasternale    1390.9   1400.8    10.0     -9.9  PASS   ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716 [gate is JUDGEMENT, 10 mm; the reference's own SD is 62.5 mm]
+       trochanterion_l     875.9    881.5     4.0     -5.6  OUT    most lateral thigh vertex within 871.9 to 921.9 mm, the band set from the hip joint centre at 896.9 mm (skeleton)
+                vertex    1716.0   1716.0     6.0     -0.0  PASS   ANSUR II TR-15-007, athletic male 20-32 BMI 21.5-26.5, n=990, scaled to 1716
+            waist_circ     847.2    828.1    12.0    +19.1  OUT    horizontal section at y=1032.3 mm, level pinned at 0.6016 of stature (1032.3 mm); the body's own omphalion is at 1025.6 mm, -6.8 mm from the pin; the loop is the one on the midline, 53 crossings, region 1568 vertices of the trunk; perimeter from the boundary edges of the section's Delaunay triangulation on the welded surface; ANSUR II dimension 32, Waist Circumference (Omphalion): horizontal circumference of the torso at the level of the navel [target level: the navel (omphalion)]
+           waist_depth     203.0    204.7     6.0     -1.7  PASS   z span of the waist section loop at y=1032.3 mm, the same loop the waist girth uses; source: ANSUR waist depth, the horizontal depth of the torso at the level of the navel [target level: the navel (omphalion)]
+
+6 PASS, 12 OUT of 18 graded, 3 not graded (the exit code follows the graded rows only)
+
+not graded, and therefore not a failure:
+            acromion_l    1418.3   1401.6    10.0    +16.7  ACCEPTED ACCEPTED-NOT-PASSING: +16.7 mm is 0.26 of a population SD (64.6 mm). the shoulder line is a shape choice, not a fault, unless the 320 px silhouette test shows it. most lateral vertex in 1418.0 to 1424.0 mm, a band centred on the shoulder joint's height 1391.0 plus 30 mm; PINNED to the joint's height, so a shape edit moves the body and not the band [gate is JUDGEMENT, 10 mm; the reference's own SD is 64.6 mm]
+         chest_breadth     259.5    273.2     7.0    -13.7  DIAG   x span of the chest section loop at y=1261.6 mm, the same loop the chest girth uses; source: ANSUR II Measurer's Handbook 6.4.24, maximum horizontal breadth at the level of the chest point, beam caliper with the tissue compressed to the rib cage, breast tissue excluded, at full inspiration [DIAGNOSTIC on a muscled surface: a caliper breadth compresses the tissue to the bone, so it is not comparable with a surface span on a body carrying muscle - chest breadth: beam caliper, tissue compressed to the rib cage, breast tissue excluded, at full inspiration] [target level: the chest point, the most anterior point of the chest]
+        foot_breadth_l     103.2     98.2    10.0     +5.0  DIAG   x span of the foot region at its widest, across the ball [DIAGNOSTIC on a muscled surface: a caliper breadth compresses the tissue to the bone, so it is not comparable with a surface span on a body carrying muscle - foot breadth: caliper across the ball] [gate is JUDGEMENT, 10 mm; the reference's own SD is 4.7 mm]
+
+section shape, which is where a girth can fail while its breadth and depth pass:
+      buttock_circ: the corners carry +46.3 mm over an ellipse on the same axes (+5.1 per cent; fitted superellipse exponent 2.71); the reference's own section carries 9.5 per cent, so this body is -4.4 points
+        chest_circ: the corners carry +83.8 mm over an ellipse on the same axes (+11.0 per cent; fitted superellipse exponent 3.82); the reference's own section carries 22.6 per cent, so this body is -11.6 points
+        waist_circ: the corners carry +20.3 mm over an ellipse on the same axes (+2.5 per cent; fitted superellipse exponent 2.30); the reference's own section carries 5.2 per cent, so this body is -2.7 points
+  a body below the reference's percentage is missing corner mass - lat and scapular mass at the chest - and that mass lies inside both axes, so it can be added without widening or deepening the section. A girth row that fails while its breadth and depth pass is this row, not a girth fault.
+
+rows that are a caliper breadth, and therefore DIAGNOSTIC on a muscled surface rather than a gate: bideltoid, chest_breadth, foot_breadth_l, hand_breadth_l, head_breadth, hip_breadth, waist_breadth
+Traceback (most recent call last):
+  File "/workspace/wt/gen/tools/rebuild/measure_body.py", line 1649, in <module>
+    sys.exit(main())
+  File "/workspace/wt/gen/tools/rebuild/measure_body.py", line 1598, in main
+    if norule:
+NameError: name 'norule' is not defined
