@@ -1353,9 +1353,28 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
           const palm = palmName ? lookup(sanitize(palmName)) : null
           if (palm) {
             // The bell sits on the same measured anchor as the bar and the band: 62.1 mm along the
-            // hand, 44 mm palmar of the palm plane. It carried the old 55 mm-on-the-plane offset,
-            // the third place that arithmetic was written out by hand.
+            // hand, 44 mm palmar of the palm plane.
             group.position.copy(palmPoint(lookup, joint, hand))
+            // And its shaft runs along the line the hand actually closes around - the knuckle
+            // line, index knuckle to little knuckle - instead of the fixed Euler this carried.
+            // Measured against that fixed orientation the finger pads sat 67-92 mm from the shaft
+            // in the row and the two hands of the bench press disagreed by 10 mm; the goblet case,
+            // which already used the bar's mechanism, was the only one that landed. A hand closes
+            // around a line, so the line is taken from the hand.
+            const side = /right/i.test(joint ?? "") ? "r" : "l"
+            const i1 = lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`))
+            const p1k = lookup(sanitize(`Proximal phalanx of hand-5th finger.${side}`))
+            if (i1 && p1k) {
+              const line = p1k.clone().sub(i1)
+              if (line.lengthSq() > 1e-8) group.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), line.normalize())
+            } else {
+              const node = joint ? lookup.node?.(joint) ?? null : null
+              if (node) {
+                node.getWorldQuaternion(world)
+                group.quaternion.copy(world).multiply(grip)
+              }
+            }
+            return
           } else if (/spine|chest|torso/i.test(joint ?? "")) {
             // A goblet weight is authored against the spine because it is held against the chest.
             // Drawn at the spine it sits inside the ribcage with the hands closing on nothing. The
