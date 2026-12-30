@@ -344,3 +344,103 @@ cent, and the head is the right size by three of four measures. What fails is me
 a bisection over vertices that are not on the surface, a menton rule that reaches into the neck, an
 acromion rule that lands high, a hand whose skin is bound to the thumb. A future reader should trust
 the artifact and check the ruler.
+
+## Round 4: the foot and the shank reconciled, the torso base corrected
+
+### The foot: the reconciliation above is closed, and it is the worked example
+
+The rule stated above - heel-most to toe-most projected onto the foot's own long axis, ankle joint to
+second metatarsal head - was run. On this body:
+
+    axis (unit)      (-0.017, -0.282, 0.959)
+    heel vertex      (203.0, 73.5, -62.6)   projection -57.0 mm
+    toe vertex       (177.6, 18.6, 205.9)   projection +222.5 mm
+    length along the axis  273.5 mm   against a 263.6 target, tolerance 12.8  ->  PASS (+9.9)
+    length along world z   275.5 mm   (the figure this ruler prints)
+
+So the foot is 10 to 12 mm long, not 34.8 mm short, and the 47 mm gap between the two rulers was the
+axis. The other figure, 228.8, is within a millimetre of the ankle-to-toe distance alone, which is
+exactly what a world-axis measure on a splayed A-pose foot measures when it takes the foot's
+projection rather than its length. No foot edit was made, and none is needed.
+
+This is the worked example of why the axis has to be stated before the number: two people measured one
+foot, both honestly, and were 47 mm apart because neither had written down what the two endpoints were
+or what direction the distance was taken along.
+
+### The shank: +12.0, and the +25 was a different pair of joints
+
+Measured joint to joint from the skeleton, not from region extremes:
+
+    knee (lowerleg01.L) to ankle (foot.L)      422.9 mm  against 410.9  ->  +12.0
+    thigh (upperleg01.L to lowerleg01.L)       404.5 mm  against 400.4  ->  +4.1
+
+Both pairs are named because the earlier +25 figure was measuring a different pair; a joint-to-joint
+length and a region-extreme length are not the same measurement, and the +25 belonged to the second
+kind.
+
+### The torso base: a height-ramped shape change, not a scale
+
+The torso base was corrected before any muscle field goes on it, which is the order that keeps the
+correction from being undone later:
+
+    lateral narrowing of the spine vertices, ramped in above the iliac crest so the hips keep their
+    breadth, plus depth added at the waist as a Gaussian in height, 12 per cent at 1.025 m.
+
+    before: chest breadth 288.5 (+5.6%), chest depth 228.6 (+0.2%), waist breadth 318.0 (+8.8%),
+            waist depth 183.0 (-10.6%)
+    after:  chest breadth 271.2 (-0.7%), chest depth 228.7 (+0.2%), waist breadth 316.7 (+8.3%),
+            waist depth 203.8 (-0.5%), bicristal 258.6 PASS
+
+The first attempt narrowed the pelvis too and pushed bicristal to 243.1, which is why the edit is
+ramped in height rather than a flat scale. That is the difference between a scale and a shape: a flat
+scale changes a figure everywhere it is applied, and a ramp changes it only where the shape is wrong.
+
+I checked that the edit is in the artifact rather than only in the report, by diffing the two tagged
+files vertex by vertex (`anny_body_1716_male_edited_tagged.glb` against `anny_body_v2_tagged.glb`,
+same group count and same vertex count per group):
+
+    torso      1486 of 1568 verts moved   max dx 9.2 mm   dy 0.0   dz 15.4 mm
+    pelvis       96 of  118 verts moved   max dx 0.0      dy 0.0   dz  8.3 mm
+    thigh_l/r    22 of  406 verts moved   max dx 0.0      dy 0.0   dz  8.9 mm
+    arm_l/r      14 of  353 verts moved   max dx 9.2 mm   dy 0.0   dz  0.0 mm
+    neck         26 of  285 verts moved   max dx 6.3 mm   dy 0.0   dz  0.0 mm
+    shoulder_l/r  5 of   33 verts moved   max dx 6.0 mm   dy 0.0   dz  0.0 mm
+    head, foot, hand, forearm, shank: unmoved
+
+No vertex changed height anywhere, which is why the stature stays 1716.0 mm; the pelvis moved in depth
+only, which is why bicristal stays 258.6 and PASSES; the head, feet, hands, forearms and shanks are
+untouched, so the head edit and the foot measurement stand on this file. The lateral change on the
+torso tops out at 9.2 mm per side, which is the 17.2 mm of chest breadth the report claims.
+
+VERIFY AFTER THE TORSO EDIT: rest skinning error 0.0001 mm, rigid-rotation ratios 0.998 to 1.000, edge
+lengths median 6.53 mm, p99 41.3 to 42.2. The bind holds, so all three mesh-space edits so far - head,
+torso, and any future one - can stay after skinning.
+
+### The ruler on the new tagged file
+
+`anny_body_v2_tagged.glb`, 1,251,652 bytes, sha256
+bdf33e032cab269353798e5c04b03edb8bafbcfe0c092d16b1d7cd237862ce17 (the untagged companion,
+`anny_body_v2_skinned.glb`, sha256 06c625e3c57675d13ce8d7ad1a59e355f5229024d4111c17d2adc6273d500bd3;
+both 1716.0 mm floor to crown from their accessor bounds, both 27,484 triangles). Raw run output is
+committed beside this document as `docs/rebuild/measure-tagged-v2-run.txt`.
+
+It prints the same table as the previous artifact, to 0.1 mm on every row: 10 PASS, 11 OUT of 21
+figures, the same eleven OUT rows, the same topology line. That is the expected result and worth
+stating plainly - the torso edit moved geometry the ruler does not measure in any of its 21 figures,
+so it neither improves nor worsens the table. The outstanding rows are unchanged and are the ones
+already named above: the acromion/stylion family, the menton band, the hand, and the two hip
+landmarks left open.
+
+### Still open: waist breadth
+
+Waist breadth is 316.7 mm, 8.3 per cent wide, and both agents agree the band it is measured in -
+1.025 m plus or minus 8 mm - cuts through the iliac flare. It is not a clean waist measure and nobody
+is tuning against it. It stays open until the band is defined. The two figures that are trusted on the
+torso, chest breadth and waist depth, are both inside 1 per cent now.
+
+### What the body carries, and what it does not
+
+The body in this branch carries coherent generation parameters (male, age 0.60, 1716.0 mm surface),
+the head edit, the torso edit, the rig with inverse binds and weights, UVs, and a tagged companion the
+ruler can measure. It does not carry clothes, muscle fields, correctives, or any clip solved onto its
+hierarchy.
