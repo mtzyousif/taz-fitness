@@ -1,0 +1,33 @@
+out/anny_body_tagged.glb: 14280 vertices, 27484 triangles, 18 groups, units metres
+  the document is millimetres; this file was read as metres and converted, so export in whatever your tool exports and do not rescale it
+  groups: arm_l=321, arm_r=321, foot_l=1072, foot_r=1072, forearm_l=280, forearm_r=270, hand_l=1608, hand_r=1622, head=4540, neck=210, pelvis=123, shank_l=268
+  landmarks found: 23; registry written to out/landmarks_anny.json
+
+                figure  measured   target     tol     diff  result
+            acromion_l    1450.8   1401.6    64.6    +49.2  PASS
+              axilla_l    1202.0   1298.8    60.9    -96.8  OUT
+            biacromial     161.8    401.4    17.7   -239.6  OUT
+             bicristal     232.3    261.9    15.0    -29.6  OUT
+             cervicale    1468.0   1479.2    64.4    -11.2  PASS
+                crotch     836.7    831.3    47.6     +5.4  PASS
+      epicondyle_lat_l     483.1    481.1    26.9     +2.0  PASS
+         foot_length_l     262.1    263.6    12.8     -1.5  PASS
+             forearm_l     196.8    261.5    15.3    -64.7  OUT
+         hand_length_l     103.1    187.8     9.7    -84.7  OUT
+          head_breadth     177.7    149.5     5.0    +28.2  OUT
+           head_height     255.2    223.1     8.0    +32.1  OUT
+           head_length       6.0    193.8     6.8   -187.8  OUT
+        iliocristale_l     974.9   1038.9    52.2    -64.0  OUT
+       malleolus_lat_l     343.8     70.2     5.5   +273.6  OUT
+             omphalion    1029.9   1039.5    52.4     -9.6  PASS
+             stylion_l    1038.0    821.3    41.6   +216.7  OUT
+         suprasternale    1396.1   1400.8    62.5     -4.7  PASS
+       trochanterion_l     949.5    881.5    49.7    +68.0  OUT
+           upper_arm_l     216.0    326.4    17.3   -110.4  OUT
+                vertex    1711.0   1716.0    69.9     -5.0  PASS
+
+topology: vertices=14280, triangles=27484, edges=41750, boundary_edges=1048, nonmanifold_edges=0, degenerate_triangles=0
+  FAIL: a closed manifold has zero boundary edges, zero non-manifold edges and no degenerate triangles (section 8.1)
+coincident vertex pairs within 0.5 mm: 568  FAIL
+
+FAIL (15 failure(s))

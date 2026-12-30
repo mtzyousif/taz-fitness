@@ -189,7 +189,7 @@ def load_glb(path):
             p = acc(prim["attributes"]["POSITION"]).astype(np.float64)
             if p.shape[1] != 3:
                 p = p.reshape(-1, 3)
-            base = len(P)
+            base = sum(len(a) for a in P)  # running vertex count: len(P) counts arrays, not vertices
             P.append((p @ M[:3, :3].T) + M[:3, 3])
             if "NORMAL" in prim["attributes"]:
                 nn = acc(prim["attributes"]["NORMAL"]).astype(np.float64).reshape(-1, 3)

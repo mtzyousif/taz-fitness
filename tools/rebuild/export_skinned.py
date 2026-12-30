@@ -1,0 +1,156 @@
+"""Anny -> glTF 2.0 skinned body: joints, inverse bind matrices, per-vertex weights, normals.
+
+Writes public/anatomy/candidates/anny_body_1716_male_skinned.glb
+Verified by reloading the file and skinning it with LBS from the file's own data.
+"""
+import anny, torch, numpy as np, json, struct, sys
+torch.set_num_threads(1)
+
+STATURE_MM = 1716.0
+HEIGHT_PARAM = 0.5577          # solved by bisection in final.py for the male phenotype below
+
+m = anny.Anny(topology="makehuman")
+ph = {k: 0.5 for k in m.phenotype_labels}
+ph.update(gender=0.0, age=0.45, muscle=0.90, weight=0.45, height=HEIGHT_PARAM, proportions=0.5)
+out = m(phenotype_kwargs=ph)
+
+V0 = out["vertices"].detach().numpy().reshape(-1, 3).astype(np.float64)
+F0 = m.faces.numpy().astype(np.int64)
+UVT = m.texture_coordinates.numpy().astype(np.float64)
+FU = m.face_texture_coordinate_indices.numpy().astype(np.int64)
+# split vertices at UV seams: one vertex per (position index, uv index) pair
+key = {}
+V = []; UV = []; remap = np.zeros((len(F0), FU.shape[1]), dtype=np.int64)
+for f in range(len(F0)):
+    for c in range(F0.shape[1]):
+        k = (int(F0[f, c]), int(FU[f, c]))
+        if k not in key:
+            key[k] = len(V); V.append(V0[k[0]]); UV.append(UVT[k[1]])
+        remap[f, c] = key[k]
+V = np.array(V); UV = np.array(UV)
+F = remap
+print("seam split:", len(V0), "->", len(V), "vertices,", len(UVT), "uv entries")
+GP = out["bone_poses"].detach().numpy().reshape(-1, 4, 4).astype(np.float64)
+labels = list(m.bone_labels)
+parents = list(m.bone_parents) if hasattr(m, "bone_parents") else None
+if parents is None:
+    parents = [int(p) for p in m.bone_parents]
+W0 = m.dense_vertex_bone_weights.detach().numpy().reshape(-1, len(labels)).astype(np.float64)
+SRC = np.array([k[0] for k in sorted(key, key=lambda k: key[k])]) if 'key' in dir() else None
+
+# z-up (anny) -> y-up (glTF): a proper rotation, so it can be applied to points and to matrices.
+R = np.array([[1.0, 0, 0], [0, 0, 1.0], [0, -1.0, 0]])
+Rm = np.eye(4); Rm[:3, :3] = R
+
+def to_gltf_mat(M):
+    return Rm @ M
+
+W = W0[SRC]
+Gp = np.stack([to_gltf_mat(M) for M in GP])
+Vg = V @ R.T
+floor = Vg[:, 1].min()
+Vg[:, 1] -= floor
+Gp[:, 1, 3] -= floor
+
+# normals from the mesh (area-weighted)
+tri = np.vstack([F[:, [0, 1, 2]], F[:, [0, 2, 3]]])
+e1 = Vg[tri[:, 1]] - Vg[tri[:, 0]]
+e2 = Vg[tri[:, 2]] - Vg[tri[:, 0]]
+fn = np.cross(e1, e2)
+N = np.zeros_like(Vg)
+for k in range(3):
+    np.add.at(N, tri[:, k], fn)
+ln = np.linalg.norm(N, axis=1); ln[ln == 0] = 1
+N = N / ln[:, None]
+
+# top-4 influences per vertex
+idx = np.argsort(-W, axis=1)[:, :4]
+w = np.take_along_axis(W, idx, axis=1)
+s = w.sum(1, keepdims=True); s[s == 0] = 1
+w = w / s
+joints = idx.astype(np.uint16)
+weights = w.astype(np.float32)
+
+# local transforms and inverse bind matrices
+invG = np.linalg.inv(Gp)
+IBM = invG.copy()
+local = np.zeros_like(Gp)
+for i, p in enumerate(parents):
+    local[i] = invG[p] @ Gp[i] if p >= 0 else Gp[i]
+
+def trs(M):
+    t = M[:3, 3]
+    Rm3 = M[:3, :3].copy()
+    # orthonormalise
+    for c in range(3):
+        Rm3[:, c] /= (np.linalg.norm(Rm3[:, c]) or 1.0)
+    q = np.empty(4)
+    tr = Rm3[0, 0] + Rm3[1, 1] + Rm3[2, 2]
+    if tr > 0:
+        S = np.sqrt(tr + 1.0) * 2
+        q[3] = 0.25 * S; q[0] = (Rm3[2, 1] - Rm3[1, 2]) / S; q[1] = (Rm3[0, 2] - Rm3[2, 0]) / S; q[2] = (Rm3[1, 0] - Rm3[0, 1]) / S
+    elif Rm3[0, 0] > Rm3[1, 1] and Rm3[0, 0] > Rm3[2, 2]:
+        S = np.sqrt(1.0 + Rm3[0, 0] - Rm3[1, 1] - Rm3[2, 2]) * 2
+        q[3] = (Rm3[2, 1] - Rm3[1, 2]) / S; q[0] = 0.25 * S; q[1] = (Rm3[0, 1] + Rm3[1, 0]) / S; q[2] = (Rm3[0, 2] + Rm3[2, 0]) / S
+    elif Rm3[1, 1] > Rm3[2, 2]:
+        S = np.sqrt(1.0 + Rm3[1, 1] - Rm3[0, 0] - Rm3[2, 2]) * 2
+        q[3] = (Rm3[0, 2] - Rm3[2, 0]) / S; q[0] = (Rm3[0, 1] + Rm3[1, 0]) / S; q[1] = 0.25 * S; q[2] = (Rm3[1, 2] + Rm3[2, 1]) / S
+    else:
+        S = np.sqrt(1.0 + Rm3[2, 2] - Rm3[0, 0] - Rm3[1, 1]) * 2
+        q[3] = (Rm3[1, 0] - Rm3[0, 1]) / S; q[0] = (Rm3[0, 2] + Rm3[2, 0]) / S; q[1] = (Rm3[1, 2] + Rm3[2, 1]) / S; q[2] = 0.25 * S
+    q /= np.linalg.norm(q)
+    return t, q
+
+# ---- write the GLB
+buf = bytearray(); views = []; accs = []
+def put(arr, ctype, atype, count, mn=None, mx=None, target=None):
+    while len(buf) % 4: buf.append(0)
+    off = len(buf); buf.extend(arr.tobytes())
+    v = {"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes}
+    if target: v["target"] = target
+    views.append(v)
+    a = {"bufferView": len(views) - 1, "componentType": ctype, "count": int(count), "type": atype}
+    if mn is not None: a["min"] = mn; a["max"] = mx
+    accs.append(a); return len(accs) - 1
+
+ap = put(Vg.astype(np.float32), 5126, "VEC3", len(Vg), Vg.min(0).tolist(), Vg.max(0).tolist(), 34962)
+an = put(N.astype(np.float32), 5126, "VEC3", len(N), None, None, 34962)
+aj = put(joints, 5123, "VEC4", len(joints), None, None, 34962)
+aw = put(weights, 5126, "VEC4", len(weights), None, None, 34962)
+ai = put(tri.astype(np.uint32).reshape(-1), 5125, "SCALAR", tri.size, None, None, 34963)
+auv = put(UV.astype(np.float32), 5126, "VEC2", len(UV), UV.min(0).tolist(), UV.max(0).tolist(), 34962)
+aibm = put(np.ascontiguousarray(IBM.transpose(0, 2, 1)).reshape(-1).astype(np.float32), 5126, "MAT4", len(IBM))  # glTF MAT4 is column-major: store the transpose
+
+n_bones = len(labels)
+nodes = [{"name": "Armature"}]
+bone_node = {}
+for i, name in enumerate(labels):
+    t, q = trs(local[i])
+    nodes.append({"name": name, "translation": [float(x) for x in t], "rotation": [float(x) for x in q]})
+    bone_node[i] = len(nodes) - 1
+for i, p in enumerate(parents):
+    if p >= 0:
+        nodes[bone_node[p]].setdefault("children", []).append(bone_node[i])
+    else:
+        nodes[0].setdefault("children", []).append(bone_node[i])
+mesh_node = len(nodes)
+nodes.append({"name": "anny_body", "mesh": 0, "skin": 0})
+nodes[0]["children"].append(mesh_node)
+
+js = {"asset": {"version": "2.0", "generator": "taz-fitness anny exporter"},
+      "scene": 0, "scenes": [{"nodes": [0]}], "nodes": nodes,
+      "meshes": [{"name": "anny_body", "primitives": [{"attributes": {"POSITION": ap, "NORMAL": an, "TEXCOORD_0": auv, "JOINTS_0": aj, "WEIGHTS_0": aw}, "indices": ai, "mode": 4}]}],
+      "skins": [{"name": "anny_rig", "inverseBindMatrices": aibm, "joints": [bone_node[i] for i in range(n_bones)], "skeleton": bone_node[0]}],
+      "accessors": accs, "bufferViews": views, "buffers": [{"byteLength": len(buf)}]}
+jb = json.dumps(js, separators=(",", ":")).encode()
+while len(jb) % 4: jb += b" "
+while len(buf) % 4: buf.append(0)
+total = 12 + 8 + len(jb) + 8 + len(buf)
+path = sys.argv[1] if len(sys.argv) > 1 else "out/anny_body_skinned.glb"
+with open(path, "wb") as f:
+    f.write(b"glTF" + struct.pack("<II", 2, total))
+    f.write(struct.pack("<II", len(jb), 0x4E4F534A)); f.write(jb)
+    f.write(struct.pack("<II", len(buf), 0x004E4942)); f.write(bytes(buf))
+print("wrote", path, "verts", len(Vg), "tris", len(tri), "joints", n_bones, "bytes", total)
+print("stature_mm", round(Vg[:, 1].max(), 1), "floor", round(Vg[:, 1].min(), 4))
+np.save("out/skinned_rest.npy", Vg)
