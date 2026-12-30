@@ -44,6 +44,44 @@ one-group file cannot be the seams of splitting a mesh into region nodes, becaus
 nodes. So the body has open boundaries somewhere, and until they are found and named, "closed" is not
 a claim this file supports.
 
+## The two boundary counts, and why both are right
+
+There were two numbers in circulation for the same body - 2,354 boundary edges here and 0 in the
+assembly agent's run - and neither was wrong. They answer different questions about the same file.
+
+The gate's line welds by position at 0.5 mm **first**, then counts open edges. A UV or normal seam
+exported as split vertices closes under that weld, so the surface reads as continuous. The count in
+this document is the un-welded one: it asks whether the vertex list carries splits, not whether the
+surface is continuous.
+
+I checked the claim rather than recording it: welding the committed GLB by position at 0.5 mm takes
+14,930 vertices to 13,744 and takes the boundary edges from **2,354 to 0**. So the 2,354 are split
+vertices at seams, not holes in the body.
+
+     as exported:  vertices 14,930   boundary 2,354   non-manifold 0
+     welded 0.5 mm: vertices 13,744   boundary     0   non-manifold 10
+
+The 10 edges my weld leaves shared by more than two triangles are a difference in welding method, not
+a disagreement with the gate: snapping to a 0.5 mm grid can pull two distinct vertices together where
+a union-find weld would keep them apart. The gate reports 0. Either way the pair of numbers is the
+accurate record - **2,354 un-welded, 0 welded** - and quoting one without the other is what made this
+look like a defect.
+
+## Still outstanding, and it is the reason the body cannot be graded
+
+The committed GLB carries ONE group, `anny_body`, and no member tags, so the ruler refuses to print a
+figure table on it and the 8 PASS / 13 OUT table beside the body came from a tagged export that is not
+in the tree. Tagging the committed file, or committing the tagged export, is what makes the body
+gradeable. Until then "the ruler cannot yet grade this body" is the accurate statement, not "the body
+fails 13 figures".
+
+## The state, in one sentence
+
+The surface is generated, rigged and skinned, it reloads and skins from its own data, and it bends at
+the elbow, shoulder, finger and knee to within 0.2 per cent; the measuring is not finished; and the 55
+clips cannot drive it yet because they need solving onto its hierarchy rather than having their
+rotations applied. The last part is the next piece of work, not a defect in the body.
+
 ## What this does not say
 
 It does not say the body is bad. It says the file cannot be graded for proportions, and it is not
