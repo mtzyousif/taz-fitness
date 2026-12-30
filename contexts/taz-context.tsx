@@ -121,10 +121,23 @@ class KeyWriter {
     for (const [key, blob] of entries) {
       try {
         await this.store.set(key, blob)
+        this.lastWrite.set(key, Date.now())
+        this.backoff.set(key, 0)
       } catch {
-        // the adapter keeps the device copy; the banner reports the trouble
+        // Put it back and say so, the way the per-key path does. The pending map was cleared
+        // before the write and the failure was swallowed, so a write lost on close vanished
+        // without a word and without the banner: the one moment a user is most likely to lose
+        // work is the one moment nothing retried it.
+        this.pending.set(key, blob)
+        const prev = this.backoff.get(key) ?? 0
+        const next = prev === 0 ? 3000 : Math.min(prev * 1.8, 30000)
+        this.backoff.set(key, next)
+        this.onTrouble(true)
+        const t = setTimeout(() => this.flush(key), next)
+        this.timers.set(key, t)
       }
     }
+    if (this.pending.size === 0) this.onTrouble(false)
     await this.store.flush()
   }
 }
