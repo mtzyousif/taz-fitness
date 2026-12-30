@@ -1494,21 +1494,15 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
       // names the wrist joint, and the palm point is half a palm along the wrist-to-knuckle line:
       // in the row's pose that is 55 mm from the wrist and the knuckle is 98 mm, so the palm point
       // is the one that closes the visible gap without moving the hand.
+      // The strap ends where the hand holds it, on the same measured anchor as the bar: 62.1 mm
+      // along the hand and 44 mm palmar of the palm plane. It carried the old 55 mm-on-the-plane
+      // offset, which is the bar's defect one prop over, and a strap that stops at the palm's edge
+      // reads as passing behind the hand.
       const endAt = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3 | null) => {
         const joint = first(lookup, name)
         if (!joint) return fallback
         if (!/hand/i.test(name ?? "")) return joint
-        // Anchor the strap to the hand that is drawn, not to the joint. drawnHandOffset measures it
-        // once, in the hand bone's frame; the 55 mm is the same palm offset as everywhere else, now
-        // taken from the hand instead of from a joint that no vertex belongs to.
-        const side = /right/i.test(name ?? "") ? "r" : "l"
-        const node = lookup.node?.(name ?? "") ?? null
-        const drawn = node ? drawnHandOffset(node, side) : null
-        const palm = drawn && node ? node.localToWorld(drawn.clone()) : joint
-        const knuckle = lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`))
-        const along = knuckle ? knuckle.clone().sub(joint) : null
-        if (!along || along.lengthSq() < 1e-8) return palm
-        return palm.clone().addScaledVector(along.normalize(), 0.055)
+        return palmPoint(lookup, name, joint)
       }
       return {
         key,

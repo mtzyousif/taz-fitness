@@ -20,7 +20,8 @@ const POSES = {
     "distal": 34,
     "thumbProximal": 34,
     "thumbMiddle": 30,
-    "thumbDistal": 26
+    "thumbDistal": 26,
+    "thumbAbduct": 50
   },
   "dumbbell": {
     "handleDiameter": 0.04,
@@ -29,7 +30,8 @@ const POSES = {
     "distal": 30,
     "thumbProximal": 30,
     "thumbMiddle": 26,
-    "thumbDistal": 22
+    "thumbDistal": 22,
+    "thumbAbduct": 50
   },
   "machine": {
     "handleDiameter": 0.032,
@@ -38,7 +40,8 @@ const POSES = {
     "distal": 32,
     "thumbProximal": 32,
     "thumbMiddle": 28,
-    "thumbDistal": 24
+    "thumbDistal": 24,
+    "thumbAbduct": 50
   },
   "wrist": {
     "bench-press": {
@@ -72,6 +75,7 @@ const POSES = {
     "shoulder-press-machine": "machine"
   }
 }
+
 
 const ORDINAL = { "2": "2nd", "3": "3rd", "4": "4th", "5": "5th" }
 const DIGITS = ["2", "3", "4", "5"]
@@ -173,6 +177,28 @@ function buildAxes(root) {
   for (const side of ["l", "r"]) {
     const normal = palmNormal(root, side)
     if (!normal) continue
+    const index = resolve(root, "proximal", "2", side)
+    const wrist = root.getObjectByName(side === "l" ? "LeftHand" : "RightHand")
+    if (index && wrist) {
+      const along = headOf(index).sub(headOf(wrist)).normalize()
+      // Which way does the thumb have to swing to come across the palm? Measured once, here, where
+      // the matrices are fresh: a positive turn about the along direction moves the thumb tip along
+      // along x r, and opposition is the turn that carries the tip toward the hand's midline. The
+      // two hands mirror, so the sign is not the same on both - assuming it is what leaves one thumb
+      // out in the air.
+      const t1 = resolve(root, "proximal", "1", side)
+      const t3 = resolve(root, "distal", "1", side)
+      let oppose = 1
+      if (t1 && t3) {
+        const base = headOf(t1)
+        const tip = headOf(t3)
+        const move = new THREE.Vector3().crossVectors(along, tip.clone().sub(base))
+        const offset = tip.clone().sub(headOf(wrist))
+        const perp = offset.sub(along.clone().multiplyScalar(offset.dot(along)))
+        if (move.dot(perp) > 0) oppose = -1
+      }
+      handFrames.set(side, { normal: normal.clone(), along, oppose })
+    }
     const kinds = [
       ["1", ["proximal", "middle", "distal"]],
       ...DIGITS.map((d) => [d, ["proximal", "middle", "distal"]]),
@@ -214,6 +240,23 @@ function buildAxes(root) {
 let axes = null
 let axesOf = null
 let wristAxes = null
+/** The measured hand frame per side, kept from buildAxes: the thumb's opposition turns about it. */
+const handFrames = new Map()
+
+/**
+ * The palm frame for one hand - wrist, the direction along the hand, and the measured palm normal.
+ * Exported because the bar has to be placed on the same anchor the fingers close around, and a
+ * second copy of this arithmetic in the viewer is how the two drift apart.
+ */
+export function palmFrame(root, side) {
+  const hand = root.getObjectByName(side === "l" ? "LeftHand" : "RightHand")
+  const index = resolve(root, "proximal", "2", side)
+  const normal = palmNormal(root, side)
+  if (!hand || !index || !normal) return null
+  const wrist = headOf(hand)
+  const toKnuckle = headOf(index).sub(wrist)
+  return { wrist, along: toKnuckle.clone().normalize(), length: toKnuckle.length(), normal }
+}
 
 /** Forearm direction and the two wrist axes, per side, from the body's own geometry. */
 function buildWristAxes(root) {
@@ -299,6 +342,22 @@ export function applyGripPose(root, clipSlug, enabled = true, override = null) {
     const t1 = resolve(root, "proximal", "1", side)
     const t2 = resolve(root, "middle", "1", side)
     const t3 = resolve(root, "distal", "1", side)
+    // The thumb is the one digit that has to leave its own plane: flexion alone curls it up beside
+    // the palm and it never crosses a handle. The turn is about the HAND'S ALONG DIRECTION, not the
+    // palm normal, and that is a measurement rather than a preference: about the palm normal the tip
+    // never got closer than 26.5 mm from the shaft's axis, whichever way it was turned, because that
+    // rotation swings the thumb inside the palm's own plane. About the along direction it closes
+    // steadily - 19.4 mm at 35 degrees, 15.2 at 45, 13.2 at 50, 11.8 at 55 - so 50 degrees puts the
+    // pad on the shaft's 14.5 mm surface, and past 60 it starts back out again.
+    if (t1 && pose.thumbAbduct) {
+      const frame = handFrames.get(side)
+      if (frame) {
+        const q = new THREE.Quaternion()
+        t1.getWorldQuaternion(q)
+        const local = frame.along.clone().applyQuaternion(q.invert()).normalize()
+        t1.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(local, rad(pose.thumbAbduct) * (frame.oppose ?? 1)))
+      }
+    }
     if (t1) turn(t1, pose.thumbProximal)
     if (t2) turn(t2, pose.thumbMiddle)
     if (t3) turn(t3, pose.thumbDistal)

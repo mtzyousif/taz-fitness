@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0f1113}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from "three"
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
+import { applyGripPose, palmFrame } from "/render/grip-pose.browser.mjs"
+
+const W = 1400, H = 620
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setSize(W, H); renderer.setPixelRatio(1); document.body.appendChild(renderer.domElement)
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0f1113)
+const camera = new THREE.PerspectiveCamera(22, W / H, 0.001, 50)
+scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3340, 2.4))
+const k = new THREE.DirectionalLight(0xffffff, 2.2); k.position.set(0.5, 1.0, 0.8); scene.add(k)
+const r = new THREE.DirectionalLight(0xaecbff, 1.1); r.position.set(-0.7, 0.3, -0.6); scene.add(r)
+
+await MeshoptDecoder.ready
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder)
+const parse = (ab, base) => new Promise((res, rej) => loader.parse(ab, base, res, rej))
+const body = (await parse(await (await fetch("/public/anatomy/body.fitted.glb")).arrayBuffer(), "/public/anatomy/")).scene
+scene.add(body)
+const SLUG = new URLSearchParams(location.search).get("clip") || "barbell-row"
+const clipGltf = await parse(await (await fetch(`/public/anatomy/clips/${SLUG}.glb`)).arrayBuffer(), "/public/anatomy/clips/")
+const clip = clipGltf.animations[0]
+const mixer = new THREE.AnimationMixer(body)
+mixer.clipAction(clip).play()
+mixer.setTime(clip.duration * 0.5)
+body.updateMatrixWorld(true)
+const applied = applyGripPose(body, SLUG, true, null)
+body.updateMatrixWorld(true)
+
+const PALM_ALONG = 0.0621, PALM_PALMAR = 0.044, R_BAR = 0.0145
+const ORD = { "2": "2nd", "3": "3rd", "4": "4th", "5": "5th" }
+const san = (n) => n.replace(/ /g, "_").replace(/\./g, "")
+const nm = (k2, d, s) => d === "1" ? (k2 === "proximal" ? (s === "l" ? "LeftThumb" : "RightThumb") : san(`${k2 === "middle" ? "Proximal" : "Distal"} phalanx of hand-1st finger.${s}`)) : san(`${k2 === "proximal" ? "Proximal" : k2 === "middle" ? "Middle" : "Distal"} phalanx of hand-${ORD[d]} finger.${s}`)
+const get = (k2, d, s) => body.getObjectByName(nm(k2, d, s)) || (d === "3" && k2 === "proximal" ? body.getObjectByName(s === "l" ? "LeftFingerBase" : "RightFingerBase") : null)
+const head = (b) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld)
+const anchors = {}
+const pts = []
+for (const s of ["l", "r"]) {
+  const F = palmFrame(body, s)
+  anchors[s] = F.wrist.clone().addScaledVector(F.along, PALM_ALONG).addScaledVector(F.normal, PALM_PALMAR)
+  pts.push(F.wrist.clone())
+  for (const d of ["1", "2", "3", "4", "5"]) for (const k2 of ["proximal", "middle", "distal"]) { const b = get(k2, d, s); if (b) pts.push(head(b)) }
+}
+const dir = anchors.r.clone().sub(anchors.l); const len = dir.length()
+const bar = new THREE.Mesh(new THREE.CylinderGeometry(R_BAR, R_BAR, len, 28), new THREE.MeshStandardMaterial({ color: 0xc3cad2, metalness: 0.92, roughness: 0.3 }))
+bar.position.copy(anchors.l).addScaledVector(dir, 0.5)
+bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize())
+scene.add(bar)
+
+const box = new THREE.Box3().setFromPoints(pts)
+const target = box.getCenter(new THREE.Vector3())
+const size = box.getSize(new THREE.Vector3()).length()
+camera.position.copy(target).add(new THREE.Vector3(0.0, 0.02, size * 1.18))
+camera.up.set(0, 1, 0); camera.lookAt(target)
+renderer.render(scene, camera)
+window.__diag = { applied, size: +size.toFixed(3), anchors: [anchors.l.toArray().map((v) => +v.toFixed(3)), anchors.r.toArray().map((v) => +v.toFixed(3))] }
+window.__ready = true
+</script></body></html>
