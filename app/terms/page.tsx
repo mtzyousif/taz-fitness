@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { LegalPage } from "@/components/legal-page"
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export default function TermsPage() {
       <p>
         Sign-in is handled by Pi Network. You are responsible for your Pi account, and Pi&apos;s own
         terms apply to your use of Pi. The app stores the records described in the{" "}
-        <a className="text-primary underline underline-offset-4" href="/privacy/">privacy page</a>.
+        <Link className="text-primary underline underline-offset-4" href="/privacy/">privacy page</Link>.
       </p>
 
       <h2>Availability and changes</h2>

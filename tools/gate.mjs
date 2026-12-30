@@ -13,18 +13,23 @@
  * proves the loop runs.
  *
  * Usage:
- *   node tools/gate.mjs                 # serves ./out and walks it
- *   node tools/gate.mjs --out dir       # serve another build directory
- *   node tools/gate.mjs --chrome /path  # point at a browser (or set CHROME_PATH)
- *   node tools/gate.mjs --keep          # keep the server up and print its URL
+ *   node tools/gate.mjs --base-path /taz-fitness   # walk the build that ships
+ *   node tools/gate.mjs --out dir                  # serve another build directory
+ *   node tools/gate.mjs --chrome /path             # point at a browser (or set CHROME_PATH)
+ *   node tools/gate.mjs --keep                     # keep the server up and print its URL
+ *
+ * The base path is required, and it is the point of the walk. Production is served from
+ * /taz-fitness, so an absolute URL that forgets the prefix works at the root and 404s in
+ * production. Walking a root build proves the wrong app: it is how the raw anchor in
+ * app/terms/page.tsx shipped green.
  *
  * Requires a browser. puppeteer-core is resolved from the repo's node_modules; the browser is
  * CHROME_PATH, --chrome, or one of the usual system locations.
  */
 import { createServer } from "node:http"
-import { readFile, stat } from "node:fs/promises"
+import { readFile, readdir, stat } from "node:fs/promises"
 import { existsSync } from "node:fs"
-import { extname, join, normalize, resolve } from "node:path"
+import { extname, join, normalize, relative, resolve } from "node:path"
 
 const args = process.argv.slice(2)
 const argOf = (name, fallback) => {
@@ -34,6 +39,9 @@ const argOf = (name, fallback) => {
 const flag = (name) => args.includes(`--${name}`)
 
 const OUT = resolve(argOf("out", "out"))
+// The export's base path: "" for a local build, "/taz-fitness" for the Pages build, which is the
+// one that ships. Required, because a walk at the root cannot see the defect it exists to catch.
+const BASE_PATH = (argOf("base-path", process.env.NEXT_PUBLIC_BASE_PATH || "") || "").replace(/\/+$/, "")
 const KEEP = flag("keep")
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
@@ -62,12 +70,30 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
 }
 
-/** A static server for the export. Sets content-length, so the gate can measure a clip's weight. */
-function serve(root) {
+/**
+ * A static server for the export, mounted at the prefix it is served from in production.
+ * Sets content-length, so the gate can measure a clip's weight.
+ */
+function serve(root, prefix = "") {
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url || "/", "http://127.0.0.1")
       let path = decodeURIComponent(url.pathname)
+      if (prefix) {
+        // every URL the app asks for has to arrive under the prefix; anything else is a 404 in
+        // production, so it is a 404 here too rather than a file served from the wrong root
+        if (path === prefix) {
+          res.writeHead(301, { location: `${prefix}/` })
+          res.end()
+          return
+        }
+        if (!path.startsWith(`${prefix}/`)) {
+          res.writeHead(404, { "content-type": "text/plain" })
+          res.end(`not under ${prefix}: ${path}`)
+          return
+        }
+        path = path.slice(prefix.length)
+      }
       if (path.endsWith("/")) path += "index.html"
       let file = join(root, normalize(path).replace(/^(\.\.[/\\])+/, ""))
       let info = await stat(file).catch(() => null)
@@ -112,6 +138,35 @@ const record = (name, ok, detail) => {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+/**
+ * Every root-absolute URL in the built HTML has to carry the base path. A raw `<a href="/privacy/">`
+ * escapes it: the page is served from /taz-fitness, so the link points at the site root and 404s.
+ * This is the check that would have caught app/terms/page.tsx:35, which the root walk could not see.
+ * rel=canonical and rel=alternate are metadata, not fetches, and are left out.
+ */
+async function auditAbsolutePaths(root, prefix) {
+  const files = []
+  const walk = async (dir) => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name)
+      if (entry.isDirectory()) await walk(full)
+      else if (entry.name.endsWith(".html")) files.push(full)
+    }
+  }
+  await walk(root)
+  const offenders = []
+  for (const file of files) {
+    const html = (await readFile(file, "utf8")).replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/gi, "")
+    for (const match of html.matchAll(/\b(href|src)="(\/[^"]*)"/gi)) {
+      const url = match[2]
+      if (url.startsWith("//")) continue
+      if (url === prefix || url.startsWith(`${prefix}/`)) continue
+      offenders.push(`${relative(root, file)} ${match[1]}="${url}"`)
+    }
+  }
+  return { files: files.length, offenders }
+}
+
 async function main() {
   if (!existsSync(join(OUT, "index.html"))) {
     console.error(`gate: no build at ${OUT}. Run npm run build first.`)
@@ -130,8 +185,12 @@ async function main() {
     process.exit(1)
   }
 
-  const { server, port } = await serve(OUT)
-  const base = `http://127.0.0.1:${port}/`
+  if (!BASE_PATH) {
+    console.error("gate: no base path. Production serves this app from /taz-fitness, and a walk at the root cannot see a URL that forgets the prefix. Build with NEXT_PUBLIC_BASE_PATH=/taz-fitness and pass --base-path /taz-fitness.")
+    process.exit(1)
+  }
+  const { server, port } = await serve(OUT, BASE_PATH)
+  const base = `http://127.0.0.1:${port}${BASE_PATH}/`
   console.log(`gate: serving ${OUT} at ${base} with ${executablePath}`)
   if (KEEP) {
     console.log("gate: --keep, server left running. Ctrl-C to stop.")
@@ -172,6 +231,14 @@ async function main() {
   })
 
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 })
+
+  // ---- 0. the build's own links stay inside the path it is served from ------------------------
+  const audit = await auditAbsolutePaths(OUT, BASE_PATH)
+  record(
+    `every absolute URL in the export starts with ${BASE_PATH}`,
+    audit.offenders.length === 0,
+    audit.offenders.length ? `${audit.offenders.length} in ${audit.files} pages: ${audit.offenders.slice(0, 3).join(" | ")}` : `${audit.files} pages`,
+  )
 
   const click = async (label, exact = true) => {
     const ok = await page.evaluate(

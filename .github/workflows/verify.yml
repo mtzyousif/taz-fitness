@@ -28,12 +28,32 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run check:palette
+      # The domain checks. Every one of them sets exitCode 1 on failure, and every one of them
+      # existed while CI called none of them: the load maths, the plan tables, the entitlements,
+      # the BMI cut-offs and the muscle map were asserted only when a person typed the command.
+      - name: Domain checks
+        run: |
+          npm run tables:check
+          npm run check:load
+          npm run check:plan
+          npm run check:goals
+          npm run check:entitlements
+          npm run check:muscles
+          npm run check:segmental
+          npm run check:premium
+          npm run check:knowledge
+          npm run check:substitution
+          npm run check:progression
+          npm run check:starting
+          npm run check:log-entry
+          npm run check:weights
       - run: npm run build
         env:
-          # the export is served from a project sub-path on Pages; the gate serves the same files
-          # at the root of a local server, so the build that is tested is the one that ships
-          NEXT_PUBLIC_BASE_PATH: ""
-      - name: Gate - the judge's path
-        run: node tools/gate.mjs
+          # The build that ships. Pages serves this app from /taz-fitness, so this is the base path
+          # the gate walks. With an empty one, CI built and walked a site at the root that no user
+          # ever sees, and an absolute link that forgets the prefix shipped green.
+          NEXT_PUBLIC_BASE_PATH: /taz-fitness
+      - name: Gate - the judge's path, at the production base path
+        run: node tools/gate.mjs --base-path /taz-fitness
         env:
           CHROME_PATH: /usr/bin/google-chrome
