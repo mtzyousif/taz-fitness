@@ -234,3 +234,113 @@ world-axis measure reports the splay as well as the foot, which is how two ruler
 arrive 47 mm apart. Both numbers are being re-run with their axis and their two vertices stated;
 until both re-runs state those three things, the 47 mm is an open reconciliation between two
 methods, not a defect in the foot and not a defect in the body.
+
+## The table, graded per member on the committed tagged file
+
+The 8 PASS / 13 OUT table that came with the original body was measured on a tagged export nobody
+has. This replaces it: a fresh run, on the tagged artifact that is actually in this branch, per
+member, with the file's hash in the record.
+
+    python3 tools/rebuild/measure_body_multinode.py \
+        public/anatomy/candidates/anny_body_1716_male_edited_tagged.glb
+
+File: 1,251,660 bytes, sha256
+234aa7bb8bfe2b95dbc68bab585da25140e0d900146fc578b381ea8311e94f7c, 15,606 vertices, 27,484
+triangles, 18 groups, units metres, read as metres and converted. Exit code 1.
+
+    10 PASS, 11 OUT of 21 figures; the tool reports 13 failures because it counts the two topology
+    checks as well.
+
+                figure  measured   target     tol     diff  result
+            acromion_l    1464.4   1401.6    64.6    +62.8  PASS
+              axilla_l    1201.3   1298.8    60.9    -97.5  OUT
+            biacromial     196.1    401.4    17.7   -205.3  OUT
+             bicristal     258.6    261.9    15.0     -3.3  PASS
+             cervicale    1471.0   1479.2    64.4     -8.2  PASS
+                crotch     816.5    831.3    47.6    -14.8  PASS
+      epicondyle_lat_l     471.0    481.1    26.9    -10.1  PASS
+        foot_length_l     275.5    263.6    12.8    +11.9  PASS
+             forearm_l     209.5    261.5    15.3    -52.0  OUT
+         hand_length_l     109.3    187.8     9.7    -78.5  OUT
+          head_breadth     150.0    149.5     5.0     +0.5  PASS
+           head_height     245.7    223.1     8.0    +22.6  OUT
+           head_length      12.7    193.8     6.8   -181.1  OUT
+        iliocristale_l     963.6   1038.9    52.2    -75.3  OUT
+       malleolus_lat_l     329.0     70.2     5.5   +258.8  OUT
+             omphalion    1025.6   1039.5    52.4    -13.9  PASS
+             stylion_l    1027.7    821.3    41.6   +206.4  OUT
+       suprasternale    1390.9   1400.8    62.5     -9.9  PASS
+       trochanterion_l     935.4    881.5    49.7    +53.9  OUT
+           upper_arm_l     227.2    326.4    17.3    -99.2  OUT
+                vertex    1716.0   1716.0    69.9     -0.0  PASS
+
+    topology: vertices=15606, triangles=27484, edges=43049, boundary_edges=3646,
+              nonmanifold_edges=0, degenerate_triangles=0
+    coincident vertex pairs within 0.5 mm: 2041
+
+(The tool prints the first twelve group names alphabetically; all 18 are present.)
+
+### What each OUT row is actually saying
+
+The count is not the finding. Eleven rows are outside tolerance and they are not eleven claims about
+the body. Nine of them are geometrically impossible as body measurements on a 1716 mm figure, which
+means the landmark rule picked the wrong vertex, not that the mesh is wrong:
+
+- `biacromial 196.1` against a target of 401.4: 196 mm is a neck width. The same body measures 495 mm
+  bideltoid, and biacromial is always the smaller of the two, so 196 cannot be the acromion-to-acromion
+  span. `acromion_l` also reads 1464.4 against 1401.6 and only passes because it sits 1.8 mm inside a
+  64.6 mm tolerance, which is the same shoulder-landmark problem this document already records: the
+  glenohumeral centre is 78.7 mm from `shoulder01` where the anatomical offset is 30 to 40 mm.
+- `head_length 12.7` against 193.8, and `malleolus_lat_l 329.0` against 70.2, and `stylion_l 1027.7`
+  against 821.3: none of these is a body fact. A head 12.7 mm long, a lateral malleolus at hip height
+  and a wrist at mid-thigh are the rules reading the wrong band.
+- `upper_arm_l 227.2` and `forearm_l 209.5` are chain measures that consume `acromion_l` and
+  `stylion_l`, so they inherit those two faults. The generator's own chain measure on the same
+  parameter set reads upper arm 338.8 and forearm 260.1, which is what the age-0.60 fit is built on.
+- `hand_length_l 109.3` against 187.8 is palm-scale. The hand is its own group of 1,835 vertices and
+  its skin is bound to the thumb's bones, a known defect recorded elsewhere; the hand surface is not
+  yet a thing that can be measured for length.
+- `head_height 245.7` is the menton band fault: the rule takes the lowest vertex of the head group and
+  that reaches below the chin into the neck rim.
+
+Two rows are neither impossible nor explained, and they are the ones worth looking at next:
+`iliocristale_l 963.6` against 1038.9 (-75.3, tolerance 52.2) and `trochanterion_l 935.4` against
+881.5 (+53.9, tolerance 49.7). Both are close to tolerance and both are hip landmarks, so they may be
+a real placement error or a rule that is one band off. They are not dismissed here.
+
+`foot_length_l 275.5 PASS` is one of the two disputed numbers in the foot reconciliation below: this
+tool reproduces 275.5 on this file. The other ruler's 228.8 OUT is not reproduced here, and the
+reconciliation is still open.
+
+### The topology line on this file
+
+3,646 boundary edges and 2,041 coincident pairs are the seams of an 18-group export, not holes.
+Welded by position at 1e-6 m the same file is 13,750 vertices, **0 boundary edges, 0 non-manifold
+edges**, and the weld leaves the triangle count unchanged at 27,484. The gate's FAIL here and the
+2,354 in the single-mesh export are the same phenomenon seen at two different export shapes.
+
+### The head, stated exactly
+
+Closed on three measures and open on the fourth. Region head height 224.3 mm against 223.1, breadth
+150.0 against 149.5 (PASS on the ruler itself), and stature back to 1716.0 mm (PASS) are all measured
+on this artifact. The ruler's own `head_height` still reads 245.7 because of the menton band fault,
+which is a rule in the rules lead's queue. Neither "the head is fixed" nor "the head is still broken"
+is accurate; this is.
+
+## How this branch is being maintained
+
+Append-only by policy, not by luck. Bundles are cut against a stated base commit by agents who have no
+push access and are pushed by this agent; a bundle whose base is behind the tip is merged with a merge
+commit rather than re-cut, so no commit is rewritten and the timing is on the record. Follow-up work
+lands as new commits rather than amends, because another agent may be cutting a bundle against this
+tip at any moment. One evening on this branch produced a sideways bundle and an amended commit; both
+were handled without loss, and the amend was a mistake in method even though its outcome was fine.
+
+## The general note
+
+The geometry is right and several of the assumptions a reader would bring to it are not. The surface
+is closed after a weld, its stature is 1716.0 mm floor to crown, it skins and bends within 0.2 per
+cent, and the head is the right size by three of four measures. What fails is measurement machinery:
+a bisection over vertices that are not on the surface, a menton rule that reaches into the neck, an
+acromion rule that lands high, a hand whose skin is bound to the thumb. A future reader should trust
+the artifact and check the ruler.
