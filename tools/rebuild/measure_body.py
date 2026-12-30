@@ -16,7 +16,7 @@ TWO FILES, TWO JOBS, AND THEY ARE NOT INTERCHANGEABLE:
 
 The landmark rules are fixed here, in code, so that two people measuring the same mesh get the same index.
 """
-VERSION = "1.20"
+VERSION = "1.24"
 
 import argparse, json, math, os, struct, sys
 
@@ -171,6 +171,26 @@ LEVEL = {
     "buttock_circ": "the most posterior point of the right buttock, measured over torso AND pelvis",
     "thigh_circ_l": "the gluteal furrow, perpendicular to the thigh's long axis",
 }
+
+# A ROW HAS A STATE AS WELL AS A GATE. A caliper breadth compresses the tissue to the bone, so it cannot gate a
+# surface carrying muscle: the same relief that brings a girth up to target puts the caliper breadth over, and a
+# number that is not comparable must not be a target - a wrong row does not merely fail to help, it moves other rows.
+# The gates that survive on a muscled surface are the ones taken the same way as the thing measured: a girth (a tape
+# goes round the surface), a depth (ANSUR does not compress for a depth), a height (an anthropometer on a landmark).
+STATE = {}
+_CALIPER_SOFT = "DIAGNOSTIC on a muscled surface: a caliper breadth compresses the tissue to the bone, so it is not comparable with a surface span on a body carrying muscle"
+_CALIPER_BONE = "gate, with a surface offset: a caliper on a bony landmark, so the compression is skin over bone"
+STATE.update({
+    "chest_breadth": (_CALIPER_SOFT, "chest breadth: beam caliper, tissue compressed to the rib cage, breast tissue excluded, at full inspiration"),
+    "waist_breadth": (_CALIPER_SOFT, "waist breadth: caliper at the omphalion"),
+    "hip_breadth": (_CALIPER_SOFT, "hip breadth: caliper"),
+    "bideltoid": (_CALIPER_SOFT, "bideltoid breadth: caliper across the deltoids, which are muscle"),
+    "head_breadth": (_CALIPER_SOFT, "head breadth: spreading caliper, which compresses hair"),
+    "hand_breadth_l": (_CALIPER_SOFT, "hand breadth: sliding caliper"),
+    "foot_breadth_l": (_CALIPER_SOFT, "foot breadth: caliper across the ball"),
+    "biacromial": (_CALIPER_BONE, "biacromial breadth: spreading caliper, acromion to acromion"),
+    "bicristal": (_CALIPER_BONE, "bicristal breadth: caliper on the iliac crests"),
+})
 
 GATE = {}  # figure -> (mm, source)
 _GATE_DEFAULT = (10.0, "JUDGEMENT: no published observer error read for this dimension yet")
@@ -761,11 +781,12 @@ def landmark_rules(P, groups, bands_note=None, jpos=None):
         R["acromion_l"] = int(cand[np.argmin(np.linalg.norm(P[cand] - pred, axis=1))])
         alt = pick(P, g("shoulder_l", "arm_l"), 0, +1, band=(sj[1] - 5.0, sj[1] + 60.0))
         bands_note["acromion_l"] = (
-            f"nearest surface vertex to the shoulder joint centre offset by (+{ACR_OFFSET[0]:.0f}, "
+            f"NOT INVARIANT: the nearest surface vertex to the shoulder joint centre offset by (+{ACR_OFFSET[0]:.0f}, "
             f"+{ACR_OFFSET[1]:.0f}) mm = ({pred[0]:.1f}, {pred[1]:.1f}); the max-x rule at the same height returns "
             f"x={P[alt][0]:.1f}, biacromial {2 * abs(P[alt][0]):.1f} against {2 * abs(P[R['acromion_l']][0]):.1f} "
-            f"anchored, so the two disagree by {2 * abs(P[alt][0] - P[R['acromion_l']][0]):.1f} mm and the anchored "
-            f"figure is the one used")
+            f"anchored. THE ROW IS ADMISSIBLE: the landmark moves 24 mm between two builds' definitions (x 197.3 to "
+            f"173.2) while the measurement it feeds moves 10 mm, so the label records where its uncertainty lives "
+            f"rather than disqualifying it. Read the joint itself from the joint chain")
     else:
         # No skeleton. The highest shoulder vertex is the trapezius at the neck (a whole body read 196.1 mm
         # biacromial, which is a neck), so the acromion is taken member-relative: the most lateral vertex in the
@@ -1184,6 +1205,15 @@ def girth(P, I, y_mm, band_mm=2.0, region=None):
     return float(d.sum())
 
 
+def shortest_edge(P, I):
+    """The shortest real edge in the mesh. The weld tolerance has to sit below it, or the weld merges geometry that
+    the builder meant to keep: at a fixed 0.5 mm this mesh welded 92 triangles shut while its shortest real edge was
+    0.248 mm."""
+    e = np.vstack([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]])
+    d = np.linalg.norm(P[e[:, 0]] - P[e[:, 1]], axis=1)
+    return float(d[d > 1e-9].min()) if len(d) else 0.0
+
+
 def weld(P, I, tol=0.5):
     """Merge vertices that sit within tol of each other, then drop the triangles that collapse."""
     from scipy.spatial import cKDTree
@@ -1390,7 +1420,10 @@ def main():
         print("  this body is not in the measurement posture of section 3 (arms hanging, feet a hand's width")
         print("  apart), so its arm and leg HEIGHTS cannot be graded against that table. Its joint LENGTHS can,")
         print("  and they are below. A height declined here is a posture difference unless it says otherwise.")
-    print("\njoint chain from the skeleton (posture-invariant):")
+    print("\njoint chain from the skeleton (posture-invariant). These are DIAGNOSTIC, not the governing measure:")
+    print("  the fractions are Drillis and Contini's, and section 2 ruled that ANSUR governs this body's segments.")
+    print("  The two cannot both be satisfied - ANSUR's acromion-to-radiale is 326.4 and 0.186 H is 319, so a body")
+    print("  meeting both would need the glenohumeral centre 7 mm from the acromion where anatomy allows 30 to 40.")
     print(f"{'segment':>18} {'measured':>9} {'target':>8} {'tol':>7} {'diff':>8}  result   read from")
     seg = {}
     pairs = (("shoulder_elbow_l", "shoulder_l", "elbow_l"), ("elbow_wrist_l", "elbow_l", "wrist_l"),
@@ -1403,12 +1436,14 @@ def main():
         d = float(np.linalg.norm(jpos[a] - jpos[b]))
         seg[nm] = d
         t, tol = JOINT_TARGETS.get(nm, (None, None))
+        if t is not None:
+            print(f"{nm:>18} {d:>9.1f} {t:>8.1f} {'diag':>7} {d - t:>+8.1f}  {'DRILLIS':<6} "
+                  f"{jused[a]} to {jused[b]}")
+            continue
         if t is None:
             print(f"{nm:>18} {d:>9.1f} {'undecided':>8} {'':>7} {'':>8}  {'--':<6} hip convention open, section 5.1")
         else:
-            ok = abs(d - t) <= tol
-            fails += 0 if ok else 1
-            print(f"{nm:>18} {d:>9.1f} {t:>8.1f} {tol:>7.1f} {d - t:>+8.1f}  {'PASS' if ok else 'OUT':<6} "
+            print(f"{nm:>18} {d:>9.1f} {t:>8.1f} {tol:>7.1f} {d - t:>+8.1f}  {'diag':<6} "
                   f"{jused[a]} to {jused[b]}")
     if "acromion_l" in R:
         jl = P[R["acromion_l"]]
@@ -1483,6 +1518,8 @@ def main():
         d = value - t
         ok = abs(d) <= tol
         prov = bands.get(name) or TARGET_SOURCE.get(name, "no external source: SELF-DERIVED")
+        if name in STATE:
+            prov = prov + " [" + STATE[name][0] + " - " + STATE[name][1] + "]"
         if name in LEVEL:
             prov = prov + f" [target level: {LEVEL[name]}]"
         if gate_src.startswith("JUDGEMENT"):
@@ -1516,6 +1553,10 @@ def main():
         print("  a body below the reference's percentage is missing corner mass - lat and scapular mass at the "
               "chest - and that mass lies inside both axes, so it can be added without widening or deepening the "
               "section. A girth row that fails while its breadth and depth pass is this row, not a girth fault.")
+    caliper = sorted(k for k in STATE if STATE[k][0].startswith("DIAGNOSTIC"))
+    if caliper:
+        print("\nrows that are a caliper breadth, and therefore DIAGNOSTIC on a muscled surface rather than a gate: "
+              + ", ".join(caliper))
     if norule:
         print(f"\n{len(norule)} figures in section 3 have no rule yet, so nothing here grades them: "
               + ", ".join(sorted(norule)))
@@ -1523,10 +1564,15 @@ def main():
     topo = topology(P, I)
     print("\ntopology as exported:", ", ".join(f"{k}={v}" for k, v in topo.items()))
     try:
-        WI, dropped, pairs = weld(P, I)
+        se = shortest_edge(P, I)
+        wtol = max(se / 4.0, 1e-6)
+        WI, dropped, pairs = weld(P, I, tol=wtol)
         wtopo = topology(P, WI)
-        print(f"coincident pairs within 0.5 mm: {pairs} (attribute splits the exporter made; not a defect), "
+        wtopo["vertices"] = int(len(np.unique(WI)))
+        print(f"coincident pairs within {wtol:.4f} mm: {pairs} (attribute splits the exporter made; not a defect), "
               f"triangles that collapse when they are merged: {dropped}")
+        print(f"welded at {wtol:.4f} mm (a quarter of the mesh's own shortest edge, {se:.4f} mm): "
+              f"{len(np.unique(WI))} vertices remain of {len(P)}")
         print("topology after welding:", ", ".join(f"{k}={v}" for k, v in wtopo.items()))
         if wtopo["boundary_edges"] or wtopo["nonmanifold_edges"] or wtopo["degenerate_triangles"]:
             fails += 1

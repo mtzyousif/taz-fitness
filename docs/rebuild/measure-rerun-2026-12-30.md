@@ -838,3 +838,74 @@ The arm is being lengthened by a mesh-space stretch along its own axis between t
 wrist, with the hand not scaling and the elbow chain re-solved, and an elbow crease test afterwards.
 When that lands, the arm row becomes a graded PASS or a graded OUT on the governing measure and this
 table has no unmeasured limb left.
+
+## Round 8: the three re-runs on ruler v1.24
+
+    tools/rebuild/measure_body.py       85,180 B  v1.24  md5 35be3b4e2c8cd8d5f6919b6697fb4d9c
+    tools/rebuild/landmark-rules.json   29,183 B  v1.24  md5 2967de4ee36a948e0730712449c2ab10
+    registry: `_version` 1.24, 21 landmark rules, and a `_figures` block of 45 figures carrying
+    target, population SD, gate, gate source, state, level and whether a rule exists
+    file measured: anny_body_v3_tagged.glb, sha256 74f2037f7668a200132d2a6dad52a7d818f0e92bd8bdf326b45e20205a7226c9
+    exit 1, FAIL (15 failure(s)): 8 PASS and 15 OUT of the 23 rows the ruler grades here
+    raw output: docs/rebuild/measure-ruler-v124-run.txt
+
+### 1. The topology gate passes, and it comes out of the tool
+
+    as exported:            15,606 vertices  27,484 triangles  3,646 boundary  0 non-manifold
+    coincident pairs within 0.0619 mm: 1,975   triangles that collapse when merged: 0
+    welded at 0.0619 mm (a quarter of the mesh's own shortest edge, 0.2476 mm):
+                            13,750 vertices remain of 15,606
+    topology after welding: 13,750 vertices  27,484 triangles  0 boundary  0 non-manifold
+                            0 degenerate  ->  PASS: watertight and manifold after welding
+
+This is the number this document derived by hand in Round 5, now printed by the instrument, and the two
+agree exactly. The tolerance is tied to the mesh rather than fixed, the post-weld line reports the
+welded count, and the gate is reproducible by someone who did not write it - which is what makes it a
+gate rather than one implementer's habit.
+
+### 2. The acromion row stands, and its label says where its uncertainty is
+
+The landmark moves 24 mm between two builds' definitions (x 197.3 to 173.2) while the measurement it
+feeds moves 10 mm, so the row is labelled NOT INVARIANT and ADMISSIBLE rather than disqualified: the
+label records where the uncertainty lives. On this file it reads **1418.3 against 1401.6, +16.7 OUT**
+against a JUDGEMENT gate of 10 mm, with the note that the reference's own SD on that landmark is
+64.6 mm. The instruction to read the joint itself from the joint chain is in the row.
+
+### 3. The arm is graded again, and on this file it reads -30.4
+
+    upper_arm_l   296.0  against 326.4   tol 10.0   -30.4  OUT
+                  3D distance from the acromion vertex to the radiale vertex
+
+That is the governing surface measure, graded, on the body in this branch. The rules lead reads 287.9
+(-38.5) on tagged v2; the difference is the girdle edit, which moved the acromion vertex this row
+starts from, and the row resolving its own acromion. Neither number is averaged: this one is the number
+the branch prints, and the v2 number belongs to the v2 mesh.
+
+The joint-chain rows are printed beside it as `diag` with DRILLIS named, so the 268.0, 262.2 and 492.3
+are visible without being graded.
+
+### One thing that needs a decision from the instrument, not from the body
+
+`chest_breadth` is marked DIAGNOSTIC in its provenance - a caliper breadth compresses tissue to the
+bone and is not comparable with a surface span on a muscled body - and it is also one of the 15 rows
+counted in `FAIL (15 failure(s))`, at -13.7 mm. A row that says it is not a gate is still deciding the
+exit code. Either the exit code should count only graded rows, or the diagnostic rows should not print
+a PASS/OUT result at all; as it stands a reader comparing "15 failures" with an earlier "20 failures"
+would think the body improved by five rows when one of the five was the topology gate and one is a row
+the tool itself declines to grade.
+
+### And the field this round asked for
+
+A row that measures a limb should record which limb state it measured, and what its endpoints were.
+Tonight one unchanged mesh produced 336.7, 291.1 and 287.9 for the same arm purely from where the
+endpoints sat. The provenance column now carries the definitions for the arm row; carrying them as a
+field on every limb row would stop the next reader repeating the round.
+
+### The generator is missing from this pair
+
+`tools/rebuild/emit_rules.py` on this branch is the v1.20-era generator (md5
+8ca0cbe8c76254b4c1bc9d714a85640a). Run against the v1.24 ruler it produces a different registry
+(md5 3b05f710351e41471c0ee1c9d7afce61) than the one committed here (2967de4e...), because it knows 21
+landmark rules and no `_figures` block. So the committed registry cannot be regenerated from what is in
+the tree, which is the drift this design exists to prevent. The generator that made v1.24 has not
+arrived; it is flagged here rather than papered over.
