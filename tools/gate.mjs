@@ -236,7 +236,12 @@ async function main() {
   record("app opens on a local install without the Pi gate", localInstall, localInstall ? "" : (await bodyText()).slice(0, 120))
   await click("Get started")
   await click("Next") // injuries
-  await click("Dumbbells") // equipment items, so a weighted movement exists
+  // The equipment step lists canonical items, not the old seven names: "Dumbbells" became
+  // "Fixed dumbbells" when the model gained one identity per item. A miss here used to be silent -
+  // the interview carried on with nothing ticked, the library held no weighted movement, and the
+  // sheet never opened - so it is recorded as its own check now.
+  const pickedEquipment = await click("Fixed dumbbells")
+  record("equipment step ticks a canonical item", pickedEquipment, pickedEquipment ? "Fixed dumbbells" : "no such item on the step")
   await click("Next") // equipment -> about you
   await click("Next") // about you -> goal
   await click("Generate my week 1")
