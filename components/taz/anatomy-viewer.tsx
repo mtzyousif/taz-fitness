@@ -1352,10 +1352,10 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
           let laid = false
           const palm = palmName ? lookup(sanitize(palmName)) : null
           if (palm) {
-            // sit the bar across the fingers, not on the wrist: half a palm further along the
-            // hand's own wrist-to-knuckle direction
-            const dir = palm.clone().sub(hand).normalize()
-            group.position.copy(hand).addScaledVector(dir, 0.055)
+            // The bell sits on the same measured anchor as the bar and the band: 62.1 mm along the
+            // hand, 44 mm palmar of the palm plane. It carried the old 55 mm-on-the-plane offset,
+            // the third place that arithmetic was written out by hand.
+            group.position.copy(palmPoint(lookup, joint, hand))
           } else if (/spine|chest|torso/i.test(joint ?? "")) {
             // A goblet weight is authored against the spine because it is held against the chest.
             // Drawn at the spine it sits inside the ribcage with the hands closing on nothing. The
