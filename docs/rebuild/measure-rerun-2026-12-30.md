@@ -565,3 +565,60 @@ sharing a name is a fault waiting to happen, and when it happens it will look li
 rather than like a file collision - which is the harder kind to find. This is the same lesson as the
 edit that reports success and changes nothing: the failure is silent, and only a measurement of the
 written artifact catches it.
+
+## The instrument of record is on the branch
+
+`tools/rebuild/measure_body.py` is now v1.19 (81,323 bytes, md5 2f77d8739f595c4130a74d304ccc82f7,
+from commit 4aeaa23 on rebuild/body-v3). It replaces the 20,455-byte version this branch carried
+(md5 b96bd8b5482b8f8e652294f3eacaf655); the older file stays recoverable in history and does not stay
+in the tree, because two rulers under one name is the fault this branch has already been bitten by
+twice.
+
+It prints its version first, so a table can be traced to the code that made it, and it needs
+`landmark-rules.json` to run. **The registry has not arrived yet, so it has not been run on this
+branch.** Until it does, every table in this document is the multinode tool's.
+
+What it carries that the multinode tool does not: the four girths, the two depths and the section
+shape, the pinned levels with the derived landmark beside them, the gate and its source on every row,
+the declines with the vertex and both numbers, the joint chain, and the topology gate. Every row names
+its region and its frame.
+
+One thing to know before running it: its docstring usage example still shows
+`--registry tools/rebuild/landmarks.json`, which is the cache path rather than the rules path. The
+docstring is left exactly as it arrived; the registry it needs is `landmark-rules.json`, and the two
+files stay at different paths for the reason in the section above.
+
+### The discrepancy between the two instruments, resolved
+
+Earlier sections record that two rounds of real shape edits left every figure unchanged. That is true
+of the multinode tool and it is exactly what that tool should have printed: the rows that moved
+between ruler v1 and v2 are the pinned-level ones - chest girth 885.9 to 847.0, waist girth 752.9 to
+847.2, chest breadth 299.2 to 259.5, chest depth -9.9 to -2.4, waist depth -30.2 to -1.7 - and **none
+of those rows exists in the multinode tool at all.** It does not carry the torso, so it could not
+report a torso edit.
+
+So the two instruments have different scopes and the difference is not a defect in either. The
+multinode table was right about what it measures and silent about what it does not; the ruler of record
+carries the rows the edits landed on. The resolution belongs here rather than as a correction of
+anyone's work: a table is a statement about the figures in it, and a figure that does not exist cannot
+disagree.
+
+### Rule 31: the acromion, twice, with the gap between them
+
+The ruler prints the acromion twice - once anchored to the joint, once to the surface - and the gap
+between the two rows. On tagged v2 the joint-anchored figure is 1424.7 at x 197.3 and the
+surface-anchored figure is 1453.6 at x 113.9, a gap of +28.9 mm. The girdle edit therefore shows up in
+that gap even though the joint-anchored figure did not move: this is the row that makes a
+skeleton-anchored rule and a surface edit comparable instead of silently incompatible.
+
+The surface-anchored row is labelled DIAGNOSTIC ONLY in the output, because its band still catches the
+trapezius. The label is kept wherever the table is copied. Shipping a row that says it is not yet a
+second opinion is better than shipping one that passes as a second opinion, and that choice is worth
+recording alongside the row.
+
+Open arithmetic to settle when the registry lands: those two anchors are vertices I can identify in my
+own diff of v2 against v3. The vertex at (197.3, 1424.7, 2.5) drops 23.3 mm to 1401.3; the vertex at
+(113.9, 1453.6, -4.0) drops 0.4 mm to 1453.2. On those two vertices the gap goes from 28.9 to 51.9 mm,
+a widening of 23.0 mm, not 13 mm. Either the ruler's surface-anchored row selects a different vertex on
+v3 than the one it selected on v2, or the 13 mm is wrong. The tool's own output decides it; it is
+recorded here rather than resolved by argument.
