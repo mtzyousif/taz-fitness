@@ -55,13 +55,18 @@ export interface ProgressionPrescription {
   reps: number
 }
 
-/** One line of the workout log. Older entries have no `loadKg`, which is a valid state. */
+/**
+ * One line of the workout log. The stored load is `weightKg`, in kilograms, written once whatever
+ * unit the lifter typed it in; `loadKg` is the older field and is still read so a log written
+ * before the equipment model keeps its meaning. Older entries have neither, which is valid.
+ */
 export interface ProgressionLog {
   exerciseId: string
   at: number
   sets: number
   reps: number
   unit?: "reps" | "seconds"
+  weightKg?: number
   loadKg?: number
 }
 
@@ -162,8 +167,9 @@ function complete(line: ProgressionLog, ex: ProgressionExercise): boolean {
 }
 
 function usableLoad(line: ProgressionLog): number | undefined {
-  if (typeof line.loadKg !== "number" || !Number.isFinite(line.loadKg)) return undefined
-  return line.loadKg > 0 ? line.loadKg : undefined
+  const stored = typeof line.weightKg === "number" && Number.isFinite(line.weightKg) ? line.weightKg : line.loadKg
+  if (typeof stored !== "number" || !Number.isFinite(stored)) return undefined
+  return stored > 0 ? stored : undefined
 }
 
 /**
