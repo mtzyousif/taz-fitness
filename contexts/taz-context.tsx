@@ -591,7 +591,9 @@ export function TazProvider({ children, store, mode = "pi", seed }: {
   const joinTemplate = (id: string) => {
     if (challengesRef.current.some((c) => c.id === id)) return
     const c: ChallengeState = { id, custom: false, joinedAt: Date.now(), progressReps: 0 }
-    const next = [...challengesRef.current, c].slice(0, 40)
+    // Keep the newest, like the weight log two hundred lines up: appending and then slicing the
+    // head drops the challenge that was just joined once forty are held, while the save still runs.
+    const next = [...challengesRef.current, c].slice(-40)
     setChallenges(next)
     saveChallenges(next, true)
   }
