@@ -169,6 +169,17 @@ export function roundToStep(kg: number, step: number): number {
   return Math.round(kg / step) * step
 }
 
+/**
+ * The step at or below `kg`. A clinician's ceiling is a limit, not a target: rounding it to the
+ * nearest step puts the prescription above the number the screening recorded - a 43 kg ceiling on a
+ * 5 kg ladder became 45 kg, and 45 kg is over the ceiling.
+ */
+export function roundDownToStep(kg: number, step: number): number {
+  if (!isFinite(kg) || step <= 0) return 0
+  // the epsilon keeps a weight already on the step from being pushed a whole step down by float error
+  return Math.floor(kg / step + 1e-9) * step
+}
+
 /** §3.4. Interpolated between the published knots, clamped at both ends, never extrapolated. */
 export function ageFactor(age: number | undefined): number {
   if (age === undefined || !isFinite(age)) return 1
@@ -427,7 +438,7 @@ export function prescribeLoad(exerciseId: string, input: LoadInput): LoadResult 
     input.screening?.restriction === "ceiling" ? input.screening.ceilingKg : undefined
   let capped = false
   if (ceiling !== undefined && ceiling > 0 && kg > ceiling) {
-    kg = roundToStep(ceiling, step)
+    kg = roundDownToStep(ceiling, step)
     capped = true
   }
   // A load of nothing is not a prescription: the smallest expressible weight is the floor.

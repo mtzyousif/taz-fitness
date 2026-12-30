@@ -38,7 +38,7 @@
  * fails the build when a calibration gains a number, loses its no-failure line, or cites a
  * source that is not in the registry.
  */
-import { prescribeLoad, roundToStep, type LoadInput } from "../taz/load"
+import { prescribeLoad, roundDownToStep, type LoadInput } from "../taz/load"
 import type { Lang } from "../taz/i18n"
 import { startingTextAll, type StartingKey } from "./starting-load-strings"
 import type { StartingSourceId } from "./starting-load-sources"
@@ -202,7 +202,9 @@ export function startingLoad(movement: StartingMovement, person: StartingPerson)
   //    clinician's ceiling still caps it. This is the only path in this module with a kilogram.
   if (estimate.kind === "load" && estimate.basis === "calibrated") {
     const capped = person.ceilingKg !== undefined && person.ceilingKg > 0 && estimate.kg > person.ceilingKg
-    const kg = capped ? Math.max(estimate.step, roundToStep(person.ceilingKg as number, estimate.step)) : estimate.kg
+    // Down, never to the nearest: a ceiling of 43 kg on a 5 kg ladder is 40 kg, not 45 kg. The
+    // prescription may not sit above the number the screening recorded.
+    const kg = capped ? Math.max(estimate.step, roundDownToStep(person.ceilingKg as number, estimate.step)) : estimate.kg
     const sentence: StartingKey = capped ? "capped" : "own_number"
     return {
       ...base,

@@ -23,7 +23,7 @@
  * prescribes a starting weight: that is `lib/taz/load.ts`'s job, and this module never invents
  * one. When the log has no weight, the answer says so instead of guessing.
  */
-import { roundToStep } from "../taz/load"
+import { roundDownToStep, roundToStep } from "../taz/load"
 import type { Lang } from "../taz/i18n"
 import { progressionTextAll, type ProgressionKey } from "./progression-strings"
 
@@ -247,7 +247,9 @@ export function nextSession(
     }
     const ceiling = profile.ceilingKg
     if (ceiling !== undefined && ceiling > 0 && next > ceiling) {
-      next = roundToStep(ceiling, step)
+      // Down, not to the nearest: rounding 43 kg to 45 kg on a 5 kg ladder prescribes above the
+      // ceiling the screening recorded. starting-load.ts has the same rule for the first session.
+      next = roundDownToStep(ceiling, step)
       return {
         ...say("capped", { ceiling, next }),
         loadKg: next, reps, sets, stepKg: step, daysSince,
