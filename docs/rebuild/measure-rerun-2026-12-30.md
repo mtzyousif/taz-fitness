@@ -208,3 +208,29 @@ and after at 320 px from the same camera.
 The sha256 quoted at the top of this document, 6e4bbb45..., is the export this document measured. The
 untagged file was re-exported for the attached-vertices height solve and is 4 bytes larger; its hash
 is the 43cfbec7... above.
+
+### The crown sits on a seam
+
+One consequence of that loop table, worth its own line: the topmost vertex of the body, the crown at
+y = 1716.0 mm, is an endpoint of the 84-edge head loop. The body's highest point is therefore on the
+boundary of the exported vertex list, and there are two coincident copies of it. Any height measure
+that takes a single topmost vertex, or that needs a closed surface to compute volume or normals, has
+to weld by position first; otherwise it is reading a split vertex and calling it the body. The value
+does not change - the copies are at the same position, which is why 1716.0 mm reads the same either
+way - but a measure that assumes the crown is an interior point of a closed mesh is assuming
+something this export does not provide. This is the same family of fault as the 26 mm: in both cases
+a number was taken from a vertex that is not where the surface is.
+
+### Foot length: the rule, and a reconciliation still pending
+
+Two rulers disagree about foot length on this body by 47 mm - 275.5 (inside tolerance) from one,
+228.8 (outside) from the other. Neither number is adopted here, and no geometry has been scaled on
+either, which is the correct response to a disputed measurement.
+
+The rule that settles what is being measured: **foot length is the distance from the most posterior
+heel vertex to the most anterior toe vertex, projected onto the foot's own long axis**, where that
+axis runs from the ankle joint through the second metatarsal head. On an A-pose with splayed feet a
+world-axis measure reports the splay as well as the foot, which is how two rulers looking at one body
+arrive 47 mm apart. Both numbers are being re-run with their axis and their two vertices stated;
+until both re-runs state those three things, the 47 mm is an open reconciliation between two
+methods, not a defect in the foot and not a defect in the body.
