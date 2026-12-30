@@ -286,6 +286,34 @@ async function main() {
   await sleep(1400)
   const afterLog = await dialogText()
   record("logs 3 x 12 at 12 kg", logged && /3 × 12|3 x 12/.test(logLabel), logLabel || "no log button")
+
+  // What was actually written, read before anything is asserted about what is shown. "the sheet
+  // does not say 12 kg" and "12 kg was never stored" are different defects, and a gate that only
+  // reads the screen cannot tell them apart - which is how a missing weight field hid behind a
+  // failing text match.
+  const dump = await page.evaluate(() => {
+    const out = {}
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k) } } catch {}
+    return out
+  })
+  console.log("STORAGE:", JSON.stringify(dump).slice(0, 1500))
+  const logLine = (() => {
+    for (const [key, value] of Object.entries(dump)) {
+      if (!/progress|log/i.test(key)) continue
+      try {
+        const parsed = JSON.parse(String(value))
+        const rows = Array.isArray(parsed) ? parsed : parsed.log ?? parsed.logs ?? parsed.entries ?? []
+        const hit = (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r === "object").pop()
+        if (hit) return { key, hit }
+      } catch {}
+    }
+    return null
+  })()
+  record(
+    "the log line stores its weight",
+    Boolean(logLine) && [logLine.hit.weightKg, logLine.hit.loadKg].some((v) => typeof v === "number" && v > 0),
+    logLine ? `${logLine.key}: ${JSON.stringify(logLine.hit).slice(0, 160)}` : "no log line in localStorage",
+  )
   record(
     "log is recorded at 12 kg",
     /12 kg/.test(afterLog) && /(Last time|logged)/i.test(afterLog),
