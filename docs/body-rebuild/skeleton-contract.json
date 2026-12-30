@@ -1,0 +1,4712 @@
+{
+ "id": "taz-fitness.body-skeleton.v1",
+ "written": "2026-12-30",
+ "status": "provisional - frozen from the shipped rig so the 55 clips keep binding; joint indices and names are the contract",
+ "why": "The clips name bones, the skin binds by index, and four members are being built separately. One joint list, one index order, one rest pose, or the parts will not join and the clips will not play.",
+ "source": {
+  "rig": "public/anatomy/body.fitted.glb (skin 0, 250 joints), itself muscle.fyi's rig, CC BY-SA 4.0",
+  "clips": "public/anatomy/clips/*.glb - 55 clips, tracks named for these bones"
+ },
+ "units": "millimetres, rig space, rest pose as shipped",
+ "jointCount": 252,
+ "rules": [
+  "A joint keeps its index and its name. A member may add no joint and remove none; it may move one only through a revision of this file, which re-runs the gate.",
+  "Every vertex carries at least one weight and its weights sum to 1.000 +/- 0.001. No more than 4 influences per vertex unless the file carries JOINTS_1.",
+  "A member owns the vertices nearest its own joints, and its own bones dominate them: the share of a member's vertices dominated by another member's bones is measured, not assumed.",
+  "No skin vertex sits further from the bone that dominates it than the tissue it stands for is thick: 30 mm on a limb, 45 mm on the trunk, 12 mm on a finger.",
+  "The members join on a shared boundary loop: the last loop of one member is the first loop of the next, welded by index, not left as two coincident loops.",
+  "Every joint reaches the range the clips use and the published range in joint-rom.json without the surface tearing, folding or collapsing."
+ ],
+ "joints": [
+  {
+   "index": 0,
+   "name": "C1",
+   "parent": null,
+   "restMm": [
+    0,
+    1535.4,
+    -20.4
+   ],
+   "segmentEndMm": [
+    0,
+    1535.4,
+    -20.4
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 1,
+   "name": "C2",
+   "parent": null,
+   "restMm": [
+    0,
+    1518.8,
+    -19.4
+   ],
+   "segmentEndMm": [
+    0,
+    1518.8,
+    -19.4
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 2,
+   "name": "C3",
+   "parent": null,
+   "restMm": [
+    0,
+    1502.8,
+    -19.8
+   ],
+   "segmentEndMm": [
+    0,
+    1508,
+    5.5
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 3,
+   "name": "Hyoid",
+   "parent": "C3",
+   "restMm": [
+    0,
+    1508,
+    5.5
+   ],
+   "segmentEndMm": [
+    0,
+    1508,
+    5.5
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 4,
+   "name": "Thyroid cartilage",
+   "parent": "Hyoid",
+   "restMm": [
+    0,
+    1508,
+    5.5
+   ],
+   "segmentEndMm": [
+    0,
+    1508,
+    5.5
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 5,
+   "name": "C4",
+   "parent": null,
+   "restMm": [
+    0,
+    1489.3,
+    -20.8
+   ],
+   "segmentEndMm": [
+    0,
+    1489.3,
+    -20.8
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 6,
+   "name": "C5",
+   "parent": null,
+   "restMm": [
+    0,
+    1475.9,
+    -23.5
+   ],
+   "segmentEndMm": [
+    0,
+    1475.9,
+    -23.5
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 7,
+   "name": "C6",
+   "parent": null,
+   "restMm": [
+    0,
+    1463.4,
+    -27.4
+   ],
+   "segmentEndMm": [
+    0,
+    1463.4,
+    -27.4
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 8,
+   "name": "C7",
+   "parent": null,
+   "restMm": [
+    0,
+    1450.4,
+    -33.5
+   ],
+   "segmentEndMm": [
+    0,
+    1450.4,
+    -33.5
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 9,
+   "name": "Hips",
+   "parent": null,
+   "restMm": [
+    0,
+    936.2,
+    -26.9
+   ],
+   "segmentEndMm": [
+    0,
+    908.1,
+    -15.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 10,
+   "name": "Abdomen-Hips",
+   "parent": "Hips",
+   "restMm": [
+    0,
+    936.2,
+    50
+   ],
+   "segmentEndMm": [
+    0,
+    936.2,
+    126.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 11,
+   "name": "LHipJoint",
+   "parent": "Hips",
+   "restMm": [
+    0,
+    953.4,
+    -26.9
+   ],
+   "segmentEndMm": [
+    41.5,
+    843.8,
+    -17.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 12,
+   "name": "LeftUpLeg",
+   "parent": "LHipJoint",
+   "restMm": [
+    83.1,
+    861.4,
+    -4.4
+   ],
+   "segmentEndMm": [
+    81,
+    496.6,
+    -20.9
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 13,
+   "name": "Knee.l",
+   "parent": "LeftUpLeg",
+   "restMm": [
+    81,
+    517.6,
+    -23.1
+   ],
+   "segmentEndMm": [
+    81.1,
+    454.6,
+    -16.4
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 14,
+   "name": "Knee-Flexion.l",
+   "parent": "Knee.l",
+   "restMm": [
+    81.1,
+    454.6,
+    -16.4
+   ],
+   "segmentEndMm": [
+    81.1,
+    454.6,
+    -11.4
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 15,
+   "name": "Tibia.l",
+   "parent": "Knee-Flexion.l",
+   "restMm": [
+    81.1,
+    454.6,
+    -11.4
+   ],
+   "segmentEndMm": [
+    75.8,
+    72.3,
+    -40.1
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 16,
+   "name": "LeftFoot",
+   "parent": "Tibia.l",
+   "restMm": [
+    75.8,
+    72.3,
+    -40.1
+   ],
+   "segmentEndMm": [
+    82.1,
+    48,
+    -45.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 17,
+   "name": "Calcaneus.l",
+   "parent": "LeftFoot",
+   "restMm": [
+    79.9,
+    32.3,
+    -51.4
+   ],
+   "segmentEndMm": [
+    84,
+    -7.8,
+    -62.7
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 18,
+   "name": "Cuboid bone.l",
+   "parent": "LeftFoot",
+   "restMm": [
+    90.8,
+    39.4,
+    -44.2
+   ],
+   "segmentEndMm": [
+    108,
+    38.7,
+    1.6
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 19,
+   "name": "Metatarsal bone-4th finger.l",
+   "parent": "Cuboid bone.l",
+   "restMm": [
+    105.6,
+    43.8,
+    5.5
+   ],
+   "segmentEndMm": [
+    119.6,
+    19.1,
+    65.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 20,
+   "name": "Proximal phalanx of foot-4t finger.l",
+   "parent": "Metatarsal bone-4th finger.l",
+   "restMm": [
+    119.6,
+    19.1,
+    65.8
+   ],
+   "segmentEndMm": [
+    128.2,
+    14.2,
+    91.5
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 21,
+   "name": "Middle phalanx of foot-4th finger.l",
+   "parent": "Proximal phalanx of foot-4t finger.l",
+   "restMm": [
+    128.2,
+    14.2,
+    91.5
+   ],
+   "segmentEndMm": [
+    131.3,
+    13.1,
+    101.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 22,
+   "name": "Distal phalanx of foot-4th finger.l",
+   "parent": "Middle phalanx of foot-4th finger.l",
+   "restMm": [
+    131.3,
+    13.1,
+    101.8
+   ],
+   "segmentEndMm": [
+    134.5,
+    12,
+    112.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 23,
+   "name": "Metatarsal bone-5th finger.l",
+   "parent": "Cuboid bone.l",
+   "restMm": [
+    110.4,
+    33.7,
+    -2.3
+   ],
+   "segmentEndMm": [
+    130.3,
+    15.1,
+    51.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 24,
+   "name": "Proximal phalanx of foot-5th finger.l",
+   "parent": "Metatarsal bone-5th finger.l",
+   "restMm": [
+    130.3,
+    15.1,
+    51.2
+   ],
+   "segmentEndMm": [
+    139.8,
+    12,
+    79.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 25,
+   "name": "Middle phalanx of foot-5th finger.l",
+   "parent": "Proximal phalanx of foot-5th finger.l",
+   "restMm": [
+    139.8,
+    12,
+    79.2
+   ],
+   "segmentEndMm": [
+    141.7,
+    11.5,
+    85
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 26,
+   "name": "Distal phalanx of foot-5th finger.l",
+   "parent": "Middle phalanx of foot-5th finger.l",
+   "restMm": [
+    141.7,
+    11.5,
+    85
+   ],
+   "segmentEndMm": [
+    143.6,
+    11,
+    90.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 27,
+   "name": "Navicular bone.l",
+   "parent": "LeftFoot",
+   "restMm": [
+    75.8,
+    72.3,
+    -40.1
+   ],
+   "segmentEndMm": [
+    85.6,
+    56.3,
+    9.7
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 28,
+   "name": "Cuneiform bones.l",
+   "parent": "Navicular bone.l",
+   "restMm": [
+    84.5,
+    60,
+    -19.9
+   ],
+   "segmentEndMm": [
+    93.2,
+    47.6,
+    0.3
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 29,
+   "name": "Metatarsal bone-1st finger.l",
+   "parent": "Navicular bone.l",
+   "restMm": [
+    71.7,
+    54.9,
+    27.1
+   ],
+   "segmentEndMm": [
+    69.7,
+    27.6,
+    76.3
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 30,
+   "name": "Proximal phalanx of foot-1st finger.l",
+   "parent": "Metatarsal bone-1st finger.l",
+   "restMm": [
+    69.7,
+    27.6,
+    76.3
+   ],
+   "segmentEndMm": [
+    78.5,
+    18.5,
+    107.7
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 31,
+   "name": "Distal phalanx of foot-1st finger.l",
+   "parent": "Proximal phalanx of foot-1st finger.l",
+   "restMm": [
+    78.5,
+    18.5,
+    107.7
+   ],
+   "segmentEndMm": [
+    87.2,
+    9.5,
+    139.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 32,
+   "name": "Metatarsal bone-2d finger.l",
+   "parent": "Navicular bone.l",
+   "restMm": [
+    86.7,
+    58.6,
+    17.3
+   ],
+   "segmentEndMm": [
+    92.8,
+    23.9,
+    78.4
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 33,
+   "name": "LeftToeBase",
+   "parent": "Metatarsal bone-2d finger.l",
+   "restMm": [
+    92.8,
+    23.9,
+    78.4
+   ],
+   "segmentEndMm": [
+    100,
+    18.1,
+    106.7
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 34,
+   "name": "Middle phalanx of foot-2d finger.l",
+   "parent": "LeftToeBase",
+   "restMm": [
+    100,
+    18.1,
+    106.7
+   ],
+   "segmentEndMm": [
+    102.4,
+    13.8,
+    122.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 35,
+   "name": "Distal phalanx of foot-2d finger.l",
+   "parent": "Middle phalanx of foot-2d finger.l",
+   "restMm": [
+    102.4,
+    13.8,
+    122.8
+   ],
+   "segmentEndMm": [
+    104.8,
+    9.6,
+    139
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 36,
+   "name": "Metatarsal bone-3d finger.l",
+   "parent": "Navicular bone.l",
+   "restMm": [
+    99.5,
+    51.8,
+    14.5
+   ],
+   "segmentEndMm": [
+    107.2,
+    22.6,
+    75.3
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 37,
+   "name": "Proximal phalanx of foot-3d finger.l",
+   "parent": "Metatarsal bone-3d finger.l",
+   "restMm": [
+    107.2,
+    22.6,
+    75.3
+   ],
+   "segmentEndMm": [
+    113.7,
+    15,
+    103.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 38,
+   "name": "Middle phalanx of foot-3d finger.l",
+   "parent": "Proximal phalanx of foot-3d finger.l",
+   "restMm": [
+    113.7,
+    15,
+    103.2
+   ],
+   "segmentEndMm": [
+    117.8,
+    13.1,
+    117.6
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 39,
+   "name": "Distal phalanx of foot-3d finger.l",
+   "parent": "Middle phalanx of foot-3d finger.l",
+   "restMm": [
+    117.8,
+    13.1,
+    117.6
+   ],
+   "segmentEndMm": [
+    121.9,
+    11.2,
+    132
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 40,
+   "name": "LeftLeg",
+   "parent": "LeftUpLeg",
+   "restMm": [
+    81,
+    517.6,
+    -23.1
+   ],
+   "segmentEndMm": [
+    79,
+    173.9,
+    -41.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 41,
+   "name": "Patella.l",
+   "parent": "LeftUpLeg",
+   "restMm": [
+    81,
+    454.6,
+    -16.4
+   ],
+   "segmentEndMm": [
+    79,
+    47.9,
+    -28.5
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 42,
+   "name": "PelvicFloor-LHipJoint",
+   "parent": "LHipJoint",
+   "restMm": [
+    0,
+    826.1,
+    -30
+   ],
+   "segmentEndMm": [
+    0,
+    698.9,
+    -33.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 43,
+   "name": "LowerBack",
+   "parent": "Hips",
+   "restMm": [
+    0,
+    953.4,
+    -26.9
+   ],
+   "segmentEndMm": [
+    0,
+    1076,
+    38.5
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 44,
+   "name": "Abdomen",
+   "parent": "LowerBack",
+   "restMm": [
+    0,
+    1035.8,
+    115
+   ],
+   "segmentEndMm": [
+    0,
+    1118.2,
+    256.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 45,
+   "name": "Spine",
+   "parent": "LowerBack",
+   "restMm": [
+    0,
+    1116.2,
+    -38.1
+   ],
+   "segmentEndMm": [
+    -0.1,
+    1289,
+    -81.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 46,
+   "name": "Spine1",
+   "parent": "Spine",
+   "restMm": [
+    -0.1,
+    1289,
+    -81.1
+   ],
+   "segmentEndMm": [
+    0,
+    1445.7,
+    -32.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 47,
+   "name": "Neck-Start",
+   "parent": "Spine1",
+   "restMm": [
+    0,
+    1445.7,
+    -32.6
+   ],
+   "segmentEndMm": [
+    0,
+    1445.7,
+    -32.6
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 48,
+   "name": "Neck1",
+   "parent": "Neck-Start",
+   "restMm": [
+    0,
+    1445.7,
+    -32.6
+   ],
+   "segmentEndMm": [
+    0,
+    1580.6,
+    -17.2
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 49,
+   "name": "Head",
+   "parent": "Neck1",
+   "restMm": [
+    0,
+    1580.6,
+    -17.2
+   ],
+   "segmentEndMm": [
+    0,
+    1575,
+    7.2
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 50,
+   "name": "Mandible",
+   "parent": "Head",
+   "restMm": [
+    0,
+    1575,
+    7.2
+   ],
+   "segmentEndMm": [
+    0,
+    1569.4,
+    31.6
+   ],
+   "member": "head-neck",
+   "region": "trunk"
+  },
+  {
+   "index": 51,
+   "name": "PelvicFloor",
+   "parent": "Hips",
+   "restMm": [
+    0,
+    826.2,
+    -30
+   ],
+   "segmentEndMm": [
+    0,
+    716.1,
+    -33.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 52,
+   "name": "PelvicFloor-Hips",
+   "parent": "Hips",
+   "restMm": [
+    0,
+    826.2,
+    -30
+   ],
+   "segmentEndMm": [
+    0,
+    716.1,
+    -33.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 53,
+   "name": "RHipJoint",
+   "parent": "Hips",
+   "restMm": [
+    0,
+    953.4,
+    -26.9
+   ],
+   "segmentEndMm": [
+    -41.5,
+    843.8,
+    -17.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 54,
+   "name": "PelvicFloor-RHipJoint",
+   "parent": "RHipJoint",
+   "restMm": [
+    0,
+    826.2,
+    -30
+   ],
+   "segmentEndMm": [
+    0,
+    698.9,
+    -33.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 55,
+   "name": "RightUpLeg",
+   "parent": "RHipJoint",
+   "restMm": [
+    -83.1,
+    861.4,
+    -4.4
+   ],
+   "segmentEndMm": [
+    -81,
+    496.6,
+    -20.9
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 56,
+   "name": "Knee.r",
+   "parent": "RightUpLeg",
+   "restMm": [
+    -81,
+    517.6,
+    -23.1
+   ],
+   "segmentEndMm": [
+    -81,
+    454.6,
+    -16.4
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 57,
+   "name": "Knee-Flexion.r",
+   "parent": "Knee.r",
+   "restMm": [
+    -81,
+    454.6,
+    -16.4
+   ],
+   "segmentEndMm": [
+    -81,
+    454.6,
+    -11.4
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 58,
+   "name": "Tibia.r",
+   "parent": "Knee-Flexion.r",
+   "restMm": [
+    -81,
+    454.6,
+    -11.4
+   ],
+   "segmentEndMm": [
+    -75.8,
+    72.3,
+    -40.1
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 59,
+   "name": "RightFoot",
+   "parent": "Tibia.r",
+   "restMm": [
+    -75.8,
+    72.3,
+    -40.1
+   ],
+   "segmentEndMm": [
+    -82.1,
+    48,
+    -45.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 60,
+   "name": "Calcaneus.r",
+   "parent": "RightFoot",
+   "restMm": [
+    -79.9,
+    32.3,
+    -51.4
+   ],
+   "segmentEndMm": [
+    -84,
+    -7.8,
+    -62.7
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 61,
+   "name": "Cuboid bone.r",
+   "parent": "RightFoot",
+   "restMm": [
+    -90.8,
+    39.4,
+    -44.2
+   ],
+   "segmentEndMm": [
+    -108,
+    38.7,
+    1.6
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 62,
+   "name": "Metatarsal bone-4th finger.r",
+   "parent": "Cuboid bone.r",
+   "restMm": [
+    -105.6,
+    43.8,
+    5.5
+   ],
+   "segmentEndMm": [
+    -119.6,
+    19.1,
+    65.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 63,
+   "name": "Proximal phalanx of foot-4t finger.r",
+   "parent": "Metatarsal bone-4th finger.r",
+   "restMm": [
+    -119.6,
+    19.1,
+    65.8
+   ],
+   "segmentEndMm": [
+    -128.2,
+    14.2,
+    91.5
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 64,
+   "name": "Middle phalanx of foot-4th finger.r",
+   "parent": "Proximal phalanx of foot-4t finger.r",
+   "restMm": [
+    -128.2,
+    14.2,
+    91.5
+   ],
+   "segmentEndMm": [
+    -131.3,
+    13.1,
+    101.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 65,
+   "name": "Distal phalanx of foot-4th finger.r",
+   "parent": "Middle phalanx of foot-4th finger.r",
+   "restMm": [
+    -131.3,
+    13.1,
+    101.8
+   ],
+   "segmentEndMm": [
+    -134.5,
+    12,
+    112.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 66,
+   "name": "Metatarsal bone-5th finger.r",
+   "parent": "Cuboid bone.r",
+   "restMm": [
+    -110.4,
+    33.7,
+    -2.3
+   ],
+   "segmentEndMm": [
+    -130.3,
+    15.1,
+    51.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 67,
+   "name": "Proximal phalanx of foot-5th finger.r",
+   "parent": "Metatarsal bone-5th finger.r",
+   "restMm": [
+    -130.3,
+    15.1,
+    51.2
+   ],
+   "segmentEndMm": [
+    -139.8,
+    12,
+    79.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 68,
+   "name": "Middle phalanx of foot-5th finger.r",
+   "parent": "Proximal phalanx of foot-5th finger.r",
+   "restMm": [
+    -139.8,
+    12,
+    79.2
+   ],
+   "segmentEndMm": [
+    -141.7,
+    11.5,
+    85
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 69,
+   "name": "Distal phalanx of foot-5th finger.r",
+   "parent": "Middle phalanx of foot-5th finger.r",
+   "restMm": [
+    -141.7,
+    11.5,
+    85
+   ],
+   "segmentEndMm": [
+    -143.6,
+    11,
+    90.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 70,
+   "name": "Navicular bone.r",
+   "parent": "RightFoot",
+   "restMm": [
+    -75.8,
+    72.3,
+    -40.1
+   ],
+   "segmentEndMm": [
+    -85.6,
+    56.3,
+    9.7
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 71,
+   "name": "Cuneiform bones.r",
+   "parent": "Navicular bone.r",
+   "restMm": [
+    -84.5,
+    60,
+    -19.9
+   ],
+   "segmentEndMm": [
+    -93.2,
+    47.6,
+    0.3
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 72,
+   "name": "Metatarsal bone-1st finger.r",
+   "parent": "Navicular bone.r",
+   "restMm": [
+    -71.7,
+    54.9,
+    27.1
+   ],
+   "segmentEndMm": [
+    -69.7,
+    27.6,
+    76.3
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 73,
+   "name": "Proximal phalanx of foot-1st finger.r",
+   "parent": "Metatarsal bone-1st finger.r",
+   "restMm": [
+    -69.7,
+    27.6,
+    76.3
+   ],
+   "segmentEndMm": [
+    -78.5,
+    18.5,
+    107.7
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 74,
+   "name": "Distal phalanx of foot-1st finger.r",
+   "parent": "Proximal phalanx of foot-1st finger.r",
+   "restMm": [
+    -78.5,
+    18.5,
+    107.7
+   ],
+   "segmentEndMm": [
+    -87.2,
+    9.5,
+    139.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 75,
+   "name": "Metatarsal bone-2d finger.r",
+   "parent": "Navicular bone.r",
+   "restMm": [
+    -86.7,
+    58.6,
+    17.3
+   ],
+   "segmentEndMm": [
+    -92.8,
+    23.9,
+    78.4
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 76,
+   "name": "RightToeBase",
+   "parent": "Metatarsal bone-2d finger.r",
+   "restMm": [
+    -92.8,
+    23.9,
+    78.4
+   ],
+   "segmentEndMm": [
+    -100,
+    18.1,
+    106.7
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 77,
+   "name": "Middle phalanx of foot-2d finger.r",
+   "parent": "RightToeBase",
+   "restMm": [
+    -100,
+    18.1,
+    106.7
+   ],
+   "segmentEndMm": [
+    -102.4,
+    13.8,
+    122.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 78,
+   "name": "Distal phalanx of foot-2d finger.r",
+   "parent": "Middle phalanx of foot-2d finger.r",
+   "restMm": [
+    -102.4,
+    13.8,
+    122.8
+   ],
+   "segmentEndMm": [
+    -104.8,
+    9.6,
+    139
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 79,
+   "name": "Metatarsal bone-3d finger.r",
+   "parent": "Navicular bone.r",
+   "restMm": [
+    -99.5,
+    51.8,
+    14.5
+   ],
+   "segmentEndMm": [
+    -107.2,
+    22.6,
+    75.3
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 80,
+   "name": "Proximal phalanx of foot-3d finger.r",
+   "parent": "Metatarsal bone-3d finger.r",
+   "restMm": [
+    -107.2,
+    22.6,
+    75.3
+   ],
+   "segmentEndMm": [
+    -113.7,
+    15,
+    103.2
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 81,
+   "name": "Middle phalanx of foot-3d finger.r",
+   "parent": "Proximal phalanx of foot-3d finger.r",
+   "restMm": [
+    -113.7,
+    15,
+    103.2
+   ],
+   "segmentEndMm": [
+    -117.8,
+    13.1,
+    117.6
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 82,
+   "name": "Distal phalanx of foot-3d finger.r",
+   "parent": "Middle phalanx of foot-3d finger.r",
+   "restMm": [
+    -117.8,
+    13.1,
+    117.6
+   ],
+   "segmentEndMm": [
+    -121.9,
+    11.2,
+    132
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 83,
+   "name": "Patella.l.001",
+   "parent": "RightUpLeg",
+   "restMm": [
+    -81,
+    454.6,
+    -16.4
+   ],
+   "segmentEndMm": [
+    -79,
+    47.9,
+    -28.5
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 84,
+   "name": "RightLeg",
+   "parent": "RightUpLeg",
+   "restMm": [
+    -81,
+    517.6,
+    -23.1
+   ],
+   "segmentEndMm": [
+    -79,
+    173.9,
+    -41.8
+   ],
+   "member": "lower-body",
+   "region": "lower-limb"
+  },
+  {
+   "index": 85,
+   "name": "L1",
+   "parent": null,
+   "restMm": [
+    0,
+    1094.7,
+    -36.2
+   ],
+   "segmentEndMm": [
+    0,
+    1094.7,
+    0
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 86,
+   "name": "Abdomen-L1",
+   "parent": "L1",
+   "restMm": [
+    0,
+    1094.7,
+    0
+   ],
+   "segmentEndMm": [
+    0,
+    1094.7,
+    36.2
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 87,
+   "name": "L2",
+   "parent": null,
+   "restMm": [
+    0,
+    1064.1,
+    -34
+   ],
+   "segmentEndMm": [
+    0,
+    1064.1,
+    0
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 88,
+   "name": "Abdomen-L2",
+   "parent": "L2",
+   "restMm": [
+    0,
+    1064.1,
+    0
+   ],
+   "segmentEndMm": [
+    0,
+    1064.1,
+    34
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 89,
+   "name": "L3",
+   "parent": null,
+   "restMm": [
+    0,
+    1035.8,
+    -32
+   ],
+   "segmentEndMm": [
+    0,
+    1035.8,
+    0
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 90,
+   "name": "Abdomen-L3",
+   "parent": "L3",
+   "restMm": [
+    0,
+    1035.8,
+    0
+   ],
+   "segmentEndMm": [
+    0,
+    1035.8,
+    32
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 91,
+   "name": "L4",
+   "parent": null,
+   "restMm": [
+    0,
+    1003.5,
+    -32.5
+   ],
+   "segmentEndMm": [
+    0,
+    1003.5,
+    0
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 92,
+   "name": "Abdomen-L4",
+   "parent": "L4",
+   "restMm": [
+    0,
+    1003.5,
+    0
+   ],
+   "segmentEndMm": [
+    0,
+    1003.5,
+    32.5
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 93,
+   "name": "L5",
+   "parent": null,
+   "restMm": [
+    0,
+    977.1,
+    -31.4
+   ],
+   "segmentEndMm": [
+    0,
+    977.1,
+    25
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 94,
+   "name": "Abdomen-L5",
+   "parent": "L5",
+   "restMm": [
+    0,
+    977.1,
+    25
+   ],
+   "segmentEndMm": [
+    0,
+    977.1,
+    81.4
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 95,
+   "name": "T1",
+   "parent": null,
+   "restMm": [
+    0,
+    1433,
+    -39.7
+   ],
+   "segmentEndMm": [
+    0,
+    1415.5,
+    -10
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 96,
+   "name": "Breath",
+   "parent": "T1",
+   "restMm": [
+    -0.1,
+    1353,
+    76.7
+   ],
+   "segmentEndMm": [
+    -0.1,
+    1273,
+    193.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 97,
+   "name": "Rib1-Start.l",
+   "parent": "T1",
+   "restMm": [
+    27.1,
+    1435.4,
+    -39.3
+   ],
+   "segmentEndMm": [
+    52,
+    1392,
+    30.3
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 98,
+   "name": "Rib1.l",
+   "parent": "Rib1-Start.l",
+   "restMm": [
+    52,
+    1392,
+    30.3
+   ],
+   "segmentEndMm": [
+    76.9,
+    1348.7,
+    100
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 99,
+   "name": "Rib1-Start.r",
+   "parent": "T1",
+   "restMm": [
+    -27.1,
+    1435.4,
+    -39.3
+   ],
+   "segmentEndMm": [
+    -52.1,
+    1392.1,
+    30.4
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 100,
+   "name": "Rib1.r",
+   "parent": "Rib1-Start.r",
+   "restMm": [
+    -52.1,
+    1392.1,
+    30.4
+   ],
+   "segmentEndMm": [
+    -77,
+    1348.8,
+    100
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 101,
+   "name": "Sternum-Offset",
+   "parent": "T1",
+   "restMm": [
+    0,
+    1438.1,
+    -37.9
+   ],
+   "segmentEndMm": [
+    0,
+    1380.2,
+    53.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 102,
+   "name": "Clavicle-Z.l",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    4.8,
+    1401.8,
+    46.3
+   ],
+   "segmentEndMm": [
+    23.3,
+    1404.5,
+    35.6
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 103,
+   "name": "Clavicle-X.l",
+   "parent": "Clavicle-Z.l",
+   "restMm": [
+    23.3,
+    1404.5,
+    35.6
+   ],
+   "segmentEndMm": [
+    146,
+    1422.4,
+    -35.3
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 104,
+   "name": "Scapula.l",
+   "parent": "Clavicle-X.l",
+   "restMm": [
+    146,
+    1422.4,
+    -35.3
+   ],
+   "segmentEndMm": [
+    164.6,
+    1389.8,
+    -22.3
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 105,
+   "name": "LeftArm",
+   "parent": "Scapula.l",
+   "restMm": [
+    164.6,
+    1389.8,
+    -22.3
+   ],
+   "segmentEndMm": [
+    224.1,
+    1100.8,
+    -32.4
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 106,
+   "name": "LeftForeArm",
+   "parent": "LeftArm",
+   "restMm": [
+    216.7,
+    1101.1,
+    -31.5
+   ],
+   "segmentEndMm": [
+    268.8,
+    812.5,
+    -40.6
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 107,
+   "name": "Radius.l",
+   "parent": "LeftArm",
+   "restMm": [
+    238.9,
+    1100.2,
+    -32.9
+   ],
+   "segmentEndMm": [
+    262.5,
+    859.4,
+    16
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 108,
+   "name": "LeftHand",
+   "parent": "Radius.l",
+   "restMm": [
+    261.8,
+    863.2,
+    15.1
+   ],
+   "segmentEndMm": [
+    284.8,
+    626.3,
+    63.1
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 109,
+   "name": "Proximal carpal bones-Flexion.l",
+   "parent": "Radius.l",
+   "restMm": [
+    263.1,
+    855.5,
+    16.9
+   ],
+   "segmentEndMm": [
+    263.3,
+    839.6,
+    13.8
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 110,
+   "name": "Proximal carpal bones-abduction.l",
+   "parent": "Proximal carpal bones-Flexion.l",
+   "restMm": [
+    263.3,
+    839.6,
+    13.8
+   ],
+   "segmentEndMm": [
+    267.8,
+    837.6,
+    20.2
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 111,
+   "name": "Distal carpal bones.l",
+   "parent": "Proximal carpal bones-abduction.l",
+   "restMm": [
+    265.1,
+    848.5,
+    17.3
+   ],
+   "segmentEndMm": [
+    266.9,
+    857.4,
+    20.8
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 112,
+   "name": "LeftThumb",
+   "parent": "Proximal carpal bones-abduction.l",
+   "restMm": [
+    287.5,
+    843.3,
+    26.8
+   ],
+   "segmentEndMm": [
+    314.9,
+    816.2,
+    42.9
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 113,
+   "name": "Proximal phalanx of hand-1st finger.l",
+   "parent": "LeftThumb",
+   "restMm": [
+    314.9,
+    816.2,
+    42.9
+   ],
+   "segmentEndMm": [
+    323.7,
+    790.3,
+    57
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 114,
+   "name": "Distal phalanx of hand-1st finger.l",
+   "parent": "Proximal phalanx of hand-1st finger.l",
+   "restMm": [
+    323.7,
+    790.3,
+    57
+   ],
+   "segmentEndMm": [
+    332.5,
+    764.3,
+    71
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 115,
+   "name": "Metacarpal bone-2nd finger.l",
+   "parent": "Proximal carpal bones-abduction.l",
+   "restMm": [
+    278.9,
+    832.7,
+    17.1
+   ],
+   "segmentEndMm": [
+    295.4,
+    774.2,
+    32.5
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 116,
+   "name": "Proximal phalanx of hand-2nd finger.l",
+   "parent": "Metacarpal bone-2nd finger.l",
+   "restMm": [
+    295.4,
+    774.2,
+    32.5
+   ],
+   "segmentEndMm": [
+    308.1,
+    737.5,
+    49.2
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 117,
+   "name": "Middle phalanx of hand-2nd finger.l",
+   "parent": "Proximal phalanx of hand-2nd finger.l",
+   "restMm": [
+    308.1,
+    737.5,
+    49.2
+   ],
+   "segmentEndMm": [
+    314.9,
+    720.6,
+    66.1
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 118,
+   "name": "Distal phalanx of hand-2nd finger.l",
+   "parent": "Middle phalanx of hand-2nd finger.l",
+   "restMm": [
+    314.9,
+    720.6,
+    66.1
+   ],
+   "segmentEndMm": [
+    321.8,
+    703.7,
+    82.9
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 119,
+   "name": "Metacarpal bone-3rd finger.l",
+   "parent": "Proximal carpal bones-abduction.l",
+   "restMm": [
+    268.4,
+    833.5,
+    17.2
+   ],
+   "segmentEndMm": [
+    274.8,
+    774.9,
+    33.8
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 120,
+   "name": "LeftFingerBase",
+   "parent": "Metacarpal bone-3rd finger.l",
+   "restMm": [
+    274.8,
+    774.9,
+    33.8
+   ],
+   "segmentEndMm": [
+    282,
+    734.3,
+    56.1
+   ],
+   "member": "lower-body",
+   "region": "other"
+  },
+  {
+   "index": 121,
+   "name": "Middle phalanx of hand-3rd finger.l",
+   "parent": "LeftFingerBase",
+   "restMm": [
+    282,
+    734.3,
+    56.1
+   ],
+   "segmentEndMm": [
+    285.4,
+    710.9,
+    75.3
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 122,
+   "name": "Distal phalanx of hand-3rd finger.l",
+   "parent": "Middle phalanx of hand-3rd finger.l",
+   "restMm": [
+    285.4,
+    710.9,
+    75.3
+   ],
+   "segmentEndMm": [
+    288.7,
+    687.4,
+    94.4
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 123,
+   "name": "Metacarpal bone-4th finger.l",
+   "parent": "Proximal carpal bones-abduction.l",
+   "restMm": [
+    258.2,
+    833.4,
+    19.9
+   ],
+   "segmentEndMm": [
+    255.6,
+    779.1,
+    33.5
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 124,
+   "name": "Proximal phalanx of hand-4th finger.l",
+   "parent": "Metacarpal bone-4th finger.l",
+   "restMm": [
+    255.6,
+    779.1,
+    33.5
+   ],
+   "segmentEndMm": [
+    257.4,
+    739.7,
+    54.8
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 125,
+   "name": "Middle phalanx of hand-4th finger.l",
+   "parent": "Proximal phalanx of hand-4th finger.l",
+   "restMm": [
+    257.4,
+    739.7,
+    54.8
+   ],
+   "segmentEndMm": [
+    259.1,
+    717.9,
+    75.2
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 126,
+   "name": "Distal phalanx of hand-4th finger.l",
+   "parent": "Middle phalanx of hand-4th finger.l",
+   "restMm": [
+    259.1,
+    717.9,
+    75.2
+   ],
+   "segmentEndMm": [
+    260.9,
+    696,
+    95.6
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 127,
+   "name": "Metacarpal bone-5th finger.l",
+   "parent": "Proximal carpal bones-abduction.l",
+   "restMm": [
+    248.6,
+    834.1,
+    22.7
+   ],
+   "segmentEndMm": [
+    237.9,
+    785.3,
+    36
+   ],
+   "member": "hand",
+   "region": "arm-hand",
+   "absentInMesh": "the generated mesh parents finger5-1.L to metacarpal4.L, so the little finger has no metacarpal of its own and cannot abduct on a bone of its own. The contract joint stays because it is anatomically right; the limitation is in the mesh."
+  },
+  {
+   "index": 128,
+   "name": "Proximal phalanx of hand-5th finger.l",
+   "parent": "Metacarpal bone-5th finger.l",
+   "restMm": [
+    237.9,
+    785.3,
+    36
+   ],
+   "segmentEndMm": [
+    234.2,
+    754,
+    52.9
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 129,
+   "name": "Middle phalanx of hand-5th finger.l",
+   "parent": "Proximal phalanx of hand-5th finger.l",
+   "restMm": [
+    234.2,
+    754,
+    52.9
+   ],
+   "segmentEndMm": [
+    230.9,
+    736.2,
+    66.1
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 130,
+   "name": "Distal phalanx of hand-5th finger.l",
+   "parent": "Middle phalanx of hand-5th finger.l",
+   "restMm": [
+    230.9,
+    736.2,
+    66.1
+   ],
+   "segmentEndMm": [
+    227.5,
+    718.4,
+    79.3
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 131,
+   "name": "Ulna.l",
+   "parent": "LeftArm",
+   "restMm": [
+    216.7,
+    1101.1,
+    -32.9
+   ],
+   "segmentEndMm": [
+    238.7,
+    982.6,
+    -6.9
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 132,
+   "name": "Offset.l",
+   "parent": "Ulna.l",
+   "restMm": [
+    238.7,
+    982.6,
+    -6.9
+   ],
+   "segmentEndMm": [
+    260.6,
+    864,
+    19.1
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 133,
+   "name": "Clavicle-Z.r",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    -4.8,
+    1401.8,
+    46.3
+   ],
+   "segmentEndMm": [
+    -23.3,
+    1404.5,
+    35.6
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 134,
+   "name": "Clavicle-X.r",
+   "parent": "Clavicle-Z.r",
+   "restMm": [
+    -23.3,
+    1404.5,
+    35.6
+   ],
+   "segmentEndMm": [
+    -146,
+    1422.4,
+    -35.3
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 135,
+   "name": "Scapula.r",
+   "parent": "Clavicle-X.r",
+   "restMm": [
+    -146,
+    1422.4,
+    -35.3
+   ],
+   "segmentEndMm": [
+    -164.6,
+    1389.8,
+    -22.3
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 136,
+   "name": "RightArm",
+   "parent": "Scapula.r",
+   "restMm": [
+    -164.6,
+    1389.8,
+    -22.3
+   ],
+   "segmentEndMm": [
+    -224.1,
+    1100.8,
+    -32.4
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 137,
+   "name": "Radius.r",
+   "parent": "RightArm",
+   "restMm": [
+    -238.9,
+    1100.2,
+    -32.9
+   ],
+   "segmentEndMm": [
+    -262.5,
+    859.4,
+    16
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 138,
+   "name": "Proximal carpal bones-Flexion.r",
+   "parent": "Radius.r",
+   "restMm": [
+    -263.1,
+    855.5,
+    16.9
+   ],
+   "segmentEndMm": [
+    -263.3,
+    839.6,
+    13.8
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 139,
+   "name": "Proximal carpal bones-abduction.r",
+   "parent": "Proximal carpal bones-Flexion.r",
+   "restMm": [
+    -263.3,
+    839.6,
+    13.8
+   ],
+   "segmentEndMm": [
+    -267.8,
+    837.6,
+    20.2
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 140,
+   "name": "Distal carpal bones.r",
+   "parent": "Proximal carpal bones-abduction.r",
+   "restMm": [
+    -265.1,
+    848.5,
+    17.3
+   ],
+   "segmentEndMm": [
+    -266.9,
+    857.4,
+    20.8
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 141,
+   "name": "Metacarpal bone-2nd finger.r",
+   "parent": "Proximal carpal bones-abduction.r",
+   "restMm": [
+    -278.9,
+    832.7,
+    17.1
+   ],
+   "segmentEndMm": [
+    -295.4,
+    774.2,
+    32.5
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 142,
+   "name": "Proximal phalanx of hand-2nd finger.r",
+   "parent": "Metacarpal bone-2nd finger.r",
+   "restMm": [
+    -295.4,
+    774.2,
+    32.5
+   ],
+   "segmentEndMm": [
+    -308.1,
+    737.5,
+    49.2
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 143,
+   "name": "Middle phalanx of hand-2nd finger.r",
+   "parent": "Proximal phalanx of hand-2nd finger.r",
+   "restMm": [
+    -308.1,
+    737.5,
+    49.2
+   ],
+   "segmentEndMm": [
+    -314.9,
+    720.6,
+    66.1
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 144,
+   "name": "Distal phalanx of hand-2nd finger.r",
+   "parent": "Middle phalanx of hand-2nd finger.r",
+   "restMm": [
+    -314.9,
+    720.6,
+    66.1
+   ],
+   "segmentEndMm": [
+    -321.8,
+    703.7,
+    82.9
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 145,
+   "name": "Metacarpal bone-3rd finger.r",
+   "parent": "Proximal carpal bones-abduction.r",
+   "restMm": [
+    -268.4,
+    833.5,
+    17.2
+   ],
+   "segmentEndMm": [
+    -274.8,
+    774.9,
+    33.8
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 146,
+   "name": "RightFingerBase",
+   "parent": "Metacarpal bone-3rd finger.r",
+   "restMm": [
+    -274.8,
+    774.9,
+    33.8
+   ],
+   "segmentEndMm": [
+    -282,
+    734.3,
+    56.1
+   ],
+   "member": "lower-body",
+   "region": "other"
+  },
+  {
+   "index": 147,
+   "name": "Middle phalanx of hand-3rd finger.r",
+   "parent": "RightFingerBase",
+   "restMm": [
+    -282,
+    734.3,
+    56.1
+   ],
+   "segmentEndMm": [
+    -285.4,
+    710.9,
+    75.3
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 148,
+   "name": "Distal phalanx of hand-3rd finger.r",
+   "parent": "Middle phalanx of hand-3rd finger.r",
+   "restMm": [
+    -285.4,
+    710.9,
+    75.3
+   ],
+   "segmentEndMm": [
+    -288.7,
+    687.4,
+    94.4
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 149,
+   "name": "Metacarpal bone-4th finger.r",
+   "parent": "Proximal carpal bones-abduction.r",
+   "restMm": [
+    -258.2,
+    833.4,
+    19.9
+   ],
+   "segmentEndMm": [
+    -255.6,
+    779.1,
+    33.5
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 150,
+   "name": "Proximal phalanx of hand-4th finger.r",
+   "parent": "Metacarpal bone-4th finger.r",
+   "restMm": [
+    -255.6,
+    779.1,
+    33.5
+   ],
+   "segmentEndMm": [
+    -257.4,
+    739.7,
+    54.8
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 151,
+   "name": "Middle phalanx of hand-4th finger.r",
+   "parent": "Proximal phalanx of hand-4th finger.r",
+   "restMm": [
+    -257.4,
+    739.7,
+    54.8
+   ],
+   "segmentEndMm": [
+    -259.1,
+    717.9,
+    75.2
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 152,
+   "name": "Distal phalanx of hand-4th finger.r",
+   "parent": "Middle phalanx of hand-4th finger.r",
+   "restMm": [
+    -259.1,
+    717.9,
+    75.2
+   ],
+   "segmentEndMm": [
+    -260.9,
+    696,
+    95.6
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 153,
+   "name": "Metacarpal bone-5th finger.r",
+   "parent": "Proximal carpal bones-abduction.r",
+   "restMm": [
+    -248.6,
+    834.1,
+    22.7
+   ],
+   "segmentEndMm": [
+    -237.9,
+    785.3,
+    36
+   ],
+   "member": "hand",
+   "region": "arm-hand",
+   "absentInMesh": "the generated mesh parents finger5-1.L to metacarpal4.L, so the little finger has no metacarpal of its own and cannot abduct on a bone of its own. The contract joint stays because it is anatomically right; the limitation is in the mesh."
+  },
+  {
+   "index": 154,
+   "name": "Proximal phalanx of hand-5th finger.r",
+   "parent": "Metacarpal bone-5th finger.r",
+   "restMm": [
+    -237.9,
+    785.3,
+    36
+   ],
+   "segmentEndMm": [
+    -234.2,
+    754,
+    52.9
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 155,
+   "name": "Middle phalanx of hand-5th finger.r",
+   "parent": "Proximal phalanx of hand-5th finger.r",
+   "restMm": [
+    -234.2,
+    754,
+    52.9
+   ],
+   "segmentEndMm": [
+    -230.9,
+    736.2,
+    66.1
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 156,
+   "name": "Distal phalanx of hand-5th finger.r",
+   "parent": "Middle phalanx of hand-5th finger.r",
+   "restMm": [
+    -230.9,
+    736.2,
+    66.1
+   ],
+   "segmentEndMm": [
+    -227.5,
+    718.4,
+    79.3
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 157,
+   "name": "RightThumb",
+   "parent": "Proximal carpal bones-abduction.r",
+   "restMm": [
+    -287.5,
+    843.3,
+    26.8
+   ],
+   "segmentEndMm": [
+    -314.9,
+    816.2,
+    42.9
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 158,
+   "name": "Proximal phalanx of hand-1st finger.r",
+   "parent": "RightThumb",
+   "restMm": [
+    -314.9,
+    816.2,
+    42.9
+   ],
+   "segmentEndMm": [
+    -323.7,
+    790.3,
+    57
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 159,
+   "name": "Distal phalanx of hand-1st finger.r",
+   "parent": "Proximal phalanx of hand-1st finger.r",
+   "restMm": [
+    -323.7,
+    790.3,
+    57
+   ],
+   "segmentEndMm": [
+    -332.5,
+    764.3,
+    71
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 160,
+   "name": "RightHand",
+   "parent": "Radius.r",
+   "restMm": [
+    -261.8,
+    863.2,
+    15.1
+   ],
+   "segmentEndMm": [
+    -284.8,
+    626.3,
+    63.1
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 161,
+   "name": "RightForeArm",
+   "parent": "RightArm",
+   "restMm": [
+    -216.7,
+    1101.1,
+    -31.5
+   ],
+   "segmentEndMm": [
+    -268.8,
+    812.5,
+    -40.6
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 162,
+   "name": "Ulna.r",
+   "parent": "RightArm",
+   "restMm": [
+    -216.7,
+    1101.1,
+    -32.9
+   ],
+   "segmentEndMm": [
+    -238.7,
+    982.6,
+    -6.9
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 163,
+   "name": "Offset.r",
+   "parent": "Ulna.r",
+   "restMm": [
+    -238.7,
+    982.6,
+    -6.9
+   ],
+   "segmentEndMm": [
+    -260.6,
+    864,
+    19.1
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 164,
+   "name": "LeftShoulder",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    4.8,
+    1401.8,
+    46.3
+   ],
+   "segmentEndMm": [
+    9.6,
+    1365.5,
+    130.5
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 165,
+   "name": "Rib1-End.l",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    30.3,
+    1380.5,
+    41
+   ],
+   "segmentEndMm": [
+    60.5,
+    1323,
+    120
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 166,
+   "name": "Rib1-End.r",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    -30.4,
+    1380.6,
+    41
+   ],
+   "segmentEndMm": [
+    -60.7,
+    1323.1,
+    120
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 167,
+   "name": "Rib2-End.l",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    23.2,
+    1350.2,
+    70.6
+   ],
+   "segmentEndMm": [
+    46.5,
+    1262.4,
+    179.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 168,
+   "name": "Rib2-End.r",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    -23.4,
+    1350.3,
+    70.6
+   ],
+   "segmentEndMm": [
+    -46.7,
+    1262.5,
+    179.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 169,
+   "name": "RightShoulder",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    -4.8,
+    1401.8,
+    46.3
+   ],
+   "segmentEndMm": [
+    -9.6,
+    1365.5,
+    130.5
+   ],
+   "member": "hand",
+   "region": "arm-hand"
+  },
+  {
+   "index": 170,
+   "name": "Sternum",
+   "parent": "Sternum-Offset",
+   "restMm": [
+    0,
+    1353,
+    76.7
+   ],
+   "segmentEndMm": [
+    0,
+    1274,
+    95.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 171,
+   "name": "Rib3-End.l",
+   "parent": "Sternum",
+   "restMm": [
+    23.4,
+    1320.9,
+    82.3
+   ],
+   "segmentEndMm": [
+    46.8,
+    1288.7,
+    88
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 172,
+   "name": "Rib3-End.r",
+   "parent": "Sternum",
+   "restMm": [
+    -23.4,
+    1320.9,
+    82.3
+   ],
+   "segmentEndMm": [
+    -46.8,
+    1288.7,
+    88
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 173,
+   "name": "Rib4-End.l",
+   "parent": "Sternum",
+   "restMm": [
+    22.8,
+    1293.9,
+    89
+   ],
+   "segmentEndMm": [
+    45.5,
+    1234.7,
+    101.2
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 174,
+   "name": "Rib4-End.r",
+   "parent": "Sternum",
+   "restMm": [
+    -22.8,
+    1293.9,
+    89
+   ],
+   "segmentEndMm": [
+    -45.5,
+    1234.7,
+    101.2
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 175,
+   "name": "Rib5-End.l",
+   "parent": "Sternum",
+   "restMm": [
+    23.2,
+    1268.8,
+    97.6
+   ],
+   "segmentEndMm": [
+    46.4,
+    1184.5,
+    118.5
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 176,
+   "name": "Rib5-End.r",
+   "parent": "Sternum",
+   "restMm": [
+    -23.2,
+    1268.8,
+    97.6
+   ],
+   "segmentEndMm": [
+    -46.4,
+    1184.5,
+    118.5
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 177,
+   "name": "Rib6-End.l",
+   "parent": "Sternum",
+   "restMm": [
+    22.5,
+    1247.3,
+    105.8
+   ],
+   "segmentEndMm": [
+    45,
+    1141.7,
+    135
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 178,
+   "name": "Rib6-End.r",
+   "parent": "Sternum",
+   "restMm": [
+    -22.5,
+    1247.3,
+    105.8
+   ],
+   "segmentEndMm": [
+    -45,
+    1141.7,
+    135
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 179,
+   "name": "Rib7-End.l",
+   "parent": "Sternum",
+   "restMm": [
+    16.8,
+    1239.2,
+    105.6
+   ],
+   "segmentEndMm": [
+    33.6,
+    1125.4,
+    134.5
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 180,
+   "name": "Rib7-End.r",
+   "parent": "Sternum",
+   "restMm": [
+    -17.1,
+    1239.1,
+    104.1
+   ],
+   "segmentEndMm": [
+    -34.1,
+    1125.1,
+    131.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 181,
+   "name": "T2",
+   "parent": null,
+   "restMm": [
+    0,
+    1412.8,
+    -48.5
+   ],
+   "segmentEndMm": [
+    0,
+    1422.6,
+    -49.5
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 182,
+   "name": "Rib2-Start.l",
+   "parent": "T2",
+   "restMm": [
+    20.8,
+    1422.6,
+    -49.5
+   ],
+   "segmentEndMm": [
+    46,
+    1355.1,
+    59.3
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 183,
+   "name": "Rib2.l",
+   "parent": "Rib2-Start.l",
+   "restMm": [
+    46,
+    1355.1,
+    59.3
+   ],
+   "segmentEndMm": [
+    71.1,
+    1287.7,
+    168.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 184,
+   "name": "Rib2-Start.r",
+   "parent": "T2",
+   "restMm": [
+    -20.8,
+    1422.6,
+    -49.5
+   ],
+   "segmentEndMm": [
+    -46.1,
+    1355.2,
+    59.3
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 185,
+   "name": "Rib2.r",
+   "parent": "Rib2-Start.r",
+   "restMm": [
+    -46.1,
+    1355.2,
+    59.3
+   ],
+   "segmentEndMm": [
+    -71.3,
+    1287.8,
+    168.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 186,
+   "name": "T3",
+   "parent": null,
+   "restMm": [
+    0,
+    1388.4,
+    -60.3
+   ],
+   "segmentEndMm": [
+    0,
+    1411.3,
+    -67.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 187,
+   "name": "Rib3-Start.l",
+   "parent": "T3",
+   "restMm": [
+    20.8,
+    1411.3,
+    -67.6
+   ],
+   "segmentEndMm": [
+    53,
+    1319.4,
+    69.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 188,
+   "name": "Rib3.l",
+   "parent": "Rib3-Start.l",
+   "restMm": [
+    53,
+    1319.4,
+    69.7
+   ],
+   "segmentEndMm": [
+    85.3,
+    1227.4,
+    207
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 189,
+   "name": "Rib3-Start.r",
+   "parent": "T3",
+   "restMm": [
+    -20.8,
+    1411.4,
+    -67.6
+   ],
+   "segmentEndMm": [
+    -53,
+    1319.4,
+    69.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 190,
+   "name": "Rib3.r",
+   "parent": "Rib3-Start.r",
+   "restMm": [
+    -53,
+    1319.4,
+    69.7
+   ],
+   "segmentEndMm": [
+    -85.2,
+    1227.4,
+    207
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 191,
+   "name": "T4",
+   "parent": null,
+   "restMm": [
+    -0.1,
+    1364.6,
+    -70.4
+   ],
+   "segmentEndMm": [
+    -0.1,
+    1386.9,
+    -67.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 192,
+   "name": "Rib4-Start.l",
+   "parent": "T4",
+   "restMm": [
+    20.7,
+    1386.9,
+    -67.7
+   ],
+   "segmentEndMm": [
+    69.8,
+    1288.4,
+    82.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 193,
+   "name": "Cartilage4-Start.l",
+   "parent": "Rib4-Start.l",
+   "restMm": [
+    69.8,
+    1288.4,
+    82.6
+   ],
+   "segmentEndMm": [
+    118.8,
+    1189.8,
+    232.8
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 194,
+   "name": "Rib4.l",
+   "parent": "Rib4-Start.l",
+   "restMm": [
+    69.9,
+    1288.4,
+    82.6
+   ],
+   "segmentEndMm": [
+    119.1,
+    1189.9,
+    232.8
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 195,
+   "name": "Rib4-Start.r",
+   "parent": "T4",
+   "restMm": [
+    -20.8,
+    1387,
+    -67.7
+   ],
+   "segmentEndMm": [
+    -69.9,
+    1288.4,
+    82.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 196,
+   "name": "Cartilage4-Start.r",
+   "parent": "Rib4-Start.r",
+   "restMm": [
+    -69.9,
+    1288.4,
+    82.6
+   ],
+   "segmentEndMm": [
+    -119,
+    1189.9,
+    232.8
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 197,
+   "name": "Rib4.r",
+   "parent": "Rib4-Start.r",
+   "restMm": [
+    -69.9,
+    1288.4,
+    82.6
+   ],
+   "segmentEndMm": [
+    -119,
+    1189.9,
+    232.8
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 198,
+   "name": "T5",
+   "parent": null,
+   "restMm": [
+    -0.1,
+    1336.9,
+    -74.9
+   ],
+   "segmentEndMm": [
+    -0.1,
+    1361,
+    -67.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 199,
+   "name": "Rib5-Start.l",
+   "parent": "T5",
+   "restMm": [
+    20.7,
+    1360.9,
+    -67.6
+   ],
+   "segmentEndMm": [
+    84.8,
+    1251.9,
+    91.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 200,
+   "name": "Cartilage5-Start.l",
+   "parent": "Rib5-Start.l",
+   "restMm": [
+    84.7,
+    1251.8,
+    91.1
+   ],
+   "segmentEndMm": [
+    148.7,
+    1142.8,
+    249.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 201,
+   "name": "Rib5.l",
+   "parent": "Rib5-Start.l",
+   "restMm": [
+    84.9,
+    1251.9,
+    91.1
+   ],
+   "segmentEndMm": [
+    149,
+    1142.8,
+    249.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 202,
+   "name": "Rib5-Start.r",
+   "parent": "T5",
+   "restMm": [
+    -20.9,
+    1361,
+    -67.6
+   ],
+   "segmentEndMm": [
+    -84.9,
+    1251.9,
+    91.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 203,
+   "name": "Cartilage5-Start.r",
+   "parent": "Rib5-Start.r",
+   "restMm": [
+    -84.9,
+    1251.9,
+    91.1
+   ],
+   "segmentEndMm": [
+    -148.9,
+    1142.8,
+    249.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 204,
+   "name": "Rib5.r",
+   "parent": "Rib5-Start.r",
+   "restMm": [
+    -84.9,
+    1251.9,
+    91.1
+   ],
+   "segmentEndMm": [
+    -148.9,
+    1142.8,
+    249.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 205,
+   "name": "T6",
+   "parent": null,
+   "restMm": [
+    -0.1,
+    1306.9,
+    -79.8
+   ],
+   "segmentEndMm": [
+    -0.1,
+    1334.7,
+    -73.8
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 206,
+   "name": "Rib6-Start.l",
+   "parent": "T6",
+   "restMm": [
+    20.7,
+    1334.7,
+    -73.8
+   ],
+   "segmentEndMm": [
+    97.3,
+    1216.8,
+    87.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 207,
+   "name": "Cartilage6-Start.l",
+   "parent": "Rib6-Start.l",
+   "restMm": [
+    97.3,
+    1216.8,
+    87.6
+   ],
+   "segmentEndMm": [
+    173.8,
+    1099,
+    248.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 208,
+   "name": "Rib6.l",
+   "parent": "Rib6-Start.l",
+   "restMm": [
+    97.4,
+    1216.8,
+    87.6
+   ],
+   "segmentEndMm": [
+    174.1,
+    1098.9,
+    248.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 209,
+   "name": "Rib6-Start.r",
+   "parent": "T6",
+   "restMm": [
+    -20.9,
+    1334.7,
+    -73.8
+   ],
+   "segmentEndMm": [
+    -97.4,
+    1216.8,
+    87.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 210,
+   "name": "Cartilage6-Start.r",
+   "parent": "Rib6-Start.r",
+   "restMm": [
+    -97.4,
+    1216.8,
+    87.6
+   ],
+   "segmentEndMm": [
+    -173.9,
+    1098.9,
+    248.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 211,
+   "name": "Rib6.r",
+   "parent": "Rib6-Start.r",
+   "restMm": [
+    -97.4,
+    1216.8,
+    87.6
+   ],
+   "segmentEndMm": [
+    -173.9,
+    1098.9,
+    248.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 212,
+   "name": "T7",
+   "parent": null,
+   "restMm": [
+    -0.1,
+    1276.6,
+    -78.5
+   ],
+   "segmentEndMm": [
+    -0.1,
+    1309.2,
+    -73.8
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 213,
+   "name": "Rib7-Start.l",
+   "parent": "T7",
+   "restMm": [
+    20.7,
+    1309.2,
+    -73.8
+   ],
+   "segmentEndMm": [
+    115,
+    1185.3,
+    74.2
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 214,
+   "name": "Cartilage7-Start.l",
+   "parent": "Rib7-Start.l",
+   "restMm": [
+    115,
+    1185.3,
+    74.2
+   ],
+   "segmentEndMm": [
+    209.2,
+    1061.4,
+    222.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 215,
+   "name": "Rib7.l",
+   "parent": "Rib7-Start.l",
+   "restMm": [
+    115.1,
+    1185.3,
+    74.2
+   ],
+   "segmentEndMm": [
+    49.9,
+    1187,
+    102.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 216,
+   "name": "Rib8-End.l",
+   "parent": "Rib7.l",
+   "restMm": [
+    49.9,
+    1187,
+    102.6
+   ],
+   "segmentEndMm": [
+    -15.2,
+    1188.7,
+    131
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 217,
+   "name": "Rib7-Start.r",
+   "parent": "T7",
+   "restMm": [
+    -20.9,
+    1309.2,
+    -73.8
+   ],
+   "segmentEndMm": [
+    -115.1,
+    1185.3,
+    74.2
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 218,
+   "name": "Cartilage7-Start.r",
+   "parent": "Rib7-Start.r",
+   "restMm": [
+    -115.1,
+    1185.3,
+    74.2
+   ],
+   "segmentEndMm": [
+    -209.2,
+    1061.3,
+    222.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 219,
+   "name": "Rib7.r",
+   "parent": "Rib7-Start.r",
+   "restMm": [
+    -115.1,
+    1185.3,
+    74.2
+   ],
+   "segmentEndMm": [
+    -49.7,
+    1187.1,
+    101.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 220,
+   "name": "Rib8-End.r",
+   "parent": "Rib7.r",
+   "restMm": [
+    -49.7,
+    1187.1,
+    101.9
+   ],
+   "segmentEndMm": [
+    15.8,
+    1189,
+    129.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 221,
+   "name": "T8",
+   "parent": null,
+   "restMm": [
+    -0.1,
+    1246,
+    -75.9
+   ],
+   "segmentEndMm": [
+    -0.1,
+    1288.5,
+    -73.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 222,
+   "name": "Rib8-Start.l",
+   "parent": "T8",
+   "restMm": [
+    20.7,
+    1288.5,
+    -73.7
+   ],
+   "segmentEndMm": [
+    118.7,
+    1147.2,
+    55.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 223,
+   "name": "Cartilage8-Start.l",
+   "parent": "Rib8-Start.l",
+   "restMm": [
+    118.7,
+    1147.3,
+    55.7
+   ],
+   "segmentEndMm": [
+    216.7,
+    1006.1,
+    185.2
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 224,
+   "name": "Rib8.l",
+   "parent": "Rib8-Start.l",
+   "restMm": [
+    118.7,
+    1147.2,
+    55.7
+   ],
+   "segmentEndMm": [
+    72.4,
+    1133.2,
+    86.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 225,
+   "name": "Rib9-End.l",
+   "parent": "Rib8.l",
+   "restMm": [
+    72.4,
+    1133.2,
+    86.9
+   ],
+   "segmentEndMm": [
+    26,
+    1119.2,
+    118
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 226,
+   "name": "Rib8-Start.r",
+   "parent": "T8",
+   "restMm": [
+    -20.9,
+    1288.5,
+    -73.7
+   ],
+   "segmentEndMm": [
+    -118.7,
+    1147.2,
+    55.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 227,
+   "name": "Cartilage8-Start.r",
+   "parent": "Rib8-Start.r",
+   "restMm": [
+    -118.7,
+    1147.2,
+    55.7
+   ],
+   "segmentEndMm": [
+    -216.6,
+    1005.9,
+    185.2
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 228,
+   "name": "Rib8.r",
+   "parent": "Rib8-Start.r",
+   "restMm": [
+    -118.7,
+    1147.2,
+    55.7
+   ],
+   "segmentEndMm": [
+    -75,
+    1132.2,
+    91.8
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 229,
+   "name": "Rib9-End.r",
+   "parent": "Rib8.r",
+   "restMm": [
+    -75,
+    1132.2,
+    91.8
+   ],
+   "segmentEndMm": [
+    -31.2,
+    1117.2,
+    127.8
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 230,
+   "name": "T9",
+   "parent": null,
+   "restMm": [
+    0,
+    1218,
+    -70
+   ],
+   "segmentEndMm": [
+    -0.1,
+    1257.6,
+    -73.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 231,
+   "name": "Rib9-Start.l",
+   "parent": "T9",
+   "restMm": [
+    20.7,
+    1257.7,
+    -73.7
+   ],
+   "segmentEndMm": [
+    127.5,
+    1112.9,
+    30.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 232,
+   "name": "Cartilage9-Start.l",
+   "parent": "Rib9-Start.l",
+   "restMm": [
+    127.5,
+    1113,
+    30.6
+   ],
+   "segmentEndMm": [
+    234.2,
+    968.3,
+    134.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 233,
+   "name": "Rib9.l",
+   "parent": "Rib9-Start.l",
+   "restMm": [
+    127.4,
+    1112.8,
+    30.6
+   ],
+   "segmentEndMm": [
+    86.4,
+    1094,
+    72.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 234,
+   "name": "Rib10-End.l",
+   "parent": "Rib9.l",
+   "restMm": [
+    86.4,
+    1094,
+    72.6
+   ],
+   "segmentEndMm": [
+    45.3,
+    1075.1,
+    114.5
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 235,
+   "name": "Rib9-Start.r",
+   "parent": "T9",
+   "restMm": [
+    -20.9,
+    1257.6,
+    -73.7
+   ],
+   "segmentEndMm": [
+    -127.4,
+    1112.8,
+    30.6
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 236,
+   "name": "Cartilage9-Start.r",
+   "parent": "Rib9-Start.r",
+   "restMm": [
+    -127.4,
+    1112.8,
+    30.6
+   ],
+   "segmentEndMm": [
+    -234,
+    968,
+    135
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 237,
+   "name": "Rib9.r",
+   "parent": "Rib9-Start.r",
+   "restMm": [
+    -127.4,
+    1112.8,
+    30.6
+   ],
+   "segmentEndMm": [
+    -88.5,
+    1093.7,
+    75.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 238,
+   "name": "Rib10-End.r",
+   "parent": "Rib9.r",
+   "restMm": [
+    -88.5,
+    1093.7,
+    75.7
+   ],
+   "segmentEndMm": [
+    -49.6,
+    1074.5,
+    120.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 239,
+   "name": "T10",
+   "parent": null,
+   "restMm": [
+    0,
+    1186.1,
+    -64.5
+   ],
+   "segmentEndMm": [
+    0,
+    1210.6,
+    -49.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 240,
+   "name": "Abdomen-T10",
+   "parent": "T10",
+   "restMm": [
+    0,
+    1186.1,
+    0
+   ],
+   "segmentEndMm": [
+    0,
+    1186.1,
+    64.5
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 241,
+   "name": "Rib10-Start.l",
+   "parent": "T10",
+   "restMm": [
+    20.8,
+    1222.9,
+    -73.7
+   ],
+   "segmentEndMm": [
+    128.1,
+    1080.8,
+    14.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 242,
+   "name": "Cartilage10-Start.l",
+   "parent": "Rib10-Start.l",
+   "restMm": [
+    128.1,
+    1080.8,
+    14.7
+   ],
+   "segmentEndMm": [
+    235.5,
+    938.7,
+    103.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 243,
+   "name": "Rib10.l",
+   "parent": "Rib10-Start.l",
+   "restMm": [
+    128.1,
+    1080.7,
+    14.7
+   ],
+   "segmentEndMm": [
+    235.4,
+    938.5,
+    103.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 244,
+   "name": "Rib10-Start.r",
+   "parent": "T10",
+   "restMm": [
+    -20.8,
+    1222.9,
+    -73.7
+   ],
+   "segmentEndMm": [
+    -128.1,
+    1080.7,
+    14.7
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 245,
+   "name": "Cartilage10-Start.r",
+   "parent": "Rib10-Start.r",
+   "restMm": [
+    -128.1,
+    1080.7,
+    14.7
+   ],
+   "segmentEndMm": [
+    -235.3,
+    938.5,
+    103.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 246,
+   "name": "Rib10.r",
+   "parent": "Rib10-Start.r",
+   "restMm": [
+    -128.1,
+    1080.7,
+    14.7
+   ],
+   "segmentEndMm": [
+    -235.3,
+    938.5,
+    103.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 247,
+   "name": "T11",
+   "parent": null,
+   "restMm": [
+    0,
+    1154.8,
+    -54.1
+   ],
+   "segmentEndMm": [
+    0,
+    1154.8,
+    -54.1
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 248,
+   "name": "T12",
+   "parent": null,
+   "restMm": [
+    0,
+    1120.3,
+    -46.9
+   ],
+   "segmentEndMm": [
+    0,
+    1120.3,
+    0
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 249,
+   "name": "Abdomen-T12",
+   "parent": "T12",
+   "restMm": [
+    0,
+    1120.3,
+    0
+   ],
+   "segmentEndMm": [
+    0,
+    1120.3,
+    46.9
+   ],
+   "member": "midsection",
+   "region": "trunk"
+  },
+  {
+   "index": 250,
+   "name": "Proximal phalanx of hand-3rd finger.l",
+   "parent": "Metacarpal bone-3rd finger.l",
+   "restMm": [
+    512.8,
+    990,
+    249.4
+   ],
+   "segmentEndMm": [
+    520.5,
+    964.8,
+    270.2
+   ],
+   "member": "hand",
+   "region": "arm-hand",
+   "added": "v3, aligned to the mesh in v5",
+   "restSource": "measured from the generated mesh's own joint finger3-1.L"
+  },
+  {
+   "index": 251,
+   "name": "Proximal phalanx of hand-3rd finger.r",
+   "parent": "Metacarpal bone-3rd finger.r",
+   "restMm": [
+    -512.8,
+    990,
+    249.4
+   ],
+   "segmentEndMm": [
+    -520.5,
+    964.8,
+    270.2
+   ],
+   "member": "hand",
+   "region": "arm-hand",
+   "added": "v3, aligned to the mesh in v5",
+   "restSource": "measured from the generated mesh's own joint finger3-1.R"
+  }
+ ],
+ "revision": {
+  "version": "v5",
+  "written": "2026-12-30",
+  "approvedBy": "main, 5:25pm, after the clip-translation finding",
+  "rules": [
+   "RULE 1, FIRST AND BEFORE ANYTHING ELSE: play every clip, measure every bone length frame by frame, and fail if any changes by more than 1 mm. No skinning is involved. The rejected body fails 49 of the 55 clips, worst 32 mm; with the chained translations dropped, 0 fail.",
+   "The skeleton the rebuild ships is a real chain with fixed bone lengths. A member that ships with a bone whose length can change between frames has failed this contract before any deformation is measured.",
+   "A clip that supplies joint positions is retargeted by solving the chain to those positions, not by applying its rotations. Measured on the rejected body: solving the left leg to the clip's own hip and ankle gives a shin of exactly 446 mm, the ankle on the clip's target to 0.0 mm, the foot planted at 68 to 73 mm and a knee through 55 to 176 degrees in back-squat.",
+   "Per joint, this contract names which bone carries the motion. The reviewed range file already carries that mapping for 25 joint groups and is the source; the knee is driven through the Knee-Flexion helpers in all 55 clips, so a chain solved from LeftLeg and LeftFoot alone will not see the knee the clip authored.",
+   "A measurement's reference frame must be independent of the thing being measured. Regions come from this contract skeleton; weights come from the rig under test. A rig must never define its own success.",
+   "A joint keeps its index and its name; a member may add none and remove none. Where a clip drives a bone, that name is kept. Helper bones that carry a joint's motion under another name are retired, and their motion is folded onto the anatomical bone at bind time: the carpal helpers onto LeftHand and RightHand, the clavicle splits onto the shoulders, Knee-Flexion and Patella.l.001 onto Knee.l, Knee.r and Patella.l, Patella.r.",
+   "Every vertex carries weight, the weights sum to 1.000 +/- 0.001, at most 4 influences per vertex unless the file carries a second joint set.",
+   "At least 95 per cent of the vertices inside a bone's own region, as this contract defines the region, are dominated by that bone in the rig being tested.",
+   "No bone dominates a vertex more than 15 mm beyond the end of its own contract segment.",
+   "Members join on a shared boundary loop, welded by index, with matching weights on both sides of the seam.",
+   "When the mesh has more joints than the clips drive, the contract takes the MESH'S joints and the retargeter distributes the motion across them. The mesh never loses a joint it was weighted for, and no contract joint goes un-driven. First case: the middle thumb phalanx. The clips drive the proximal thumb phalanx; that rotation is split across proximal and middle in proportion to their rest lengths, taken from the mesh rather than fixed."
+  ],
+  "carriers": {
+   "cervical": {
+    "bones": [
+     "C1",
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7"
+    ],
+    "motions": {
+     "flexion": {
+      "limit": 45,
+      "tolerance": 5,
+      "source": "AAOS=CLIK",
+      "judgement": false
+     },
+     "extension": {
+      "limit": 45,
+      "tolerance": 5,
+      "source": "AAOS=CLIK",
+      "judgement": false
+     },
+     "rotation": {
+      "limit": 60,
+      "tolerance": 5,
+      "source": "AAOS (lower of AAOS 60 and CLIK 80)",
+      "judgement": false
+     },
+     "lateral": {
+      "limit": 45,
+      "tolerance": 5,
+      "source": "AAOS=CLIK",
+      "judgement": false
+     }
+    }
+   },
+   "spine": {
+    "bones": [
+     "Spine",
+     "Chest",
+     "Abdomen-Hips"
+    ],
+    "motions": {
+     "flexion": {
+      "limit": 60,
+      "tolerance": 10,
+      "source": "JUDGEMENT",
+      "judgement": true
+     },
+     "extension": {
+      "limit": 25,
+      "tolerance": 5,
+      "source": "JUDGEMENT",
+      "judgement": true
+     },
+     "lateral": {
+      "limit": 25,
+      "tolerance": 5,
+      "source": "JUDGEMENT",
+      "judgement": true
+     },
+     "rotation": {
+      "limit": 30,
+      "tolerance": 5,
+      "source": "CLIK only",
+      "judgement": false
+     }
+    }
+   },
+   "shoulder": {
+    "bones": [
+     "LeftArm",
+     "RightArm"
+    ],
+    "motions": {
+     "flexion": {
+      "limit": 168.8,
+      "tolerance": 1.5,
+      "source": "CDC",
+      "judgement": false
+     },
+     "extension": {
+      "limit": 40,
+      "tolerance": 5,
+      "source": "CLIK (lower of AAOS 60 and CLIK 40)",
+      "judgement": false
+     },
+     "abduction": {
+      "limit": 150,
+      "tolerance": 5,
+      "source": "CLIK (lower of AAOS 180 and CLIK 150)",
+      "judgement": false
+     },
+     "adduction": {
+      "limit": 30,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     },
+     "internal": {
+      "limit": 40,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     },
+     "external": {
+      "limit": 90,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     }
+    }
+   },
+   "elbow": {
+    "bones": [
+     "LeftForeArm",
+     "RightForeArm"
+    ],
+    "motions": {
+     "flexion": {
+      "limit": 144.6,
+      "tolerance": 1,
+      "source": "CDC",
+      "judgement": false
+     },
+     "extension": {
+      "limit": 0,
+      "tolerance": 1.5,
+      "source": "CDC (0 with a 1 degree lag allowed)",
+      "judgement": false
+     }
+    }
+   },
+   "forearm": {
+    "bones": [
+     "LeftForeArm",
+     "RightForeArm"
+    ],
+    "motions": {
+     "pronation": {
+      "limit": 76.9,
+      "tolerance": 1.3,
+      "source": "CDC",
+      "judgement": false
+     },
+     "supination": {
+      "limit": 85,
+      "tolerance": 1.2,
+      "source": "CDC",
+      "judgement": false
+     }
+    }
+   },
+   "wrist": {
+    "bones": [
+     "LeftHand",
+     "RightHand"
+    ],
+    "motions": {
+     "flexion": {
+      "limit": 70,
+      "tolerance": 5,
+      "source": "CLIK (lower of AAOS 80 and CLIK 70)",
+      "judgement": false
+     },
+     "extension": {
+      "limit": 60,
+      "tolerance": 5,
+      "source": "CLIK (lower of AAOS 70 and CLIK 60)",
+      "judgement": false
+     },
+     "radial": {
+      "limit": 20,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     },
+     "ulnar": {
+      "limit": 30,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     }
+    }
+   },
+   "thumb": {
+    "bones": [
+     "LeftThumb",
+     "RightThumb"
+    ],
+    "motions": {
+     "cmc_palmar_abduction": {
+      "limit": 60,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     },
+     "cmc_radial_abduction": {
+      "limit": 60,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     },
+     "mcp_flexion": {
+      "limit": 50,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     },
+     "ip_flexion": {
+      "limit": 80,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     }
+    }
+   },
+   "fingers": {
+    "bones": [
+     "index",
+     "middle",
+     "ring",
+     "little"
+    ],
+    "motions": {
+     "mcp_flexion": {
+      "limit": 80,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     },
+     "pip_flexion": {
+      "limit": 90,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     },
+     "dip_flexion": {
+      "limit": 65,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     },
+     "extension": {
+      "limit": 0,
+      "tolerance": 2,
+      "source": "AAOS",
+      "judgement": false
+     }
+    }
+   },
+   "hip": {
+    "bones": [
+     "LeftUpLeg",
+     "RightUpLeg"
+    ],
+    "motions": {
+     "flexion": {
+      "limit": 130.4,
+      "tolerance": 1.4,
+      "source": "CDC (AAOS gives 120; CDC measured 130.4)",
+      "judgement": false
+     },
+     "extension": {
+      "limit": 17.4,
+      "tolerance": 1.1,
+      "source": "CDC",
+      "judgement": false
+     },
+     "abduction": {
+      "limit": 40,
+      "tolerance": 5,
+      "source": "AAOS=CLIK",
+      "judgement": false
+     },
+     "adduction": {
+      "limit": 20,
+      "tolerance": 5,
+      "source": "AAOS=CLIK",
+      "judgement": false
+     },
+     "internal": {
+      "limit": 40,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     },
+     "external": {
+      "limit": 50,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     }
+    }
+   },
+   "knee": {
+    "bones": [
+     "LeftLeg",
+     "RightLeg",
+     "Knee-Flexionl",
+     "Knee-Flexionr"
+    ],
+    "motions": {
+     "flexion": {
+      "limit": 137.7,
+      "tolerance": 1.2,
+      "source": "CDC",
+      "judgement": false
+     },
+     "extension": {
+      "limit": 0,
+      "tolerance": 1.4,
+      "source": "CDC",
+      "judgement": false
+     }
+    }
+   },
+   "ankle": {
+    "bones": [
+     "LeftFoot",
+     "RightFoot"
+    ],
+    "motions": {
+     "dorsiflexion": {
+      "limit": 12.7,
+      "tolerance": 1.1,
+      "source": "CDC (knee extended; AAOS gives 20 with the knee flexed)",
+      "judgement": false
+     },
+     "plantarflexion": {
+      "limit": 54.6,
+      "tolerance": 1.4,
+      "source": "CDC",
+      "judgement": false
+     },
+     "inversion": {
+      "limit": 30,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     },
+     "eversion": {
+      "limit": 20,
+      "tolerance": 5,
+      "source": "CLIK",
+      "judgement": false
+     }
+    }
+   },
+   "toes": {
+    "bones": [
+     "LeftToeBase",
+     "RightToeBase"
+    ],
+    "motions": {
+     "mtp_flexion": {
+      "limit": 45,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     },
+     "mtp_extension": {
+      "limit": 70,
+      "tolerance": 5,
+      "source": "AAOS",
+      "judgement": false
+     }
+    }
+   }
+  },
+  "carrierNote": "From the reviewed range file (docs/body-rebuild/joint-rom.json, section 6 of the spec). A range check or a solve that reads the wrong bone measures almost nothing.",
+  "addedInV3": [
+   "Proximal phalanx of hand-3rd finger.l",
+   "Proximal phalanx of hand-3rd finger.r"
+  ],
+  "why252": "A hand cannot bend its middle finger at the MCP without a proximal phalanx for it, and a fist is the grip the app is about. The shipped rig carries 26 hand phalanx bones where a full hand needs 28; the two missing ones are the middle finger proximal phalanges. Added at the END of the index order (250 and 251) so that no existing joint is renumbered, because the skin binds by index.",
+  "addedInV4": [],
+  "whyThumb": "A generated hand carries three thumb bones and its weights are distributed across all three; folding the middle one onto the proximal would move the thumb pad crease. Adding a joint the clips never drive would leave a bone that never moves while its neighbours do, which creases as surely as the first error. So the joint is added and the motion is divided.",
+  "revertedV4": "v4 added a middle thumb phalanx at 252 and 253. The generated mesh shows the thumb is three bones off the wrist (finger1-1/2/3 = metacarpal plus two phalanges), which the contract already has as LeftThumb plus the proximal and distal 1st-finger phalanges. Reverted: the contract is 252 joints.",
+  "alignedToMesh": "Proximal phalanx of hand-3rd finger.l and .r keep the indices 250 and 251 given in v3 and now take the generated mesh's own joint positions (finger3-1.L/.R), replacing the interpolation."
+ }
+}
