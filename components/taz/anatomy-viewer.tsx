@@ -157,11 +157,16 @@ const dampAssist = (weight: number) => (weight > 0 ? Math.pow(weight, RAMP_GAMMA
 
 const LOOK_TONES: Record<LookVariant, LookTone> = {
   1: {
-    body: "#c08d6b", bodyRough: 0.62, skinFilm: 0.22,
+    // Monk C. Chosen on red separation rather than on taste: 80.8 against 76.7 for the warmer
+    // #F3D8C2, because #F6EAD0 carries yellow rather than pink and the primary highlight is red. A
+    // light stage was rendered and rejected - it dissolves the pale body and makes the page text
+    // unreadable - so the stage stays dark. Exposure 3.4 is what puts this body at the top of its
+    // range without clipping, measured rather than guessed.
+    body: "#F6EAD0", bodyRough: 0.62, skinFilm: 0.22,
     primaryGlow: 0.5, secondaryGlow: 0.4,
     hemiSky: "#fff1e0", hemiGround: "#2a2119", hemi: 0.72,
     keyPosition: [2.4, 3.2, 3], keyColor: "#fff0dc", key: 1.3,
-    fill: 0.42, rim: 0, exposure: 1.0,
+    fill: 0.42, rim: 0, exposure: 3.4,
   },
   2: {
     body: "#d9d4c9", bodyRough: 0.55, skinFilm: 0,
