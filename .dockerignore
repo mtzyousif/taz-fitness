@@ -9,3 +9,6 @@ Dockerfile
 .dockerignore
 docker-compose.yml
 config_options.yml
+
+# The rigged model is a build input: the bake and the rig index read it, nothing serves it.
+assets/anatomy

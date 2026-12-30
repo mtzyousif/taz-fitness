@@ -20,7 +20,7 @@ const loader = new GLTFLoader()
 loader.setMeshoptDecoder(MeshoptDecoder)
 const parse = (buf, path) => new Promise((res, rej) => loader.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), path, res, rej))
 
-const rig = await parse(readFileSync(ROOT + "public/anatomy/body.rig.glb"), ROOT + "public/anatomy/")
+const rig = await parse(readFileSync(ROOT + "assets/anatomy/body.rig.glb"), ROOT + "assets/anatomy/")
 const scene = rig.scene
 
 const clips = ["deadlift", "romanian-deadlift", "barbell-row", "back-squat"]

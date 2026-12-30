@@ -32,7 +32,10 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 const ROOT = new URL("..", import.meta.url).pathname
 const rigIndex = JSON.parse(readFileSync(ROOT + "lib/taz/anatomy-rig-index.json", "utf8"))
 const shellGlb = readFileSync(ROOT + "public/anatomy/body.fitted.glb")
-const rigGlb = readFileSync(ROOT + "public/anatomy/body.rig.glb")
+// The muscles are not in the shipped body: body.fitted.glb is one mesh, the skin. They live in
+// muscle.fyi's rigged model, which is a build input under assets/ - never served, never packaged.
+// Keep this path in step with tools/build-anatomy-rig.mjs and assets/anatomy/README.md.
+const rigGlb = readFileSync(ROOT + "assets/anatomy/body.rig.glb")
 
 await MeshoptDecoder.ready
 const loader = new GLTFLoader()

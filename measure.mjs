@@ -6,7 +6,7 @@ const ROOT = new URL(".", import.meta.url).pathname
 await MeshoptDecoder.ready
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder)
 const parse = (f) => new Promise((res, rej) => {
-  const b = readFileSync(ROOT + "public/anatomy/" + f)
+  const b = readFileSync(f.startsWith("/") ? f : ROOT + "public/anatomy/" + f)
   loader.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), "", res, rej)
 })
 const worldPositions = (mesh) => {
@@ -21,7 +21,7 @@ const worldPositions = (mesh) => {
   return out
 }
 const fitted = (await parse("body.fitted.glb")).scene
-const rig = (await parse("body.rig.glb")).scene
+const rig = (await parse(ROOT + "assets/anatomy/body.rig.glb")).scene
 fitted.updateMatrixWorld(true); rig.updateMatrixWorld(true)
 let fittedMesh = null; fitted.traverse(o => { if (!fittedMesh && o.isMesh) fittedMesh = o })
 const F = worldPositions(fittedMesh); const nF = F.length / 3

@@ -10,6 +10,7 @@
  *
  * Inputs
  *   public/anatomy/manifest.json      muscle.fyi/model/manifest.json, verbatim (CC BY-SA 4.0)
+ *   assets/anatomy/body.rig.glb       muscle.fyi's rigged model: a build input, never shipped
  *   lib/taz/anatomy-layer-map.json    the authored join: model muscle id -> app layer
  *
  * Output
@@ -44,7 +45,10 @@ async function readModel(file) {
 
 const manifest = await read("public/anatomy/manifest.json")
 const map = await read("lib/taz/anatomy-layer-map.json")
-const model = await readModel("public/anatomy/body.rig.glb")
+// The model the manifest describes is a build input, not a shipped file: it carries the 191 muscle
+// meshes the mask is baked from, and 12.9 MB of it has no business in the app bundle. It lives under
+// assets/, next to the note that says so.
+const model = await readModel("assets/anatomy/body.rig.glb")
 
 const LAYERS = [
   "neck", "traps", "chest",

@@ -62,7 +62,8 @@ Geist, by Vercel, under the SIL Open Font License 1.1 (package: geist).
 3. 3D anatomy model, clips and manifest: muscle.fyi
 ==============================================================================
 
-public/anatomy/body.rig.glb, public/anatomy/manifest.json, public/anatomy/clips/*.glb
+assets/anatomy/body.rig.glb (a build input, never served), public/anatomy/manifest.json,
+public/anatomy/clips/*.glb
 and public/anatomy/LICENSE-model.md are published by muscle.fyi under the
 Creative Commons Attribution-ShareAlike 4.0 International licence
 (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
@@ -91,7 +92,7 @@ WHAT THIS PROJECT CHANGED
 The manifest and the clip files are byte-for-byte as muscle.fyi published
 them. The model file is not, and the licence requires us to say so:
 
-- public/anatomy/body.rig.glb is muscle.fyi's body.rig.glb with a shorts
+- assets/anatomy/body.rig.glb is muscle.fyi's body.rig.glb with a shorts
   garment added, so the figure on screen is clothed. The garment is one extra
   mesh node named "shorts", with its own material ("shorts"), skinned to the
   model's existing 250-joint skin. Nothing else in the file changed: all 739
@@ -106,8 +107,9 @@ them. The model file is not, and the licence requires us to say so:
   (commit c8bb0d9; hand and shoulder weights in 292ae0d). Because its shape is
   derived from muscle.fyi's CC BY-SA 4.0 surface, the fitted file is an
   adaptation and is released under CC BY-SA 4.0 with the attribution above.
-  The shorts on screen are still the garment node inside body.rig.glb, loaded at
-  runtime and rebuilt against the fitted body's bones.
+  The rigged model is not fetched at runtime: the app loads one model, body.fitted.glb.
+  The rigged model is read at build time, to bake the muscle mask and to name the rig's
+  nodes, and it stays out of the bundle (assets/anatomy/README.md).
 
 The rest of this project's changes are in how the app uses the model, and all
 of them are released under CC BY-SA 4.0 as the licence requires:

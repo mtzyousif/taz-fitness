@@ -32,7 +32,7 @@ state what we changed, which the licence requires:
 
 | Path | What it is |
 | --- | --- |
-| `public/anatomy/body.rig.glb` | the rigged model: 740 meshes, 991 nodes, one skin of 250 joints, ~2.6 M triangles, meshopt-compressed. muscle.fyi's file, plus our shorts garment |
+| `assets/anatomy/body.rig.glb` | the rigged model: 740 meshes, 991 nodes, one skin of 250 joints, ~2.6 M triangles, meshopt-compressed. muscle.fyi's file, plus our shorts garment |
 | `public/anatomy/body.fitted.glb` | the body on screen: our mesh, CC0 Blender Studio base body wrapped onto muscle.fyi's surface, skinned to the same rig; CC BY-SA 4.0 adaptation. One mesh, 12,010 vertices, 21,160 triangles, no garment |
 | `public/anatomy/manifest.json` | muscle.fyi's manifest, verbatim: every node's muscle id, side and tissue layer, every clip's duration, phases and props |
 | `public/anatomy/clips/*.glb` | one animation per movement, ~40-80 KB each, tracks named for the rig's bones |

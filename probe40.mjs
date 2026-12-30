@@ -5,14 +5,14 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 const ROOT = new URL(".", import.meta.url).pathname
 await MeshoptDecoder.ready
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder)
-const parse = (f) => new Promise((res, rej) => { const b = readFileSync(ROOT + "public/anatomy/" + f); loader.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), "", res, rej) })
+const parse = (f) => new Promise((res, rej) => { const b = readFileSync(f.startsWith("/") ? f : ROOT + "public/anatomy/" + f); loader.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), "", res, rej) })
 const wp = (m) => { const a = m.geometry.getAttribute("position"); const o = new Float32Array(a.count*3); const v = new THREE.Vector3()
   for (let i=0;i<a.count;i++){ v.fromBufferAttribute(a,i); if (m.isSkinnedMesh) m.applyBoneTransform(i,v); v.applyMatrix4(m.matrixWorld); o[i*3]=v.x;o[i*3+1]=v.y;o[i*3+2]=v.z } return o }
 const idx = JSON.parse(readFileSync(ROOT + "lib/taz/anatomy-rig-index.json", "utf8"))
 const fitted = (await parse("body.fitted.glb")).scene; fitted.updateMatrixWorld(true)
 let fm=null; fitted.traverse(o=>{ if(!fm&&o.isMesh) fm=o })
 const F = wp(fm); const n = F.length/3
-const rig = (await parse("body.rig.glb")).scene; rig.updateMatrixWorld(true)
+const rig = (await parse(ROOT + "assets/anatomy/body.rig.glb")).scene; rig.updateMatrixWorld(true)
 const muscle=[]
 rig.traverse(o=>{ if(!o.isMesh) return; let p=o,layer=null; while(p&&!layer){layer=idx.nodes[p.name]??null;p=p.parent} if(!layer) return
   const P=wp(o); for(let i=0;i<P.length;i+=3) muscle.push([P[i],P[i+1],P[i+2],layer]) })
