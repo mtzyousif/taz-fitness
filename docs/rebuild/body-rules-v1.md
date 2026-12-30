@@ -73,6 +73,9 @@ definition exists.
 
 ### 3.1 Heights, measured from the floor
 
+Source for every row: ANSUR II TR-15-007, athletic male subset scaled to 1716 mm (n = 990), except where the
+last column says otherwise.
+
 | Landmark | Mean | SD | Ratio to H | Cross-check |
 |---|---:|---:|---:|---|
 | Stature (vertex) | 1716.0 | 69.9 | 1.0000 | fixed |
@@ -98,6 +101,8 @@ the two are within 1 % of stature and the figure is accepted. Where a landmark h
 
 ### 3.2 Breadths and depths
 
+Source for every row: ANSUR II TR-15-007, athletic subset @1716.
+
 | Dimension | Mean | SD | Ratio | Note |
 |---|---:|---:|---:|---|
 | Biacromial breadth | 401.4 | 17.7 | 0.2339 | skeletal, the clavicle-to-clavicle span |
@@ -115,10 +120,13 @@ the two are within 1 % of stature and the figure is accepted. Where a landmark h
 
 ### 3.3 Lengths
 
+Source for every row: ANSUR II TR-15-007, athletic subset @1716, except head height which is Drillis and
+Contini 0.130 H and is marked.
+
 | Dimension | Mean | SD | Ratio | Cross-check |
 |---|---:|---:|---:|---|
 | Head length | 193.8 | 6.8 | 0.1129 | front-back, glabella to opisthocranion |
-| Head height | 223.1 | 8.0 | 0.1300 | **D&C only**, see 3.4 |
+| Head height | 223.1 | 8.0 | 0.1300 | **D&C 1966 only**, see 3.4 |
 | Acromion to radiale (upper arm) | 326.4 | 17.3 | 0.1902 | D&C 0.189 H = 324.3, agrees within 2 mm |
 | Radiale to stylion (forearm) | 261.5 | 15.3 | 0.1524 | D&C 0.145 H = 248.8, 12.7 mm apart, see 3.4 |
 | Hand length | 187.8 | 9.7 | 0.1094 | D&C 0.108 H = 185.3, agrees within 3 mm |
@@ -148,6 +156,8 @@ and 826.6 (all male). 777 is 54 mm below either and 30 mm below the 5th percenti
 distribution. Adopt **831.3**, tolerance ±48.
 
 ### 3.5 Circumferences
+
+Source for every row: ANSUR II TR-15-007, athletic subset @1716.
 
 | Dimension | Mean | SD | Note |
 |---|---:|---:|---|
@@ -287,6 +297,11 @@ Three sources, because they disagree and the disagreement is the interesting par
   (`clik.dva.gov.au/.../table-351-average-ranges-joint-movements`). Complete coverage, including the
   rotations and the spine that the other two omit.
 
+The **Source taken** column says, for every row, which publication the adopted number comes from. Where it
+says **JUDGEMENT** the number is a choice between two conventions and is not a published value: the spine's
+flexion, extension and lateral flexion are the only three such rows in this document, and no builder should
+treat them as measured.
+
 **The rule for choosing, applied to every row below:**
 
 1. Where CDC measured the motion on adult men, **CDC's mean is the target** and its 95 % CI half-width is the
@@ -303,10 +318,10 @@ Three sources, because they disagree and the disagreement is the interesting par
 | Cervical | Extension | 45 | — | 45 | **45** | ±5 | AAOS = CLIK |
 | Cervical | Rotation (each way) | 60 | — | 80 | **60** | ±5 | AAOS, the lower of the two |
 | Cervical | Lateral flexion (each way) | 45 | — | 45 | **45** | ±5 | AAOS = CLIK |
-| Thoraco-lumbar | Flexion | — | — | 90 | **60** | ±10 | see note A |
-| Thoraco-lumbar | Extension | — | — | 30 | **25** | ±5 | see note A |
-| Thoraco-lumbar | Lateral flexion (each way) | — | — | 30 | **25** | ±5 | see note A |
-| Thoraco-lumbar | Rotation (each way) | — | — | 30 | **30** | ±5 | CLIK |
+| Thoraco-lumbar | Flexion | — | — | 90 | **60** | ±10 | **JUDGEMENT**, note A |
+| Thoraco-lumbar | Extension | — | — | 30 | **25** | ±5 | **JUDGEMENT**, note A |
+| Thoraco-lumbar | Lateral flexion (each way) | — | — | 30 | **25** | ±5 | **JUDGEMENT**, note A |
+| Thoraco-lumbar | Rotation (each way) | — | — | 30 | **30** | ±5 | CLIK only, no second source |
 | Shoulder | Flexion | 180 | 168.8 (167.3–170.3) | 150 | **168.8** | ±1.5 | CDC |
 | Shoulder | Extension | 60 | — | 40 | **40** | ±5 | CLIK, the lower |
 | Shoulder | Abduction | 180 | — | 150 | **150** | ±5 | CLIK, the lower |
