@@ -3,15 +3,20 @@
 Measure a body member against docs/rebuild/body-rules-v1.md.
 
     python3 tools/rebuild/measure_body.py public/anatomy/members/hand_l.glb
-    python3 tools/rebuild/measure_body.py member.glb --registry tools/rebuild/landmarks.json
+    python3 tools/rebuild/measure_body.py public/anatomy/body.glb --registry /tmp/indices.json
     python3 tools/rebuild/measure_body.py public/anatomy/body.glb --clips public/anatomy/clips
 
 Exit 0: every figure inside tolerance. Exit 1: a figure is outside. Exit 2: a landmark is missing.
 
+TWO FILES, TWO JOBS, AND THEY ARE NOT INTERCHANGEABLE:
+  --registry is an OUTPUT: the vertex indices this run found, written where you point it. Point it somewhere of
+      your own; it is a record of one run, not a rule.
+  tools/rebuild/landmark-rules.json is the RULES: what each landmark is and how to find it. It is generated from
+      this file by tools/rebuild/emit_rules.py and carries this file's version. Never write it by hand.
+
 The landmark rules are fixed here, in code, so that two people measuring the same mesh get the same index.
-The index itself is written to the registry file and committed; nothing else writes an index.
 """
-VERSION = "1.19"
+VERSION = "1.20"
 
 import argparse, json, math, os, struct, sys
 

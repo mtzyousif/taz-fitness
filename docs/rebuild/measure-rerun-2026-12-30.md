@@ -622,3 +622,122 @@ own diff of v2 against v3. The vertex at (197.3, 1424.7, 2.5) drops 23.3 mm to 1
 a widening of 23.0 mm, not 13 mm. Either the ruler's surface-anchored row selects a different vertex on
 v3 than the one it selected on v2, or the 13 mm is wrong. The tool's own output decides it; it is
 recorded here rather than resolved by argument.
+
+## The table it defers to: ruler v1.19 with registry v1.19
+
+    tools/rebuild/measure_body.py       81,671 B  v1.20  md5 06d0eb003bd94eb5c49da8bec4724c98
+    tools/rebuild/landmark-rules.json   11,079 B  v1.20  md5 f3b4d5924d90b3ca6cc0b3dffe099b4b
+    tools/rebuild/emit_rules.py          6,913 B         md5 8ca0cbe8c76254b4c1bc9d714a85640a
+    the three version strings that must agree: the first line of every run prints v1.20, the
+    registry's `_version` reads 1.20, and the spec's version history on rebuild/body-v3 records it.
+    file measured: anny_body_v3_tagged.glb, sha256 74f2037f7668a200132d2a6dad52a7d818f0e92bd8bdf326b45e20205a7226c9
+    python3 tools/rebuild/measure_body.py <file> --registry tools/rebuild/landmark-rules.json
+    exit 1, FAIL (20 failure(s))
+
+The registry is generated from the ruler's own constants by `emit_rules.py` and carries the ruler's
+version, because the hand-kept registry had drifted to v1.4 while the code was at v1.19: no acromion
+anchor, no side rule, no gates, no edge rule, and a malleolus rule that returned the shin's narrowest
+section. A registry a builder applies has to be the rules the ruler runs.
+
+A v1.19 pair arrived first and was superseded within minutes by v1.20, whose registry version now
+matches the code that generated it; the v1.20 run is byte-identical to the v1.19 run except for the
+version line, so nothing below moved. I also checked that the registry is generated rather than
+hand-kept: `emit_rules.py`, run in a clean directory against this ruler, reproduces the committed
+registry **byte for byte** (md5 f3b4d5924d90b3ca6cc0b3dffe099b4b, three runs, same hash). That check
+is the one that matters, because a registry a builder applies has to be the rules the ruler runs.
+
+Raw output committed verbatim as `docs/rebuild/measure-ruler-v120-run.txt`. The rows, in the ruler's
+own words:
+
+    17 PASS, 13 OUT of the 30 figures it carries, plus the joint chain and the topology gate.
+    The two figures it DECLINED (axilla_l, epicondyle_lat_l, malleolus_lat_l) are not OUT: a declined
+    row means the band clips the feature, and the ruler says so instead of printing a number.
+
+    posture: ankle from midline 202.8 mm, arm abduction 42.1 deg, leg splay 5.7 deg, stance width
+    405.5 mm. This body is NOT in the measurement posture of section 3 (arms hanging, feet a hand's
+    width apart), so its arm and leg HEIGHTS cannot be graded against that table. Its joint LENGTHS
+    can, and they are graded below.
+
+    joint chain, posture-invariant:
+      shoulder_elbow_l   268.0  vs 320.0   tol 12.0   -52.0  OUT
+      elbow_wrist_l      262.2  vs 250.0   tol 10.0   +12.2  OUT
+      shoulder_wrist_l   492.3  vs 570.0   tol 16.0   -77.7  OUT
+      knee_ankle_l       422.9  vs 411.0   tol 10.0   +11.9  OUT
+      hip_knee_l         404.5  vs undecided          --     hip convention open, section 5.1
+
+    the girths and depths:
+      chest_circ         847.0  vs 967.3   tol 14.0  -120.3  OUT
+      waist_circ         847.2  vs 828.1   tol 12.0   +19.1  OUT
+      buttock_circ       946.0  vs 941.8   tol 12.0    +4.2  PASS
+      chest_depth        225.8  vs 228.2   tol  4.0    -2.4  PASS
+      waist_depth        203.0  vs 204.7   tol  6.0    -1.7  PASS
+      chest_breadth      259.5  vs 273.2   tol  7.0   -13.7  OUT
+
+    section shape, which is where a girth can fail while its breadth and depth pass:
+      buttock_circ  corners +46.3 mm over an ellipse (+5.1%), reference 9.5%   -> -4.4 points
+      chest_circ    corners +83.8 mm over an ellipse (+11.0%), reference 22.6% -> -11.6 points
+      waist_circ    corners +20.3 mm over an ellipse (+2.5%), reference 5.2%   -> -2.7 points
+      a body below the reference's percentage is missing corner mass - lat and scapular mass at the
+      chest - and that mass lies inside both axes, so it can be added without widening or deepening.
+
+### Two things to read before the numbers, or the body looks worse than it is
+
+1. **The acromion is anchored to the glenohumeral centre**, so it reports the rig and not the surface:
+   1418.3 mm at x 173.2. The surface-anchored row beside it reads 1453.2 at x 113.9 and is labelled
+   DIAGNOSTIC ONLY, because its band still catches the trapezius. The label is kept.
+2. **The gates are the published ANSUR II allowable observer errors, not one standard deviation of the
+   population.** Stature 6 mm, chest depth 4, waist depth 6, chest circumference 14, waist 12, thigh 6,
+   iliocristale 5, trochanterion 4, malleolus 2, biacromial 8, chest breadth 7; nine dimensions are
+   still labelled JUDGEMENT at 10 mm and the file says which. A table run with this registry therefore
+   shows MORE OUTs than the multinode tool did, and each OUT means more: it is a miss against a
+   measured observer's error, not against a population spread.
+
+### The acromion gap: what the two runs actually say
+
+    v2 tagged: joint-anchored 1424.7 at x 197.3   surface 1453.6 at x 113.9   gap +28.9
+    v3 tagged: joint-anchored 1418.3 at x 173.2   surface 1453.2 at x 113.9   gap +34.9
+
+So the girdle edit widened the gap by **6.0 mm**, not 13 and not the 23.0 I derived from my own vertex
+diff. The reason neither of those matched is the anchoring rule itself: the "joint-anchored" acromion
+is the nearest surface vertex to the joint centre offset by (+25, +41) mm, so when the surface moves the
+rule can settle on a different vertex - x 197.3 became x 173.2. My 23.0 compared two fixed vertices; the
+reported 13 compared something else again. The tool's own two runs are the answer, and the finding that
+matters is that a row described as joint-anchored is not invariant to a surface edit, because it is
+resolved through the surface.
+
+### The topology gate on this file is the weld tolerance, not the body
+
+    as exported:     15,606 vertices  27,484 triangles  3,646 boundary  0 non-manifold
+    ruler's weld (0.5 mm): 27,392 triangles, 92 collapsed, 0 boundary, 2 non-manifold  -> FAIL
+    my weld (exactly coincident, 1e-6 m): 13,750 vertices, 27,484 triangles, 0 collapsed,
+                     0 boundary, 0 non-manifold  -> clean closed manifold
+
+The difference is the tolerance. After exact coincidence is merged, this mesh still carries **84 real
+edges shorter than 0.5 mm**, the shortest 0.248 mm, and **92 vertices whose nearest non-coincident
+neighbour is closer than 0.5 mm**. A weld at 0.5 mm therefore merges geometry that is genuinely
+distinct, which is what collapses 92 triangles and leaves 2 edges shared by more than two triangles.
+The surface is watertight; the tolerance is larger than the smallest real feature in it.
+
+Two things follow, both for the rules lead rather than for this document: the weld tolerance should be
+tied to the mesh's own shortest edge rather than fixed at 0.5 mm, and the post-weld line should print
+the welded vertex count - it prints 15,606, which is the pre-weld array length, so the line reads as if
+the weld did nothing when it collapsed 92 triangles.
+
+### The five rows the muscle pass will move first
+
+Chest girth 847.0 against 967.3 (-120.3, gate 14), waist girth 847.2 against 828.1 (+19.1, gate 12),
+chest breadth 259.5 against 273.2 (-13.7, gate 7), chest depth 225.8 against 228.2 (PASS, -2.4), waist
+depth 203.0 against 204.7 (PASS, -1.7) - and the section-shape line under them, because corner mass
+shows there before it shows in any girth. The chest section carries 11.0 per cent of its girth in its
+corners where the reference carries 22.6, so the 120 mm is missing lat and scapular mass inside both
+axes: it can be added without widening or deepening the section, and a scaling pass would be the wrong
+instrument for it.
+
+### What this table is, and is not
+
+The body has had three real shape edits - head, torso, girdle - and the instrument that can see them
+arrived after all three. So this is a **first measurement, not a verdict**, and the next edit is the
+first one made with a ruler that reads it. The chest row is the clearest example of why that matters:
+the girth is 120 mm out while its depth passes and its breadth is 13.7 mm out, and the section-shape
+row says the missing mass is corner mass inside both axes - which is a shape instruction, not a
+scaling one.
