@@ -1105,3 +1105,58 @@ Two concrete requirements to carry into any re-export:
 A check that costs one command: recompute this document's numbers on the exported file. If the hard-edge
 count inside a group moves off 935, or the seam disagreement pairs move off 1,191, the normals were
 recomputed or the splits were lost, whatever the geometry says.
+
+## The ruler is density-dependent, and here is the smallest demonstration of it
+
+Every number in this document was measured on a file with a particular vertex density, and until now
+the rows did not say so. Tonight one arm produced six numbers across three meshes, and we now know a
+fourth variable was moving underneath all of them: how many vertices the surface happened to carry.
+
+I checked it on this branch's own file and this branch's own tool, with the smallest experiment that
+could show it. Take `anny_body_v3_tagged.glb`, subdivide only the torso - every triangle into four by
+its midpoints, no vertex moved, no shape changed - and re-run the same tool:
+
+    control   (unchanged file, round-tripped through the probe's writer)
+              torso 1,147 verts   15,606 total   27,484 tris   table identical to the committed run
+    probe     (torso subdivided)
+              torso 5,912 verts   19,950 total   35,821 tris   table identical EXCEPT:
+              omphalion  1025.6 -> 1013.4 mm     (-12.2 mm on an unchanged surface)
+
+One row moved, by 12.2 mm, on a body that did not change. That is the whole defect in one line, and it
+is why the control matters: the writer round-trips faithfully, so the difference is the density and not
+the file format.
+
+The cause is that landmarks are picked as **extrema over a vertex set**. An extremum over vertices is a
+function of the file; adding a vertex inside the same surface changes which vertex wins. `omphalion` is
+a midline band extremum, so it is exposed; a rule anchored to a joint or to a defined plane is not.
+
+### Two things that follow, both now policy
+
+1. **A row carries the vertex density it was measured at**, beside the mesh hash, the endpoints and the
+   definition. A row without its density cannot be compared with another row, which is exactly how six
+   numbers for one arm were collected without anyone noticing the surface underneath them changing.
+2. **A definition must be a property of the body, not of the file.** A landmark picked as an extremum
+   over a vertex set is a function of the file; a landmark picked as the intersection of a defined plane
+   or ray with the surface is a function of the body. The landmark search is being rewritten to the
+   second form, and that is the same principle as the arm bands: the band must be pinned to the joint's
+   height, not to whatever the surface does.
+
+`tools/rebuild/density_probe.py` is the experiment: `python3 tools/rebuild/density_probe.py in.glb
+out.glb torso` subdivides the named groups and writes a GLB the ruler can read. Both runs are committed
+verbatim beside this document (`density-probe-control.txt`, `density-probe-torso-subdivided.txt`).
+
+### The body changed while this was being written
+
+The trunk has been subdivided for real - torso 1,147 to 4,823 vertices, 7.7 to 25.9 per cent of the
+body, 14,930 to 18,642 vertices, 27,484 to 34,591 triangles, head untouched - and the seam disagreement
+this document measured at 1,191 pairs is reported as **0 out of 2,440 duplicate pairs** on the new file.
+That closes the open question I raised about whether those seams were intended: they were not, and the
+re-export fixed them. I have not measured the new file because it is not on this branch; the numbers
+above are as reported, and the G12 result (0.0001 mm rest residual, 0 unused vertices, 104 joints) is
+theirs to stand behind until I can re-run it here.
+
+Two rulings that follow, recorded as policy: the G9 target becomes torso at least a quarter of the body
+**and** at least equal to the head (twice the head would have taken the body to 23,200 vertices, and the
+multiplier was a leftover from a body whose head was 30 per cent), and the triangle budget ceiling moves
+to 40,000, because 34,591 is light and the number that matters for performance is the swap candidate at
+207,020.

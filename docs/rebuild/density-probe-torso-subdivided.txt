@@ -1,0 +1,33 @@
+/tmp/v3_subdiv.glb: 19950 vertices, 35821 triangles, 18 groups, units metres
+  the document is millimetres; this file was read as metres and converted, so export in whatever your tool exports and do not rescale it
+  groups: arm_l=353, arm_r=353, foot_l=1231, foot_r=1231, forearm_l=301, forearm_r=301, hand_l=1835, hand_r=1835, head=4746, neck=285, pelvis=118, shank_l=286
+  landmarks found: 23; registry written to /tmp/lm_sub.json
+
+                figure  measured   target     tol     diff  result
+            acromion_l    1464.4   1401.6    64.6    +62.8  PASS
+              axilla_l    1201.3   1298.8    60.9    -97.5  OUT
+            biacromial     196.1    401.4    17.7   -205.3  OUT
+             bicristal     258.6    261.9    15.0     -3.3  PASS
+             cervicale    1471.0   1479.2    64.4     -8.2  PASS
+                crotch     816.5    831.3    47.6    -14.8  PASS
+      epicondyle_lat_l     471.0    481.1    26.9    -10.1  PASS
+         foot_length_l     275.5    263.6    12.8    +11.9  PASS
+             forearm_l     209.5    261.5    15.3    -52.0  OUT
+         hand_length_l     109.3    187.8     9.7    -78.5  OUT
+          head_breadth     150.0    149.5     5.0     +0.5  PASS
+           head_height     245.7    223.1     8.0    +22.6  OUT
+           head_length      12.7    193.8     6.8   -181.1  OUT
+        iliocristale_l     963.6   1038.9    52.2    -75.3  OUT
+       malleolus_lat_l     329.0     70.2     5.5   +258.8  OUT
+             omphalion    1013.4   1039.5    52.4    -26.1  PASS
+             stylion_l    1027.7    821.3    41.6   +206.4  OUT
+         suprasternale    1390.9   1400.8    62.5     -9.9  PASS
+       trochanterion_l     935.4    881.5    49.7    +53.9  OUT
+           upper_arm_l     227.2    326.4    17.3    -99.2  OUT
+                vertex    1716.0   1716.0    69.9     -0.0  PASS
+
+topology: vertices=19950, triangles=35821, edges=55730, boundary_edges=3997, nonmanifold_edges=0, degenerate_triangles=0
+  FAIL: a closed manifold has zero boundary edges, zero non-manifold edges and no degenerate triangles (section 8.1)
+coincident vertex pairs within 0.5 mm: 2112  FAIL
+
+FAIL (13 failure(s))
