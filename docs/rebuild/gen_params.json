@@ -1,0 +1,21 @@
+{
+ "gender": 0.0,
+ "age": 0.6,
+ "weight": 0.45,
+ "muscle": 0.9,
+ "proportions": 1.0,
+ "height": 0.39569520950317383,
+ "stature_mm": 1716.0,
+ "segments": {
+  "upper_arm": 338.7542371102968,
+  "forearm": 260.05486059460674,
+  "thigh": 398.44074086464457,
+  "shank": 420.49953422118824
+ },
+ "residual_mm": {
+  "upper_arm": 12.4,
+  "forearm": -1.4,
+  "thigh": -2.0,
+  "shank": 9.6
+ }
+}

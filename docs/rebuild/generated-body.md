@@ -82,3 +82,34 @@ is what the skeleton contract re-proportions, not a limb-length problem.
 VERIFICATION OF THE FITTED BODY. Rest skinning error 0.0001 mm; rigid-rotation ratio 0.999 elbow
 120 deg (752.4 mm at 435 mm), 0.999 shoulder 90 deg (913.9 mm at 647 mm), 1.000 finger 60 deg,
 0.997 knee 100 deg; edge lengths median 6.62, p99 40.4 to 40.9, max 62 to 65 mm.
+
+## Round 3: the coherent parameter set, and the head edit
+
+GENERATION PARAMETERS, recorded together as he asked (docs/rebuild/gen_params.json):
+gender 0.0 (male), age 0.60, weight 0.45, muscle 0.90, proportions 1.000, height solved per build for
+a 1716.0 mm surface stature (0.3957). Age cannot be expressed in years: the asset has four named age
+targets (baby, child, young, old) and no year labels, and the parameter carries the growth curve and
+old-age shrinkage (650.2 mm at 0.00 to 1852.4 at 0.70). It is anchored instead on limb proportions at
+a fixed 1716.0 mm stature: thigh 422.5 at age 0.45, 399.2 at 0.60, 378.6 at 0.80, against a 400.4
+target, so 0.60 is the setting that matches the ANSUR row.
+
+FIT AT AGE 0.60, four of four inside tolerance: upper arm 338.8 (+12.4), forearm 260.1 (-1.4),
+thigh 398.4 (-2.0), shank 420.5 (+9.6).
+
+THE HEAD EDIT (tools/rebuild/edit_head.py, applied inside export_skinned.py under HEAD_EDIT). The
+generator's head-scale local changes saturate (239.4 mm height, 169.2 breadth at -0.18), so the head
+is scaled on the mesh about the skull base: 0.854 horizontal, 0.907 vertical, applied to vertices
+whose dominant bone is head or eye, and to the eye bones. The height parameter is then re-solved so
+the surface stature returns to 1716.0 mm.
+  before: head height 246.1, breadth 175.0, 6.96 heads
+  after:  head height 224.3 by the region measure, breadth 150.2, 7.65 heads (targets 223.1, 149.5, 7.70)
+  the ruler reads head_breadth 150.0 against 149.5 PASS and vertex 1716.0 PASS on the committed tagged
+  file; its head_height still reads 245.7 because its menton rule takes the lowest vertex of the head
+  group, which reaches below the chin into the neck rim - the same band fault already reported.
+
+VERIFY BEFORE AND AFTER THE EDIT (the condition on mesh-space edits):
+  rest skinning error 0.0001 mm before and after
+  rigid-rotation ratio 0.997 to 1.000 before, 0.998 to 1.000 after (elbow 120 deg 752.4 -> 786.4 mm,
+  shoulder 90 deg 913.9 -> 950.6 mm, finger 60 deg 75.1 -> 78.7 mm, knee 100 deg 768.8 -> 795.0 mm)
+  edge lengths median 6.62 -> 6.54 mm, p99 40.4-40.9 -> 41.4-42.2, max 62-65 -> 66-68 mm: the head
+  scale stretches head-region edges by about 3 mm at the maximum, and nothing else moves.

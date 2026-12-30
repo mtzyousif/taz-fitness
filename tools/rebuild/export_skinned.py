@@ -7,14 +7,57 @@ import anny, torch, numpy as np, json, struct, sys
 torch.set_num_threads(1)
 
 STATURE_MM = 1716.0
+HEAD_EDIT = True            # mesh-space head scale (see tools/rebuild/edit_head.py)
+HEAD_SCALE = (0.854, 0.854, 0.907)   # x, y, z in the anny frame: horizontal, horizontal, vertical
 HEIGHT_PARAM = 0.5577          # solved by bisection in final.py for the male phenotype below
 
 m = anny.Anny(topology="makehuman")
 ph = {k: 0.5 for k in m.phenotype_labels}
 ph.update(gender=0.0, age=0.45, muscle=0.90, weight=0.45, height=HEIGHT_PARAM, proportions=0.5)
+# optional fitted phenotype: pass a JSON with proportions/age/weight/muscle/height as argv[2]
+if len(sys.argv) > 2:
+    fit = json.load(open(sys.argv[2]))
+    for k in ("proportions", "age", "weight", "muscle", "height"):
+        if k in fit: ph[k] = float(fit[k])
+    print("phenotype from", sys.argv[2], {k: ph[k] for k in ("proportions", "age", "weight", "muscle", "height")})
+# Solve the height parameter against the SURFACE stature (attached vertices only). Anny's vertex list
+# carries 5,408 unattached helper vertices, and at the default parameters the highest of them sits
+# 26.1 mm above the crown, so a bisection over all vertices reports 1716.0 for a surface of 1689.9.
+_attached = np.unique(m.faces.numpy())
+_L = list(m.bone_labels)
+_W = m.dense_vertex_bone_weights.detach().numpy().reshape(-1, len(_L)); _dom = _W.argmax(1)
+_HEADMASK = np.array([_L[b] in ("head", "eye.L", "eye.R") for b in _dom])
+def _head_scaled(V, pivot):
+    V = V.copy()
+    V[_HEADMASK] = (V[_HEADMASK] - pivot) * np.array(HEAD_SCALE) + pivot
+    return V
+def _surface_stature(h):
+    q = dict(ph); q["height"] = h
+    out = m(phenotype_kwargs=q)
+    V = out["vertices"].detach().numpy().reshape(-1, 3).astype(np.float64)
+    if HEAD_EDIT:
+        H0 = out["bone_poses"].detach().numpy().reshape(-1, 4, 4)[:, :3, 3].astype(np.float64)
+        V = _head_scaled(V, H0[_L.index("head")])
+    return float((V[_attached, 2].max() - V[_attached, 2].min()) * 1000.0)
+_lo, _hi = 0.0, 1.0
+for _ in range(20):
+    _mid = (_lo + _hi) / 2
+    if _surface_stature(_mid) < STATURE_MM: _lo = _mid
+    else: _hi = _mid
+ph["height"] = (_lo + _hi) / 2
+print("height parameter %.4f -> surface stature %.2f mm" % (ph["height"], _surface_stature(ph["height"])))
 out = m(phenotype_kwargs=ph)
 
 V0 = out["vertices"].detach().numpy().reshape(-1, 3).astype(np.float64)
+if HEAD_EDIT:
+    _pivot = out["bone_poses"].detach().numpy().reshape(-1, 4, 4)[:, :3, 3].astype(np.float64)[_L.index("head")]
+    V0 = _head_scaled(V0, _pivot)
+    _H = out["bone_poses"].detach().numpy().reshape(-1, 4, 4).copy()
+    for _b in ("eye.L", "eye.R"):
+        _i = _L.index(_b)
+        _H[_i, :3, 3] = (_H[_i, :3, 3] - _pivot) * np.array(HEAD_SCALE) + _pivot
+    out = dict(out); out["bone_poses"] = torch.from_numpy(_H)
+    print("head edit applied: scale", HEAD_SCALE, "about", np.round(_pivot, 3))
 F0 = m.faces.numpy().astype(np.int64)
 UVT = m.texture_coordinates.numpy().astype(np.float64)
 FU = m.face_texture_coordinate_indices.numpy().astype(np.int64)
