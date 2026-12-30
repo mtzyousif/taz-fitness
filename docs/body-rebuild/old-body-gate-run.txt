@@ -1,0 +1,64 @@
+body-gate  ../../tmp/tf/public/anatomy/body.fitted.glb  12010 verts  21160 tris  250 joints
+
+[PASS] skeleton: The body carries the contract skeleton
+        250 joints, 250 in the contract, 0 moved
+
+[FAIL] weights: Skin follows the bone that moves it
+        3259 hand/arm vertices, 57% thumb-dominated, 0 unweighted, 173 dead bones, max 4 influences
+   - 1853 of 3259 hand and arm vertices (57%) follow the thumb chain; limit 5%
+   - 173 bones that should move skin move almost none: C1 (trunk) dominates 0 vertices; Thyroid cartilage (trunk) dominates 0 vertices; C4 (trunk) dominates 9 vertices; C7 (trunk) dominates 8 vertices; Knee.l (lower-limb) dominates 0 vertices; Knee-Flexion.l (lower-limb) dominates 0 vertices; LeftFoot (lower-limb) dominates 0 vertices; Metatarsal bone-4th finger.l (lower-limb) dominates 0 vertices; Proximal phalanx of foot-4t finger.l (lower-limb) dominates 0 vertices; Middle phalanx of foot-4th finger.l (lower-limb) dominates 0 vertices
+
+[FAIL] coverage: Every region is moved by the bone that is nearest it
+        238 bones with length, 52 that are nearest at least 20 vertices, 22 blind, 57% of vertices moved by a bone that is not nearest
+   - 6843 of 12010 vertices (57%) are moved by a bone that is not the nearest one
+   - 22 bones are nearest a region and move almost none of it: C3: nearest 158 vertices, moves 19 (12%); Cuboid bone.l: nearest 183 vertices, moves 25 (14%); Middle phalanx of foot-5th finger.l: nearest 95 vertices, moves 0 (0%); LeftLeg: nearest 361 vertices, moves 0 (0%); PelvicFloor-LHipJoint: nearest 37 vertices, moves 0 (0%); Neck1: nearest 335 vertices, moves 0 (0%); Mandible: nearest 2806 vertices, moves 35 (1%); PelvicFloor: nearest 24 vertices, moves 0 (0%)
+
+[PASS] seams: Members join on welded, weight-matched loops
+        10582 positions for 12010 vertices, 0 open edges, 0 weight-split seams
+
+[FAIL] range: Every joint reaches its range without tearing
+        174 joints swept, 103 fail, worst RightFoot at 32.34x
+   - C1 at 45 deg: edge stretched 2.1x between Head and Head, 0 collapsed triangles, 2 flipped
+   - C2 at 45 deg: edge stretched 2.2x between C4 and C3, 0 collapsed triangles, 0 flipped
+   - C3 at 45 deg: edge stretched 3.6x between Clavicle-X.l and Hyoid, 8 collapsed triangles, 4 flipped
+   - C4 at 45 deg: edge stretched 3.6x between C6 and C6, 0 collapsed triangles, 6 flipped
+   - C5 at 45 deg: edge stretched 3.8x between C7 and C6, 0 collapsed triangles, 11 flipped
+   - C6 at 45 deg: edge stretched 3.2x between Rib1-Start.l and C7, 0 collapsed triangles, 19 flipped
+   - C7 at 45 deg: edge stretched 4.1x between Rib1-Start.l and Rib1-Start.l, 0 collapsed triangles, 12 flipped
+   - Hips at 30 deg: edge stretched 17.0x between C6 and C6, 0 collapsed triangles, 373 flipped
+   - Abdomen-Hips at 60 deg: edge stretched 4.6x between Abdomen-Hips and LHipJoint, 0 collapsed triangles, 5 flipped
+   - LHipJoint at 45 deg: edge stretched 12.2x between LHipJoint and RHipJoint, 0 collapsed triangles, 25 flipped
+   - LeftUpLeg at 120 deg: edge stretched 4.3x between LHipJoint and LeftUpLeg, 0 collapsed triangles, 2336 flipped
+   - Knee.l at 135 deg: edge stretched 4.9x between LeftUpLeg and Tibia.l, 0 collapsed triangles, 2254 flipped
+
+[FAIL] rig: The clips keep the skeleton in one piece
+        55 clips, 48 break a bone as played, 0 after retargeting
+   - back-squat: bones Knee-Flexion.r -> Tibia.r change length 7.26x as played; 1.01x after retargeting (4 translation tracks dropped on chained bones)
+   - barbell-row: bones Knee-Flexion.r -> Tibia.r change length 6.84x as played; 1.00x after retargeting (3 translation tracks dropped on chained bones)
+   - bench-press: bones Knee-Flexion.r -> Tibia.r change length 7.02x as played; 0.99x after retargeting (4 translation tracks dropped on chained bones)
+   - biceps-curl: bones Knee-Flexion.l -> Tibia.l change length 1.54x as played; 1.00x after retargeting (3 translation tracks dropped on chained bones)
+   - bodyweight-squat: bones Knee-Flexion.r -> Tibia.r change length 7.25x as played; 1.01x after retargeting (4 translation tracks dropped on chained bones)
+   - calf-raise: bones Knee-Flexion.l -> Tibia.l change length 3.11x as played; 1.00x after retargeting (3 translation tracks dropped on chained bones)
+   - chest-press-machine: bones Knee-Flexion.r -> Tibia.r change length 7.08x as played; 1.00x after retargeting (4 translation tracks dropped on chained bones)
+   - chin-up: bones Knee-Flexion.r -> Tibia.r change length 6.92x as played; 0.99x after retargeting (4 translation tracks dropped on chained bones)
+   - dead-bug: bones Knee-Flexion.r -> Tibia.r change length 7.14x as played; 1.00x after retargeting (4 translation tracks dropped on chained bones)
+   - deadlift: bones Knee-Flexion.r -> Tibia.r change length 7.04x as played; 1.01x after retargeting (4 translation tracks dropped on chained bones)
+
+[FAIL] clips: Every clip plays without tearing the surface
+        55 clips, 55 fail, 53 tear the hand, worst pull-up at 34.25x
+   - back-extension: 11.2x stretch at 2.6s between Radius.r and RightHand, hand 11.2x
+   - back-squat: 22.2x stretch at 3.6s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 22.2x
+   - band-row: 16.4x stretch at 2.2s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 16.4x
+   - barbell-row: 22.2x stretch at 2.6s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 22.2x
+   - bench-press: 20.6x stretch at 0.6s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 20.6x
+   - biceps-curl: 22.3x stretch at 0.0s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 22.3x
+   - bodyweight-squat: 26.1x stretch at 1.4s between RightArm and Rib8-Start.r, hand 5.0x
+   - calf-raise: 10.0x stretch at 1.2s between Calcaneus.r and Tibia.r, hand 1.3x
+   - chest-press-machine: 22.2x stretch at 0.0s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 22.2x
+   - chin-up: 31.7x stretch at 0.0s between RightArm and Rib8-Start.r, hand 21.5x
+   - dead-bug: 29.7x stretch at 2.0s between RightArm and Rib8-Start.r, hand 3.6x
+   - deadlift: 22.2x stretch at 2.5s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 22.2x
+   - dips: 21.7x stretch at 0.0s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 21.7x
+   - dumbbell-bench-press: 25.5x stretch at 2.1s between Distal phalanx of hand-1st finger.r and Distal phalanx of hand-1st finger.r, hand 25.5x
+
+VERDICT FAIL  (2 pass, 0 warn, 5 fail)

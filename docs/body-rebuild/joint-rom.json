@@ -1,0 +1,34 @@
+{
+  "id": "taz-fitness.joint-rom.v1",
+  "written": "2026-12-30",
+  "status": "PROVISIONAL. These are the published clinical ranges, not yet checked against the sources by the rules-and-measurements lead. The gate uses them to sweep every joint; the lead replaces them with cited figures and tolerances, and the gate re-runs.",
+  "source": "Norkin & Levangie, Joint Structure and Function (range-of-motion tables); AAOS Joint Motion: Method of Measuring and Recording. Degrees, active range.",
+  "note": "Each entry gives the range the gate sweeps in both directions on the joint's own axes. The sweep is deliberately the widest of the joint's movements, so a joint that survives it survives every clip.",
+  "byJoint": {
+    "C1": 45, "C2": 45, "C3": 45, "C4": 45, "C5": 45, "C6": 45, "C7": 45, "Neck1": 45, "Neck-Start": 45,
+    "Head": 45, "Mandible": 25, "Hyoid": 15, "Thyroid cartilage": 10,
+    "T1": 20, "T2": 20, "T3": 20, "T4": 20, "T5": 20, "T6": 20, "T7": 20, "T8": 20, "T9": 20, "T10": 20, "T11": 20, "T12": 20,
+    "L1": 25, "L2": 25, "L3": 25, "L4": 25, "L5": 25,
+    "Spine": 30, "Spine1": 30, "LowerBack": 30, "Abdomen": 25,
+    "Clavicle-X.l": 30, "Clavicle-X.r": 30, "Clavicle-Z.l": 30, "Clavicle-Z.r": 30,
+    "Scapula.l": 30, "Scapula.r": 30,
+    "LeftArm": 180, "RightArm": 180, "LeftShoulder": 180, "RightShoulder": 180,
+    "LeftForeArm": 150, "RightForeArm": 150,
+    "Radius.l": 85, "Radius.r": 85, "Ulna.l": 85, "Ulna.r": 85,
+    "LeftHand": 80, "RightHand": 80,
+    "LeftThumb": 70, "RightThumb": 70,
+    "Hips": 30, "LeftUpLeg": 120, "RightUpLeg": 120, "LHipJoint": 45, "RHipJoint": 45,
+    "LeftLeg": 135, "RightLeg": 135, "Knee.l": 135, "Knee.r": 135, "Knee-Flexion.l": 135, "Knee-Flexion.r": 135,
+    "Tibia.l": 30, "Tibia.r": 30, "LeftFoot": 50, "RightFoot": 50, "LeftToeBase": 40, "RightToeBase": 40,
+    "default": 60
+  },
+  "byPattern": [
+    { "match": "^(Proximal|Middle|Distal) phalanx of hand", "deg": 90, "why": "finger flexion 90 at MCP, 100 at PIP, 70 at DIP; 90 sweeps all three" },
+    { "match": "^(Proximal|Middle|Distal) phalanx of foot", "deg": 40, "why": "toe flexion" },
+    { "match": "^(Metacarpal|Metatarsal)", "deg": 45, "why": "metacarpal spread and metatarsal motion" },
+    { "match": "^(Proximal carpal|Distal carpal)", "deg": 30, "why": "midcarpal motion" },
+    { "match": "^(Cuneiform|Cuboid|Navicular|Calcaneus)", "deg": 20, "why": "midfoot" },
+    { "match": "^(Patella)", "deg": 20, "why": "patellar tracking, small by nature" },
+    { "match": "^(Rib|Cartilage)", "deg": 15, "why": "rib excursion" }
+  ]
+}
