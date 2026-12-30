@@ -239,6 +239,78 @@ def trs(M):
     q /= np.linalg.norm(q)
     return t, q
 
+# ---- trunk subdivision (additive) and normal weld, applied to the split mesh
+SUBDIVIDE_TRUNK = True
+WELD_NORMALS = True
+def region(n):
+    if n in ("head","eye.L","eye.R"): return "head"
+    if n.startswith("neck"): return "neck"
+    side=".L" if n.endswith(".L") else (".R" if n.endswith(".R") else "")
+    r=n[:-2] if side else n; suf="_l" if side==".L" else ("_r" if side==".R" else "")
+    if r.startswith(("wrist","metacarpal","finger")): return "hand"+suf
+    if r.startswith("lowerarm"): return "forearm"+suf
+    if r.startswith("upperarm"): return "arm"+suf
+    if r.startswith(("clavicle","shoulder")): return "shoulder"+suf
+    if r.startswith("upperleg"): return "thigh"+suf
+    if r.startswith("lowerleg"): return "shank"+suf
+    if r.startswith(("foot","toe")): return "foot"+suf
+    if r.startswith("pelvis") or n=="root": return "pelvis"
+    return "torso"
+_domname=[labels[j] for j in joints[:,0]]
+vreg=np.array([region(n) for n in _domname])
+TRUNK={"torso","pelvis","shoulder_l","shoulder_r","neck"}
+CREASE={"hand_l","hand_r","foot_l","foot_r","head"}
+def counts(reg, n): 
+    u,c=np.unique(reg,return_counts=True); return {k:int(v) for k,v in sorted(zip(u,c))}
+print("region counts BEFORE:", counts(vreg,len(vreg)), "total", len(vreg))
+if SUBDIVIDE_TRUNK:
+    intri=np.isin(vreg[tri],list(TRUNK)).all(1)
+    print("trunk triangles %d of %d"%(intri.sum(),len(tri)))
+    newV=[]; newUV=[]; newJ=[]; newW=[]; mid={}
+    def midpt(a,b):
+        k=(a,b) if a<b else (b,a)
+        if k in mid: return mid[k]
+        acc={}
+        for v in (a,b):
+            for jj,ww in zip(joints[v],weights[v]):
+                if ww>0: acc[int(jj)]=acc.get(int(jj),0.0)+float(ww)
+        it=sorted(acc.items(),key=lambda x:-x[1])[:4]; s=sum(x[1] for x in it) or 1.0
+        jj=[0,0,0,0]; ww=[0.0,0.0,0.0,0.0]
+        for i2,(j2,w2) in enumerate(it): jj[i2]=j2; ww[i2]=w2/s
+        newV.append((Vg[a]+Vg[b])/2.0); newUV.append((UV[a]+UV[b])/2.0)
+        newJ.append(jj); newW.append(ww)
+        idx2=len(Vg)+len(newV)-1; mid[k]=idx2; return idx2
+    nt=[]
+    for t2 in tri[intri]:
+        a,b,c=int(t2[0]),int(t2[1]),int(t2[2])
+        ab=midpt(a,b); bc=midpt(b,c); ca=midpt(c,a)
+        nt.append((a,ab,ca)); nt.append((ab,b,bc)); nt.append((ca,bc,c)); nt.append((ab,bc,ca))
+    tri=np.vstack([tri[~intri],np.array(nt,dtype=tri.dtype)])
+    Vg=np.vstack([Vg,np.array(newV)]); UV=np.vstack([UV,np.array(newUV)])
+    joints=np.vstack([joints,np.array(newJ,dtype=joints.dtype)])
+    weights=np.vstack([weights,np.array(newW,dtype=np.float32)])
+    vreg=np.concatenate([vreg,np.array(["torso"]*len(newV))])
+    N=np.vstack([N,np.zeros((len(newV),3))])
+    print("subdivided: verts %d tris %d"%(len(Vg),len(tri)))
+    print("region counts AFTER:", counts(vreg,len(vreg)), "total", len(vreg))
+if WELD_NORMALS:
+    key2=np.round(Vg,5)
+    uniq,inv2,cnt2=np.unique(key2,axis=0,return_inverse=True,return_counts=True)
+    acc2=np.zeros((len(uniq),3))
+    fn2=np.cross(Vg[tri[:,1]]-Vg[tri[:,0]],Vg[tri[:,2]]-Vg[tri[:,0]])
+    for k2 in range(3): np.add.at(acc2,inv2[tri[:,k2]],fn2)
+    ln2=np.linalg.norm(acc2,axis=1); ln2[ln2==0]=1
+    welded=acc2/ln2[:,None]
+    code=np.array([sorted(CREASE).index(r) if r in CREASE else 99 for r in vreg])
+    lo=np.full(len(uniq),99); hi=np.full(len(uniq),99)
+    np.minimum.at(lo,inv2,code); np.maximum.at(hi,inv2,code)
+    N2=welded[inv2].copy()
+    keep=(code<99)&(lo[inv2]==hi[inv2])
+    N2[keep]=N[keep]
+    before=int((np.linalg.norm(N-N2,axis=1)>1e-9).sum())
+    N=N2
+    print("normal weld: %d of %d vertex normals changed; creases kept inside hand/foot/head"%(before,len(N)))
+
 # ---- write the GLB
 buf = bytearray(); views = []; accs = []
 def put(arr, ctype, atype, count, mn=None, mx=None, target=None):

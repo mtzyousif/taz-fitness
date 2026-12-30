@@ -185,3 +185,35 @@ ELBOW CREASE, first face that inverts, driven 0 to 145 degrees (tools/rebuild/el
 So the stretch did not worsen the crease - it moved it 5 degrees later on two axes. But the elbow folds
 at 40 to 70 degrees on this base against a 144.6 degree range, which is a deformation limit of the
 generated mesh that no amount of stretching fixes, and the gate will fail the elbow on range.
+
+## Round 8 — trunk subdivision, normal weld, and the ruler's density dependence
+
+Anny build, age 0.60 / weight 0.45 / muscle 0.90 / proportions 1.000 / gender 0.0, stature 1716.0 mm surface.
+Density for every number in this round: 14,930 vertices before, 18,642 after.
+
+**Why.** The trunk that bends in all 87 movements carried 1,147 vertices (7.7% of the body) while the head carried 4,707.
+Subdivision is additive: midpoint on each edge of each trunk triangle, original vertex indices, UVs and skinning untouched.
+
+**Counts (same region map for both).** torso 1,147 -> 4,823 (25.9% of the body, 1.02x the head); head 4,707 unchanged;
+hand 1,818 each, foot 1,216 each, thigh 215 -> 237 each, arm 463/534, forearm 363/458, shank 253, neck 208,
+shoulder 16 each, pelvis 6. Total 14,930 -> 18,642 vertices, 27,484 -> 34,591 triangles.
+
+**The shape did not move.** Every original vertex moves 0.000000 mm; total surface area 1.759317 m2 before and after,
+difference 4.6e-09 m2. A midpoint on an edge adds a vertex without changing the surface.
+
+**Normal weld.** Every duplicate position now shares one averaged normal; creases are kept only where the source
+normals already agreed. Disagreeing pairs: 1,191 of 2,440 before, 0 of 2,440 after. 935 duplicate positions
+inside hand, foot and head were welded as well, so those creases are smoothed.
+
+**G12 on the subdivided file.** rest skinning residual 0.0001 mm, 0 unused vertices, 0 degenerate triangles, 104 joints.
+
+**The ruler is density-dependent.** On a body whose shape is provably unchanged, measure_body_multinode.py returned
+suprasternale 1390.9 -> 1396.2, omphalion 1038.9 -> 1037.7, trochanterion 935.4 -> 950.7, stylion 642.8 -> 649.9,
+upper_arm 270.4 -> 265.1, head_height 245.7 -> 244.2, iliocristale 951.8 -> 1716.0 (the stature).
+A landmark chosen as an extremum over a vertex set is a function of the vertex set. Every row must state its density.
+
+**Elbow on the contract axis (round 7 follow-up).** The contract's axis is a world vector in the contract's rest pose;
+carried into this body's A-pose by the minimal rotation between the two forearm directions (53.9 deg apart) it lands
+79.6 deg to the forearm against 81.1 in the contract. Penetration / minimum clearance: 60 deg 0 / 35.0 mm,
+90 deg 0 / 5.3, 120 deg 25.2 / 0.21, 144 deg 34.1 / 0.21. Pasting the vector without that rotation instead gives
+66.1 deg to the forearm and 0 penetration - a wrong axis, not a fix.
