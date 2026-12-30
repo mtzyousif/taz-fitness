@@ -1018,3 +1018,42 @@ What this test does not answer, and cannot: whether this shoulder differs in sha
 The reference is a table of measurements - ANSUR II is 4,082 bodies measured with tape, caliper and
 anthropometer - so there is no reference mesh to render against, and that question is out of scope by
 construction rather than pending an asset.
+
+## The dark patches in that render were my shading, not the body
+
+The acromion render showed dark irregular faceted patches across the chest, abdomen, flanks and thighs.
+They are not a defect in the body, and this section is the evidence, because "the render looked blotchy"
+is exactly the kind of observation that gets written into a record as a body finding.
+
+**Not materials, not vertex colours.** The tagged GLB carries 0 materials, 0 images, 0 textures, and no
+`COLOR_0` attribute on any primitive. There is nothing for a patch to be.
+
+**Not flipped normals.** Two independent checks on the welded surface (13,750 vertices, 27,484
+triangles):
+
+    signed volume by the divergence theorem        +0.061121 m3   (61.1 litres, outward winding)
+    edges traversed twice in the same direction   0 edges, 0 traversals
+    edges with a partner in the opposite direction 82,452 of 82,452
+
+A closed surface where every edge is walked once in each direction by its two faces is consistently
+oriented. There is no inward-facing face to shade dark.
+
+**It was flat shading.** The renderer was computing one normal per triangle. On a 27,484-triangle body
+under a single light, facets that face away from the light land at the ambient floor, and at 320 px that
+reads as blotches. Rendering the same view with the file's own vertex normals
+(`docs/rebuild/renders/shading_compare_320.png`, smooth / flat two-sided / flat one-sided side by side)
+removes every patch: the left panel is the file's normals and it is clean, the middle and right are flat
+face normals and they reproduce the blotches exactly.
+
+The renderer now shades from the GLB's `NORMAL` attribute, two-sided, with a 0.30 ambient floor, and it
+prints its scale derivation so the next render cannot get px/mm wrong silently:
+
+    full-body panel: 320 px across the body's 1120 mm arm span -> 0.2857 px/mm;
+                     the figure is 490 px tall for 1716 mm; gap 16.7 mm = 4.8 px
+    shoulder panel:  320 px across 660 mm -> 0.4848 px/mm; gap 16.7 mm = 8.1 px
+
+What is real, and stays in the record: the mesh is 27,484 triangles for a whole body with a median edge
+of 6.5 mm, so it is faceted, and its own normals are what hide that at phone size. A renderer that
+shades per facet will make this body look blotchy every time, and the next person to see that should
+check the shading before the mesh - which is the same lesson as the edit that reports success and
+changes nothing, one layer out again.
