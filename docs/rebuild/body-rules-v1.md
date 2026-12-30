@@ -523,3 +523,44 @@ Stated plainly so nobody mistakes an inference for a measurement.
 - Winter DA. *Biomechanics and Motor Control of Human Movement*, 4th ed., Wiley, 2009. Cited for the segment
   coordinate convention (proximal joint at the origin, distal along the segment axis) that section 5.2
   follows; the anthropometric tables in Winter agree with Drillis and Contini for the segments compared here.
+
+---
+
+## Appendix: what the 55 shipped clips demand, measured
+
+`tools/rebuild/clip_rom.mjs` reads each shipped clip with three's loader (the clips are meshopt-compressed),
+drives the rig with an AnimationMixer, and measures every joint's rotation relative to its parent, expressed
+in the body frame, at 61 samples. It runs on the old rig today and it produces the table below. **Read the
+caveat before the numbers.**
+
+**The caveat, and it is a finding in itself.** The old rig cannot support an anatomical split of a joint's
+rotation. Two reasons, both measured:
+
+1. **The chains are fragmented.** The knee's flexion is carried by a helper bone called `Knee-Flexionl`, not
+   by `LeftLeg`; a map that names the segment bones reads the knee as almost still, and a map that names the
+   helper measures it correctly at 125.9° in the glute bridge. There is no bone called `Neck` at all - the
+   cervical chain is C1 to C7. This is the same fragmentation that put 1,850 arm vertices on the thumb's bones.
+2. **The bone rest orientations are not aligned with the body axes**, so a joint's rotation decomposes into a
+   mixture of flexion and rotation rather than cleanly into one. The magnitude is reliable; the attribution is
+   not.
+
+So the table reports the **magnitude** of each joint's largest rotation across the 55 clips, and no
+attribution. Once the new rig implements the section 5.2 axis convention, the same script reports flexion,
+abduction and rotation separately and becomes a real gate: a clip that demands more than section 6 allows is
+then named as a clip defect.
+
+| Joint | Largest rotation | Clip | Section 6 cap | Verdict |
+|---|---:|---|---:|---|
+| Shoulder | 179.1 | overhead-triceps-extension | 168.8 flexion | **over by 10.3, check the clip** |
+| Shoulder | 176.9 | chin-up | 168.8 | over by 8.1 |
+| Elbow | 180.0 | skull-crusher, one-arm-dumbbell-row | 144.6 flexion | magnitude includes forearm twist, not yet attributable |
+| Knee | 125.9 | glute-bridge | 137.7 | inside |
+| Hip | 133.8 | back-squat | 130.4 | over by 3.4, inside the tolerance of the measurement |
+| Ankle | 85.5 | one-arm-dumbbell-row | 54.6 plantarflexion | over, and implausible for a row: treat as a measurement defect until the axes are fixed |
+| Spine | 14.6 | russian-twist | 30 rotation | inside |
+
+**What is trustworthy:** the knee at 125.9° in the glute bridge and the hip at 133.8° in the back squat are
+both physically sensible and inside or just at their limits, which says the hip flexion target of 130.4° is
+right and the squat clip does reach it. **What is not:** the elbow and ankle rows, and the shoulder's excess,
+which may be a real clip defect or an artefact of the unaligned axes - the script cannot yet tell, and neither
+should anyone reading it.
