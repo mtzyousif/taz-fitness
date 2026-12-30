@@ -25,7 +25,7 @@ on:
   # exists on the default branch, and main is not ours to touch. So a push to this one throwaway
   # branch is the same trigger by another route: it carries the workflow file and nothing else.
   push:
-    branches: [deploy/review]
+    branches: [deploy/review, deploy/hand]
 
 permissions:
   contents: read
@@ -65,7 +65,7 @@ jobs:
       - name: Check out the review ref
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || 'release/1.0.4' }}
+          ref: ${{ inputs.ref || 'fix/hand-grip-morph' }}
           path: review
 
       - uses: actions/setup-node@v4
