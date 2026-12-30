@@ -548,3 +548,20 @@ parts of the body that were wrong. What is supported is narrower and more useful
 are mostly skeleton-anchored, and a skeleton-anchored rule is blind to a surface edit. The commits are
 left as they are, because this branch does not rewrite history; this section is the correction of
 record.
+
+## Two registries, and why they must not share a name
+
+`landmark-rules.json` is a registry of RULES: for each figure, the region, axis, sign, height band as a
+fraction of stature, midline limit, anatomical definition, the figure it feeds, target and tolerance,
+and the version of the rule set. It is an input to a decision and the instrument of record should carry
+it, with its version printed on every figure it produces.
+
+`tools/rebuild/landmarks.json` is a cache of WHERE each landmark was found on one file, and the
+multinode tool rewrites it on every run. It is an output. It should never be the input to a decision,
+and it should never be the same file as the rules.
+
+The two have similar names and different jobs, so they stay at different paths. A registry and a cache
+sharing a name is a fault waiting to happen, and when it happens it will look like a wrong number
+rather than like a file collision - which is the harder kind to find. This is the same lesson as the
+edit that reports success and changes nothing: the failure is silent, and only a measurement of the
+written artifact catches it.
