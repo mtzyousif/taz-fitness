@@ -444,3 +444,74 @@ The body in this branch carries coherent generation parameters (male, age 0.60, 
 the head edit, the torso edit, the rig with inverse binds and weights, UVs, and a tagged companion the
 ruler can measure. It does not carry clothes, muscle fields, correctives, or any clip solved onto its
 hierarchy.
+
+## Round 5: the shoulder girdle lowered, and the class of edit that reports success and changes nothing
+
+### The edit, and what it measured
+
+The acromion sat high, which is the fault behind the acromion, biacromial and upper-arm rows. The
+girdle was lowered by a Gaussian displacement about a point 85 mm lateral and 10 mm above
+`shoulder01`, sigma 35 mm, radius 90 mm, applied only to vertices above the glenohumeral centre:
+
+    acromion vertex   1434.0 -> 1410.5 against a 1401.6 target   (+8.9 inside a 10 mm gate)
+    deltoid outer surface  x 215.0, unchanged
+    crown 1716.0 and floor 0.000 unchanged
+    rest error 0.0001 mm; rigid-rotation ratios 0.998 to 1.000; edge lengths median 6.53,
+    p99 41.4 to 42.2
+
+I checked it in the geometry rather than in the prose, by diffing `anny_body_v2_tagged.glb` against
+`anny_body_v3_tagged.glb` vertex by vertex:
+
+    arm_l/r      59 of 353 verts moved each   dx 0.0   dy up to 31.2 mm   dz 0.0
+    shoulder_l/r  7 of  33 verts moved each   dx 0.0   dy up to  3.0 mm   dz 0.0
+    neck          5 of 285 verts moved        dx 0.0   dy up to  0.4 mm   dz 0.0
+    torso        13 of 1568 verts moved       dx 0.0   dy up to  0.8 mm   dz 0.0
+    head, feet, hands, forearms, shanks, pelvis, thighs: unmoved
+
+Every displacement is purely vertical: no vertex moved in x or z at all, which is the claim that the
+deltoid origin and the joint were held, and it holds in the mesh. The largest single drop is 31.2 mm
+at (179.2, 1438.0, 3.6) -> (179.2, 1406.8, 3.6); the vertex sitting at exactly 1434.0 before drops
+25.8 mm. The widest point of the body in the shoulder bands is identical before and after - 252.7 mm
+in the 1330-1420 mm band, 269.8 mm in the 1300-1450 mm band - so nothing was pulled inward or outward
+while being lowered. Stature is unchanged at 1716.0 mm from the accessor bounds, and the topology line
+is unchanged.
+
+### Both readings of the acromion are correct
+
+The ruler still prints `acromion_l 1464.4` and `biacromial 196.1` on this file, because its rule
+anchors to the shoulder joint and the joint deliberately did not move; the topmost vertex of the
+shoulder and arm groups is still at 1464.4 and 1466.1. The tightened rule reads the vertex that did
+move, at 1410.5. A reader who saw only one of those numbers would conclude the fix had failed, and a
+reader who saw only the other would conclude the ruler had been fixed. Neither is true: the body
+moved, the shoulder-anchored rule did not follow it, and both statements are about different vertices.
+
+The full ruler table on `anny_body_v3_tagged.glb` (sha256
+74f2037f7668a200132d2a6dad52a7d818f0e92bd8bdf326b45e20205a7226c9; untagged companion
+73a79c20d54a2bd5423601e80b9773d54fda2806399522f3938f11eb20e633ae) is identical to the v2 table to
+0.1 mm on every row, 10 PASS and 11 OUT, the same eleven rows. Raw output committed as
+`docs/rebuild/measure-tagged-v3-run.txt`. Two rounds of real shape edits have now left the ruler's 21
+figures untouched, which is the clearest possible statement that those 21 figures are not measuring
+the parts of the body that were wrong.
+
+### The class: an edit that reports success and changes nothing
+
+Two attempts failed before this one worked, and the way they failed is the useful part. The first
+centred the displacement on `shoulder01` with a 75 mm radius; the acromion sits 87 mm lateral to that
+joint, so the selection contained none of the acromion region. The second tightened the selection and
+missed for the same reason. **Both times the script printed that the edit had been applied, and both
+times the exported file was unchanged in that region.** What caught it was measuring the acromion in
+the written GLB rather than trusting the print.
+
+That is a named class of fault, and it is the second instance of it on this body: the row-major
+inverse binds earlier tonight were also an edit that reported success and wrote something wrong, and
+were also caught only by measuring the artifact. The rule that follows is not "be careful", it is
+mechanical: **a mesh edit is not applied until a measurement of the written file shows the change, and
+the measurement has to be of the vertex or surface the edit claims to move.** A print from the editing
+script is evidence that the script ran, not that the file changed.
+
+### What the body carries now
+
+Coherent generation parameters (male, age 0.60, 1716.0 mm surface), the head edit, the torso base
+edit, the shoulder girdle edit, a 104-joint rig with inverse binds and weights, UVs, a surface that is
+watertight once welded, and a tagged companion the ruler can measure. Not yet: muscle fields, clothes,
+correctives, and any clip solved onto its hierarchy.
