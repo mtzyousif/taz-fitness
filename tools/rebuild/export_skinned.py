@@ -13,6 +13,9 @@ TORSO_EDIT = True
 TORSO_X = 0.94                       # lateral scale for the torso: chest breadth 288.5 -> 273 target
 TORSO_DEPTH = 0.12                   # extra depth at the waist, Gaussian in height
 TORSO_WAIST_Z = 1.025
+SHOULDER_EDIT = True
+SHOULDER_DROP = 0.032        # metres the acromion and clavicle line come down
+SHOULDER_SIGMA = 0.035       # metres; the falloff, chosen so the glenohumeral centre barely moves
 HEIGHT_PARAM = 0.5577          # solved by bisection in final.py for the male phenotype below
 
 m = anny.Anny(topology="makehuman")
@@ -33,6 +36,20 @@ _W = m.dense_vertex_bone_weights.detach().numpy().reshape(-1, len(_L)); _dom = _
 _HEADMASK = np.array([_L[b] in ("head", "eye.L", "eye.R") for b in _dom])
 _TORSO = np.array([(_L[b].startswith("spine") or _L[b].startswith("pelvis")) for b in _dom])
 _SPINE = np.array([_L[b].startswith("spine") for b in _dom])
+_GIRDLE = np.array([(_L[b].startswith(("clavicle", "shoulder"))) for b in _dom])
+def _shoulder_dropped(V, H):
+    """Lower the acromion and clavicle line, leaving the glenohumeral centre and the deltoid origin."""
+    V = V.copy()
+    for side in (".L", ".R"):
+        lat = 0.085 if side == ".L" else -0.085
+        c = H[_L.index("shoulder01" + side)] + np.array([lat, 0.0, 0.010])   # at the acromion, not the joint
+        gh = H[_L.index("upperarm01" + side)]
+        near = np.linalg.norm(V - c, axis=1) < 0.090
+        sel = near & (V[:, 2] > gh[2] - 0.004)      # the shoulder cap, not the deltoid below the joint
+        d = np.linalg.norm(V[sel] - c, axis=1)
+        V[sel, 2] -= SHOULDER_DROP * np.exp(-((d / SHOULDER_SIGMA) ** 2))
+    return V
+
 def _torso_scaled(V):
     V = V.copy()
     waist = V[:, 2].min() + TORSO_WAIST_Z      # anny's origin is mid-body; the waist is 1.025 m above the floor
@@ -54,6 +71,8 @@ def _surface_stature(h):
         V = _head_scaled(V, H0[_L.index("head")])
     if TORSO_EDIT:
         V = _torso_scaled(V)
+    if SHOULDER_EDIT:
+        V = _shoulder_dropped(V, H0)
     return float((V[_attached, 2].max() - V[_attached, 2].min()) * 1000.0)
 _lo, _hi = 0.0, 1.0
 for _ in range(20):
@@ -74,6 +93,9 @@ if HEAD_EDIT:
         _H[_i, :3, 3] = (_H[_i, :3, 3] - _pivot) * np.array(HEAD_SCALE) + _pivot
     out = dict(out); out["bone_poses"] = torch.from_numpy(_H)
     print("head edit applied: scale", HEAD_SCALE, "about", np.round(_pivot, 3))
+if SHOULDER_EDIT:
+    V0 = _shoulder_dropped(V0, out["bone_poses"].detach().numpy().reshape(-1, 4, 4)[:, :3, 3].astype(np.float64))
+    print("shoulder edit applied: drop %.0f mm, sigma %.0f mm" % (SHOULDER_DROP * 1000, SHOULDER_SIGMA * 1000))
 if TORSO_EDIT:
     V0 = _torso_scaled(V0)
     print("torso edit applied: lateral %.2f, waist depth +%.0f per cent" % (TORSO_X, TORSO_DEPTH * 100))

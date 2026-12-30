@@ -143,3 +143,23 @@ median 6.53, p99 41.3 to 42.2, max 65.9 to 69.9 mm, so nothing collapses. Ruler 
 tagged file: vertex 1716.0 PASS, head_breadth 150.0 PASS, bicristal 258.6 PASS, crotch PASS,
 epicondyle PASS, foot_length 275.5 PASS, acromion PASS, cervicale PASS, omphalion PASS, suprasternale
 PASS.
+
+## Round 5: the shoulder girdle lowered 32 mm
+
+The acromion and clavicle line come down 32 mm, with the glenohumeral centre and the deltoid origin
+left where they are (SHOULDER_EDIT in export_skinned.py). The displacement is a Gaussian about a point
+at the acromion - shoulder01 offset 85 mm laterally and 10 mm up - with sigma 35 mm and a 90 mm
+radius, applied only to vertices above the glenohumeral centre, so nothing below the joint moves.
+The first two attempts missed: the centre at shoulder01 with a 75 mm radius did not reach the acromion
+87 mm lateral to it, and the exported file was byte-identical in that region both times. Caught by
+measuring the exported acromion rather than trusting the print that said the edit had been applied.
+
+  acromion vertex height: 1434.0 before, 1410.5 after, target 1401.6 (+8.9, inside a 10 mm gate)
+  deltoid: unchanged, outer surface still x 215.0; the joint (upperarm01) does not move
+  crown 1716.0, floor 0.000, unchanged
+  rest skinning error 0.0001 mm; rigid-rotation ratios 0.998 to 1.000; edge lengths median 6.53,
+  p99 41.4 to 42.2, max 65.9 to 70.0 mm
+
+The ruler's own acromion row still reads 1464.4 and biacromial 196.1 on this file because its rule
+anchors to the shoulder joint, which by design has not moved; the vertex the tightened rule reads is
+the 1410.5 above.
