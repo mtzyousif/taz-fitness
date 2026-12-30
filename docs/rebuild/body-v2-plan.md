@@ -197,3 +197,54 @@ legitimate lever for shoulder width, because it is muscle.
 - Do not re-run a weight weld on the seam; the app already harmonises coincident weights at load.
 - Do not design a garment: the shorts are generated from the body's own hip band, so the hip band is the
   deliverable and the garment follows it.
+
+## The axilla, measured on the morning of 30 December: the bridge is moot
+
+The design question was which arm-ring vertices face which torso-loop vertices across the visible
+segment, and how far each pair would have to move. Working it out produced a different answer: **there is
+nothing to bridge.** The surface is already closed.
+
+**The 44 open loops are duplicated vertices, not holes.** Welding every pair of vertices within 0.5 mm -
+1,560 pairs, 1,454 vertices removed - turns the body into a single closed manifold: 12,010 vertices become
+10,556, 21,160 triangles become 21,108 (52 degenerate triangles drop out, all of them zero-area), and every
+one of the 31,662 edges is shared by exactly two triangles. V - E + F = 10,556 - 31,662 + 21,108 = 2, genus
+0, one connected component, signed volume 61.3 litres. **Zero boundary edges remain, anywhere on the body.**
+
+So the 44 loops were never openings. Each is a seam where two pieces meet exactly and the vertices were
+never merged: 38 of the 44 loops have a coincident twin elsewhere, and the other 6 pair with themselves,
+their two sides lying on top of each other. The arm's 80-vertex ring is one of those: 42 of its vertices
+pair across its own width and the rest pair with the vertices next to them along the loop. Welding it
+shrinks the loop to nothing.
+
+**The duplicates already carry identical weights.** Across all 1,368 merge groups the total weight
+difference is 0.000 for every joint, for every group. So welding changes no skinning at all, and a weight
+weld on the seams was always going to be a no-op - the app's `harmoniseSeamWeights` included.
+
+**What is actually wrong at the armpit is the weight boundary.** Measured on the current body, in the
+axilla band (734 vertices, y 1.12 to 1.36 m, |x| 0.09 to 0.30 m):
+
+| Measurement | Value |
+|---|---|
+| vertices carrying no arm weight at all | 177 of 734 |
+| vertices carrying more than half their weight on the arm | 491 |
+| vertices carrying more than half their weight on the ribs | 211 |
+| vertices weighted to the scapula, the natural intermediary | 14 |
+| edges where arm-weighted skin directly neighbours rib-weighted skin | 79, and 79 of the body's 81 are here |
+| weight jump across those edges (L1 over 250 joints) | up to 2.000, against a body-wide median of 0.004 |
+
+The render `docs/renders/body-2026-12-29/axilla-weights.png` shows it: red is arm weight, blue is rib
+weight, and the blue patch reaches up into the axilla until it touches the red with almost nothing between.
+A fold whose two sides are bound to the arm and to the ribcage respectively cannot fold; under abduction one
+side goes with the arm and the other stays on the ribs, and the surface between them stretches into the flat
+panel that has been the visible defect all along.
+
+**What this changes.** The rebuild's justification was a topology limit - two open shells that could not be
+stitched. That justification does not survive the measurement. The armpit is a weighting defect on an
+already-closed surface, and the fix is a weight blend across the band, with no geometry change, no change to
+the vertex count and no change to the mask. The rebuild may still be the right thing for the shape; it is no
+longer required for the armpit.
+
+**What to test next, in order:** a weight blend over the axilla band (arm, rib and scapula mixed by
+distance along the fold), then the 55 shipped clips with attention to lateral raise, jumping jack and
+shoulder press, then the phone-size render at the app's own camera. If the blend holds, the armpit is fixed
+on the shipped body and the rebuild stops being urgent. Nothing has been written to `body.fitted.glb`.
