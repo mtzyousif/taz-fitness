@@ -202,10 +202,20 @@ def load_glb(path):
             I.append(idx)
             name = tags[0] if tags else (n.get("name") or f"node{ni}")
             groups.setdefault(name, []).append(np.arange(base, base + len(p)))
-    P = np.vstack(P) * 1000.0  # metres to millimetres
+    P = np.vstack(P)
+    # The document is in millimetres and glTF is in metres. Detect which the file carries and convert to
+    # millimetres here, so a builder never rescales an export to suit the ruler.
+    span = float(P[:, 1].max() - P[:, 1].min()) if len(P) else 0.0
+    if span < 10.0:
+        units, factor = "metres", 1000.0
+    elif span < 10000.0:
+        units, factor = "millimetres", 1.0
+    else:
+        units, factor = "micrometres?", 0.001
+    P = P * factor
     N = np.vstack(N)
     I = np.concatenate(I).reshape(-1, 3)
-    return P, N, I, {k: np.concatenate(v) for k, v in groups.items()}, j
+    return P, N, I, {k: np.concatenate(v) for k, v in groups.items()}, j, units
 
 
 # ----------------------------------------------------------------------------- landmarks
@@ -391,8 +401,10 @@ def main():
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
 
-    P, N, I, groups, j = load_glb(args.glb)
-    print(f"{args.glb}: {len(P)} vertices, {len(I)} triangles, {len(groups)} groups")
+    P, N, I, groups, j, units = load_glb(args.glb)
+    print(f"{args.glb}: {len(P)} vertices, {len(I)} triangles, {len(groups)} groups, units {units}")
+    print("  the document is millimetres; this file was read as " + units + " and converted, so export in "
+          "whatever your tool exports and do not rescale it")
     if not args.quiet:
         print("  groups:", ", ".join(f"{k}={len(v)}" for k, v in sorted(groups.items())[:12]))
 
