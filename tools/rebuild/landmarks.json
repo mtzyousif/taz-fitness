@@ -1,0 +1,4 @@
+{
+  "_doc": "Vertex indices for the landmarks of docs/rebuild/body-rules-v1.md, section 4. Written only by tools/rebuild/measure_body.py. An index of 0 or an absent name means the landmark has not been found yet; nothing may be measured from it.",
+  "_convention": "Indices are for the +x side (the figure's left). Mirror by negating x. The file records one mesh per member as it is built: measure_body.py --registry adds the indices it found for the file it measured."
+}
