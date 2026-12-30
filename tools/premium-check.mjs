@@ -90,7 +90,10 @@ try {
   eq("every named implementation resolves to a real function", missing, [])
 
   // ---- injury_plan: the plan rebuilt around the injury ----------------------------------
-  const now = Date.parse("2026-12-21T07:00:00+02:00")
+  // The clock the code under test reads, not a date the check was written on. With a fixed
+  // fixture date, "a first week" stopped being week 1 on 28 December and this check failed
+  // from then on - which is what a check nobody runs looks like from the inside.
+  const now = Date.now()
   const answers = {
     goal: "general", daysPerWeek: 3, sessionMinutes: 45,
     experience: "beginner", sleepHours: 7, activity: "moderate", diet: "none",
