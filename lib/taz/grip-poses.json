@@ -7,7 +7,8 @@
     "distal": 34,
     "thumbProximal": 34,
     "thumbMiddle": 30,
-    "thumbDistal": 26
+    "thumbDistal": 26,
+    "thumbAbduct": 50
   },
   "dumbbell": {
     "handleDiameter": 0.04,
@@ -16,7 +17,8 @@
     "distal": 30,
     "thumbProximal": 30,
     "thumbMiddle": 26,
-    "thumbDistal": 22
+    "thumbDistal": 22,
+    "thumbAbduct": 50
   },
   "machine": {
     "handleDiameter": 0.032,
@@ -25,7 +27,8 @@
     "distal": 32,
     "thumbProximal": 32,
     "thumbMiddle": 28,
-    "thumbDistal": 24
+    "thumbDistal": 24,
+    "thumbAbduct": 50
   },
   "wrist": {
     "bench-press": {

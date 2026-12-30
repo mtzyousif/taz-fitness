@@ -19,7 +19,7 @@
 import * as React from "react"
 import weightsFile from "@/lib/taz/exercise-weights.json"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { applyGripPose } from "@/lib/taz/grip-pose"
+import { applyGripPose, palmFrame } from "@/lib/taz/grip-pose"
 import { OrbitControls } from "@react-three/drei"
 import * as THREE from "three"
 import { asset } from "@/lib/site"
@@ -1186,18 +1186,35 @@ function buildProp(spec: PropSpec, key: string, clipSlug?: string | null): PropH
   const joints = (spec.joints ?? []).map(sanitize)
   const first = (lookup: JointLookup, name: string | null) => (name ? lookup(name) : null)
   /**
-   * The palm point of the hand a joint names: half a palm along that hand's own wrist-to-knuckle
-   * line. human-muscle-rig calls this anchor palm_along - the axis of a handle runs through it -
-   * and the hand joint itself is the wrist, which is not where a hand holds anything.
+   * The palm point of the hand a joint names: where a handle's axis runs through a closed hand.
+   * Two terms, both measured on the shipped body rather than chosen (node, body.fitted.glb, grip
+   * applied, left hand, 30 Dec):
+   *
+   *   ALONG THE HAND - the four fingertip pads sit 76.1 mm along the wrist-to-knuckle line, so the
+   *   axis belongs one radius (14 mm) short of them: 62.1 mm. The 55 mm this used before put the
+   *   shaft's far surface at 69 mm, and the pads closed 7 mm past it, on air.
+   *
+   *   PALMAR OF THE PALM PLANE - the pads sit 50.2 mm off that plane on the palm side, so the axis
+   *   belongs 50.2 - 14 = 36 mm off it. At 0 mm the shaft was buried in the palm's own plane, which
+   *   is why the bar read as sitting at the palm's edge rather than in the fingers. Measured at 36 mm
+   *   the pads still stopped 6 to 15 mm short of the surface, and 8 mm more closes them to 0.2-9.0,
+   *   so the committed value is 44 mm: the pads' own 50.2 less the 6 mm they close past the shaft.
+   *
+   * The normal comes from lib/taz/grip-pose.js, the same measured construction the fingers use;
+   * a second copy of that arithmetic here is how the two drift apart.
    */
+  const PALM_ALONG = 0.0621
+  const PALM_PALMAR = 0.044
   const palmPoint = (lookup: JointLookup, name: string | null, fallback: THREE.Vector3, frac?: number) => {
     const side = name ? (/right/i.test(name) ? "r" : /left/i.test(name) ? "l" : null) : null
-    const palm = side ? lookup(sanitize(`Proximal phalanx of hand-2nd finger.${side}`)) : null
-    if (!palm) return fallback
-    const along = palm.clone().sub(fallback)
-    if (along.lengthSq() < 1e-8) return fallback
-    const length = along.length()
-    return fallback.clone().addScaledVector(along.normalize(), frac === undefined ? 0.055 : length * frac)
+    if (!side) return fallback
+    const node = lookup.node?.(name ?? "") ?? null
+    let root: THREE.Object3D | null = node
+    while (root && root.parent) root = root.parent
+    const frame = root ? palmFrame(root, side) : null
+    if (!frame) return fallback
+    const along = frac === undefined ? PALM_ALONG : frame.length * frac
+    return frame.wrist.clone().addScaledVector(frame.along, along).addScaledVector(frame.normal, PALM_PALMAR)
   }
 
   switch (spec.type) {

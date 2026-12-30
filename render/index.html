@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from "three"
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
+import { applyGripPose } from "/render/grip-pose.browser.mjs"
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setSize(900, 700); renderer.setPixelRatio(1)
+document.body.appendChild(renderer.domElement)
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x141414)
+const camera = new THREE.PerspectiveCamera(35, 900/700, 0.001, 50)
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.2))
+const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(0.4, 0.8, 0.6); scene.add(key)
+const rim = new THREE.DirectionalLight(0xbfd8ff, 1.2); rim.position.set(-0.6, 0.2, -0.5); scene.add(rim)
+
+await MeshoptDecoder.ready
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder)
+const glb = await (await fetch("/public/anatomy/body.fitted.glb")).arrayBuffer()
+const gltf = await new Promise((res, rej) => loader.parse(glb, "/public/anatomy/", res, rej))
+const body = gltf.scene; scene.add(body); body.updateMatrixWorld(true)
+
+const ORD = { "2": "2nd", "3": "3rd", "4": "4th", "5": "5th" }
+const san = (n) => n.replace(/ /g, "_").replace(/\./g, "")
+const nm = (k, d, s) => d === "1" ? (k === "proximal" ? (s === "l" ? "LeftThumb" : "RightThumb") : san(`${k === "middle" ? "Proximal" : "Distal"} phalanx of hand-1st finger.${s}`))
+  : san(`${k === "proximal" ? "Proximal" : k === "middle" ? "Middle" : "Distal"} phalanx of hand-${ORD[d]} finger.${s}`)
+const get = (k, d, s) => body.getObjectByName(nm(k, d, s)) || (d === "3" && k === "proximal" ? body.getObjectByName(s === "l" ? "LeftFingerBase" : "RightFingerBase") : null)
+const head = (b) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld)
+
+applyGripPose(body, "barbell-row", true, null)
+body.updateMatrixWorld(true)
+
+function handFrame(s) {
+  const wrist = head(body.getObjectByName(s === "l" ? "LeftHand" : "RightHand"))
+  const kn = head(get("proximal", "2", s)), pk = head(get("proximal", "5", s))
+  const n = new THREE.Vector3().crossVectors(kn.clone().sub(wrist), pk.clone().sub(wrist)).normalize()
+  let cue = 0
+  for (const d of ["2","3","4","5"]) { const b = head(get("proximal", d, s)), t = head(get("distal", d, s)); const al = b.clone().sub(wrist).normalize(); const off = t.clone().sub(b); cue += off.sub(al.multiplyScalar(off.dot(al))).dot(n) }
+  cue += head(get("distal","1",s)).sub(wrist).dot(n)
+  if (cue < 0) n.negate()
+  return { wrist, u: kn.clone().sub(wrist).normalize(), n }
+}
+const L = handFrame("l"), R = handFrame("r")
+const R_BAR = 0.0145
+const UP = new THREE.Vector3(0, 1, 0)
+function makeBar(p1, p2) {
+  const dir = p2.clone().sub(p1); const len = dir.length()
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(R_BAR, R_BAR, len, 24), new THREE.MeshStandardMaterial({ color: 0xb8c0c8, metalness: 0.9, roughness: 0.35 }))
+  mesh.position.copy(p1).addScaledVector(dir, 0.5)
+  mesh.quaternion.setFromUnitVectors(UP, dir.normalize())
+  scene.add(mesh); return mesh
+}
+// A: the app as it stands - axis through the 55 mm palm points, on the palm plane
+const a1 = L.wrist.clone().addScaledVector(L.u, 0.055), a2 = R.wrist.clone().addScaledVector(R.u, 0.055)
+// B: the measured anchor - 62.1 mm along the hand, 36 mm palmar of the palm plane
+const b1 = L.wrist.clone().addScaledVector(L.u, 0.0621).addScaledVector(L.n, 0.036)
+const b2 = R.wrist.clone().addScaledVector(R.u, 0.0621).addScaledVector(R.n, 0.036)
+const barA = makeBar(a1, a2), barB = makeBar(b1, b2); barB.visible = false
+// markers: the anchor each bar's axis passes through, so the picture shows where the axis sits in
+// the hand rather than asking the reader to infer it from a cylinder
+const dotA = new THREE.Mesh(new THREE.SphereGeometry(0.006, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff3355 }))
+dotA.position.copy(a1); scene.add(dotA)
+const dotB = new THREE.Mesh(new THREE.SphereGeometry(0.006, 16, 12), new THREE.MeshBasicMaterial({ color: 0x33ddff }))
+dotB.position.copy(b1); dotB.visible = false; scene.add(dotB)
+
+// frame the left hand automatically: every joint from the wrist to the five fingertips
+const pts = [L.wrist.clone()]
+for (const s of ["l"]) for (const d of ["1","2","3","4","5"]) for (const k of ["proximal","middle","distal"]) { const b = get(k, d, s); if (b) pts.push(head(b)) }
+const box = new THREE.Box3().setFromPoints(pts)
+const target = box.getCenter(new THREE.Vector3())
+const size = box.getSize(new THREE.Vector3()).length()
+const side = new THREE.Vector3().crossVectors(L.u, L.n).normalize()
+const barDir = a2.clone().sub(a1).normalize()
+const sideV = new THREE.Vector3().crossVectors(L.u, L.n).normalize()
+const views = [
+  { pos: target.clone().add(new THREE.Vector3(0.10, 0.02, 0.34)), up: new THREE.Vector3(0, 1, 0) },
+  { pos: target.clone().add(new THREE.Vector3(0.10, 0.02, -0.34)), up: new THREE.Vector3(0, 1, 0) },
+  { pos: target.clone().add(new THREE.Vector3(0.34, 0.02, 0.10)), up: new THREE.Vector3(0, 1, 0) },
+  { pos: target.clone().add(new THREE.Vector3(0.16, 0.05, 0.22)), up: new THREE.Vector3(0, 1, 0) },
+  { pos: target.clone().add(new THREE.Vector3(0.05, 0.03, 0.26)), up: new THREE.Vector3(0, 1, 0) },
+  { pos: target.clone().addScaledVector(sideV, 0.34), up: L.n.clone() },
+  { pos: target.clone().addScaledVector(sideV, -0.34), up: L.n.clone() },
+  { pos: target.clone().addScaledVector(L.n, 0.34), up: L.u.clone() },
+  { pos: target.clone().addScaledVector(L.n, -0.34), up: L.u.clone() },
+  { pos: target.clone().addScaledVector(L.u, -0.30).addScaledVector(sideV, 0.18).addScaledVector(L.n, 0.10), up: L.n.clone() },
+]
+window.__setView = (i) => { const v = views[i]; camera.position.copy(v.pos); camera.up.copy(v.up); camera.lookAt(target); renderer.render(scene, camera); return true }
+window.__diag = { size, dist: 0.34, target: target.toArray().map((v) => +v.toFixed(3)), cam: camera.position.toArray().map((v) => +v.toFixed(3)), barA: [a1.toArray().map((v)=>+v.toFixed(3)), a2.toArray().map((v)=>+v.toFixed(3))] }
+
+window.__shot = (which) => {
+  barA.visible = which === "A"; barB.visible = which === "B"; dotA.visible = which === "A"; dotB.visible = which === "B"
+  renderer.render(scene, camera)
+  return true
+}
+window.__setView(0)
+window.__ready = true
+</script></body></html>
