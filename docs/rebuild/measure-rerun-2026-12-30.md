@@ -793,3 +793,48 @@ underneath them.
 The re-run on v1.21 is not done: the ruler and its registry have not arrived on this branch. Three rows
 will change when it is - the arm's status, the topology gate, and the acromion's label - and everything
 else in the v1.20 table stands.
+
+## Round 7: the arm is measured short by about 35 mm, and the unmeasured state is over
+
+The section above recorded the arm as unmeasured. That state lasted until the endpoints were defined,
+which is what definitions do, and it is now superseded. It is left in place because the sequence is
+the record: a graded OUT, then unmeasured, then measured short - each step caused by getting the
+endpoints right rather than by a change in the body.
+
+### The two rules agree
+
+Both endpoints, defined on the surface:
+
+    acromion  the lateral extremity in the 1390 to 1450 mm band, where the shoulder turns under
+              into the axilla
+    radiale   the lateral extremity in the elbow band 1170 to 1210 mm, at the top of the radial head
+
+    parametric agent, surface endpoints   291.1 mm against the 326.4 target
+    rules lead, same definitions          287.9 mm
+    wider bands (60 mm shoulder, 40 mm elbow)  300.9 mm; the band extremes span 291 to 300
+
+So the 287.9 and the 336.7 were never two answers to one question. The 336.7 was joint to joint -
+`shoulder01` to `lowerarm01` - and `shoulder01` sits at the clavicle's lateral end, **112 mm medial to
+the acromion vertex**, with the elbow joint proximal to the radial head. Substituting joint centres for
+surface landmarks added 45 mm to the same arm.
+
+### The row to write
+
+**The arm is measured short by about 35 mm on the governing measure.** Not unmeasured, and not passing.
+The 62 mm figure withdrawn above was the joint-based one; the finding returns at 35 mm on the surface
+measure, which is the only one that grades.
+
+### What a wrong row cost
+
+The proportions sweep buys 21.7 mm of the 35.6 mm needed, and it shows the thigh at target across the
+whole parameter range while the shank only enters tolerance at the top. So the earlier fit was
+**lengthening the legs to satisfy a joint-based arm row that was wrong.** The fit's arm row is
+withdrawn; its thigh and shank rows stand. A wrong row is worse than a missing one: it moves correct
+rows to compensate, and the compensation looks like a finding.
+
+### What is being done about it
+
+The arm is being lengthened by a mesh-space stretch along its own axis between the acromion and the
+wrist, with the hand not scaling and the elbow chain re-solved, and an elbow crease test afterwards.
+When that lands, the arm row becomes a graded PASS or a graded OUT on the governing measure and this
+table has no unmeasured limb left.
