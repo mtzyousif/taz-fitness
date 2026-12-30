@@ -113,3 +113,33 @@ VERIFY BEFORE AND AFTER THE EDIT (the condition on mesh-space edits):
   shoulder 90 deg 913.9 -> 950.6 mm, finger 60 deg 75.1 -> 78.7 mm, knee 100 deg 768.8 -> 795.0 mm)
   edge lengths median 6.62 -> 6.54 mm, p99 40.4-40.9 -> 41.4-42.2, max 62-65 -> 66-68 mm: the head
   scale stretches head-region edges by about 3 mm at the maximum, and nothing else moves.
+
+## Round 4: foot and shank reconciled, torso base corrected
+
+FOOT LENGTH, measured the way the pose requires - along the foot's own long axis, taken from the ankle
+joint to the second metatarsal head, heel to longest toe:
+  axis (unit) (-0.017, -0.282, 0.959); length 273.5 mm; heel vertex (203.0, 73.5, -62.6),
+  toe vertex (177.6, 18.6, 205.9); along world z 275.5 mm. Target 263.6.
+So the foot is 10 to 12 mm LONG, not 34.8 mm short, and the two numbers reconcile the moment the axis
+is named: a world-axis measure on a splayed A-pose foot adds the splay. The other figure, 228.8, is
+1 mm short of the ankle-to-toe distance alone, which is what it is measuring.
+
+SHANK, joint to joint from the skeleton: knee joint (lowerleg01.L) to ankle joint (foot.L) 422.9 mm
+against 410.9 (+12.0); thigh (upperleg01.L to lowerleg01.L) 404.5 against 400.4 (+4.1). No region
+extremes involved, so the +25 figure must be measuring a different pair of joints.
+
+TORSO BASE, corrected before the muscle fields go on (TORSO_EDIT in export_skinned.py):
+  lateral narrowing of the spine vertices, ramped in above the iliac crest so the hips keep their
+  breadth, and depth added at the waist as a Gaussian in height, 12 per cent at 1.025 m.
+  before: chest breadth 288.5 (+5.6%), chest depth 228.6 (+0.2%), waist breadth 318.0 (+8.8%),
+          waist depth 183.0 (-10.6%)
+  after:  chest breadth 271.2 (-0.7%), chest depth 228.7 (+0.2%), waist breadth 316.7 (+8.3%),
+          waist depth 203.8 (-0.5%), bicristal 258.6 PASS
+  waist breadth is still 8 per cent wide, and the band it is measured in (1.025 m +/- 8 mm) cuts
+  through the iliac flare, so it is not yet a clean waist measure - flagged, not tuned blind.
+
+VERIFY AFTER THE TORSO EDIT: rest error 0.0001 mm; rigid-rotation ratios 0.998 to 1.000; edge lengths
+median 6.53, p99 41.3 to 42.2, max 65.9 to 69.9 mm, so nothing collapses. Ruler on the committed
+tagged file: vertex 1716.0 PASS, head_breadth 150.0 PASS, bicristal 258.6 PASS, crotch PASS,
+epicondyle PASS, foot_length 275.5 PASS, acromion PASS, cervicale PASS, omphalion PASS, suprasternale
+PASS.

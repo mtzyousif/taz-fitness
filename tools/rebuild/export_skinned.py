@@ -9,6 +9,10 @@ torch.set_num_threads(1)
 STATURE_MM = 1716.0
 HEAD_EDIT = True            # mesh-space head scale (see tools/rebuild/edit_head.py)
 HEAD_SCALE = (0.854, 0.854, 0.907)   # x, y, z in the anny frame: horizontal, horizontal, vertical
+TORSO_EDIT = True
+TORSO_X = 0.94                       # lateral scale for the torso: chest breadth 288.5 -> 273 target
+TORSO_DEPTH = 0.12                   # extra depth at the waist, Gaussian in height
+TORSO_WAIST_Z = 1.025
 HEIGHT_PARAM = 0.5577          # solved by bisection in final.py for the male phenotype below
 
 m = anny.Anny(topology="makehuman")
@@ -27,6 +31,16 @@ _attached = np.unique(m.faces.numpy())
 _L = list(m.bone_labels)
 _W = m.dense_vertex_bone_weights.detach().numpy().reshape(-1, len(_L)); _dom = _W.argmax(1)
 _HEADMASK = np.array([_L[b] in ("head", "eye.L", "eye.R") for b in _dom])
+_TORSO = np.array([(_L[b].startswith("spine") or _L[b].startswith("pelvis")) for b in _dom])
+_SPINE = np.array([_L[b].startswith("spine") for b in _dom])
+def _torso_scaled(V):
+    V = V.copy()
+    waist = V[:, 2].min() + TORSO_WAIST_Z      # anny's origin is mid-body; the waist is 1.025 m above the floor
+    # lateral narrowing ramps in above the iliac crest, so the hips keep their breadth (bicristal 261.9)
+    ramp = np.clip(((V[_SPINE, 2] - V[:, 2].min()) - 1.04) / 0.24, 0.0, 1.0)
+    V[_SPINE, 0] *= (1.0 - (1.0 - TORSO_X) * ramp)
+    V[_TORSO, 1] *= (1.0 + TORSO_DEPTH * np.exp(-(((V[_TORSO, 2] - waist) / 0.12) ** 2)))
+    return V
 def _head_scaled(V, pivot):
     V = V.copy()
     V[_HEADMASK] = (V[_HEADMASK] - pivot) * np.array(HEAD_SCALE) + pivot
@@ -38,6 +52,8 @@ def _surface_stature(h):
     if HEAD_EDIT:
         H0 = out["bone_poses"].detach().numpy().reshape(-1, 4, 4)[:, :3, 3].astype(np.float64)
         V = _head_scaled(V, H0[_L.index("head")])
+    if TORSO_EDIT:
+        V = _torso_scaled(V)
     return float((V[_attached, 2].max() - V[_attached, 2].min()) * 1000.0)
 _lo, _hi = 0.0, 1.0
 for _ in range(20):
@@ -58,6 +74,9 @@ if HEAD_EDIT:
         _H[_i, :3, 3] = (_H[_i, :3, 3] - _pivot) * np.array(HEAD_SCALE) + _pivot
     out = dict(out); out["bone_poses"] = torch.from_numpy(_H)
     print("head edit applied: scale", HEAD_SCALE, "about", np.round(_pivot, 3))
+if TORSO_EDIT:
+    V0 = _torso_scaled(V0)
+    print("torso edit applied: lateral %.2f, waist depth +%.0f per cent" % (TORSO_X, TORSO_DEPTH * 100))
 F0 = m.faces.numpy().astype(np.int64)
 UVT = m.texture_coordinates.numpy().astype(np.float64)
 FU = m.face_texture_coordinate_indices.numpy().astype(np.int64)
