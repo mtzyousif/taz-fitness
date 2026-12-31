@@ -21,14 +21,105 @@ type Props = {
   onClip?: (info: { slug: string; approximate: boolean; substitute?: string; substituteId?: string; duration: number } | null) => void
 }
 
-function Camera({ view, zoom }: { view: CameraPreset; zoom: number }) {
+/** The box the whole rep occupies, in world space, and the share of the frame it should fill. */
+type Envelope = { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number; fill: number }
+
+/**
+ * The box the clip occupies over its whole duration, from the deformed mesh and not the bind pose.
+ *
+ * A fit that covers only the frame on screen crops the moment the movement extends, so the clip is
+ * sampled across its duration and the skinned vertices are unioned at every sample. The equipment
+ * rides its own animation, so the plain meshes are unioned in too. Same fills and same sample count
+ * as the AnatomyViewer's own envelope, so the two figures frame alike.
+ */
+function measureEnvelope(root: THREE.Object3D, mixer: THREE.AnimationMixer, duration: number): Envelope | null {
+  const box = new THREE.Box3()
+  const point = new THREE.Vector3()
+  const samples = 16
+  const restore = mixer.time
+  for (let i = 0; i < samples; i += 1) {
+    mixer.setTime((duration * i) / samples)
+    root.updateMatrixWorld(true)
+    root.traverse((object) => {
+      const skinned = object as THREE.SkinnedMesh
+      if (skinned.isSkinnedMesh && skinned.skeleton) {
+        const position = skinned.geometry.getAttribute("position")
+        for (let v = 0; v < position.count; v += 1) {
+          point.fromBufferAttribute(position, v)
+          skinned.applyBoneTransform(v, point)
+          skinned.localToWorld(point)
+          box.expandByPoint(point)
+        }
+        return
+      }
+      if ((object as THREE.Mesh).isMesh) box.union(new THREE.Box3().setFromObject(object))
+    })
+  }
+  mixer.setTime(restore)
+  if (box.isEmpty()) return null
+  // the same rule the AnatomyViewer uses: a standing lift fills 95 per cent of the frame, floor and
+  // seated work 78 per cent
+  const height = box.max.y - box.min.y
+  return {
+    minX: box.min.x, maxX: box.max.x, minY: box.min.y, maxY: box.max.y, minZ: box.min.z, maxZ: box.max.z,
+    fill: height >= 1.2 ? 0.95 : 0.78,
+  }
+}
+
+function Camera({ view, zoom, envelope }: { view: CameraPreset; zoom: number; envelope: Envelope | null }) {
   const camera = useThree((s) => s.camera)
+  const size = useThree((s) => s.size)
   React.useLayoutEffect(() => {
-    const { position, target } = CAMERA_PRESETS[view]
-    const t = new THREE.Vector3(...target)
-    camera.position.set(...position).sub(t).multiplyScalar(1.1 / zoom).add(t) // 1.1: keeps the feet on the card
-    camera.lookAt(t)
-  }, [camera, view, zoom])
+    const preset = CAMERA_PRESETS[view]
+    const target = new THREE.Vector3(...preset.target)
+    const direction = new THREE.Vector3(...preset.position).sub(target).normalize()
+    const perspective = camera as THREE.PerspectiveCamera
+    if (Math.abs(perspective.fov - 32) > 0.01) {
+      perspective.fov = 32
+      perspective.updateProjectionMatrix()
+    }
+    // the preset distance, with the 1.1 that kept the feet on the card, is the fallback until the
+    // envelope has been measured
+    let distance = new THREE.Vector3(...preset.position).distanceTo(target) * 1.1
+
+    if (envelope) {
+      const halfVertical = THREE.MathUtils.degToRad(32 / 2)
+      const aspect = size.height > 0 ? size.width / size.height : perspective.aspect || 1
+      const halfHorizontal = Math.atan(Math.tan(halfVertical) * Math.max(aspect, 0.2))
+      const fill = envelope.fill
+      const height = Math.max(envelope.maxY - envelope.minY, 0.3)
+      const halfWidth = Math.max(envelope.maxX - envelope.minX, envelope.maxZ - envelope.minZ) / 2
+      const corners: THREE.Vector3[] = []
+      for (const x of [envelope.minX, envelope.maxX]) for (const y of [envelope.minY, envelope.maxY]) for (const z of [envelope.minZ, envelope.maxZ]) corners.push(new THREE.Vector3(x, y, z))
+      const place = (d: number) => {
+        camera.position.copy(target).addScaledVector(direction, d)
+        camera.lookAt(target)
+        camera.updateMatrixWorld(true)
+      }
+      // the box has depth, so the fit is solved against the corners as they actually project
+      const overflowAt = (d: number) => {
+        place(d)
+        let overflow = 0
+        for (const corner of corners) {
+          const projected = corner.clone().project(perspective)
+          overflow = Math.max(overflow, Math.abs(projected.x) / fill, Math.abs(projected.y) / fill)
+        }
+        return overflow
+      }
+      const visibleHeight = height / fill
+      let near = Math.max(visibleHeight / (2 * Math.tan(halfVertical)), halfWidth / Math.tan(halfHorizontal)) * 0.6
+      let far = near * 5
+      for (let pass = 0; pass < 12; pass += 1) {
+        const mid = (near + far) / 2
+        if (overflowAt(mid) > 1) near = mid
+        else far = mid
+      }
+      distance = far
+    }
+
+    camera.position.copy(target).addScaledVector(direction, distance / Math.max(zoom, 0.2))
+    camera.lookAt(target)
+  }, [camera, size.width, size.height, view, zoom, envelope])
   return null
 }
 
@@ -56,9 +147,9 @@ function soften(geometry: THREE.BufferGeometry, mask: Float32Array, passes = 3):
   return Float32Array.from(weld, (w) => value[w])
 }
 
-function Athlete({ url, primary, secondary, playing, slow, startAt, onError, onReady }: {
+function Athlete({ url, primary, secondary, playing, slow, startAt, onError, onReady, onEnvelope }: {
   url: string; primary: string[]; secondary: string[]; playing: boolean; slow?: boolean; startAt?: number
-  onError: (m: string) => void; onReady: (duration: number) => void
+  onError: (m: string) => void; onReady: (duration: number) => void; onEnvelope: (envelope: Envelope | null) => void
 }) {
   const [rig, setRig] = React.useState<{ scene: THREE.Group; mixer: THREE.AnimationMixer; duration: number } | null>(null)
 
@@ -67,8 +158,10 @@ function Athlete({ url, primary, secondary, playing, slow, startAt, onError, onR
   // model on every render - seven loads a second, each one restarting the mixer at 0.
   const errorRef = React.useRef(onError)
   const readyRef = React.useRef(onReady)
+  const envelopeRef = React.useRef(onEnvelope)
   errorRef.current = onError
   readyRef.current = onReady
+  envelopeRef.current = onEnvelope
 
   React.useEffect(() => {
     let live = true
@@ -79,7 +172,10 @@ function Athlete({ url, primary, secondary, playing, slow, startAt, onError, onR
       gltf.scene.traverse((o) => { o.frustumCulled = false })
       const duration = Math.max(...gltf.animations.map((c) => c.duration))
       mixer.setTime(startAt ?? 0)
+      const envelope = measureEnvelope(gltf.scene, mixer, duration)
+      mixer.setTime(startAt ?? 0)
       setRig({ scene: gltf.scene, mixer, duration })
+      envelopeRef.current(envelope)
       readyRef.current(duration)
     }, undefined, (e) => live && errorRef.current(e instanceof Error ? e.message : "load failed"))
     return () => { live = false }
@@ -121,6 +217,7 @@ function Athlete({ url, primary, secondary, playing, slow, startAt, onError, onR
 export function MhViewer({ exerciseId, view, primary, secondary, playing, slow, zoom = 1, startAt, className, onError, onClip }: Props) {
   const entry = clipForExercise(exerciseId)
   const slug = entry?.slug ?? ""
+  const [envelope, setEnvelope] = React.useState<Envelope | null>(null)
   const onReady = React.useCallback((duration: number) => {
     const found = clipForExercise(exerciseId)
     onClip?.(found ? { ...found, duration } : null)
@@ -132,9 +229,9 @@ export function MhViewer({ exerciseId, view, primary, secondary, playing, slow, 
         <hemisphereLight args={["#fff1e0", "#2a2119", 0.9]} />
         <directionalLight position={[2.4, 3.2, 3]} intensity={1.6} color="#fff0dc" />
         <directionalLight position={[-2.6, 1.4, -2.4]} intensity={0.6} />
-        <Camera view={view} zoom={zoom} />
+        <Camera view={view} zoom={zoom} envelope={envelope} />
         <Athlete url={asset(MH_CLIPS[slug])} primary={primary} secondary={secondary} playing={playing} slow={slow}
-          startAt={startAt} onError={onError} onReady={onReady} />
+          startAt={startAt} onError={onError} onReady={onReady} onEnvelope={setEnvelope} />
       </Canvas>
     </div>
   )
