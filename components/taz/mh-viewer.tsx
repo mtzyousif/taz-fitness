@@ -62,6 +62,14 @@ function Athlete({ url, primary, secondary, playing, slow, startAt, onError, onR
 }) {
   const [rig, setRig] = React.useState<{ scene: THREE.Group; mixer: THREE.AnimationMixer; duration: number } | null>(null)
 
+  // Held in refs, not in the dependency list. onError is rebuilt by the stage on every render and
+  // onReady sets parent state, so as dependencies they tore this effect down and reloaded the
+  // model on every render - seven loads a second, each one restarting the mixer at 0.
+  const errorRef = React.useRef(onError)
+  const readyRef = React.useRef(onReady)
+  errorRef.current = onError
+  readyRef.current = onReady
+
   React.useEffect(() => {
     let live = true
     new GLTFLoader().load(url, (gltf) => {
@@ -72,10 +80,10 @@ function Athlete({ url, primary, secondary, playing, slow, startAt, onError, onR
       const duration = Math.max(...gltf.animations.map((c) => c.duration))
       mixer.setTime(startAt ?? 0)
       setRig({ scene: gltf.scene, mixer, duration })
-      onReady(duration)
-    }, undefined, (e) => live && onError(e instanceof Error ? e.message : "load failed"))
+      readyRef.current(duration)
+    }, undefined, (e) => live && errorRef.current(e instanceof Error ? e.message : "load failed"))
     return () => { live = false }
-  }, [url, startAt, onError, onReady])
+  }, [url, startAt])
 
   React.useEffect(() => {
     if (!rig) return

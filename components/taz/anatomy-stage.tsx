@@ -60,6 +60,19 @@ export function AnatomyStage({
   const [mode, setMode] = React.useState<StageMode>("svg")
   const [reason, setReason] = React.useState<string | null>(null)
   const [mhFailed, setMhFailed] = React.useState(false)
+  // A repeated identical clip report must not reach parent state: MhViewer reports on every load,
+  // and a state write there re-renders the stage and reloads the model.
+  const clipProp = React.useRef(onClip)
+  clipProp.current = onClip
+  const lastClip = React.useRef("")
+  const mhClip = React.useCallback((info: Parameters<NonNullable<AnatomyStageProps["onClip"]>>[0]) => {
+    const key = info
+      ? [info.slug, info.duration, info.approximate, info.substitute ?? "", info.substituteId ?? ""].join("|")
+      : "none"
+    if (key === lastClip.current) return
+    lastClip.current = key
+    clipProp.current?.(info)
+  }, [])
 
   React.useEffect(() => {
     if (webglAvailable()) {
@@ -112,7 +125,7 @@ export function AnatomyStage({
       {!mhFailed && MH_SLUGS.has(clipForExercise(exerciseId)?.slug ?? "") ? (
         <MhViewer
           exerciseId={exerciseId} view={view} primary={primary} secondary={secondary} playing={playing} slow={slow}
-          zoom={zoom} startAt={startAt} onClip={onClip} className="h-full w-full"
+          zoom={zoom} startAt={startAt} onClip={mhClip} className="h-full w-full"
           onError={(message: string) => { console.warn("MakeHuman viewer failed, using AnatomyViewer:", message); setMhFailed(true) }}
         />
       ) : (
