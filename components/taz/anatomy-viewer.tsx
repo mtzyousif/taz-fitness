@@ -817,8 +817,8 @@ type ShellMask = { layer: Uint8Array; layers: Uint8Array; weights: Uint8Array; o
  */
 async function attachShellMask(scene: THREE.Object3D, skinMesh: THREE.Mesh | null = null) {
   const [bin, meta] = await Promise.all([
-    fetch("/anatomy/shell-muscles.bin").then((r) => r.arrayBuffer()),
-    fetch("/anatomy/shell-layers.json").then((r) => r.json() as Promise<{ layers: string[] }>),
+    fetch(asset("/anatomy/shell-muscles.bin")).then((r) => r.arrayBuffer()),
+    fetch(asset("/anatomy/shell-layers.json")).then((r) => r.json() as Promise<{ layers: string[] }>),
   ])
   const bytes = new Uint8Array(bin)
   // The label sits on the glTF node, which is a Group when the node has more than one primitive,

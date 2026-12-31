@@ -22,6 +22,14 @@ const AnatomyViewer = dynamic(
   { ssr: false, loading: () => null },
 )
 
+const MhViewer = dynamic(
+  () => import("@/components/taz/mh-viewer").then((module) => module.MhViewer),
+  { ssr: false, loading: () => null },
+)
+
+/** clips the MakeHuman viewer plays; every other clip stays on AnatomyViewer */
+const MH_SLUGS = new Set(["goblet-squat"])
+
 export type StageMode = "3d" | "svg"
 
 export type AnatomyStageProps = {
@@ -51,6 +59,7 @@ export function AnatomyStage({
 }: AnatomyStageProps) {
   const [mode, setMode] = React.useState<StageMode>("svg")
   const [reason, setReason] = React.useState<string | null>(null)
+  const [mhFailed, setMhFailed] = React.useState(false)
 
   React.useEffect(() => {
     if (webglAvailable()) {
@@ -100,6 +109,13 @@ export function AnatomyStage({
 
   return (
     <div className={`relative ${className ?? ""}`}>
+      {!mhFailed && MH_SLUGS.has(clipForExercise(exerciseId)?.slug ?? "") ? (
+        <MhViewer
+          exerciseId={exerciseId} view={view} primary={primary} secondary={secondary} playing={playing} slow={slow}
+          zoom={zoom} startAt={startAt} onClip={onClip} className="h-full w-full"
+          onError={(message: string) => { console.warn("MakeHuman viewer failed, using AnatomyViewer:", message); setMhFailed(true) }}
+        />
+      ) : (
       <AnatomyViewer
         exerciseId={exerciseId}
         view={view}
@@ -115,6 +131,7 @@ export function AnatomyStage({
         onClip={onClip}
         className="h-full w-full"
       />
+      )}
     </div>
   )
 }
