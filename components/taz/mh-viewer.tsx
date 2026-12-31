@@ -71,8 +71,17 @@ function Camera({ view, zoom, envelope }: { view: CameraPreset; zoom: number; en
   const size = useThree((s) => s.size)
   React.useLayoutEffect(() => {
     const preset = CAMERA_PRESETS[view]
-    const target = new THREE.Vector3(...preset.target)
-    const direction = new THREE.Vector3(...preset.position).sub(target).normalize()
+    const presetTarget = new THREE.Vector3(...preset.target)
+    // the preset decides where the camera looks from; the envelope decides what it looks at, so the
+    // body stays centred through the whole rep instead of sliding down the frame as it folds
+    const target = envelope
+      ? new THREE.Vector3(
+          (envelope.minX + envelope.maxX) / 2,
+          (envelope.minY + envelope.maxY) / 2,
+          (envelope.minZ + envelope.maxZ) / 2,
+        )
+      : presetTarget.clone()
+    const direction = new THREE.Vector3(...preset.position).sub(presetTarget).normalize()
     const perspective = camera as THREE.PerspectiveCamera
     if (Math.abs(perspective.fov - 32) > 0.01) {
       perspective.fov = 32
