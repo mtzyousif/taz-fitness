@@ -22,6 +22,14 @@ const AnatomyViewer = dynamic(
   { ssr: false, loading: () => null },
 )
 
+const MhViewer = dynamic(
+  () => import("@/components/taz/mh-viewer").then((module) => module.MhViewer),
+  { ssr: false, loading: () => null },
+)
+
+/** clips the MakeHuman viewer plays; every other clip stays on AnatomyViewer */
+const MH_SLUGS = new Set(["goblet-squat"])
+
 export type StageMode = "3d" | "svg"
 
 export type AnatomyStageProps = {
@@ -51,6 +59,20 @@ export function AnatomyStage({
 }: AnatomyStageProps) {
   const [mode, setMode] = React.useState<StageMode>("svg")
   const [reason, setReason] = React.useState<string | null>(null)
+  const [mhFailed, setMhFailed] = React.useState(false)
+  // A repeated identical clip report must not reach parent state: MhViewer reports on every load,
+  // and a state write there re-renders the stage and reloads the model.
+  const clipProp = React.useRef(onClip)
+  clipProp.current = onClip
+  const lastClip = React.useRef("")
+  const mhClip = React.useCallback((info: Parameters<NonNullable<AnatomyStageProps["onClip"]>>[0]) => {
+    const key = info
+      ? [info.slug, info.duration, info.approximate, info.substitute ?? "", info.substituteId ?? ""].join("|")
+      : "none"
+    if (key === lastClip.current) return
+    lastClip.current = key
+    clipProp.current?.(info)
+  }, [])
 
   React.useEffect(() => {
     if (webglAvailable()) {
@@ -100,6 +122,13 @@ export function AnatomyStage({
 
   return (
     <div className={`relative ${className ?? ""}`}>
+      {!mhFailed && MH_SLUGS.has(clipForExercise(exerciseId)?.slug ?? "") ? (
+        <MhViewer
+          exerciseId={exerciseId} view={view} primary={primary} secondary={secondary} playing={playing} slow={slow}
+          zoom={zoom} startAt={startAt} onClip={mhClip} className="h-full w-full"
+          onError={(message: string) => { console.warn("MakeHuman viewer failed, using AnatomyViewer:", message); setMhFailed(true) }}
+        />
+      ) : (
       <AnatomyViewer
         exerciseId={exerciseId}
         view={view}
@@ -115,6 +144,7 @@ export function AnatomyStage({
         onClip={onClip}
         className="h-full w-full"
       />
+      )}
     </div>
   )
 }

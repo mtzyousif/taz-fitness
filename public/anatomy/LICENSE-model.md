@@ -71,3 +71,6 @@ non-commercial licences are not part of these files.
   computed skin weights for the muscles.
 - `clips/`: authored the exercise animations for that armature. They are
   schematic and are not motion capture.
+
+## athlete-goblet-squat.glb
+Body: MakeHuman / MPFB2 assets (CC0). Motion: adapted from the muscle.fyi goblet-squat clip (CC BY-SA 4.0). This file is shared under CC BY-SA 4.0.
